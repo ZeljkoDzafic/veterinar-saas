@@ -1,0 +1,277 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart' show DateTimeRange;
+import 'package:http/http.dart' as http;
+
+import '../config.dart';
+import '../models/emergency.dart';
+import '../models/practice_search_item.dart';
+import '../models/animal.dart';
+import '../models/appointment.dart';
+import '../models/vaccination.dart';
+import '../models/medication.dart';
+
+/// Tanki klijent za javni Veterinar-SAAS API (`/public/*`) — neautentikovan po dizajnu
+/// (openapi.yaml `security: []`), pa nema token menadžmenta.
+///
+/// PRIVATNOST: lat/lng vlasnika idu u query jednog zahtjeva i NIGDJE se ne čuvaju ni ne
+/// loguju (isto pravilo kao backend, ADR-0009) — zato ovaj klijent nema nikakav logging sloj.
+class VeterinarianApi {
+  VeterinarianApi({http.Client? client, String? baseUrl})
+      : _client = client ?? http.Client(),
+        _baseUrl = baseUrl ?? publicApiBaseUrl;
+
+  final http.Client _client;
+  final String _baseUrl;
+
+  /// `GET /public/practices` — pretraga po gradu i/ili koordinatama, vrsti životinje, usluzi.
+  Future<List<PracticeSearchItem>> searchPractices({
+    String? city,
+    double? lat,
+    double? lng,
+    int radiusKm = 25,
+    String? species,
+    String? service,
+    String? language,
+    bool? openNow,
+    bool? emergency,
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    final Map<String, dynamic> json = await _getJson('/public/practices', <String, String>{
+      if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
+      if (lat != null) 'lat': lat.toString(),
+      if (lng != null) 'lng': lng.toString(),
+      'radius_km': radiusKm.toString(),
+      if (species != null && species.isNotEmpty) 'species': species,
+      if (service != null && service.isNotEmpty) 'service': service,
+      if (language != null && language.isNotEmpty) 'language': language,
+      if (openNow != null) 'open_now': openNow.toString(),
+      if (emergency != null) 'emergency': emergency.toString(),
+      'page': page.toString(),
+      'per_page': perPage.toString(),
+    });
+
+    return (json['items'] as List<dynamic>? ?? const <dynamic>[])
+        .map((dynamic e) => PracticeSearchItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// `GET /public/practices/{slug}` — puni javni profil.
+  Future<Map<String, dynamic>> practiceProfile(String slug) {
+    return _getJson('/public/practices/${Uri.encodeComponent(slug)}', const <String, String>{});
+  }
+
+  /// `GET /public/slots` — slobodni termini za JEDNU uslugu na JEDNOJ lokaciji.
+  ///
+  /// Oba parametra su po ugovoru obavezna, zato ovaj poziv ne moze posluziti kao "pretraga
+  /// termina po gradu" — vlasnik prvo bira ordinaciju pa uslugu.
+  /// Odgovor nosi ISKLJUCIVO agregiranu slobodu; nikad tudje rezervacije ni identitete.
+  Future<List<DateTimeRange>> slots({
+    required String locationId,
+    required String serviceId,
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final Map<String, dynamic> json = await _getJson('/public/slots', <String, String>{
+      'location_id': locationId,
+      'service_id': serviceId,
+      if (from != null) 'from': _date(from),
+      if (to != null) 'to': _date(to),
+    });
+
+    return (json['data'] as List<dynamic>? ?? const <dynamic>[])
+        .map((dynamic e) => e as Map<String, dynamic>)
+        .map((Map<String, dynamic> row) {
+          final DateTime? start = DateTime.tryParse(row['starts_at'] as String? ?? '');
+          final DateTime? end = DateTime.tryParse(row['ends_at'] as String? ?? '');
+
+          return start == null || end == null ? null : DateTimeRange(start: start, end: end);
+        })
+        .whereType<DateTimeRange>()
+        .toList();
+  }
+
+  /// `GET /public/emergency/nearby` — po ugovoru NIKAD prazan odgovor (bar javni broj hitne).
+  Future<EmergencyResponse> emergencyNearby({String? city, double? lat, double? lng, String? species}) async {
+    final Map<String, dynamic> json = await _getJson('/public/emergency/nearby', <String, String>{
+      if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
+      if (lat != null) 'lat': lat.toString(),
+      if (lng != null) 'lng': lng.toString(),
+      if (species != null && species.isNotEmpty) 'species': species,
+    });
+
+    return EmergencyResponse.fromJson(json);
+  }
+
+  /// `GET /public/certificates/{token}` — verifikacija vakcinalnog certifikata (javno, bez prijave).
+  Future<Map<String, dynamic>> verifyCertificate(String token) {
+    return _getJson('/public/certificates/${Uri.encodeComponent(token)}', const <String, String>{});
+  }
+
+  /// `GET /public/triage/red-flags` — lista crvenih zastavica (informativno).
+  Future<Map<String, dynamic>> redFlags() {
+    return _getJson('/public/triage/red-flags', const <String, String>{});
+  }
+
+  static String _date(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
+  Future<Map<String, dynamic>> _getJson(String path, Map<String, String> query) async {
+    final Uri uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query.isEmpty ? null : query);
+
+    final http.Response response = await _client
+        .get(uri, headers: const <String, String>{'Accept': 'application/json'})
+        .timeout(apiTimeout);
+
+    if (response.statusCode != 200) {
+      throw VeterinarianApiException(response.statusCode);
+    }
+
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+}
+
+/// Autentifikovani klijent za vlasnički portal API (Sanctum token).
+class PortalApi {
+  PortalApi({http.Client? client, String? baseUrl, required this.token})
+      : _client = client ?? http.Client(),
+        _baseUrl = baseUrl ?? apiBaseUrl;
+
+  final http.Client _client;
+  final String _baseUrl;
+  final String token;
+
+  /// `GET /portal/animals` — lista životinja vlasnika.
+  Future<List<Animal>> getAnimals() async {
+    final json = await _getJson('/portal/animals');
+    return (json['data'] as List).map((e) => Animal.fromJson(e)).toList();
+  }
+
+  /// `GET /portal/animals/{id}` — zdravstvena kartica životinje.
+  Future<Animal> getAnimal(String id) async {
+    final json = await _getJson('/portal/animals/$id');
+    return Animal.fromJson(json['data']);
+  }
+
+  /// `GET /portal/appointments` — termini vlasnika.
+  Future<List<Appointment>> getAppointments({String? status, DateTime? from, DateTime? to}) async {
+    final query = <String, String>{};
+    if (status != null) query['status'] = status;
+    if (from != null) query['from'] = _date(from);
+    if (to != null) query['to'] = _date(to);
+
+    final json = await _getJson('/portal/appointments', query);
+    return (json['data'] as List).map((e) => Appointment.fromJson(e)).toList();
+  }
+
+  /// `POST /portal/appointments/{id}/cancel` — otkazivanje termina.
+  Future<void> cancelAppointment(String id, {String? reason}) async {
+    await _postJson('/portal/appointments/$id/cancel', {'reason': reason ?? 'owner_portal'});
+  }
+
+  /// `GET /portal/appointments/{id}/ics` — ICS kalendar.
+  Future<String> getAppointmentIcs(String id) async {
+    final response = await _client
+        .get(Uri.parse('$_baseUrl/portal/appointments/$id/ics'), headers: _authHeaders)
+        .timeout(apiTimeout);
+    if (response.statusCode != 200) throw PortalApiException(response.statusCode);
+    return utf8.decode(response.bodyBytes);
+  }
+
+  /// `GET /portal/vaccinations` — vakcinacije.
+  Future<List<Vaccination>> getVaccinations() async {
+    final json = await _getJson('/portal/vaccinations');
+    return (json['data'] as List).map((e) => Vaccination.fromJson(e)).toList();
+  }
+
+  /// `GET /portal/vaccinations/{id}/certificate` — certifikat (PDF/JSON).
+  Future<Map<String, dynamic>> getCertificate(String vaccinationId) async {
+    final json = await _getJson('/portal/vaccinations/$vaccinationId/certificate');
+    return json['data'];
+  }
+
+  /// `GET /portal/medications` — aktivni lijekovi.
+  Future<List<Medication>> getMedications() async {
+    final json = await _getJson('/portal/medications');
+    return (json['data'] as List).map((e) => Medication.fromJson(e)).toList();
+  }
+
+  /// `POST /portal/medications/{id}/refill` — zahtjev za refill.
+  Future<void> requestRefill(String medicationId) async {
+    await _postJson('/portal/medications/$medicationId/refill', {});
+  }
+
+  /// `GET /portal/consents` — saglasnosti.
+  Future<List<Map<String, dynamic>>> getConsents() async {
+    final json = await _getJson('/portal/consents');
+    return List<Map<String, dynamic>>.from(json['data']);
+  }
+
+  /// `POST /portal/consents` — novi grant.
+  Future<void> grantConsent(Map<String, dynamic> data) async {
+    await _postJson('/portal/consents', data);
+  }
+
+  /// `DELETE /portal/consents/{id}` — opoziv grant-a.
+  Future<void> revokeConsent(String id) async {
+    await _deleteJson('/portal/consents/$id');
+  }
+
+  /// `GET /portal/export` — export podataka (GDPR).
+  Future<Map<String, dynamic>> exportData() async {
+    final json = await _getJson('/portal/export');
+    return json['data'];
+  }
+
+  Map<String, String> get _authHeaders => {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      };
+
+  Future<Map<String, dynamic>> _getJson(String path, [Map<String, String> query = const {}]) async {
+    final uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query.isEmpty ? null : query);
+    final response = await _client.get(uri, headers: _authHeaders).timeout(apiTimeout);
+    if (response.statusCode != 200) throw PortalApiException(response.statusCode);
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  Future<void> _postJson(String path, Map<String, dynamic> body) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _client
+        .post(uri, headers: {..._authHeaders, 'Content-Type': 'application/json'}, body: jsonEncode(body))
+        .timeout(apiTimeout);
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw PortalApiException(response.statusCode);
+    }
+  }
+
+  Future<void> _deleteJson(String path) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _client.delete(uri, headers: _authHeaders).timeout(apiTimeout);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw PortalApiException(response.statusCode);
+    }
+  }
+
+  static String _date(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+}
+
+class VeterinarianApiException implements Exception {
+  const VeterinarianApiException(this.statusCode);
+
+  final int statusCode;
+
+  @override
+  String toString() => 'Veterinarian API greška (HTTP $statusCode)';
+}
+
+class PortalApiException implements Exception {
+  const PortalApiException(this.statusCode);
+
+  final int statusCode;
+
+  @override
+  String toString() => 'Portal API greška (HTTP $statusCode)';
+}

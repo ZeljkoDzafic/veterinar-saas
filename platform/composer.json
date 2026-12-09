@@ -1,0 +1,130 @@
+{
+    "name": "veterinar-saas/platform",
+    "type": "project",
+    "description": "Veterinar-SAAS Laravel Platform",
+    "keywords": ["laravel", "veterinary", "saas", "filament"],
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^11.0",
+        "laravel/tinker": "^2.10",
+        "filament/filament": "^3.2",
+        "filament/spatie-laravel-translatable-plugin": "^3.0",
+        "spatie/laravel-permission": "^6.0",
+        "spatie/laravel-multitenancy": "^3.0",
+        "spatie/laravel-activitylog": "^4.0",
+        "spatie/laravel-sluggable": "^3.0",
+        "spatie/laravel-translatable": "^6.0",
+        "spatie/laravel-health": "^1.0",
+        "spatie/laravel-schedule-monitor": "^3.0",
+        "spatie/laravel-webhook-client": "^3.0",
+        "spatie/laravel-responsecache": "^7.0",
+        "spatie/laravel-fractal": "^6.0",
+        "spatie/laravel-webhook-server": "^3.0",
+        "laravel/sanctum": "^4.0",
+        "laravel/horizon": "^5.0",
+        "laravel/scout": "^10.0",
+        "laravel/telescope": "^5.0",
+        "predis/predis": "^2.0",
+        "aws/aws-sdk-php": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.0",
+        "league/flysystem": "^3.0",
+        "ramsey/uuid": "^4.0",
+        "brick/math": "^0.12",
+        "nesbot/carbon": "^2.73",
+        "darkaonline/l5-swagger": "^8.0",
+        "zircote/swagger-php": "^4.0",
+        "barryvdh/laravel-dompdf": "^3.0",
+        "maatwebsite/excel": "^3.1",
+        "simplesoftwareio/simple-qrcode": "^4.0",
+        "pragmarx/google2fa": "^8.0",
+        "pragmarx/google2fa-laravel": "^2.0",
+        "laravel/cashier": "^15.0"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "laravel/pint": "^1.0",
+        "laravel/sail": "^1.0",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.0",
+        "phpunit/phpunit": "^11.0",
+        "phpstan/phpstan": "^1.10",
+        "phpstan/phpstan-deprecation-rules": "^1.0",
+        "phpstan/phpstan-phpunit": "^1.0",
+        "phpstan/phpstan-strict-rules": "^1.0",
+        "phpstan/extension-installer": "^1.1",
+        "pestphp/pest": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.0",
+        "pestphp/pest-plugin-livewire": "^3.0",
+        "pestphp/pest-plugin-faker": "^3.0",
+        "rector/rector": "^1.0",
+        "laravel/boost": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ],
+        "test": [
+            "pest --parallel"
+        ],
+        "lint": [
+            "pint --test"
+        ],
+        "stan": [
+            "phpstan analyse --memory-limit=512M"
+        ],
+        "format": [
+            "pint"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true,
+            "rector/rector": true
+        },
+        "platform": {
+            "php": "8.3.0"
+        },
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        }
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": [
+                "laravel/boost",
+                "laravel/mcp"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

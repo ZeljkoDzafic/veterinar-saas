@@ -1,0 +1,19 @@
+# Dockerfile komentari pretpostavljaju ovaj fajl: tajne, vendor i runtime smece ne idu u build
+# kontekst (produkcijski `COPY . .` bi inace zapekao .env u sliku).
+.env
+.env.*
+!.env.example
+!.env.production.example
+.git
+vendor/
+node_modules/
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/logs/*
+bootstrap/cache/*.php
+.phpunit.cache/
+.phpstan.cache/
+public/hot
+public/storage

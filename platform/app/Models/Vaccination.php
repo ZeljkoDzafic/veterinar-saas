@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Vaccination extends BaseModel
+{
+    protected $table = 'vaccinations';
+
+    protected $fillable = [
+        'organization_id',
+        'animal_id',
+        'owner_id',
+        'encounter_id',
+        'vaccine_id',
+        'batch_id',
+        'administered_by',
+        'route',
+        'site',
+        'dose_given',
+        'dose_unit',
+        'administered_at',
+        'next_due_at',
+        'certificate_number',
+        'certificate_data',
+        'certificate_qr_hash',
+        'is_booster',
+        'adverse_reaction',
+        'notes',
+    ];
+
+    protected $casts = [
+        'administered_at' => 'datetime',
+        'next_due_at' => 'date',
+        'certificate_data' => 'array',
+        'is_booster' => 'boolean',
+    ];
+
+    public function animal(): BelongsTo
+    {
+        return $this->belongsTo(Animal::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(Owner::class);
+    }
+
+    public function encounter(): BelongsTo
+    {
+        return $this->belongsTo(Encounter::class);
+    }
+
+    public function vaccine(): BelongsTo
+    {
+        return $this->belongsTo(Vaccine::class);
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(InventoryBatch::class);
+    }
+
+    public function administrator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'administered_by');
+    }
+
+    public function certificate(): HasOne
+    {
+        return $this->hasOne(VaccinationCertificate::class);
+    }
+
+    public function isDue(): bool
+    {
+        return $this->next_due_at && $this->next_due_at->isPast();
+    }
+
+    public function isOverdue(): bool
+    {
+        return $this->next_due_at && $this->next_due_at->lt(now()->subDays(30));
+    }
+
+    public function getDaysUntilDue(): ?int
+    {
+        if (! $this->next_due_at) {
+            return null;
+        }
+
+        return now()->diffInDays($this->next_due_at, false);
+    }
+
+    public function generateCertificateNumber(): string
+    {
+        $year = now()->year;
+        $sequence = self::where('organization_id', $this->organization_id)
+            ->whereYear('administered_at', $year)
+            ->count() + 1;
+
+        return "VAC-{$year}-{$this->organization_id}-".str_pad($sequence, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function calculateNextDue(): ?Carbon
+    {
+        if (! $this->vaccine || ! $this->vaccine->schedule) {
+            return null;
+        }
+
+        $protocol = $this->vaccine->getProtocolForSpecies($this->animal?->species?->code ?? '');
+        if (! $protocol) {
+            return null;
+        }
+
+        // Simple booster logic - in reality would use protocol schedule
+        $lastDose = $this->administered_at;
+        $intervalWeeks = $protocol['interval_weeks'] ?? 52;
+
+        return $lastDose->addWeeks($intervalWeeks);
+    }
+}

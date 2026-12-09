@@ -1,0 +1,76 @@
+{
+    admin off
+    http_port 80
+    https_port 443
+    email {$ADMIN_EMAIL}
+    acme_ca https://acme-v02.api.letsencrypt.org/directory
+}
+
+{$APP_URL} {
+    root * /app/public
+    encode zstd gzip
+    
+    # Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
+        -X-Powered-By
+    }
+
+    # Rate limiting
+    @api {
+        path /api/*
+    }
+    rate_limit @api {
+        zone api 10r/s
+        key {remote_host}
+    }
+
+    @websocket {
+        path /ws/*
+        header Connection *Upgrade*
+        header Upgrade websocket
+    }
+    reverse_proxy @websocket localhost:6001
+
+    # Static files
+    @static {
+        path /storage/*
+        path /images/*
+        path /fonts/*
+        path /css/*
+        path /js/*
+        path /vendor/*
+    }
+    file_server @static {
+        browse off
+    }
+
+    # PHP files
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+
+    # Laravel routes
+    try_files {path} {path}/ /index.php?{query}
+}
+
+# Horizon dashboard (restrict to internal/admin)
+{$APP_URL}/horizon {
+    basicauth /* {
+        {$HORIZON_USER} {$HORIZON_PASSWORD}
+    }
+    reverse_proxy localhost:8000
+}
+
+# Health check
+{$APP_URL}/health {
+    respond "OK" 200
+}
+
+# MinIO/S3 proxy for signed URLs (optional - if using presigned URLs with custom domain)
+# {$MINIO_PUBLIC_ENDPOINT} {
+#     reverse_proxy minio:9000
+# }

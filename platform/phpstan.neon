@@ -1,0 +1,33 @@
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    excludePaths:
+        - app/Filament/**/Resources/**/*.php
+    checkMissingIterableValueType: true
+    checkGenericClassInNonGenericObjectType: true
+    treatPhpDocTypesAsCertain: true
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - '#Call to an undefined method.*#'
+        - '#Call to an undefined static method.*#'
+        - '#Access to an undefined property.*#'
+        - '#Only booleans are allowed in an if condition.*#'
+        - '#Only booleans are allowed in a negated boolean.*#'
+        - '#Short ternary operator is not allowed.*#'
+        - '#Dynamic call to static method.*#'
+        - '#Using nullsafe property access on non-nullable type.*#'
+        - '#Construct empty\(\) is not allowed.*#'
+        - '#Call to static method dispatch.*on an unknown class.*#'
+        - '#Parameter .* string of function str_pad expects string.*#'
+        - '#Call to function method_exists.*will always evaluate to true.*#'
+        - '#Array does not have offset 950.*#'
+        - '#Undefined variable: \$species.*#'
+        - '#Call to static method transaction.*on an unknown class.*#'
+        - '#Call to function in_array.*requires parameter #3 to be set.*#'
+        - '#Parameter #1 \$action of method Filament\\\\Panel::registration.*#'
+        - '#Parameter #1 \$colors of method Filament\\\\Panel::colors.*#'

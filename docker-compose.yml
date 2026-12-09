@@ -1,0 +1,141 @@
+# Monorepo (2026-08-08): Laravel aplikacija zivi u `platform/`, Flutter klijent u `mobile/`.
+# Compose ostaje u ROOT-u jer opisuje cijeli deployment — zato svaki build context i bind mount
+# pokazuje na `./platform`, a NE na `.`. Sve komande iz AGENTS.md ("docker compose exec app ...")
+# rade nepromijenjeno iz root-a repoa.
+services:
+  app:
+    build:
+      context: ./platform
+      target: development
+    working_dir: /app
+    volumes: ["./platform:/app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # SERVER_NAME=:80 iskljucuje FrankenPHP-ov automatski HTTPS (koji bi trazio TLS sertifikat za
+    # "localhost" i pokazivao browser upozorenje u lokalnom razvoju) — obican HTTP na portu 80,
+    # dovoljno za lokalni rad, produkcija ide iza reverse proxy-ja (docs/operations/DEPLOYMENT.md).
+    environment:
+      SERVER_NAME: ":80"
+      # Lokalno NE raditi produkcijsku boot pripremu (cekanje baze + kesiranje konfiguracije):
+      # sa zakesiranim configom Laravel uopste ne ucitava `platform/.env`, pa izmjena varijable
+      # nema efekta do restarta kontejnera — klasicno "zasto moja promjena nista ne radi".
+      APP_PRODUCTION_BOOT: "false"
+      # Lokalni razvoj koristi lokalni filesystem (ne MinIO) — jednostavnije, bez dodatnog servisa
+      FILESYSTEM_DISK: "local"
+    ports: ["${HOST_APP_PORT:-8080}:80"]
+    networks:
+      - veterinar-network
+    # T704: minimalna osnova za "alert kad app/worker padne" — orkestrator (Coolify/Docker) vidi
+    # "unhealthy" i moze restartovati/alarmirati. Pravi alerting kanal (Slack/PagerDuty webhook)
+    # je infrastrukturna odluka van ovog repoa, ne implementirana ovdje.
+    healthcheck:
+      # 127.0.0.1, NE "localhost". FrankenPHP/Caddy sa SERVER_NAME=":80" prihvata konekcije samo
+      # na IPv4 loopbacku — izmjereno: `curl http://127.0.0.1/up` -> 200, `curl http://[::1]/up`
+      # -> ne moze se povezati. Ako `/etc/hosts` u kontejneru ima i `::1 localhost` (Docker ga
+      # dodaje kad je IPv6 aktivan na daemonu), curl prvo proba IPv6, dobije odbijenu konekciju i
+      # healthcheck padne — dok aplikacija uredno servira. To se u logu vidi kao potpuno uspjesan
+      # boot i FrankenPHP "server running", a deploy svejedno stane na "container is unhealthy".
+      test: ["CMD", "curl", "-f", "http://127.0.0.1/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+  worker:
+    build:
+      context: ./platform
+      target: development
+    working_dir: /app
+    command: php artisan horizon
+    volumes: ["./platform:/app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_PRODUCTION_BOOT: "false"
+      FILESYSTEM_DISK: "local"
+    networks:
+      - veterinar-network
+    # T704: "running" je jedini status horizon:status ikad ispisuje kad je zdrav ("paused" ako je
+    # neko rucno pauzirao, sto orkestrator treba tretirati isto kao pad).
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+  scheduler:
+    build:
+      context: ./platform
+      target: development
+    working_dir: /app
+    command: php artisan schedule:work
+    volumes: ["./platform:/app"]
+    # Bez ovoga scheduler nasljeduje HEALTHCHECK bazne frankenphp slike (curl :2019/metrics), a
+    # schedule:work ne pokrece Caddy — kontejner je zauvijek "unhealthy" iako radi.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_PRODUCTION_BOOT: "false"
+      FILESYSTEM_DISK: "local"
+    networks:
+      - veterinar-network
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: veterinar_saas
+      POSTGRES_USER: veterinar
+      POSTGRES_PASSWORD: secret
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    # Default 5434 (ne 5432): 5432 i 6379 na ovoj masini vec drze drugi projekti (dental-saas,
+    # termini-saas), pa je `docker compose up` padao sa "port is already allocated".
+    # HOST_POSTGRES_PORT je izlaz-ventil za konflikt sa drugim, nepovezanim projektima na istoj
+    # razvojnoj masini (npr. drugi stack koji vec drzi 5432) — postavi ga u lokalnom .env
+    # (git-ignorisan), default ostaje standardni port.
+    ports: ["${HOST_POSTGRES_PORT:-5434}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veterinar -d veterinar_saas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - veterinar-network
+  redis:
+    image: redis:7-alpine
+    ports: ["${HOST_REDIS_PORT:-6381}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - veterinar-network
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["${HOST_MAILPIT_SMTP_PORT:-11025}:1025", "${HOST_MAILPIT_HTTP_PORT:-18025}:8025"]
+    networks:
+      - veterinar-network
+  clamav:
+    image: clamav/clamav:latest
+    networks:
+      - veterinar-network
+
+volumes:
+  pgdata:
+
+networks:
+  veterinar-network:
+    driver: bridge

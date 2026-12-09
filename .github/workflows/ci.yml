@@ -1,0 +1,181 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_ALLOW_SUPERUSER: 1
+
+jobs:
+  lint:
+    name: Code Style (Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, redis, zip, gd, intl, bcmath, pcntl
+          tools: composer:v2
+      
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('platform/composer.lock') }}
+      
+      - name: Install Dependencies
+        run: composer install --working-dir=platform --no-interaction --prefer-dist --no-progress
+      
+      - name: Run Pint
+        run: vendor/bin/pint --test --working-dir=platform
+
+  static-analysis:
+    name: Static Analysis (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, redis, zip, gd, intl, bcmath, pcntl
+          tools: composer:v2
+      
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('platform/composer.lock') }}
+      
+      - name: Install Dependencies
+        run: composer install --working-dir=platform --no-interaction --prefer-dist --no-progress
+      
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --working-dir=platform --memory-limit=512M
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: veterinar_saas_test
+          POSTGRES_USER: veterinar
+          POSTGRES_PASSWORD: secret
+        ports: 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U veterinar -d veterinar_saas_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports: 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, redis, zip, gd, intl, bcmath, pcntl
+          tools: composer:v2
+      
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('platform/composer.lock') }}
+      
+      - name: Install Dependencies
+        run: composer install --working-dir=platform --no-interaction --prefer-dist --no-progress
+      
+      - name: Generate Key
+        run: php artisan key:generate --working-dir=platform
+      
+      - name: Run Migrations
+        run: php artisan migrate --force --working-dir=platform
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: veterinar_saas_test
+          DB_USERNAME: veterinar
+          DB_PASSWORD: secret
+      
+      - name: Run Tests
+        run: php artisan test --working-dir=platform --parallel
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: veterinar_saas_test
+          DB_USERNAME: veterinar
+          DB_PASSWORD: secret
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+
+  schema-drift:
+    name: Schema Drift Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql
+          tools: composer:v2
+      
+      - name: Install Dependencies
+        run: composer install --working-dir=platform --no-interaction --prefer-dist --no-progress
+      
+      - name: Generate Schema Dump
+        run: php artisan schema:dump --working-dir=platform
+      
+      - name: Check Schema Drift
+        run: |
+          if ! diff -q platform/db/schema.sql platform/database/schema.sql; then
+            echo "Schema drift detected! Run 'php artisan schema:dump' and commit changes."
+            exit 1
+          fi
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: [lint, static-analysis, tests, schema-drift]
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Deploy to Staging
+        run: |
+          echo "Deploy to staging server..."
+          # Add deployment steps here
+
+  deploy-production:
+    name: Deploy to Production
+    needs: [lint, static-analysis, tests, schema-drift]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Deploy to Production
+        run: |
+          echo "Deploy to production server..."
+          # Add deployment steps here
+          # Run: php artisan deploy:check

@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Appointment extends BaseModel
+{
+    protected $table = 'appointments';
+
+    protected $fillable = [
+        'organization_id',
+        'animal_id',
+        'owner_id',
+        'service_id',
+        'practitioner_id',
+        'room_id',
+        'status',
+        'booking_mode',
+        'starts_at',
+        'ends_at',
+        'duration_minutes',
+        'buffer_before_minutes',
+        'buffer_after_minutes',
+        'reason',
+        'triage',
+        'created_by',
+        'confirmed_by',
+        'confirmed_at',
+        'checked_in_at',
+        'cancelled_at',
+        'cancellation_reason',
+        'is_recurring',
+        'recurrence_rule_id',
+        'metadata',
+    ];
+
+    protected $casts = [
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'confirmed_at' => 'datetime',
+        'checked_in_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+        'triage' => 'array',
+        'metadata' => 'array',
+    ];
+
+    public function animal(): BelongsTo
+    {
+        return $this->belongsTo(Animal::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(Owner::class);
+    }
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    public function practitioner(): BelongsTo
+    {
+        return $this->belongsTo(Practitioner::class);
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function confirmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'confirmed_by');
+    }
+
+    public function recurrenceRule(): BelongsTo
+    {
+        return $this->belongsTo(RecurrenceRule::class);
+    }
+
+    public function waitlistEntries(): HasMany
+    {
+        return $this->hasMany(Waitlist::class, 'booked_appointment_id');
+    }
+
+    public function encounter(): HasOne
+    {
+        return $this->hasOne(Encounter::class);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'requested';
+    }
+
+    public function isConfirmed(): bool
+    {
+        return $this->status === 'confirmed';
+    }
+
+    public function isCheckedIn(): bool
+    {
+        return $this->status === 'checked_in';
+    }
+
+    public function isInProgress(): bool
+    {
+        return $this->status === 'in_progress';
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    public function isCancelled(): bool
+    {
+        return in_array($this->status, ['cancelled', 'no_show']);
+    }
+
+    public function canBeConfirmed(): bool
+    {
+        return $this->status === 'requested';
+    }
+
+    public function canBeCheckedIn(): bool
+    {
+        return $this->status === 'confirmed';
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return ! in_array($this->status, ['completed', 'cancelled', 'no_show']);
+    }
+
+    public function confirm(User $user): void
+    {
+        $this->update([
+            'status' => 'confirmed',
+            'confirmed_by' => $user->id,
+            'confirmed_at' => now(),
+        ]);
+    }
+
+    public function checkIn(): void
+    {
+        $this->update([
+            'status' => 'checked_in',
+            'checked_in_at' => now(),
+        ]);
+    }
+
+    public function cancel(User $user, string $reason): void
+    {
+        $this->update([
+            'status' => 'cancelled',
+            'cancelled_at' => now(),
+            'cancellation_reason' => $reason,
+        ]);
+    }
+
+    public function getBufferStart(): \DateTime
+    {
+        $start = clone $this->starts_at;
+
+        return $start->modify("-{$this->buffer_before_minutes} minutes");
+    }
+
+    public function getBufferEnd(): \DateTime
+    {
+        $end = clone $this->ends_at;
+
+        return $end->modify("+{$this->buffer_after_minutes} minutes");
+    }
+
+    public function conflictsWith(Appointment $other): bool
+    {
+        if ($this->id === $other->id) {
+            return false;
+        }
+
+        $thisStart = $this->getBufferStart();
+        $thisEnd = $this->getBufferEnd();
+        $otherStart = $other->getBufferStart();
+        $otherEnd = $other->getBufferEnd();
+
+        return $thisStart < $otherEnd && $otherStart < $thisEnd;
+    }
+
+    public static function findConflicts(
+        string $organizationId,
+        \DateTime $startsAt,
+        \DateTime $endsAt,
+        int $bufferBefore = 5,
+        int $bufferAfter = 5,
+        ?string $practitionerId = null,
+        ?string $roomId = null,
+        ?string $excludeId = null
+    ): Collection {
+        $query = self::where('organization_id', $organizationId)
+            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', 'no_show')
+            ->where(function ($q) use ($startsAt, $endsAt, $bufferBefore, $bufferAfter) {
+                $bufferStart = (clone $startsAt)->modify("-{$bufferBefore} minutes");
+                $bufferEnd = (clone $endsAt)->modify("+{$bufferAfter} minutes");
+
+                $q->where('starts_at', '<', $bufferEnd)
+                    ->where('ends_at', '>', $bufferStart);
+            });
+
+        if ($practitionerId) {
+            $query->where('practitioner_id', $practitionerId);
+        }
+
+        if ($roomId) {
+            $query->where('room_id', $roomId);
+        }
+
+        if ($excludeId) {
+            $query->where('id', '!=', $excludeId);
+        }
+
+        return $query->get();
+    }
+}

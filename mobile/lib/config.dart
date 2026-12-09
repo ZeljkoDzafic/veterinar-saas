@@ -1,0 +1,38 @@
+// Konfiguracija mobilne aplikacije
+// Ovaj fajl se NE commituje sa pravim tajnama — koristi se .env ili build-time varijable.
+
+const String apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://localhost:8000/api/v1',
+);
+
+// Javni API base (bez /api/v1 prefiksa za /public/* endpointe)
+const String publicApiBaseUrl = String.fromEnvironment(
+  'PUBLIC_API_BASE_URL',
+  defaultValue: 'http://localhost:8000',
+);
+
+// Vreme zahtjeva
+const Duration apiTimeout = Duration(seconds: 15);
+
+// Offline storage ključevi
+const String offlineAnimalsKey = 'offline_animals';
+const String offlineAppointmentsKey = 'offline_appointments';
+const String offlineVaccinationsKey = 'offline_vaccinations';
+const String offlineMedicationsKey = 'offline_medications';
+const String offlineCertificatesKey = 'offline_certificates';
+const String offlineConsentsKey = 'offline_consents';
+
+// Push notifikacije
+const String fcmTopicAppointments = 'appointments';
+const String fcmTopicVaccinations = 'vaccinations';
+const String fcmTopicMedications = 'medications';
+const String fcmTopicEmergency = 'emergency';
+
+// Deep link sheme
+const String deepLinkScheme = 'veterinarsaas';
+const String deepLinkAppointment = '$deepLinkScheme://appointment';
+const String deepLinkAnimal = '$deepLinkScheme://animal';
+const String deepLinkVaccination = '$deepLinkScheme://vaccination';
+const String deepLinkMedication = '$deepLinkScheme://medication';
+const String deepLinkCertificate = '$deepLinkScheme://certificate';
