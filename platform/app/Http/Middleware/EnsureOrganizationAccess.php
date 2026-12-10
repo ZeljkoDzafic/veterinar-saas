@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -32,18 +33,25 @@ class EnsureOrganizationAccess
 
         $asserted = $request->headers->get('X-Organization-ID');
         if ($asserted !== null && trim($asserted) !== '' && trim($asserted) !== (string) $tenant->getKey()) {
-            $this->tenantContext->clearDatabaseContext();
-            abort(404);
+            $this->deny($user, $tenant->getKey(), 'asserted_other_organization');
         }
 
         if (! $user->belongsToOrganization($tenant)) {
-            $this->tenantContext->clearDatabaseContext();
-            abort(404);
+            $this->deny($user, $tenant->getKey(), 'not_a_member');
         }
 
         // Auth may have been resolved after EnsureTenantContext; ensure DB RLS context matches.
         $this->tenantContext->applyToDatabase();
 
         return $next($request);
+    }
+
+    /** Uniform 404 to the client; the real reason goes to the audit trail (platform-level row). */
+    private function deny(mixed $user, mixed $organizationId, string $reason): never
+    {
+        $this->tenantContext->clearDatabaseContext();
+        app(AuditLogger::class)->record('tenant.access_denied', null, ['reason_code' => $reason], organizationId: null, userId: $user->getAuthIdentifier(), entityType: 'organization');
+
+        abort(404);
     }
 }

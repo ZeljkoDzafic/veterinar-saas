@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Support\Deploy\DeployChecker;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\UsesRlsRole;
 use Tests\TestCase;
@@ -33,10 +34,10 @@ class DeployCheckTest extends TestCase
     #[Test]
     public function missingForceRlsOrPolicyIsReported(): void
     {
-        \Illuminate\Support\Facades\DB::statement('ALTER TABLE rooms NO FORCE ROW LEVEL SECURITY');
+        DB::statement('ALTER TABLE rooms NO FORCE ROW LEVEL SECURITY');
         $this->assertFalse((new DeployChecker)->rlsForced()[0]);
 
-        \Illuminate\Support\Facades\DB::statement('DROP POLICY rooms_org_isolation ON rooms');
+        DB::statement('DROP POLICY rooms_org_isolation ON rooms');
         $this->assertFalse((new DeployChecker)->rlsPolicies()[0]);
     }
 

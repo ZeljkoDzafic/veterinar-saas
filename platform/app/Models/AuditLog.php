@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Support\Facades\Auth;
 
 class AuditLog extends Model
 {
@@ -38,20 +38,9 @@ class AuditLog extends Model
 
     protected static function booted(): void
     {
-        static::creating(function ($model) {
-            if (empty($model->organization_id)) {
-                $model->organization_id = app('tenant')->id ?? null;
-            }
-            if (empty($model->user_id) && Auth::check()) {
-                $model->user_id = Auth::id();
-            }
-            if (empty($model->ip_address)) {
-                $model->ip_address = request()->ip();
-            }
-            if (empty($model->user_agent)) {
-                $model->user_agent = request()->userAgent();
-            }
-        });
+        // Application-level guard in addition to the DB trigger and revoked privileges.
+        static::updating(fn () => throw new \LogicException('audit_logs is append-only'));
+        static::deleting(fn () => throw new \LogicException('audit_logs is append-only'));
     }
 
     public function user(): BelongsTo
@@ -69,22 +58,14 @@ class AuditLog extends Model
         return $this->morphTo('entity', 'entity_type', 'entity_id');
     }
 
+    /** Prefer App\Support\Audit\AuditLogger; kept as a thin delegate for existing callers. */
     public static function log(
         string $eventType,
         Model $entity,
         array $oldValues = [],
         array $newValues = [],
         array $metadata = []
-    ): self {
-        return self::create([
-            'event_type' => $eventType,
-            'entity_type' => get_class($entity),
-            'entity_id' => $entity->getKey(),
-            'old_values' => $oldValues,
-            'new_values' => $newValues,
-            'metadata' => $metadata,
-            'correlation_id' => request()->header('X-Correlation-ID') ?? null,
-            'session_id' => session()->getId() ?? null,
-        ]);
+    ): void {
+        app(AuditLogger::class)->record($eventType, $entity, $metadata + ['changed_fields' => array_keys($newValues)]);
     }
 }

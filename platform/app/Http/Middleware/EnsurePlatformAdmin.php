@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class EnsurePlatformAdmin
         }
 
         $this->tenantContext->markPlatformAdmin();
+        app(AuditLogger::class)->record('platform.access', null, ['path' => $request->path()], organizationId: null, entityType: 'platform');
 
         try {
             return $next($request);

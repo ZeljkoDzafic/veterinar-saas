@@ -79,7 +79,7 @@ class TenantExecutionContextTest extends TestCase
     #[Test]
     public function appRoleCannotEscalateOutsideTheSystemContextHelper(): void
     {
-        $this->assertFalse((bool) DB::selectOne("select rolsuper or rolbypassrls as b from pg_roles where rolname = current_user")->b);
+        $this->assertFalse((bool) DB::selectOne('select rolsuper or rolbypassrls as b from pg_roles where rolname = current_user')->b);
         $this->assertSame(app(TenantContext::class), app('tenant'));
     }
 }
