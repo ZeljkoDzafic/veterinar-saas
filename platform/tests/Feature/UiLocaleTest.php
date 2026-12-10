@@ -12,21 +12,21 @@ class UiLocaleTest extends TestCase
     /** @return array<string, array{?string, string}> */
     public static function headers(): array
     {
+        // Odluka vlasnika proizvoda 2026-12-10: jezik preglednika se ne gleda, svi dobijaju srpski latinicu.
         return [
             'none defaults to Serbian Latin' => [null, 'sr'],
             'plain sr stays Latin' => ['sr', 'sr'],
-            'sr-RS stays Latin' => ['sr-RS,sr;q=0.9', 'sr'],
             'sr-Latn stays Latin' => ['sr-Latn-RS', 'sr'],
-            'explicit sr-Cyrl' => ['sr-Cyrl', 'sr-Cyrl'],
-            'bosnian' => ['bs-BA,bs;q=0.9,en;q=0.5', 'bs'],
-            'unsupported falls back' => ['de-DE,fr;q=0.8', 'sr'],
-            'quality ordering' => ['en;q=0.4,hr;q=0.9', 'hr'],
+            'cyrillic browser still Latin' => ['sr-Cyrl', 'sr'],
+            'bosnian browser still Serbian' => ['bs-BA,bs;q=0.9,en;q=0.5', 'sr'],
+            'english browser still Serbian' => ['en-US,en;q=0.9', 'sr'],
+            'croatian browser still Serbian' => ['en;q=0.4,hr;q=0.9', 'sr'],
         ];
     }
 
     #[Test]
     #[DataProvider('headers')]
-    public function acceptLanguageIsResolved(?string $header, string $expected): void
+    public function browserLanguageNeverChangesTheDefault(?string $header, string $expected): void
     {
         $response = $this->withHeaders(['Accept-Language' => $header ?? ''])
             ->getJson('/api/public/emergency-numbers');
