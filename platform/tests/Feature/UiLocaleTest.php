@@ -26,7 +26,7 @@ class UiLocaleTest extends TestCase
 
     #[Test]
     #[DataProvider('headers')]
-    public function browserLanguageNeverChangesTheDefault(?string $header, string $expected): void
+    public function browser_language_never_changes_the_default(?string $header, string $expected): void
     {
         $response = $this->withHeaders(['Accept-Language' => $header ?? ''])
             ->getJson('/api/public/emergency-numbers');
@@ -35,14 +35,14 @@ class UiLocaleTest extends TestCase
     }
 
     #[Test]
-    public function defaultConfigIsSerbianLatin(): void
+    public function default_config_is_serbian_latin(): void
     {
         $this->assertSame('sr', config('app.locale'));
         $this->assertSame('sr', config('app.fallback_locale'));
     }
 
     #[Test]
-    public function serbianNeverResolvesToCyrillicImplicitly(): void
+    public function serbian_never_resolves_to_cyrillic_implicitly(): void
     {
         $this->assertSame('sr', SetUiLocale::normalize('sr'));
         $this->assertSame('sr', SetUiLocale::normalize('sr_RS'));
@@ -50,7 +50,7 @@ class UiLocaleTest extends TestCase
     }
 
     #[Test]
-    public function queryParameterOverridesHeader(): void
+    public function query_parameter_overrides_header(): void
     {
         $this->withHeaders(['Accept-Language' => 'en'])
             ->getJson('/api/public/emergency-numbers?lang=sr-Cyrl')
@@ -58,7 +58,7 @@ class UiLocaleTest extends TestCase
     }
 
     #[Test]
-    public function latinStringsAreServedForSr(): void
+    public function latin_strings_are_served_for_sr(): void
     {
         app()->setLocale('sr');
         $this->assertSame('Moj Veterinar', __('app.name'));
