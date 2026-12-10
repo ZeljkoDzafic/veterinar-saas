@@ -421,7 +421,12 @@ paths:
 
   /public/{slug}/booking/appointments:
     post:
-      summary: Zahtjev za termin (booking)
+      summary: Anonimni ZAHTJEV za termin (nova evidencija, nikad tuđi animal_id/owner_id)
+      description: |
+        Anonimni pozivalac ne šalje i ne može poslati `animal_id` ni `owner_id` (A-11): zahtjev
+        uvijek stvara NOVU, nepotvrđenu evidenciju vlasnika i životinje i termin sa statusom
+        `requested` koji potvrđuje osoblje. Hitne i staff-only usluge se odbijaju (telefon se vraća).
+        Postojeći klijenti zakazuju kroz autentifikovani portal.
       tags:
         - booking
       parameters:
@@ -430,17 +435,50 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service_id, starts_at, owner, animal]
+              properties:
+                service_id: {type: integer}
+                starts_at: {type: string, format: date-time}
+                practitioner_id: {type: integer}
+                reason: {type: string, maxLength: 1000}
+                owner:
+                  type: object
+                  required: [first_name, last_name, phone]
+                  properties:
+                    first_name: {type: string}
+                    last_name: {type: string}
+                    phone: {type: string}
+                    email: {type: string, format: email}
+                animal:
+                  type: object
+                  required: [name, species_code]
+                  properties:
+                    name: {type: string}
+                    species_code: {type: string}
+                    sex: {type: string, enum: [male, female, unknown]}
       responses:
-        '200':
-          description: OK
+        '201':
+          description: Zahtjev primljen (status requested)
         '422':
-          description: Neispravni podaci
+          description: Neispravni podaci ili usluga se ne rezervira online
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: Termin nije dostupan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Previše zahtjeva
           content:
             application/json:
               schema:
@@ -638,21 +676,6 @@ paths:
       responses:
         '200':
           description: OK
-    post:
-      summary: Davanje saglasnosti
-      tags:
-        - portal
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '422':
-          description: Neispravni podaci
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
 
   /portal/consents/{id}/revoke:
     post:
@@ -666,6 +689,126 @@ paths:
           description: OK
         '404':
           description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals/{animalId}/shares:
+    post:
+      summary: Dijeljenje kartona životinje sa drugom ambulantom (vremenski ograničeno, opozivo)
+      description: |
+        Vlasnik daje saglasnost za JEDNU životinju, odabrane kategorije i drugu ambulantu iz javnog
+        direktorijuma; istek je obavezan (najviše 365 dana). Pristup primaoca se provjerava pri
+        svakom čitanju. Marketinški pristanak se ne daje ovdje.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: animalId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipient_organization_id, categories, purpose]
+              properties:
+                recipient_organization_id: {type: integer}
+                categories:
+                  type: array
+                  items: {type: string, enum: [clinical_record, vaccinations, medications, lab_results]}
+                purpose: {type: string, enum: [continuity_of_care, referral, second_opinion]}
+                days: {type: integer, minimum: 1, maximum: 365}
+      responses:
+        '201':
+          description: Saglasnost evidentirana
+        '404':
+          description: Životinja ne postoji ili nije vlasnikova
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Neispravni podaci
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/marketing-consents:
+    get:
+      summary: Marketinški pristanci vlasnika po namjeni (sa verzijom teksta)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/marketing-consents/{purpose}:
+    post:
+      summary: Davanje marketinškog pristanka (uz verziju prikazanog teksta)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [birthday_greeting, recall]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notice_version]
+              properties:
+                notice_version: {type: string}
+      responses:
+        '201':
+          description: Pristanak evidentiran
+        '404':
+          description: Nepoznata namjena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Zastarjela verzija teksta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/marketing-consents/{purpose}/revoke:
+    post:
+      summary: Opoziv marketinškog pristanka
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Nepoznata namjena
           content:
             application/json:
               schema:

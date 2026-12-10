@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Tenancy\OwnerContext;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,6 +13,8 @@ class TenancyServiceProvider extends ServiceProvider
         // Scoped, not singleton: long-lived workers (Octane/FrankenPHP worker mode) get a fresh
         // context per request/job instead of inheriting the previous tenant.
         $this->app->scoped(TenantContext::class, fn () => new TenantContext);
+
+        $this->app->scoped(OwnerContext::class, fn () => new OwnerContext);
 
         $this->app->alias(TenantContext::class, 'tenant');
 

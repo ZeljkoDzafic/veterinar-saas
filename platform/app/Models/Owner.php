@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Sanctum\HasApiTokens;
 
-class Owner extends BaseModel
+class Owner extends BaseModel implements AuthenticatableContract
 {
-    use SoftDeletes;
+    // Portal tokens belong to the Owner row itself (tokenable), never to a staff user.
+    // The owner has no password: it signs in with an SMS code (Authenticatable is only the contract
+    // the Sanctum guard needs for the token's principal).
+    use Authenticatable, HasApiTokens, SoftDeletes;
 
     protected $table = 'owners';
 

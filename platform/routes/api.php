@@ -32,9 +32,9 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
     // Booking: tenant context comes from the practice slug, RLS confines it to that organization.
     Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
         Route::get('/slots', [BookingController::class, 'availableSlots']);
-        Route::post('/appointments', [BookingController::class, 'create']);
+        Route::post('/appointments', [BookingController::class, 'create'])->middleware('throttle:10,1');
         Route::get('/my-appointments', [BookingController::class, 'myAppointments'])
-            ->middleware('auth:sanctum');
+            ->middleware(['auth:portal', 'portal.owner']);
     });
 });
 
@@ -44,11 +44,14 @@ Route::prefix('portal/auth/otp')->middleware('public.system')->group(function ()
     Route::post('/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
 });
 
-Route::prefix('portal')->middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+// Owner portal (A-10, A-15). `auth:portal` accepts ONLY a bearer token whose tokenable is an Owner
+// row (guard provider `owners`; a staff user's token is refused); `portal.owner` re-checks the
+// token abilities and the owner on every request and sets the owner-scoped RLS context.
+Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:120,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    // Records
+    // Records (read-only, own data)
     Route::get('/animals', [RecordsController::class, 'animals']);
     Route::get('/animals/{animalId}', [RecordsController::class, 'animal']);
     Route::get('/animals/{animalId}/records', [RecordsController::class, 'animalRecords']);
@@ -57,10 +60,13 @@ Route::prefix('portal')->middleware(['auth:sanctum', 'throttle:120,1'])->group(f
     Route::get('/medications', [RecordsController::class, 'medications']);
     Route::get('/lab-results', [RecordsController::class, 'labResults']);
 
-    // Consent
+    // Consent: sharing the record with another practice, marketing messages
     Route::get('/consents', [ConsentController::class, 'index']);
-    Route::post('/consents', [ConsentController::class, 'grant']);
+    Route::post('/animals/{animalId}/shares', [ConsentController::class, 'shareRecord']);
     Route::post('/consents/{id}/revoke', [ConsentController::class, 'revoke']);
+    Route::get('/marketing-consents', [ConsentController::class, 'marketing']);
+    Route::post('/marketing-consents/{purpose}', [ConsentController::class, 'grantMarketing']);
+    Route::post('/marketing-consents/{purpose}/revoke', [ConsentController::class, 'revokeMarketing']);
     Route::get('/data-sharing-requests', [ConsentController::class, 'dataSharingRequests']);
 });
 
