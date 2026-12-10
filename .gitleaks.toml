@@ -1,0 +1,13 @@
+title = "veterinar-saas gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented local-development placeholders and generated artifacts"
+paths = [
+  '''platform/\.env\.example''',
+  '''platform/\.env\.production\.example''',
+  '''platform/composer\.lock''',
+  '''platform/storage/framework/.*''',
+]
