@@ -2,7 +2,6 @@
 
 namespace App\Support\Authorization;
 
-use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 trait HasPermissions

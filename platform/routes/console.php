@@ -6,6 +6,8 @@ use App\Models\EmergencyCase;
 use App\Models\FiscalizationLog;
 use App\Services\InventoryService;
 use App\Services\VaccinationService;
+use App\Support\Tenancy\SystemContext;
+use App\Support\Tenancy\TenantRunner;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -13,73 +15,89 @@ use Illuminate\Support\Facades\Schedule;
 // checks, fiscalization queue) are tracked in .specify/specs/004-competitive-parity/tasks.md.
 Schedule::command('vaccination:reminders')->dailyAt('06:00')->withoutOverlapping();
 
-Artisan::command('vaccination:reminders', function (VaccinationService $service) {
-    $count = $service->processReminders();
+// Every command below runs per organization under that organization's RLS context (A-02):
+// TenantRunner lists organizations with the system role, the work itself is tenant-scoped.
+Artisan::command('vaccination:reminders', function (VaccinationService $service, TenantRunner $runner) {
+    $count = 0;
+    $runner->eachOrganization(function () use ($service, &$count) {
+        $count += $service->processReminders();
+    });
     $this->info("Processed {$count} vaccination reminders");
 })->describe('Process and send vaccination reminders');
 
-Artisan::command('vaccination:create-reminders', function (VaccinationService $service) {
-    $animals = Animal::where('status', 'active')->chunk(100, function ($animals) use ($service) {
-        foreach ($animals as $animal) {
-            $service->createVaccinationReminders($animal);
-        }
+Artisan::command('vaccination:create-reminders', function (VaccinationService $service, TenantRunner $runner) {
+    $runner->eachOrganization(function () use ($service) {
+        Animal::where('status', 'active')->chunk(100, function ($animals) use ($service) {
+            foreach ($animals as $animal) {
+                $service->createVaccinationReminders($animal);
+            }
+        });
     });
     $this->info('Created vaccination reminders for all active animals');
 })->describe('Create vaccination reminders for all active animals');
 
-Artisan::command('inventory:check-stock {--org= : Organization ID}', function (InventoryService $service) {
-    $orgId = $this->option('org') ?? app('tenant')->id;
+Artisan::command('inventory:check-stock {--org= : Organization ID (default: all active organizations)}', function (InventoryService $service, TenantRunner $runner) {
+    $only = $this->option('org') ? [(int) $this->option('org')] : null;
 
-    $lowStock = $service->checkLowStock($orgId);
-    $expiring = $service->checkExpiringSoon($orgId);
-    $recalls = $service->checkRecalls($orgId);
+    $runner->eachOrganization(function (int $orgId) use ($service) {
+        $lowStock = $service->checkLowStock($orgId);
+        $expiring = $service->checkExpiringSoon($orgId);
+        $recalls = $service->checkRecalls($orgId);
 
-    if ($lowStock->isNotEmpty()) {
-        $this->warn("Low stock items: {$lowStock->count()}");
-        foreach ($lowStock as $item) {
-            $this->line("- {$item['item']->name}: {$item['current_stock']} (min: {$item['min_level']})");
+        if ($lowStock->isNotEmpty()) {
+            $this->warn("Low stock items: {$lowStock->count()}");
+            foreach ($lowStock as $item) {
+                $this->line("- {$item['item']->name}: {$item['current_stock']} (min: {$item['min_level']})");
+            }
         }
-    }
 
-    if ($expiring->isNotEmpty()) {
-        $this->warn("Expiring soon: {$expiring->count()}");
-        foreach ($expiring as $item) {
-            $this->line("- {$item['item']->name} batch {$item['batch']->batch_number}: {$item['days_until_expiry']} days");
+        if ($expiring->isNotEmpty()) {
+            $this->warn("Expiring soon: {$expiring->count()}");
+            foreach ($expiring as $item) {
+                $this->line("- {$item['item']->name} batch {$item['batch']->batch_number}: {$item['days_until_expiry']} days");
+            }
         }
-    }
 
-    if ($recalls->isNotEmpty()) {
-        $this->error("Recalled items: {$recalls->count()}");
-        foreach ($recalls as $item) {
-            $this->line("- {$item['item']->name} batch {$item['batch']->batch_number}: {$item['quantity_remaining']} remaining");
+        if ($recalls->isNotEmpty()) {
+            $this->error("Recalled items: {$recalls->count()}");
+            foreach ($recalls as $item) {
+                $this->line("- {$item['item']->name} batch {$item['batch']->batch_number}: {$item['quantity_remaining']} remaining");
+            }
         }
-    }
+    }, $only);
 })->describe('Check inventory stock levels, expiring items, and recalls');
 
 Artisan::command('emergency:cleanup {--days=30 : Days to keep}', function () {
     $days = $this->option('days');
-    $deleted = EmergencyCase::whereIn('status', ['completed', 'cancelled', 'referred'])
+    // Unrouted public cases have no organization: cross-tenant retention job, system scope.
+    $deleted = SystemContext::run(fn () => EmergencyCase::withoutGlobalScopes()
+        ->whereIn('status', ['completed', 'cancelled', 'referred'])
         ->where('updated_at', '<', now()->subDays($days))
-        ->delete();
+        ->delete());
 
     $this->info("Cleaned up {$deleted} old emergency cases");
 })->describe('Clean up old emergency cases');
 
-Artisan::command('fiscalization:retry-failed', function () {
-    $logs = FiscalizationLog::where('status', 'failed')
-        ->where('requested_at', '>', now()->subDays(7))
-        ->get();
+Artisan::command('fiscalization:retry-failed', function (TenantRunner $runner) {
+    $retried = 0;
+    $runner->eachOrganization(function () use (&$retried) {
+        $logs = FiscalizationLog::where('status', 'failed')
+            ->where('requested_at', '>', now()->subDays(7))
+            ->get();
 
-    foreach ($logs as $log) {
-        // Retry logic here
-        $this->line("Retrying {$log->request_type} for invoice {$log->invoice_id}");
-    }
+        foreach ($logs as $log) {
+            // Retry logic here
+            $this->line("Retrying {$log->request_type} for invoice {$log->invoice_id}");
+            $retried++;
+        }
+    });
 
-    $this->info("Retried {$logs->count()} failed fiscalizations");
+    $this->info("Retried {$retried} failed fiscalizations");
 })->describe('Retry failed fiscalizations');
 
 Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po pokretanju}', function (OutboxDispatcher $dispatcher) {
-    $result = $dispatcher->process((int) $this->option('limit'));
+    // The outbox is a cross-tenant queue by design (events carry their own organization_id).
+    $result = SystemContext::run(fn () => $dispatcher->process((int) $this->option('limit')));
 
     $this->info("Outbox: processed {$result['processed']}, failed {$result['failed']}");
 })->describe('Dispatch pending domain outbox events');
