@@ -1,11 +1,13 @@
 <?php
 
+use App\Domain\Events\OutboxDispatcher;
 use App\Models\Animal;
 use App\Models\EmergencyCase;
 use App\Models\FiscalizationLog;
 use App\Services\InventoryService;
 use App\Services\VaccinationService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('vaccination:reminders', function (VaccinationService $service) {
     $count = $service->processReminders();
@@ -71,6 +73,14 @@ Artisan::command('fiscalization:retry-failed', function () {
 
     $this->info("Retried {$logs->count()} failed fiscalizations");
 })->describe('Retry failed fiscalizations');
+
+Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po pokretanju}', function (OutboxDispatcher $dispatcher) {
+    $result = $dispatcher->process((int) $this->option('limit'));
+
+    $this->info("Outbox: processed {$result['processed']}, failed {$result['failed']}");
+})->describe('Dispatch pending domain outbox events');
+
+Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();
 
 Artisan::command('deploy:check', function () {
     $this->info('Running deployment checks...');

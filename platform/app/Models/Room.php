@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Room extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'rooms';
 
     protected $fillable = [

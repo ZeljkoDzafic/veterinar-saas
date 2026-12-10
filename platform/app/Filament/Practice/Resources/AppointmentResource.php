@@ -5,6 +5,8 @@ namespace App\Filament\Practice\Resources;
 use App\Filament\Practice\Resources\AppointmentResource\Pages;
 use App\Models\Animal;
 use App\Models\Appointment;
+use App\Models\Practitioner;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -86,7 +88,10 @@ class AppointmentResource extends Resource
                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
                             $duration = (int) ($get('duration_minutes') ?: 30);
                             if ($state) {
-                                try { $set('ends_at', \Carbon\Carbon::parse($state)->addMinutes($duration)->format('Y-m-d H:i:s')); } catch (\Throwable $e) {}
+                                try {
+                                    $set('ends_at', Carbon::parse($state)->addMinutes($duration)->format('Y-m-d H:i:s'));
+                                } catch (\Throwable $e) {
+                                }
                             }
                         }),
                     Forms\Components\TextInput::make('duration_minutes')
@@ -98,8 +103,11 @@ class AppointmentResource extends Resource
                         ->live()
                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
                             $start = $get('starts_at');
-                            if ($start && $state) {
-                                try { $set('ends_at', \Carbon\Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s')); } catch (\Throwable $e) {}
+                            if (! empty($start) && ! empty($state)) {
+                                try {
+                                    $set('ends_at', Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s'));
+                                } catch (\Throwable $e) {
+                                }
                             }
                         }),
                     Forms\Components\DateTimePicker::make('ends_at')
@@ -111,6 +119,14 @@ class AppointmentResource extends Resource
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
+                    Forms\Components\Select::make('anesthesiologist_id')
+                        ->label('Anesteziolog')
+                        ->options(fn () => Practitioner::where('provider_role', 'anesthesiologist')
+                            ->where('is_active', true)
+                            ->get()
+                            ->mapWithKeys(fn (Practitioner $p) => [$p->id => $p->getFullName()]))
+                        ->searchable()
+                        ->helperText('Obavezan za kirurške usluge; mora biti druga osoba od kirurga.'),
                     Forms\Components\Select::make('room_id')
                         ->label('Prostorija')
                         ->relationship('room', 'name')
@@ -157,13 +173,13 @@ class AppointmentResource extends Resource
                     ->label('Usluga')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('status')
+                Tables\Columns\TextColumn::make('status')
+                    ->badge()
                     ->colors([
                         'gray' => 'requested',
                         'warning' => 'held',
                         'primary' => 'confirmed',
-                        'info' => 'checked_in',
-                        'success' => 'in_progress',
+                        'info' => ['checked_in', 'in_progress'],
                         'success' => 'completed',
                         'danger' => 'cancelled',
                         'secondary' => 'no_show',

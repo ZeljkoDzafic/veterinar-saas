@@ -26,6 +26,7 @@ class InventoryMovement extends BaseModel
         'verified_by',
         'reason',
         'metadata',
+        'idempotency_key',
         'occurred_at',
     ];
 

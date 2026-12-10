@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Domain\Events\OutboxEventRecorder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'invoices';
 
     protected $fillable = [
@@ -110,6 +112,19 @@ class Invoice extends BaseModel
             'issued_by' => $user->id,
             'issue_date' => now(),
         ]);
+
+        app(OutboxEventRecorder::class)->record(
+            $this->organization_id !== null ? (string) $this->organization_id : null,
+            'billing.issued',
+            self::class,
+            $this->id,
+            [
+                'invoice_number' => $this->invoice_number,
+                'total' => (float) $this->total,
+                'currency' => $this->currency,
+                'issued_by' => $user->id,
+            ]
+        );
     }
 
     public function recordPayment(float $amount, User $user): void

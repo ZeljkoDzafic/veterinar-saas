@@ -2,16 +2,24 @@
 
 namespace App\Services;
 
+use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Scheduling\Exceptions\BookingConflictException;
+use App\Domain\Scheduling\Exceptions\MissingRequiredResourceException;
 use App\Models\Appointment;
+use App\Models\AppointmentResource;
 use App\Models\Practitioner;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\Service;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class SchedulingService
 {
+    public function __construct(private OutboxEventRecorder $outbox) {}
+
     public function getAvailableSlots(
         string $organizationId,
         Service $service,
@@ -123,69 +131,187 @@ class SchedulingService
         Service $service,
         array $data
     ): Appointment {
-        return \DB::transaction(function () use ($organizationId, $service, $data) {
-            // Verify all required resources are available
-            $this->verifyResourcesAvailable($organizationId, $service, $data);
+        // VS-003: potvrda termina je jedna transakcija — termin i sve rezervacije
+        // resursa nastaju zajedno ili nijedan dio ne ostaje (ustav §5).
+        return DB::transaction(function () use ($organizationId, $service, $data) {
+            $startsAt = Carbon::parse($data['starts_at']);
+            $endsAt = Carbon::parse($data['ends_at'] ?? $startsAt->copy()->addMinutes($service->duration_minutes));
 
-            $appointment = Appointment::create([
-                'organization_id' => $organizationId,
-                'animal_id' => $data['animal_id'],
-                'owner_id' => $data['owner_id'],
-                'service_id' => $service->id,
-                'practitioner_id' => $data['practitioner_id'] ?? null,
-                'room_id' => $data['room_id'] ?? null,
-                'status' => $data['booking_mode'] === 'direct' ? 'confirmed' : 'requested',
-                'booking_mode' => $data['booking_mode'],
-                'starts_at' => $data['starts_at'],
-                'ends_at' => $data['ends_at'],
-                'duration_minutes' => $service->duration_minutes,
-                'buffer_before_minutes' => $service->buffer_before_minutes,
-                'buffer_after_minutes' => $service->buffer_after_minutes,
-                'reason' => $data['reason'] ?? null,
-                'created_by' => $data['created_by'] ?? auth()->id(),
-            ]);
-
-            // Reserve resources
-            $this->reserveResources($appointment, $service);
-
-            if ($data['booking_mode'] === 'direct') {
-                $appointment->confirm(auth()->user());
+            if ($endsAt->lte($startsAt)) {
+                throw new \InvalidArgumentException('Kraj termina mora biti nakon početka.');
             }
 
+            $data['starts_at'] = $startsAt;
+            $data['ends_at'] = $endsAt;
+
+            $this->verifyResourcesAvailable($organizationId, $service, $data);
+
+            $metadata = $data['metadata'] ?? [];
+            if (! empty($data['anesthesiologist_id'])) {
+                $metadata['anesthesiologist_id'] = (int) $data['anesthesiologist_id'];
+            }
+
+            try {
+                $appointment = Appointment::create([
+                    'organization_id' => $organizationId,
+                    'animal_id' => $data['animal_id'],
+                    'owner_id' => $data['owner_id'],
+                    'service_id' => $service->id,
+                    'practitioner_id' => $data['practitioner_id'] ?? null,
+                    'room_id' => $data['room_id'] ?? null,
+                    'status' => 'requested',
+                    'booking_mode' => $data['booking_mode'],
+                    'starts_at' => $startsAt,
+                    'ends_at' => $endsAt,
+                    'duration_minutes' => $service->duration_minutes,
+                    'buffer_before_minutes' => $service->buffer_before_minutes,
+                    'buffer_after_minutes' => $service->buffer_after_minutes,
+                    'reason' => $data['reason'] ?? null,
+                    'triage' => $data['triage'] ?? null,
+                    'metadata' => $metadata,
+                    'created_by' => $data['created_by'] ?? auth()->id(),
+                ]);
+
+                $this->reserveResources($appointment, $service, $data);
+            } catch (QueryException $e) {
+                // 23P01 = exclusion_violation: DB constraint je odbio preklapajuću rezervaciju.
+                if ($e->getCode() === '23P01' || str_contains($e->getMessage(), 'appointment_resources_no_overlap')) {
+                    throw new BookingConflictException('Termin nije dostupan — odabrani resurs je već rezervisan u tom periodu.', 0, $e);
+                }
+
+                throw $e;
+            }
+
+            // Ustav §5: termin se potvrđuje tek kad su svi obavezni resursi rezervisani.
+            // Rezervacije su već upisane u ovoj transakciji; direct booking potvrđuje odmah.
+            $confirmed = false;
+            if ($data['booking_mode'] === 'direct' && auth()->user()) {
+                $appointment->confirm(auth()->user());
+                $confirmed = true;
+            }
+
+            $this->outbox->record(
+                $organizationId,
+                $confirmed ? 'appointment.confirmed' : 'appointment.requested',
+                Appointment::class,
+                $appointment->id,
+                [
+                    'starts_at' => $startsAt->toIso8601String(),
+                    'practitioner_id' => $data['practitioner_id'] ?? null,
+                    'room_id' => $data['room_id'] ?? null,
+                    'booking_mode' => $data['booking_mode'],
+                ]
+            );
+
             return $appointment;
+        });
+    }
+
+    /**
+     * VS-003 nastavak: pomjeranje termina ide istim transakcionim putem kao booking —
+     * stare rezervacije se oslobađaju tek kad nove prođu provjeru, a konflikt
+     * (app-level ili DB exclusion constraint) ostavlja originalni termin netaknut.
+     */
+    public function rescheduleAppointment(Appointment $appointment, array $data): Appointment
+    {
+        return DB::transaction(function () use ($appointment, $data) {
+            $locked = Appointment::whereKey($appointment->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($locked->status, ['in_progress', 'checked_in', 'completed', 'cancelled', 'no_show'], true)) {
+                throw new \RuntimeException("Termin u statusu '{$locked->status}' se ne može pomjeriti.");
+            }
+
+            $service = $locked->service;
+
+            $merged = [
+                'starts_at' => isset($data['starts_at']) ? Carbon::parse($data['starts_at']) : $locked->starts_at,
+                'ends_at' => isset($data['ends_at'])
+                    ? Carbon::parse($data['ends_at'])
+                    : (isset($data['starts_at']) ? Carbon::parse($data['starts_at'])->addMinutes($locked->duration_minutes) : $locked->ends_at),
+                'practitioner_id' => $data['practitioner_id'] ?? $locked->practitioner_id,
+                'room_id' => $data['room_id'] ?? $locked->room_id,
+                'anesthesiologist_id' => $data['anesthesiologist_id'] ?? $locked->metadata['anesthesiologist_id'] ?? null,
+            ];
+
+            if ($merged['ends_at']->lte($merged['starts_at'])) {
+                throw new \InvalidArgumentException('Kraj termina mora biti nakon početka.');
+            }
+
+            $this->verifyResourcesAvailable((string) $locked->organization_id, $service, $merged, $locked->id);
+
+            $metadata = $locked->metadata ?? [];
+            if (! empty($merged['anesthesiologist_id'])) {
+                $metadata['anesthesiologist_id'] = (int) $merged['anesthesiologist_id'];
+            } else {
+                unset($metadata['anesthesiologist_id']);
+            }
+
+            try {
+                $locked->update([
+                    'starts_at' => $merged['starts_at'],
+                    'ends_at' => $merged['ends_at'],
+                    'practitioner_id' => $merged['practitioner_id'],
+                    'room_id' => $merged['room_id'],
+                    'metadata' => $metadata,
+                ]);
+
+                $locked->resourceReservations()->update(['is_active' => false]);
+                $this->reserveResources($locked, $service, $merged);
+            } catch (QueryException $e) {
+                if ($e->getCode() === '23P01' || str_contains($e->getMessage(), 'appointment_resources_no_overlap')) {
+                    throw new BookingConflictException('Termin nije dostupan — odabrani resurs je već rezervisan u tom periodu.', 0, $e);
+                }
+
+                throw $e;
+            }
+
+            $this->outbox->record(
+                (string) $locked->organization_id,
+                'appointment.affected',
+                Appointment::class,
+                $locked->id,
+                ['action' => 'rescheduled', 'starts_at' => $merged['starts_at']->toIso8601String()]
+            );
+
+            return $locked->fresh();
         });
     }
 
     protected function verifyResourcesAvailable(
         string $organizationId,
         Service $service,
-        array $data
+        array $data,
+        ?int $excludeAppointmentId = null
     ): void {
-        // Check practitioner
+        // Glavni pružaoc (za kirurgiju: kirurg) — zasebno polje od anesteziologa.
         if ($service->requiresPractitionerRole('surgeon')) {
             if (empty($data['practitioner_id'])) {
-                throw new \Exception('Kirurg je obavezan za ovu uslugu');
+                throw new MissingRequiredResourceException('Kirurg je obavezan za ovu uslugu.');
             }
-            $practitioner = Practitioner::where('id', $data['practitioner_id'])
-                ->where('organization_id', $organizationId)
-                ->where('provider_role', 'surgeon')
-                ->where('is_active', true)
-                ->first();
-            if (! $practitioner) {
-                throw new \Exception('Odabrani kirurg nije dostupan');
-            }
+            $this->verifyPractitioner($organizationId, $data['practitioner_id'], 'surgeon', 'kirurg');
+        } elseif (! empty($data['practitioner_id'])) {
+            $this->verifyPractitioner($organizationId, $data['practitioner_id'], null, 'pružaoc');
         }
 
+        // Anesteziolog je zaseban resurs od kirurga (VS-003 multi-resource booking).
         if ($service->requiresPractitionerRole('anesthesiologist')) {
-            if (empty($data['practitioner_id'])) {
-                throw new \Exception('Anesteziolog je obavezan za ovu uslugu');
+            if (empty($data['anesthesiologist_id'])) {
+                throw new MissingRequiredResourceException('Anesteziolog je obavezan za ovu uslugu.');
             }
+            $this->verifyPractitioner($organizationId, $data['anesthesiologist_id'], 'anesthesiologist', 'anesteziolog');
+        } elseif (! empty($data['anesthesiologist_id'])) {
+            $this->verifyPractitioner($organizationId, $data['anesthesiologist_id'], 'anesthesiologist', 'anesteziolog');
         }
 
-        // Check room
+        if (! empty($data['practitioner_id']) && ! empty($data['anesthesiologist_id'])
+            && (int) $data['practitioner_id'] === (int) $data['anesthesiologist_id']) {
+            throw new MissingRequiredResourceException('Anesteziolog mora biti druga osoba od kirurga.');
+        }
+
+        // Prostorija
         if ($service->requiresRoom('surgery')) {
             if (empty($data['room_id'])) {
-                throw new \Exception('Operacijska sala je obavezna');
+                throw new MissingRequiredResourceException('Operacijska sala je obavezna.');
             }
             $room = Room::where('id', $data['room_id'])
                 ->where('organization_id', $organizationId)
@@ -193,11 +319,20 @@ class SchedulingService
                 ->where('is_active', true)
                 ->first();
             if (! $room) {
-                throw new \Exception('Odabrana operacijska sala nije dostupna');
+                throw new MissingRequiredResourceException('Odabrana operacijska sala nije dostupna.');
+            }
+        } elseif (! empty($data['room_id'])) {
+            $room = Room::where('id', $data['room_id'])
+                ->where('organization_id', $organizationId)
+                ->where('is_active', true)
+                ->first();
+            if (! $room) {
+                throw new MissingRequiredResourceException('Odabrana prostorija nije dostupna.');
             }
         }
 
-        // Check appointment conflicts
+        // Konflikt na terminima (app-level provjera prije upisa; DB exclusion constraint
+        // u appointment_resources je konačna garancija protiv konkurentnog dvostrukog bookinga).
         $conflicts = Appointment::findConflicts(
             $organizationId,
             $data['starts_at'],
@@ -205,17 +340,57 @@ class SchedulingService
             $service->buffer_before_minutes,
             $service->buffer_after_minutes,
             $data['practitioner_id'] ?? null,
-            $data['room_id'] ?? null
+            $data['room_id'] ?? null,
+            $excludeAppointmentId
         );
 
         if ($conflicts->isNotEmpty()) {
-            throw new \Exception('Termin nije dostupan - postoji konflikt');
+            throw new BookingConflictException('Termin nije dostupan — postoji konflikt.');
         }
     }
 
-    protected function reserveResources(Appointment $appointment, Service $service): void
+    protected function verifyPractitioner(string $organizationId, mixed $practitionerId, ?string $requiredRole, string $label): void
     {
-        // Resources are reserved via the appointment record itself
-        // The exclusion constraint in DB + advisory lock in application prevents double-booking
+        $query = Practitioner::where('id', $practitionerId)
+            ->where('organization_id', $organizationId)
+            ->where('is_active', true);
+
+        if ($requiredRole) {
+            $query->where('provider_role', $requiredRole);
+        }
+
+        if (! $query->exists()) {
+            throw new MissingRequiredResourceException("Odabrani {$label} nije dostupan.");
+        }
+    }
+
+    protected function reserveResources(Appointment $appointment, Service $service, array $data): void
+    {
+        $rangeStart = Carbon::parse($data['starts_at'])->subMinutes($service->buffer_before_minutes);
+        $rangeEnd = Carbon::parse($data['ends_at'])->addMinutes($service->buffer_after_minutes);
+
+        $reservations = [];
+
+        if (! empty($data['practitioner_id'])) {
+            $reservations[] = ['practitioner', (int) $data['practitioner_id']];
+        }
+        if (! empty($data['anesthesiologist_id'])) {
+            $reservations[] = ['anesthesiologist', (int) $data['anesthesiologist_id']];
+        }
+        if (! empty($data['room_id'])) {
+            $reservations[] = ['room', (int) $data['room_id']];
+        }
+
+        foreach ($reservations as [$type, $resourceId]) {
+            AppointmentResource::create([
+                'organization_id' => $appointment->organization_id,
+                'appointment_id' => $appointment->id,
+                'resource_type' => $type,
+                'resource_id' => $resourceId,
+                'starts_at' => $rangeStart,
+                'ends_at' => $rangeEnd,
+                'is_active' => true,
+            ]);
+        }
     }
 }

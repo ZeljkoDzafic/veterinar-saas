@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Events\OutboxEventRecorder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Appointment extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'appointments';
 
     protected $fillable = [
@@ -95,6 +97,11 @@ class Appointment extends BaseModel
         return $this->hasMany(Waitlist::class, 'booked_appointment_id');
     }
 
+    public function resourceReservations(): HasMany
+    {
+        return $this->hasMany(AppointmentResource::class);
+    }
+
     public function encounter(): HasOne
     {
         return $this->hasOne(Encounter::class);
@@ -169,6 +176,17 @@ class Appointment extends BaseModel
             'cancelled_at' => now(),
             'cancellation_reason' => $reason,
         ]);
+
+        // Oslobodi rezervacije resursa (exclusion constraint poštuje samo aktivne redove).
+        $this->resourceReservations()->update(['is_active' => false]);
+
+        app(OutboxEventRecorder::class)->record(
+            $this->organization_id !== null ? (string) $this->organization_id : null,
+            'appointment.affected',
+            self::class,
+            $this->id,
+            ['action' => 'cancelled', 'by' => $user->id]
+        );
     }
 
     public function getBufferStart(): \DateTime
@@ -207,7 +225,7 @@ class Appointment extends BaseModel
         int $bufferAfter = 5,
         ?string $practitionerId = null,
         ?string $roomId = null,
-        ?string $excludeId = null
+        int|string|null $excludeId = null
     ): Collection {
         $query = self::where('organization_id', $organizationId)
             ->where('status', '!=', 'cancelled')

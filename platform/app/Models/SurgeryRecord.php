@@ -2,10 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SignedParentClinicalRecordGuard;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SurgeryRecord extends BaseModel
 {
+    use SignedParentClinicalRecordGuard;
+
+    protected static function booted(): void
+    {
+        parent::booted();
+
+        static::bootSignedParentClinicalRecordGuard();
+    }
+
     protected $table = 'surgery_records';
 
     protected $fillable = [
