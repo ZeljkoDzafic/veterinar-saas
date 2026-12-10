@@ -43,7 +43,7 @@ class ChildTableAndPolicyInventoryTest extends TestCase
     private const CATALOGS = ['species', 'breeds', 'vaccines', 'roles'];
 
     /** No tenant data by construction (reference data, framework/auth infrastructure). */
-    private const NO_TENANT_DATA = ['countries', 'withdrawal_rule_catalogues', 'migrations', 'personal_access_tokens', 'password_reset_tokens'];
+    private const NO_TENANT_DATA = ['countries', 'withdrawal_rule_catalogues', 'migrations', 'personal_access_tokens', 'password_reset_tokens', 'owner_account_requests'];
 
     /** @return array<string, array{string}> */
     public static function children(): array

@@ -32,6 +32,7 @@ class Consent extends BaseModel
         'granted_at' => 'datetime',
         'expires_at' => 'datetime',
         'revoked_at' => 'datetime',
+        'metadata' => 'array',
     ];
 
     public function organization(): BelongsTo

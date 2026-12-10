@@ -1,0 +1,1325 @@
+openapi: 3.1.0
+info:
+  title: Veterinar-SAAS Public API
+  version: 1.1.0
+  description: |
+    Javni API endpointi za Veterinar-SAAS platformu.
+    Svi endpointi su pod `/public/` prefiksom i ne zahtijevaju autentikaciju (security: []).
+    Koordinate vlasnika su tranzijentne — koriste se samo u trenutku upita, nikad se ne persistuju.
+  contact:
+    name: Veterinar-SAAS Team
+    email: api@veterinar-saas.example
+  license:
+    name: Proprietary
+    identifier: Proprietary
+
+servers:
+  - url: https://mojveterinar.net/api
+    description: Production (domena i TLS NEPOTVRĐENI do puštanja)
+  - url: http://localhost:8000/api
+    description: Local development
+
+security:
+  - []
+
+tags:
+  - name: practices
+    description: Javni direktorijum ordinacija/bolnica
+  - name: slots
+    description: Slobodni termini za booking
+  - name: emergency
+    description: Hitna veterinarska pomoć
+  - name: certificates
+    description: Digitalni vakcinalni certifikati
+  - name: triage
+    description: AI trijaža (samo za informacije, ne za dijagnozu)
+  - name: booking
+    description: Zakazivanje termina
+  - name: portal
+    description: Vlasnički portal (token)
+  - name: integration
+    description: Integracioni API ambulante (API ključ)
+
+paths:
+  /public/practices:
+    get:
+      summary: Pretraga ordinacija/bolnica
+      description: |
+        Pretraga javnih profila ordinacija sa filtriranjem po lokaciji, vrsti životinje, usluzi, jeziku i radnom vremenu.
+        Rezultati su paginirani (default 20 po strani).
+        Keš: 60 sekundi, rate limit po IP.
+      tags:
+        - practices
+      parameters:
+        - name: city
+          in: query
+          description: Grad (obavezan ako nema lat/lng)
+          schema:
+            type: string
+            maxLength: 100
+        - name: lat
+          in: query
+          description: Latitude (tranzijentna, ne persistuje se)
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+        - name: lng
+          in: query
+          description: Longitude (tranzijentna, ne persistuje se)
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+        - name: radius_km
+          in: query
+          description: Radijus pretrage u km (default 25, max 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: species
+          in: query
+          description: Vrsta životinje (species code: CANINE, FELINE, EQUINE, BOVINE, AVIAN, REPTILE, SMALL_MAMMAL, EXOTIC)
+          schema:
+            type: string
+            enum: [CANINE, FELINE, EQUINE, BOVINE, OVINE, CAPRINE, AVIAN, REPTILE, SMALL_MAMMAL, EXOTIC, WILDLIFE]
+        - name: service
+          in: query
+          description: Tip usluge (service_type)
+          schema:
+            type: string
+            enum: [consultation, vaccination, surgery, hospitalization, emergency, imaging, dental, lab, telemedicine, euthanasia]
+        - name: language
+          in: query
+          description: Jezik usluge (ISO 639-1/3 kod)
+          schema:
+            type: string
+            pattern: '^[a-z]{2,3}(-[A-Z]{2})?$'
+        - name: open_now
+          in: query
+          description: Samo ordinacije otvorene sada (u timezone-u lokacije)
+          schema:
+            type: boolean
+        - name: emergency
+          in: query
+          description: Samo ordinacije sa dežurnom smjenom sada
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          description: Stranica (1-indexed)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          description: Broj rezultata po strani (max 50)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Lista ordinacija
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: "public, max-age=60"
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeSearchResponse'
+        '400':
+          description: Nevažeći parametri (npr. ni city ni lat/lng)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit premašen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/practices/{slug}:
+    get:
+      summary: Javni profil ordinacije
+      description: |
+        Puni javni profil ordinacije: osnovni podaci, usluge sa cijenama, vrste, tim, slike, radno vrijeme, recenzije.
+        Keš: 60 sekundi.
+      tags:
+        - practices
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: Javni slug ordinacije (public_slug na locations)
+          schema:
+            type: string
+            format: slug
+      responses:
+        '200':
+          description: Javni profil
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: "public, max-age=60"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPracticeProfile'
+        '404':
+          description: Ordinacija ne postoji ili nije javno listana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/slots:
+    get:
+      x-status: planned
+      summary: Slobodni termini za jednu uslugu na jednoj lokaciji
+      description: |
+        Vraća agregirane slobodne vremenske slotove (ne pojedinačne rezervacije).
+        Oba parametra `location_id` i `service_id` su obavezna po ugovoru.
+        Ne služi za "pretragu termina po gradu" — pacijent prvo bira ordinaciju pa uslugu.
+      tags:
+        - slots
+      parameters:
+        - name: location_id
+          in: query
+          required: true
+          description: UUID lokacije
+          schema:
+            type: string
+            format: uuid
+        - name: service_id
+          in: query
+          required: true
+          description: UUID usluge
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          description: Početak raspona (ISO 8601 date, default danas)
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Kraj raspona (ISO 8601 date, default +30 dana)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista slobodnih slotova
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotsResponse'
+        '400':
+          description: Nedostaju obavezni parametri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Lokacija ili usluga ne postoje / nisu javne
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/emergency/nearby:
+    get:
+      summary: Najbliža dežurna veterinarska ordinacija/bolnica
+      description: |
+        Hitno rutiranje — NIKAD ne vraća prazan odgovor.
+        Ako nema dežurnih u radijusu, širi radijus, na kraju prikazuje nacionalni hitni broj.
+        Dostupan BEZ prijave, telefon se prikazuje odmah.
+      tags:
+        - emergency
+      parameters:
+        - name: city
+          in: query
+          description: Grad (obavezan ako nema lat/lng)
+          schema:
+            type: string
+            maxLength: 100
+        - name: lat
+          in: query
+          description: Latitude (tranzijentna)
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+        - name: lng
+          in: query
+          description: Longitude (tranzijentna)
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+        - name: species
+          in: query
+          description: Vrsta životinje (za filtriranje ordinacija koje tu vrstu tretiraju)
+          schema:
+            type: string
+            enum: [CANINE, FELINE, EQUINE, BOVINE, OVINE, CAPRINE, AVIAN, REPTILE, SMALL_MAMMAL, EXOTIC, WILDLIFE]
+      responses:
+        '200':
+          description: Hitna ordinacija ili nacionalni broj
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyResponse'
+        '400':
+          description: Nevažeći parametri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/certificates/{token}:
+    get:
+      x-status: planned
+      summary: Verifikacija digitalnog vakcinalnog certifikata
+      description: |
+        Javni endpoint za verifikaciju certifikata (bez prijave).
+        Token je jednokratan i ističe.
+        Vraća podatke o životinji, vlasniku, vakcinama, veterinarianu.
+      tags:
+        - certificates
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: Verifikacioni token (UUID)
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Validni certifikat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaccinationCertificate'
+        '404':
+          description: Certifikat ne postoji, ističeo je ili je opozvan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/triage/red-flags:
+    get:
+      x-status: planned
+      summary: Lista crvenih zastavica za trijažu (informativno)
+      description: |
+        Vraži listu prepoznatih crvenih zastavica i njihovih simptoma.
+        SAMO INFORMACIJSKI — ne zamjenjuje veterinarski pregled.
+      tags:
+        - triage
+      responses:
+        '200':
+          description: Lista crvenih zastavica
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RedFlagsListResponse'
+
+  /public/practices/{slug}/services:
+    get:
+      summary: Usluge ordinacije
+      tags:
+        - practices
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ordinacija ne postoji ili nije javno listana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/species:
+    get:
+      summary: Lista vrsta životinja
+      tags:
+        - practices
+      responses:
+        '200':
+          description: OK
+
+  /public/emergency-numbers:
+    get:
+      summary: Nacionalni hitni brojevi po državi (NEPOTVRĐENI do provjere po državi)
+      tags:
+        - emergency
+      responses:
+        '200':
+          description: OK
+
+  /public/{slug}/booking/slots:
+    get:
+      summary: Slobodni termini ordinacije (booking)
+      tags:
+        - booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ordinacija ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/{slug}/booking/appointments:
+    post:
+      summary: Zahtjev za termin (booking)
+      tags:
+        - booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Neispravni podaci
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Termin nije dostupan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/{slug}/booking/my-appointments:
+    get:
+      summary: Moji termini u ordinaciji
+      tags:
+        - booking
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/auth/otp/send:
+    post:
+      summary: Zahtjev za jednokratni kod (isti odgovor za svaki broj)
+      tags:
+        - portal
+      responses:
+        '200':
+          description: OK
+
+  /portal/auth/otp/verify:
+    post:
+      summary: Potvrda jednokratnog koda i izdavanje tokena
+      tags:
+        - portal
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nevažeći ili istekao kod
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/auth/logout:
+    post:
+      summary: Odjava (opoziv tekućeg tokena)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/me:
+    get:
+      summary: Podaci vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals:
+    get:
+      summary: Životinje vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals/{animalId}:
+    get:
+      summary: Jedna životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals/{animalId}/records:
+    get:
+      summary: Objavljeni zapisi životinje
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/records/{recordId}:
+    get:
+      summary: Jedan objavljeni zapis
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/vaccinations:
+    get:
+      summary: Vakcinacije životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/medications:
+    get:
+      summary: Lijekovi životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/lab-results:
+    get:
+      summary: Laboratorijski nalozi životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/consents:
+    get:
+      summary: Saglasnosti vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Davanje saglasnosti
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Neispravni podaci
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/consents/{id}/revoke:
+    post:
+      summary: Opoziv saglasnosti
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/data-sharing-requests:
+    get:
+      summary: Zahtjevi za dijeljenje podataka između ambulanti
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /integration/practice:
+    get:
+      summary: Osnovni podaci ambulante (API ključ, dozvola practice:read)
+      tags:
+        - integration
+      security:
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nevažeći ključ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Ključ nema dozvolu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Previše zahtjeva
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /integration/appointments:
+    get:
+      summary: Termini ambulante bez kliničkog sadržaja (API ključ, dozvola appointments:read)
+      tags:
+        - integration
+      security:
+        - apiKeyAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nevažeći ključ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Ključ nema dozvolu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Previše zahtjeva
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Sanctum token vlasnika (portal)
+    apiKeyAuth:
+      type: http
+      scheme: bearer
+      description: API ključ ambulante (`mvk.<ambulanta>.<id>.<tajna>`); prikazuje se jednom pri izdavanju
+  schemas:
+    PracticeSearchResponse:
+      type: object
+      required:
+        - items
+        - total
+        - page
+        - per_page
+        - total_pages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeSearchItem'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        per_page:
+          type: integer
+          minimum: 1
+        total_pages:
+          type: integer
+          minimum: 0
+
+    PracticeSearchItem:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - address
+        - city
+        - distance_km
+        - phone
+        - open_now
+        - emergency_available
+        - next_available_slot
+        - species
+        - languages
+        - rating
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        distance_km:
+          type: number
+          format: float
+        phone:
+          type: string
+        open_now:
+          type: boolean
+        emergency_available:
+          type: boolean
+        next_available_slot:
+          type: string
+          format: date-time
+          nullable: true
+        species:
+          type: array
+          items:
+            type: string
+            enum: [CANINE, FELINE, EQUINE, BOVINE, OVINE, CAPRINE, AVIAN, REPTILE, SMALL_MAMMAL, EXOTIC, WILDLIFE]
+        languages:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 5
+          nullable: true
+        review_count:
+          type: integer
+          minimum: 0
+          default: 0
+        sponsored:
+          type: boolean
+          default: false
+
+    PublicPracticeProfile:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - legal_name
+        - address
+        - city
+        - phone
+        - email
+        - website
+        - timezone
+        - opening_hours
+        - species
+        - services
+        - team
+        - media
+        - reviews
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        legal_name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+        website:
+          type: string
+          format: uri
+          nullable: true
+        timezone:
+          type: string
+        opening_hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningHoursItem'
+        species:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpeciesInfo'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicService'
+        team:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicTeamMember'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeMedia'
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
+        emergency_phone:
+          type: string
+          nullable: true
+        emergency_info:
+          type: string
+          nullable: true
+
+    OpeningHoursItem:
+      type: object
+      required:
+        - day_of_week
+        - intervals
+      properties:
+        day_of_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+        intervals:
+          type: array
+          items:
+            type: object
+            required:
+              - start
+              - end
+            properties:
+              start:
+                type: string
+                pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+              end:
+                type: string
+                pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+
+    SpeciesInfo:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+
+    PublicService:
+      type: object
+      required:
+        - id
+        - name
+        - service_type
+        - duration_min
+        - price
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        service_type:
+          type: string
+          enum: [consultation, vaccination, surgery, hospitalization, emergency, imaging, dental, lab, telemedicine, euthanasia]
+        duration_min:
+          type: integer
+          minimum: 5
+        price:
+          type: object
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              enum: [fixed, range, estimate]
+            amount:
+              type: number
+              format: float
+              nullable: true
+            min_amount:
+              type: number
+              format: float
+              nullable: true
+            max_amount:
+              type: number
+              format: float
+              nullable: true
+            currency:
+              type: string
+              default: "BAM"
+
+    PublicTeamMember:
+      type: object
+      required:
+        - id
+        - name
+        - role
+        - specialties
+        - languages
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+          enum: [vet, vet_technician, surgeon, anesthesiologist, specialist, reception, manager]
+        specialties:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        profile_photo_url:
+          type: string
+          format: uri
+          nullable: true
+        public_bio:
+          type: string
+          nullable: true
+
+    PracticeMedia:
+      type: object
+      required:
+        - id
+        - type
+        - url
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [logo, hero, gallery, room]
+        url:
+          type: string
+          format: uri
+        caption:
+          type: string
+          nullable: true
+
+    PublicReview:
+      type: object
+      required:
+        - id
+        - rating
+        - comment
+        - created_at
+        - visit_date
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        visit_date:
+          type: string
+          format: date
+        owner_name:
+          type: string
+          nullable: true
+        animal_name:
+          type: string
+          nullable: true
+        animal_species:
+          type: string
+          nullable: true
+
+    SlotsResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotItem'
+
+    SlotItem:
+      type: object
+      required:
+        - starts_at
+        - ends_at
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+
+    EmergencyResponse:
+      type: object
+      required:
+        - type
+        - message
+      properties:
+        type:
+          type: string
+          enum: [duty_practice, national_number]
+        practice:
+          $ref: '#/components/schemas/EmergencyPractice'
+          nullable: true
+        national_number:
+          type: string
+          nullable: true
+        message:
+          type: string
+        disclaimer:
+          type: string
+
+    EmergencyPractice:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - phone
+        - distance_km
+        - duty_shift
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        distance_km:
+          type: number
+          format: float
+        duty_shift:
+          type: object
+          required:
+            - starts_at
+            - ends_at
+          properties:
+            starts_at:
+              type: string
+              format: date-time
+            ends_at:
+              type: string
+              format: date-time
+
+    VaccinationCertificate:
+      type: object
+      required:
+        - certificate_id
+        - animal
+        - owner
+        - vaccinations
+        - veterinarian
+        - issued_at
+        - valid_until
+        - qr_code
+      properties:
+        certificate_id:
+          type: string
+          format: uuid
+        animal:
+          type: object
+          required:
+            - name
+            - species
+            - breed
+            - sex
+            - date_of_birth
+            - microchip
+          properties:
+            name:
+              type: string
+            species:
+              type: string
+            breed:
+              type: string
+              nullable: true
+            sex:
+              type: string
+              enum: [male, female, neutered_male, spayed_female, unknown]
+            date_of_birth:
+              type: string
+              format: date
+              nullable: true
+            microchip:
+              type: string
+              nullable: true
+        owner:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+              nullable: true
+        vaccinations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CertificateVaccination'
+        veterinarian:
+          type: object
+          required:
+            - name
+            - license_number
+          properties:
+            name:
+              type: string
+            license_number:
+              type: string
+            practice_name:
+              type: string
+        issued_at:
+          type: string
+          format: date-time
+        valid_until:
+          type: string
+          format: date-time
+          nullable: true
+        qr_code:
+          type: string
+          format: uri
+
+    CertificateVaccination:
+      type: object
+      required:
+        - vaccine_name
+        - manufacturer
+        - batch_number
+        - administered_at
+        - next_due_date
+        - route
+      properties:
+        vaccine_name:
+          type: string
+        manufacturer:
+          type: string
+        batch_number:
+          type: string
+        administered_at:
+          type: string
+          format: date-time
+        next_due_date:
+          type: string
+          format: date
+          nullable: true
+        route:
+          type: string
+          enum: [SC, IM, IN, ORAL]
+
+    RedFlagsListResponse:
+      type: object
+      required:
+        - red_flags
+      properties:
+        red_flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RedFlagItem'
+        disclaimer:
+          type: string
+
+    RedFlagItem:
+      type: object
+      required:
+        - code
+        - name
+        - symptoms
+        - urgency
+        - action
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        symptoms:
+          type: array
+          items:
+            type: string
+        urgency:
+          type: string
+          enum: [emergency, urgent, soon]
+        action:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          nullable: true

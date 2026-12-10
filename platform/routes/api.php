@@ -70,3 +70,6 @@ Route::prefix('webhooks')->middleware('throttle:300,1')->group(function () {
     Route::post('/messaging/viber', [MessagingWebhookController::class, 'viber']);
     Route::post('/messaging/sms', [MessagingWebhookController::class, 'sms']);
 });
+
+// Integracioni API ambulante (API ključ). Samostalan fajl da ne smeta izmjenama auth ruta.
+require __DIR__.'/integration.php';

@@ -30,10 +30,12 @@ class Owner extends BaseModel
         'marketing_opt_in',
         'is_active',
         'notes',
+        'anonymized_at',
     ];
 
     protected $casts = [
         'preferences' => 'array',
+        'anonymized_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
