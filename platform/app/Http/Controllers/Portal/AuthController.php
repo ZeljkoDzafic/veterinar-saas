@@ -5,54 +5,39 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendOtpSms;
 use App\Models\Owner;
-use Carbon\Carbon;
+use App\Support\Audit\AuditLogger;
+use App\Support\Auth\OtpStore;
+use App\Support\Tenancy\TenantScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
+    private const GENERIC_SENT = 'Ako postoji račun za ovaj broj, kod je poslan.';
+
+    public function __construct(private readonly OtpStore $otp, private readonly AuditLogger $audit) {}
+
+    /** Runs under public.system: the owner is looked up across organizations by phone. */
     public function sendOtp(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'phone' => 'required|string|max:50',
-        ]);
+        $validated = $request->validate(['phone' => 'required|string|max:50']);
+        $phone = $this->normalize($validated['phone']);
 
-        $key = 'portal_otp:'.$validated['phone'];
-
+        $key = 'portal_otp:'.hash('sha256', $phone);
         if (RateLimiter::tooManyAttempts($key, 3)) {
-            return response()->json([
-                'message' => 'Previše pokušaja. Pokušajte ponovo za '.RateLimiter::availableIn($key).' sekundi.',
-            ], 429);
+            return response()->json(['message' => 'Previše pokušaja. Pokušajte kasnije.'], 429);
+        }
+        RateLimiter::hit($key, 600);
+
+        // Unknown phones, owners without a portal account and inactive owners all answer identically.
+        $owner = $this->findPortalOwner($phone);
+        if ($owner !== null) {
+            $code = $this->otp->issue('portal', $phone);
+            SendOtpSms::dispatch($phone, $code);
         }
 
-        $owner = Owner::where('phone', $validated['phone'])
-            ->where('is_active', true)
-            ->first();
-
-        if (! $owner) {
-            // Don't reveal if phone exists
-            return response()->json([
-                'message' => 'Ako postoji račun za ovaj broj, OTP je poslan.',
-            ]);
-        }
-
-        $otp = random_int(100000, 999999);
-        $owner->update([
-            'preferences' => array_merge($owner->preferences ?? [], [
-                'otp_code' => $otp,
-                'otp_expires_at' => now()->addMinutes(10)->toIso8601String(),
-            ]),
-        ]);
-
-        // Send via SMS/WhatsApp - queue job
-        SendOtpSms::dispatch($owner->phone, $otp);
-
-        RateLimiter::hit($key, 600); // 10 minutes
-
-        return response()->json([
-            'message' => 'Ako postoji račun za ovaj broj, OTP je poslan.',
-        ]);
+        return response()->json(['message' => self::GENERIC_SENT]);
     }
 
     public function verifyOtp(Request $request): JsonResponse
@@ -61,33 +46,20 @@ class AuthController extends Controller
             'phone' => 'required|string|max:50',
             'otp' => 'required|string|size:6',
         ]);
+        $phone = $this->normalize($validated['phone']);
 
-        $owner = Owner::where('phone', $validated['phone'])
-            ->where('is_active', true)
-            ->first();
+        $owner = $this->findPortalOwner($phone);
+        // Verify even for unknown phones so timing and message do not reveal account existence.
+        $valid = $this->otp->verify('portal', $phone, $validated['otp']);
 
-        if (! $owner) {
-            return response()->json(['message' => 'Nevažeći OTP'], 401);
+        if ($owner === null || ! $valid) {
+            $this->audit->record('portal.otp_failed', null, ['phone_hash' => hash_hmac('sha256', $phone, (string) config('app.key'))], organizationId: null, entityType: 'portal');
+
+            return response()->json(['message' => 'Nevažeći ili istekao kod.'], 401);
         }
 
-        $storedOtp = $owner->preferences['otp_code'] ?? null;
-        $expiresAt = $owner->preferences['otp_expires_at'] ?? null;
-
-        if (! $storedOtp || ! $expiresAt || now()->gt(Carbon::parse($expiresAt))) {
-            return response()->json(['message' => 'OTP je istekao'], 401);
-        }
-
-        if ($storedOtp !== $validated['otp']) {
-            return response()->json(['message' => 'Nevažeći OTP'], 401);
-        }
-
-        // Clear OTP
-        $prefs = $owner->preferences;
-        unset($prefs['otp_code'], $prefs['otp_expires_at']);
-        $owner->update(['preferences' => $prefs]);
-
-        // Create Sanctum token
         $token = $owner->user->createToken('portal-access', ['portal'])->plainTextToken;
+        $this->audit->record('portal.otp_verified', null, [], organizationId: null, userId: $owner->user_id, entityType: 'portal');
 
         return response()->json([
             'data' => [
@@ -95,13 +67,25 @@ class AuthController extends Controller
                 'owner' => [
                     'id' => $owner->id,
                     'name' => $owner->getFullName(),
-                    'email' => $owner->email,
-                    'phone' => $owner->phone,
                     'preferred_language' => $owner->preferred_language,
                 ],
-                'animals' => $owner->animals()->where('status', 'active')->get(['id', 'name', 'species_id', 'breed_id']),
             ],
         ]);
+    }
+
+    private function findPortalOwner(string $phone): ?Owner
+    {
+        return Owner::withoutGlobalScope(TenantScope::class)
+            ->where('phone', $phone)
+            ->where('is_active', true)
+            ->whereNotNull('user_id')
+            ->with('user')
+            ->first();
+    }
+
+    private function normalize(string $phone): string
+    {
+        return preg_replace('/[\s\-()]/', '', $phone) ?? $phone;
     }
 
     public function logout(Request $request): JsonResponse

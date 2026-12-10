@@ -37,7 +37,7 @@ Route::prefix('public')->middleware('throttle:60,1')->group(function () {
 });
 
 // OTP login must be reachable without a token (it is how a token is obtained).
-Route::prefix('portal/auth/otp')->group(function () {
+Route::prefix('portal/auth/otp')->middleware('public.system')->group(function () {
     Route::post('/send', [AuthController::class, 'sendOtp'])->middleware('throttle:5,1');
     Route::post('/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
 });

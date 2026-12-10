@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
 use App\Models\PersonalAccessToken;
+use App\Support\Sms\InfobipSmsGateway;
+use App\Support\Sms\NullSmsGateway;
+use App\Support\Sms\SmsGateway;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +18,16 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(SmsGateway::class, function () {
+            return match (config('services.sms.driver')) {
+                'infobip' => new InfobipSmsGateway(
+                    (string) config('services.sms.infobip.base_url'),
+                    (string) config('services.sms.infobip.api_key'),
+                    (string) config('services.sms.infobip.sender'),
+                ),
+                default => new NullSmsGateway, // fail-closed
+            };
+        });
     }
 
     public function boot(): void
