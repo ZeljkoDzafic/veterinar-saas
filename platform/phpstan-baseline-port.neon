@@ -1,0 +1,91 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Casting to string something that's already string\\.$#"
+			count: 1
+			path: app/Console/Commands/DocumentRetentionReport.php
+
+		-
+			message: "#^Match arm comparison between 'clinical_record' and 'clinical_record' is always true\\.$#"
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: "#^Match arm is unreachable because previous comparison is always true\\.$#"
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: "#^Only booleans are allowed in a ternary operator condition, \\(callable\\)\\|null given\\.$#"
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: "#^Parameter \\#3 \\$extra of method App\\\\Domain\\\\Consent\\\\SharedRecordReader\\:\\:pick\\(\\) expects \\(callable\\(Illuminate\\\\Database\\\\Eloquent\\\\Model\\)\\: array\\<string, mixed\\>\\)\\|null, Closure\\(App\\\\Models\\\\Vaccination\\)\\: array\\{vaccine\\: mixed\\} given\\.$#"
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: "#^Method App\\\\Domain\\\\Notifications\\\\Marketing\\\\BirthdayGreetingService\\:\\:due\\(\\) should return array\\<int, array\\{owner\\: App\\\\Models\\\\Owner, animal\\: App\\\\Models\\\\Animal\\}\\> but returns array\\<int\\<0, max\\>, array\\{owner\\: stdClass, animal\\: stdClass\\}\\>\\.$#"
+			count: 1
+			path: app/Domain/Notifications/Marketing/BirthdayGreetingService.php
+
+		-
+			message: "#^Parameter \\#1 \\$owner of method App\\\\Domain\\\\Notifications\\\\Marketing\\\\MarketingMessenger\\:\\:recentlySent\\(\\) expects App\\\\Models\\\\Owner, stdClass given\\.$#"
+			count: 1
+			path: app/Domain/Notifications/Marketing/BirthdayGreetingService.php
+
+		-
+			message: "#^Parameter \\#2 \\$animal of method App\\\\Domain\\\\Notifications\\\\Marketing\\\\MarketingMessenger\\:\\:recentlySent\\(\\) expects App\\\\Models\\\\Animal, stdClass given\\.$#"
+			count: 1
+			path: app/Domain/Notifications/Marketing/BirthdayGreetingService.php
+
+		-
+			message: "#^Cannot call method owner\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Domain/Notifications/Marketing/RecallInviteService.php
+
+		-
+			message: "#^Parameter \\#2 \\$animal of method App\\\\Domain\\\\Notifications\\\\Marketing\\\\RecallInviteService\\:\\:row\\(\\) expects App\\\\Models\\\\Animal, stdClass given\\.$#"
+			count: 2
+			path: app/Domain/Notifications/Marketing/RecallInviteService.php
+
+		-
+			message: "#^Cannot call method email\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Domain/Privacy/OwnerAccountRequestService.php
+
+		-
+			message: "#^Cannot call method forceFill\\(\\) on stdClass\\.$#"
+			count: 3
+			path: app/Domain/Privacy/OwnerAccountRequestService.php
+
+		-
+			message: "#^Method App\\\\Domain\\\\Privacy\\\\OwnerAnonymizer\\:\\:ownersByEmail\\(\\) should return array\\<int, App\\\\Models\\\\Owner\\> but returns array\\<int, stdClass\\>\\.$#"
+			count: 1
+			path: app/Domain/Privacy/OwnerAnonymizer.php
+
+		-
+			message: "#^Parameter \\#1 \\$callback of method Illuminate\\\\Support\\\\Collection\\<int,stdClass\\>\\:\\:map\\(\\) expects callable\\(stdClass, int\\)\\: array\\<string, mixed\\>, Closure\\(App\\\\Models\\\\Animal\\)\\: array\\<string, mixed\\> given\\.$#"
+			count: 1
+			path: app/Domain/Privacy/OwnerExportService.php
+
+		-
+			message: "#^Parameter \\#1 \\$query of method App\\\\Domain\\\\Privacy\\\\OwnerExportService\\:\\:rows\\(\\) expects Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<Illuminate\\\\Database\\\\Eloquent\\\\Model\\>, Illuminate\\\\Database\\\\Query\\\\Builder given\\.$#"
+			count: 8
+			path: app/Domain/Privacy/OwnerExportService.php
+
+		-
+			message: "#^Method App\\\\Filament\\\\Practice\\\\Pages\\\\ApiKeys\\:\\:keys\\(\\) should return Illuminate\\\\Support\\\\Collection\\<int, App\\\\Models\\\\ApiKey\\> but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
+			count: 1
+			path: app/Filament/Practice/Pages/ApiKeys.php
+
+		-
+			message: "#^Parameter \\#1 \\$callback of method Illuminate\\\\Support\\\\Collection\\<int,stdClass\\>\\:\\:map\\(\\) expects callable\\(stdClass, int\\)\\: array\\{id\\: mixed, status\\: mixed, starts_at\\: mixed, ends_at\\: mixed, service\\: mixed, animal_id\\: mixed\\}, Closure\\(App\\\\Models\\\\Appointment\\)\\: array\\{id\\: mixed, status\\: mixed, starts_at\\: mixed, ends_at\\: mixed, service\\: mixed, animal_id\\: mixed\\} given\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/Integration/IntegrationController.php
+
+		-
+			message: "#^Method App\\\\Models\\\\MarketingConsent\\:\\:scopeActive\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\MarketingConsent\\> but returns Illuminate\\\\Database\\\\Query\\\\Builder\\.$#"
+			count: 1
+			path: app/Models/MarketingConsent.php

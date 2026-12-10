@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Added (port iz dental-saas, grana `feature/port-from-dental`; vidi docs/PORT-FROM-DENTAL.md)
+- Brisanje i izvoz naloga vlasnika: javni zahtjev (isti odgovor za svaku adresu), jednokratan potpisan link koji izvršava tek POST, grace period, anonimizacija uz minimalan zapis, JSON izvoz.
+- Marketinški pristanak (`marketing_consents`), rođendanske čestitke za ljubimce i recall (kontrola, revakcinacija) samo uz pristanak; odjava jednim klikom.
+- Dijeljenje kartona između ambulanti uz saglasnost (`ConsentSharingService`, `SharedRecordReader`).
+- API ključevi po ambulanti, integracioni API, test sinhronizacije ugovora i ruta, javni `/api-docs`.
+- Retention review/report (dry-run) i pregled za platform admina; okvir statutornih izvještaja (NEPOTVRĐENO).
+- Imenik: ograničeni ulazi, filter `emergency` (dežurna sada), `no-store`.
+- Migracije 0017_01_01_000030..32, `PORT-0001` ADR, `phpstan-baseline-port.neon`.
+
+### Napomene
+- Nema `personal_access_tokens` ni `jobs` migracije u repou (Sanctum tokeni i database queue ne rade dok se ne dodaju).
+- Nije verifikovano: Flutter, CI.
+
 ### Added
 - Audit repoa (`docs/AUDIT-2026-12.md`), plan pariteta sa konkurencijom (`docs/PARITY-PLAN.md`), spec-kit 004.
 - `deploy:check` kao stvarna release kapija (izlazni kod 1 pri padu) i `docs/DEPLOYMENT.md`.

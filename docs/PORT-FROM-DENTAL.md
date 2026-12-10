@@ -45,7 +45,11 @@ Statusi: **postoji** (već u vet-saasu), **prenosim** (ova grana), **gotovo** (p
 
 ## Imenik i hitna pomoć (stavka 7)
 
-Biće dopunjeno nakon pregleda `DirectoryController` i `EmergencyController` (sekcija ispod se ažurira u istoj grani).
+Postoji u vet-saasu: javna pretraga (`/api/public/practices`) sa geo upitom (`earth_distance`), profil, usluge, `/emergency/nearby` sa `has_duty_shift`, tabela `emergency_duty_shifts`. Dental ima dodatno: keširanje pretrage, filtere jezika i radnog vremena, korake radijusa 10/25/50/100 sa garantovano neprazним odgovorom, gradove kao alternativu GPS-u.
+
+Dopunjeno u ovoj grani (PD-07): validacija ulaza (`per_page` je bio neograničen), escape LIKE džokera, `radius_km` po ugovoru, filter `emergency` = dežurna sada (i noćne smjene), `on_duty_now`, `no-store`, test da koordinate ne idu u log/queue.
+
+Ostaje (sigurnosna grana ili kasnije): hitno rutiranje i token statusa (A-05), koraci radijusa i fallback na nacionalni broj u `/emergency/nearby`, filter `open_now` i jezika, zona po ambulanti (šema nema). Rizik: pod aktivnim RLS-om javni upiti nad `organizations`/`directory_listings` ne vide ništa bez javne politike (zadatak A-02).
 
 ## Šta ova grana namjerno ne dira
 
