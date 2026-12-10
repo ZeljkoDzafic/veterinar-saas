@@ -53,26 +53,10 @@ paths:
       parameters:
         - name: city
           in: query
-          description: Grad (obavezan ako nema lat/lng)
+          description: Grad. Koordinate se NE šalju u query stringu (422); za geo pretragu koristi POST /public/practices/search.
           schema:
             type: string
             maxLength: 100
-        - name: lat
-          in: query
-          description: Latitude (tranzijentna, ne persistuje se)
-          schema:
-            type: number
-            format: double
-            minimum: -90
-            maximum: 90
-        - name: lng
-          in: query
-          description: Longitude (tranzijentna, ne persistuje se)
-          schema:
-            type: number
-            format: double
-            minimum: -180
-            maximum: 180
         - name: radius_km
           in: query
           description: Radijus pretrage u km (default 25, max 100)
@@ -150,6 +134,46 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
           description: Rate limit premašen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/practices/search:
+    post:
+      summary: Geo pretraga ordinacija (koordinate u tijelu)
+      description: |
+        Isti filteri kao `GET /public/practices`, plus `lat`/`lng`. Koordinate idu SAMO u JSON tijelu
+        (query string završava u proxy/access logovima, ADR-0009, AGENTS pravilo 6); `GET` sa
+        `lat`/`lng` u URL-u dobija 422. Koordinate se ne čuvaju, ne loguju i ne idu u red poslova.
+      tags:
+        - practices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng]
+              properties:
+                lat: {type: number, format: double, minimum: -90, maximum: 90}
+                lng: {type: number, format: double, minimum: -180, maximum: 180}
+                radius_km: {type: integer, minimum: 1, maximum: 100, default: 25}
+                city: {type: string, maxLength: 100}
+                species: {type: string}
+                service: {type: string}
+                emergency: {type: boolean}
+                page: {type: integer, minimum: 1}
+                per_page: {type: integer, minimum: 1, maximum: 50}
+      responses:
+        '200':
+          description: Lista ordinacija po udaljenosti
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeSearchResponse'
+        '422':
+          description: Nevažeći parametri
           content:
             application/json:
               schema:
@@ -248,43 +272,30 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 
   /public/emergency/nearby:
-    get:
+    post:
       summary: Najbliža dežurna veterinarska ordinacija/bolnica
       description: |
         Hitno rutiranje — NIKAD ne vraća prazan odgovor.
         Ako nema dežurnih u radijusu, širi radijus, na kraju prikazuje nacionalni hitni broj.
         Dostupan BEZ prijave, telefon se prikazuje odmah.
+        Koordinate idu SAMO u JSON tijelu (A-12); u URL-u se odbijaju sa 422.
       tags:
         - emergency
-      parameters:
-        - name: city
-          in: query
-          description: Grad (obavezan ako nema lat/lng)
-          schema:
-            type: string
-            maxLength: 100
-        - name: lat
-          in: query
-          description: Latitude (tranzijentna)
-          schema:
-            type: number
-            format: double
-            minimum: -90
-            maximum: 90
-        - name: lng
-          in: query
-          description: Longitude (tranzijentna)
-          schema:
-            type: number
-            format: double
-            minimum: -180
-            maximum: 180
-        - name: species
-          in: query
-          description: Vrsta životinje (za filtriranje ordinacija koje tu vrstu tretiraju)
-          schema:
-            type: string
-            enum: [CANINE, FELINE, EQUINE, BOVINE, OVINE, CAPRINE, AVIAN, REPTILE, SMALL_MAMMAL, EXOTIC, WILDLIFE]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng]
+              properties:
+                lat: {type: number, format: double, minimum: -90, maximum: 90}
+                lng: {type: number, format: double, minimum: -180, maximum: 180}
+                radius_km: {type: number, minimum: 1, maximum: 100}
+                species:
+                  type: string
+                  description: Vrsta životinje (za filtriranje ordinacija koje tu vrstu tretiraju)
+                urgency: {type: string, enum: [emergency, urgent, soon, routine]}
       responses:
         '200':
           description: Hitna ordinacija ili nacionalni broj
@@ -410,7 +421,12 @@ paths:
 
   /public/{slug}/booking/appointments:
     post:
-      summary: Zahtjev za termin (booking)
+      summary: Anonimni ZAHTJEV za termin (nova evidencija, nikad tuđi animal_id/owner_id)
+      description: |
+        Anonimni pozivalac ne šalje i ne može poslati `animal_id` ni `owner_id` (A-11): zahtjev
+        uvijek stvara NOVU, nepotvrđenu evidenciju vlasnika i životinje i termin sa statusom
+        `requested` koji potvrđuje osoblje. Hitne i staff-only usluge se odbijaju (telefon se vraća).
+        Postojeći klijenti zakazuju kroz autentifikovani portal.
       tags:
         - booking
       parameters:
@@ -419,17 +435,50 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service_id, starts_at, owner, animal]
+              properties:
+                service_id: {type: integer}
+                starts_at: {type: string, format: date-time}
+                practitioner_id: {type: integer}
+                reason: {type: string, maxLength: 1000}
+                owner:
+                  type: object
+                  required: [first_name, last_name, phone]
+                  properties:
+                    first_name: {type: string}
+                    last_name: {type: string}
+                    phone: {type: string}
+                    email: {type: string, format: email}
+                animal:
+                  type: object
+                  required: [name, species_code]
+                  properties:
+                    name: {type: string}
+                    species_code: {type: string}
+                    sex: {type: string, enum: [male, female, unknown]}
       responses:
-        '200':
-          description: OK
+        '201':
+          description: Zahtjev primljen (status requested)
         '422':
-          description: Neispravni podaci
+          description: Neispravni podaci ili usluga se ne rezervira online
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: Termin nije dostupan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Previše zahtjeva
           content:
             application/json:
               schema:
@@ -627,21 +676,6 @@ paths:
       responses:
         '200':
           description: OK
-    post:
-      summary: Davanje saglasnosti
-      tags:
-        - portal
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '422':
-          description: Neispravni podaci
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
 
   /portal/consents/{id}/revoke:
     post:
@@ -655,6 +689,126 @@ paths:
           description: OK
         '404':
           description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals/{animalId}/shares:
+    post:
+      summary: Dijeljenje kartona životinje sa drugom ambulantom (vremenski ograničeno, opozivo)
+      description: |
+        Vlasnik daje saglasnost za JEDNU životinju, odabrane kategorije i drugu ambulantu iz javnog
+        direktorijuma; istek je obavezan (najviše 365 dana). Pristup primaoca se provjerava pri
+        svakom čitanju. Marketinški pristanak se ne daje ovdje.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: animalId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipient_organization_id, categories, purpose]
+              properties:
+                recipient_organization_id: {type: integer}
+                categories:
+                  type: array
+                  items: {type: string, enum: [clinical_record, vaccinations, medications, lab_results]}
+                purpose: {type: string, enum: [continuity_of_care, referral, second_opinion]}
+                days: {type: integer, minimum: 1, maximum: 365}
+      responses:
+        '201':
+          description: Saglasnost evidentirana
+        '404':
+          description: Životinja ne postoji ili nije vlasnikova
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Neispravni podaci
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/marketing-consents:
+    get:
+      summary: Marketinški pristanci vlasnika po namjeni (sa verzijom teksta)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/marketing-consents/{purpose}:
+    post:
+      summary: Davanje marketinškog pristanka (uz verziju prikazanog teksta)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [birthday_greeting, recall]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notice_version]
+              properties:
+                notice_version: {type: string}
+      responses:
+        '201':
+          description: Pristanak evidentiran
+        '404':
+          description: Nepoznata namjena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Zastarjela verzija teksta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/marketing-consents/{purpose}/revoke:
+    post:
+      summary: Opoziv marketinškog pristanka
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Nepoznata namjena
           content:
             application/json:
               schema:

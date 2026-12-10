@@ -14,8 +14,9 @@ import '../models/medication.dart';
 /// Tanki klijent za javni Veterinar-SAAS API (`/public/*`) — neautentikovan po dizajnu
 /// (openapi.yaml `security: []`), pa nema token menadžmenta.
 ///
-/// PRIVATNOST: lat/lng vlasnika idu u query jednog zahtjeva i NIGDJE se ne čuvaju ni ne
-/// loguju (isto pravilo kao backend, ADR-0009) — zato ovaj klijent nema nikakav logging sloj.
+/// PRIVATNOST: lat/lng vlasnika idu u TIJELO (POST) jednog zahtjeva, nikad u URL (A-12: query
+/// string završava u proxy/access logovima, a server ga odbija sa 422), i NIGDJE se ne čuvaju
+/// ni ne loguju (isto pravilo kao backend, ADR-0009) — zato ovaj klijent nema nikakav logging sloj.
 class VeterinarianApi {
   VeterinarianApi({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
@@ -24,7 +25,7 @@ class VeterinarianApi {
   final http.Client _client;
   final String _baseUrl;
 
-  /// `GET /public/practices` — pretraga po gradu i/ili koordinatama, vrsti životinje, usluzi.
+  /// `GET /public/practices` (bez koordinata) ili `POST /public/practices/search` (sa koordinatama) — pretraga po gradu i/ili koordinatama, vrsti životinje, usluzi.
   Future<List<PracticeSearchItem>> searchPractices({
     String? city,
     double? lat,
@@ -38,10 +39,9 @@ class VeterinarianApi {
     int page = 1,
     int perPage = 20,
   }) async {
-    final Map<String, dynamic> json = await _getJson('/public/practices', <String, String>{
+    final bool hasCoordinates = lat != null && lng != null;
+    final Map<String, String> filters = <String, String>{
       if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
-      if (lat != null) 'lat': lat.toString(),
-      if (lng != null) 'lng': lng.toString(),
       'radius_km': radiusKm.toString(),
       if (species != null && species.isNotEmpty) 'species': species,
       if (service != null && service.isNotEmpty) 'service': service,
@@ -50,7 +50,15 @@ class VeterinarianApi {
       if (emergency != null) 'emergency': emergency.toString(),
       'page': page.toString(),
       'per_page': perPage.toString(),
-    });
+    };
+
+    final Map<String, dynamic> json = hasCoordinates
+        ? await _postJson('/public/practices/search', <String, dynamic>{
+            ...filters,
+            'lat': lat,
+            'lng': lng,
+          })
+        : await _getJson('/public/practices', filters);
 
     return (json['items'] as List<dynamic>? ?? const <dynamic>[])
         .map((dynamic e) => PracticeSearchItem.fromJson(e as Map<String, dynamic>))
@@ -92,7 +100,7 @@ class VeterinarianApi {
         .toList();
   }
 
-  /// `GET /public/emergency/nearby` — po ugovoru NIKAD prazan odgovor (bar javni broj hitne).
+  /// `POST /public/emergency/nearby` (koordinate u tijelu) — po ugovoru NIKAD prazan odgovor (bar javni broj hitne).
   Future<EmergencyResponse> emergencyNearby({String? city, double? lat, double? lng, String? species}) async {
     if (lat == null || lng == null) {
       return EmergencyResponse(
@@ -103,9 +111,9 @@ class VeterinarianApi {
       );
     }
 
-    final Map<String, dynamic> json = await _getJson('/public/emergency/nearby', <String, String>{
-      'lat': lat.toString(),
-      'lng': lng.toString(),
+    final Map<String, dynamic> json = await _postJson('/public/emergency/nearby', <String, dynamic>{
+      'lat': lat,
+      'lng': lng,
       if (species != null && species.isNotEmpty) 'species': species,
     });
 
@@ -149,6 +157,23 @@ class VeterinarianApi {
 
   static String _date(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
+  /// POST sa JSON tijelom: koristi se kad zahtjev nosi koordinate (nikad u URL-u).
+  Future<Map<String, dynamic>> _postJson(String path, Map<String, dynamic> body) async {
+    final http.Response response = await _client
+        .post(
+          Uri.parse('$_baseUrl$path'),
+          headers: const <String, String>{'Accept': 'application/json', 'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(apiTimeout);
+
+    if (response.statusCode != 200) {
+      throw VeterinarianApiException(response.statusCode);
+    }
+
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
 
   Future<Map<String, dynamic>> _getJson(String path, Map<String, String> query) async {
     final Uri uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query.isEmpty ? null : query);
@@ -241,12 +266,41 @@ class PortalApi {
     return List<Map<String, dynamic>>.from(json['data']);
   }
 
-  /// `POST /portal/consents` — novi grant.
-  Future<void> grantConsent(Map<String, dynamic> data) async {
-    await _postJson('/portal/consents', data);
+  /// `POST /portal/animals/{id}/shares` — dijeljenje kartona jedne životinje sa DRUGOM ambulantom iz
+  /// javnog direktorijuma (kategorije, svrha, rok najviše 365 dana). Opšti `POST /portal/consents`
+  /// više ne postoji.
+  Future<void> shareRecord(
+    String animalId, {
+    required int recipientOrganizationId,
+    required List<String> categories,
+    required String purpose,
+    int? days,
+  }) async {
+    await _postJson('/portal/animals/${Uri.encodeComponent(animalId)}/shares', {
+      'recipient_organization_id': recipientOrganizationId,
+      'categories': categories,
+      'purpose': purpose,
+      if (days != null) 'days': days,
+    });
   }
 
-  /// `DELETE /portal/consents/{id}` — opoziv grant-a.
+  /// `GET /portal/marketing-consents` — pristanci po namjeni sa verzijom teksta.
+  Future<List<Map<String, dynamic>>> getMarketingConsents() async {
+    final json = await _getJson('/portal/marketing-consents');
+    return List<Map<String, dynamic>>.from(json['data']);
+  }
+
+  /// `POST /portal/marketing-consents/{purpose}` — pristanak uz verziju teksta koja je prikazana.
+  Future<void> grantMarketingConsent(String purpose, String noticeVersion) async {
+    await _postJson('/portal/marketing-consents/${Uri.encodeComponent(purpose)}', {'notice_version': noticeVersion});
+  }
+
+  /// `POST /portal/marketing-consents/{purpose}/revoke` — opoziv.
+  Future<void> revokeMarketingConsent(String purpose) async {
+    await _postJson('/portal/marketing-consents/${Uri.encodeComponent(purpose)}/revoke', {});
+  }
+
+  /// `POST /portal/consents/{id}/revoke` — opoziv dijeljenja kartona.
   Future<void> revokeConsent(String id, {String reason = 'owner_portal'}) async {
     await _postJson(
       '/portal/consents/${Uri.encodeComponent(id)}/revoke',

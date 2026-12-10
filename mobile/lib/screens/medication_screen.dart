@@ -1,6 +1,5 @@
 // Placeholder za MedicationScreen
 import 'package:flutter/material.dart';
-import '../../models/medication.dart';
 import '../../theme/vet_tokens.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -20,7 +19,7 @@ class MedicationScreen extends StatelessWidget {
             const SizedBox(height: VetTokens.spaceMd),
             Text(l10n.noMedications, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: VetTokens.spaceSm),
-            Text('Lijekovi će se pojaviti ovdje kada ih ordinacija evidentira.', textAlign: TextAlign.center),
+            const Text('Lijekovi će se pojaviti ovdje kada ih ordinacija evidentira.', textAlign: TextAlign.center),
           ],
         ),
       ),

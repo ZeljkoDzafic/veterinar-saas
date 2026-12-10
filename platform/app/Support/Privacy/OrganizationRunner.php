@@ -2,6 +2,7 @@
 
 namespace App\Support\Privacy;
 
+use App\Support\Tenancy\SystemContext;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -14,9 +15,9 @@ use Illuminate\Support\Facades\DB;
  * Ne dira TenantContext ni middleware; kad sigurnosna grana (feature/security-p0) uvede vlastiti
  * mehanizam za sistemske poslove, zamjena je na JEDNOM mjestu (ova klasa).
  *
- * `organizationIds()` čita listu ambulanti. `organizations` je pod RLS-om (vidi samo tekuću),
- * pa se lista čita preko privilegovane konekcije za migracije kad je podešena
- * (DB_MIGRATION_CONNECTION). Čita se samo `id`; svaka dalja radnja ide kroz `run()`.
+ * `organizationIds()` čita listu ambulanti kroz SystemContext (sistemska rola, samo `id`); svaka
+ * dalja radnja ide kroz `run()`. Ranije je ovo išlo preko DB_MIGRATION_CONNECTION (vlasnička
+ * konekcija); sada aplikacija ne treba vlasnički pristup u runtime-u.
  */
 class OrganizationRunner
 {
@@ -46,29 +47,28 @@ class OrganizationRunner
         });
     }
 
-    /** @return list<int> */
+    /**
+     * Ids of all organizations. `organizations` is under RLS (a tenant sees only its own), so the
+     * list is read with the reviewed system scope (SystemContext, PORT-0001 / PD-09). Only `id`.
+     *
+     * @return list<int>
+     */
     public function organizationIds(): array
     {
-        $connection = config('database.migration_connection') ?: config('database.default');
-
-        return DB::connection(is_string($connection) ? $connection : null)
-            ->table('organizations')
+        return SystemContext::run(fn () => DB::table('organizations')
             ->orderBy('id')
             ->pluck('id')
             ->map(fn ($id) => (int) $id)
-            ->all();
+            ->all());
     }
 
-    /** Postoji li aktivna ambulanta (čita privilegovana konekcija, jer `organizations` vidi samo tekuću). */
+    /** Postoji li aktivna ambulanta (system scope: `organizations` tenant vidi samo svoju). */
     public function organizationIsActive(int $organizationId): bool
     {
-        $connection = config('database.migration_connection') ?: config('database.default');
-
-        return DB::connection(is_string($connection) ? $connection : null)
-            ->table('organizations')
+        return SystemContext::run(fn () => DB::table('organizations')
             ->where('id', $organizationId)
             ->where('status', 'active')
-            ->exists();
+            ->exists());
     }
 
     private function current(string $name): string

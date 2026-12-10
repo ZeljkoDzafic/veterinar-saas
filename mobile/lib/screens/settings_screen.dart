@@ -10,7 +10,6 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
@@ -24,7 +23,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.language, color: colorScheme.primary),
                   title: Text(l10n.language),
-                  subtitle: Text('Bosanski (latinica)'),
+                  subtitle: const Text('Bosanski (latinica)'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     // TODO: Promjena jezika
@@ -60,7 +59,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.notifications, color: colorScheme.primary),
                   title: Text(l10n.notifications),
-                  subtitle: Text('Push, Email, SMS, WhatsApp'),
+                  subtitle: const Text('Push, Email, SMS, WhatsApp'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     // TODO: Postavke obavještenja
@@ -77,8 +76,8 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: Icon(Icons.cloud_off, color: colorScheme.primary),
-                  title: Text('Offline podaci'),
-                  subtitle: Text('Upravljanje keširanim podacima'),
+                  title: const Text('Offline podaci'),
+                  subtitle: const Text('Upravljanje keširanim podacima'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     // TODO: Offline management
@@ -95,15 +94,15 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: Icon(Icons.info, color: colorScheme.primary),
-                  title: Text('O aplikaciji'),
-                  subtitle: Text('Verzija 1.0.0'),
+                  title: const Text('O aplikaciji'),
+                  subtitle: const Text('Verzija 1.0.0'),
                   onTap: () {
                     // TODO: About dialog
                   },
                 ),
                 ListTile(
                   leading: Icon(Icons.privacy_tip, color: colorScheme.primary),
-                  title: Text('Privatnost i uslovi'),
+                  title: const Text('Privatnost i uslovi'),
                   onTap: () {
                     // TODO: Privacy policy
                   },

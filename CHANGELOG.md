@@ -4,6 +4,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Security and portal (faza 3, grana `feature/phase3`; zadaci A-10..A-15, N13; vidi `docs/AUDIT-2026-12.md` odjeljak 11)
+- **A-10 / N4** Vlasnički portal radi pod RLS-om: token pripada `Owner` redu (abilities `portal`, `org:<id>`, `owner:<id>`), `auth:portal` prihvata samo takav token, `portal.owner` provjerava ability-je i vlasnika pri svakom zahtjevu i postavlja `app.current_owner_id`; migracija `0031` (owner-scoped SELECT, UPDATE/INSERT samo vlastitih saglasnosti); kontroleri prepisani (allow-liste, audit čitanja); anonimizacija vlasnika briše tokene. ADR-0016 (PRIJEDLOG).
+- **Saglasnosti kroz portal** Dijeljenje kartona jedne životinje sa drugom ambulantom iz direktorijuma (istek obavezan, opoziv) i marketinški pristanak po namjeni sa verzijom teksta. Pristup vlastitim podacima više ne zavisi od reda u `consents`. Uklonjen opšti `POST /portal/consents`.
+- **A-11 / N5** Anonimno zakazivanje ne prima `animal_id`/`owner_id`: nova nepotvrđena evidencija i termin `requested`; hitne i staff-only usluge se odbijaju; limiter po telefonu; slot upit ne otkriva postojanje životinje.
+- **A-12 / N6** Koordinate samo u POST tijelu (`POST /public/practices/search`, `POST /public/emergency/nearby`); `lat`/`lng` u URL-u daje 422; Caddy log filter (NEPROVJEREN); ugovor, mobilni klijent i testovi ažurirani.
+- **A-13 / N12** `audit_logs` particionisan po mjesecu (`0032`, migracija čuva podatke i provjerava broj redova), append-only očuvan na roditelju i particijama, `php artisan audit:partitions` (dnevno), `deploy:check audit_partitions`, retencija samo izvještava/detachuje (`AUDIT_RETENTION_MONTHS`, rok NEPOTVRĐEN).
+- **A-14 / N11** `db/schema.sql` regenerisan (`scripts/dump-schema.sh`), `SchemaDriftTest`, CI job `schema-drift`.
+- **A-15** `OrganizationTokens` i `token.org` (token vezan za organizaciju, članstvo se provjerava pri svakom zahtjevu), test koji zabranjuje `auth:sanctum`; `SystemContextUsageTest` (svako korištenje sistemske role je pregledano i navedeno).
+- **N13** `FiscalizeInvoice` (fail-closed: bez uključene jurisdikcije ne radi ništa) i `GenerateCertificatePdf` (dompdf, privatni disk, samo važeći certifikat).
+
+### Fixed (faza 3)
+- Javni hitni tok: `EmergencyRoutingService` je padao (500) za ambulante sa dežurnom smjenom (`'time'` nije Eloquent cast); jedna definicija "dežuran sada".
+- `AuditLogger`/`TenantContext` više ne mješaju ID vlasnika sa ID-em korisnika; `ReadAuditAggregator` rekurzija; `PrivacyAudit` bez `RETURNING`; `OrganizationRunner` kroz `SystemContext`.
+- `tests/TestCase` više ne briše enum tipove u svakom testu; `ci.yml` bez dupliranog `defaults`.
+- Mobile: `pubspec.yaml` se razrješava (uklonjene nekorištene i nepostojeće zavisnosti), `flutter analyze --fatal-infos` čist, 7 testova, CI job `mobile`.
+
+### Changed (faza 3)
+- Sanctum `guard => []` (samo bearer tokeni). `GET /public/emergency/nearby` ne postoji (POST). Ugovor `openapi.yaml` ažuriran.
+
 ### Security (faza 2, zadaci A-01..A-09, B-04; vidi `docs/AUDIT-2026-12.md` odjeljak 10)
 - **A-01** Tenant se izvodi samo iz članstva korisnika; `X-Organization-ID` i ulaz zahtjeva se ne koriste za izbor organizacije, neslaganje daje uniforman 404; validiran `POST /organizations/switch`.
 - **A-02** RLS stvarno aktivan: kontekst po zahtjevu, queue jobu i komandi (`TenantContext`, `InTenantContext`, `TenantRunner`), runtime rola `veterinar_app` (NOSUPERUSER NOBYPASSRLS) i sistemska `veterinar_system` samo preko `SystemContext`; RLS + FORCE za `memberships`, `organization_locales`, dječje tabele i `consent_audit_log`; globalni katalozi samo za čitanje. `db/bootstrap.sql`. `deploy:check` prolazi pod pravom ulogom (nove provjere: sistemska rola, FORCE, politike, audit append-only, MFA).

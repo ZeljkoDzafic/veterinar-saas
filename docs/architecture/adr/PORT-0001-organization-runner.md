@@ -13,3 +13,5 @@ Jedna klasa, `App\Support\Privacy\OrganizationRunner`, postavlja GUC (`set_confi
 - Ako sigurnosna grana uvede svoj mehanizam za sistemske poslove, zamjena je na jednom mjestu.
 - Petlja po ambulantama je O(broj ambulanti); prihvatljivo za pilot, preispitati kasnije.
 - Nova zavisnost u composeru nije dodana.
+
+Dopuna (faza 3): lista ambulanti i provjera aktivnosti sada idu kroz `SystemContext` (sistemska rola, samo `id`/status), ne preko `DB_MIGRATION_CONNECTION`; aplikacija ne treba vlasničku konekciju u runtime-u.

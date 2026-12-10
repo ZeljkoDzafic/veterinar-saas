@@ -2,270 +2,200 @@
 
 namespace App\Http\Controllers\Portal;
 
-use App\Http\Controllers\Controller;
+use App\Models\Animal;
 use App\Models\ClinicalRecord;
-use App\Models\Consent;
 use App\Models\Encounter;
 use App\Models\LabResult;
 use App\Models\Medication;
 use App\Models\Vaccination;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class RecordsController extends Controller
+/**
+ * Read-only view of the owner's OWN data. There is no owner/organization filtering in these
+ * queries on purpose as the only guard: the database context (owner-scoped RLS, migration 0031)
+ * makes any other row invisible even if a query forgot a condition; the conditions below are the
+ * second layer and the response shape is an explicit allow-list.
+ *
+ * An owner's right to see their own data does not depend on a consent record; `consents` here
+ * govern what OTHER practices may read (see ConsentController).
+ */
+class RecordsController extends PortalController
 {
+    private const LIMIT = 200;
+
     public function animals(Request $request): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
+        $this->owner($request);
 
-        return response()->json([
-            'data' => $owner->animals()->where('status', 'active')->with(['species', 'breed'])->get()->map(fn ($a) => [
-                'id' => $a->id,
-                'name' => $a->name,
-                'species' => $a->species?->getLocalizedName(),
-                'breed' => $a->breed?->getLocalizedName(),
-                'sex' => $a->sex,
-                'age' => $a->getAge(),
-                'microchip' => $a->microchip,
-                'passport_number' => $a->passport_number,
-                'weight_kg' => $a->weight_kg,
-                'is_sterilized' => $a->is_sterilized,
-                'medical_alerts' => $a->medical_alerts,
-            ]),
-        ]);
+        /** @var Collection<int, Animal> $animals */
+        $animals = Animal::query()->where('status', 'active')->with(['species', 'breed'])
+            ->orderBy('name')->limit(self::LIMIT)->get();
+
+        return response()->json(['data' => $animals->map(fn (Animal $a) => $this->animalSummary($a))->values()]);
     }
 
     public function animal(Request $request, string $animalId): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
-        $animal = $owner->animals()
-            ->with(['species', 'breed'])
-            ->findOrFail($animalId);
+        $this->owner($request);
+        $animal = Animal::query()->with(['species', 'breed'])->findOrFail($animalId);
 
-        return response()->json([
-            'data' => [
-                'id' => $animal->id,
-                'name' => $animal->name,
-                'species' => $animal->species?->getLocalizedName(),
-                'breed' => $animal->breed?->getLocalizedName(),
-                'sex' => $animal->sex,
-                'age' => $animal->getAge(),
-                'microchip' => $animal->microchip,
-                'passport_number' => $animal->passport_number,
-                'weight_kg' => $animal->weight_kg,
-                'is_sterilized' => $animal->is_sterilized,
-                'medical_alerts' => $animal->medical_alerts,
-            ],
-        ]);
+        return response()->json(['data' => $this->animalSummary($animal)]);
     }
 
     public function animalRecords(Request $request, string $animalId): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
-        $animal = $owner->animals()->findOrFail($animalId);
+        $owner = $this->owner($request);
+        $animal = Animal::query()->with(['species', 'breed'])->findOrFail($animalId);
 
-        $encounters = Encounter::with(['clinicalRecords', 'practitioner', 'service'])
+        /** @var Collection<int, Encounter> $encounters */
+        $encounters = Encounter::query()
+            ->with(['clinicalRecords' => fn ($q) => $q->where('status', 'signed'), 'practitioner'])
             ->where('animal_id', $animal->id)
-            ->where('organization_id', app('tenant')->id)
-            ->orderBy('started_at', 'desc')
-            ->get();
+            ->orderByDesc('started_at')->limit(self::LIMIT)->get();
+
+        $this->audit($owner, 'portal.records_read', ['animal_id' => $animal->id, 'count' => $encounters->count()]);
 
         return response()->json([
             'data' => [
-                'animal' => [
-                    'id' => $animal->id,
-                    'name' => $animal->name,
-                    'species' => $animal->species?->getLocalizedName(),
-                    'breed' => $animal->breed?->getLocalizedName(),
-                    'age' => $animal->getAge(),
-                ],
-                'encounters' => $encounters->map(fn ($e) => [
+                'animal' => $this->animalSummary($animal),
+                'encounters' => $encounters->map(fn (Encounter $e) => [
                     'id' => $e->id,
                     'type' => $e->type,
                     'status' => $e->status,
                     'started_at' => $e->started_at,
                     'ended_at' => $e->ended_at,
                     'practitioner' => $e->practitioner?->getFullName(),
-                    'service' => $e->service?->name,
-                    'records' => $e->clinicalRecords->where('status', 'signed')->map(fn ($r) => [
+                    'records' => $e->clinicalRecords->map(fn (ClinicalRecord $r) => [
                         'id' => $r->id,
                         'type' => $r->record_type,
                         'signed_at' => $r->signed_at,
-                        'author' => $r->author->getFullName(),
-                    ]),
-                ]),
+                    ])->values(),
+                ])->values(),
             ],
         ]);
     }
 
     public function clinicalRecord(Request $request, string $recordId): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
+        $owner = $this->owner($request);
 
-        $record = ClinicalRecord::with(['encounter', 'animal', 'author', 'anesthesiaRecord', 'surgeryRecord', 'hospitalizationRecord'])
-            ->where('id', $recordId)
-            ->whereHas('animal', fn ($q) => $q->where('owner_id', $owner->id))
-            ->where('status', 'signed')
-            ->firstOrFail();
+        // RLS only lets a SIGNED record of the owner's own animal through; an unknown, unsigned or
+        // foreign id is the same 404.
+        $record = ClinicalRecord::query()->with(['encounter', 'animal'])
+            ->where('status', 'signed')->findOrFail($recordId);
 
-        // Check consent for clinical_record
-        $hasConsent = Consent::where('owner_id', $owner->id)
-            ->where('purpose', 'clinical_record')
-            ->where('status', 'active')
-            ->where(function ($q) use ($record) {
-                $q->whereNull('animal_id')->orWhere('animal_id', $record->animal_id);
-            })
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->exists();
-
-        if (! $hasConsent) {
-            return response()->json(['message' => 'Nemate pristanko za pristup ovom zapisu'], 403);
-        }
+        $this->audit($owner, 'portal.record_read', ['record_id' => $record->id, 'animal_id' => $record->animal_id]);
 
         return response()->json([
             'data' => [
                 'id' => $record->id,
                 'type' => $record->record_type,
-                'encounter' => [
+                'encounter' => $record->encounter ? [
                     'id' => $record->encounter->id,
                     'type' => $record->encounter->type,
                     'started_at' => $record->encounter->started_at,
-                ],
-                'animal' => [
-                    'id' => $record->animal->id,
-                    'name' => $record->animal->name,
-                ],
-                'author' => $record->author->getFullName(),
+                ] : null,
+                'animal' => ['id' => $record->animal?->id, 'name' => $record->animal?->name],
                 'signed_at' => $record->signed_at,
-                'signed_by' => $record->signer?->getFullName(),
                 'subjective' => $record->subjective,
                 'objective' => $record->objective,
                 'assessment' => $record->assessment,
                 'plan' => $record->plan,
-                'structured_data' => $record->structured_data,
-                'anesthesia_record' => $record->anesthesiaRecord,
-                'surgery_record' => $record->surgeryRecord,
-                'hospitalization_record' => $record->hospitalizationRecord,
             ],
         ]);
     }
 
     public function vaccinations(Request $request): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
+        $this->owner($request);
 
-        $hasConsent = Consent::where('owner_id', $owner->id)
-            ->where('purpose', 'vaccinations')
-            ->where('status', 'active')
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->exists();
-
-        if (! $hasConsent) {
-            return response()->json(['message' => 'Nemate pristanko za pristup vakcinacijama'], 403);
-        }
-
-        $vaccinations = Vaccination::with(['vaccine', 'animal', 'administrator'])
-            ->whereHas('animal', fn ($q) => $q->where('owner_id', $owner->id))
-            ->orderBy('administered_at', 'desc')
-            ->get();
+        /** @var Collection<int, Vaccination> $rows */
+        $rows = Vaccination::query()->with(['vaccine', 'animal'])
+            ->orderByDesc('administered_at')->limit(self::LIMIT)->get();
 
         return response()->json([
-            'data' => $vaccinations->map(fn ($v) => [
+            'data' => $rows->map(fn (Vaccination $v) => [
                 'id' => $v->id,
-                'animal' => $v->animal->name,
-                'vaccine' => $v->vaccine->getLocalizedName(),
+                'animal' => $v->animal?->name,
+                'vaccine' => $v->vaccine?->getLocalizedName(),
                 'administered_at' => $v->administered_at,
                 'next_due_at' => $v->next_due_at,
                 'is_due' => $v->isDue(),
                 'is_overdue' => $v->isOverdue(),
                 'certificate_number' => $v->certificate_number,
-                'certificate_qr_hash' => $v->certificate_qr_hash,
                 'adverse_reaction' => $v->adverse_reaction,
-            ]),
+            ])->values(),
         ]);
     }
 
     public function medications(Request $request): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
+        $this->owner($request);
 
-        $hasConsent = Consent::where('owner_id', $owner->id)
-            ->where('purpose', 'medications')
-            ->where('status', 'active')
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->exists();
-
-        if (! $hasConsent) {
-            return response()->json(['message' => 'Nemate pristanko za pristup lijekovima'], 403);
-        }
-
-        $medications = Medication::with(['animal', 'prescriber'])
-            ->whereHas('animal', fn ($q) => $q->where('owner_id', $owner->id))
-            ->where('status', 'active')
-            ->orderBy('started_at', 'desc')
-            ->get();
+        /** @var Collection<int, Medication> $rows */
+        $rows = Medication::query()->with('animal')->where('status', 'active')
+            ->orderByDesc('started_at')->limit(self::LIMIT)->get();
 
         return response()->json([
-            'data' => $medications->map(fn ($m) => [
+            'data' => $rows->map(fn (Medication $m) => [
                 'id' => $m->id,
-                'animal' => $m->animal->name,
+                'animal' => $m->animal?->name,
                 'name' => $m->name,
                 'active_ingredient' => $m->active_ingredient,
                 'concentration' => $m->concentration,
                 'route' => $m->route,
-                'dose' => $m->dose_amount.' '.$m->dose_unit,
+                'dose' => trim($m->dose_amount.' '.$m->dose_unit),
                 'frequency' => $m->frequency,
                 'duration' => $m->duration,
                 'instructions' => $m->instructions,
                 'started_at' => $m->started_at,
                 'ended_at' => $m->ended_at,
-                'is_controlled' => $m->is_controlled,
-                'is_cri' => $m->is_cri,
-            ]),
+            ])->values(),
         ]);
     }
 
     public function labResults(Request $request): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
+        $owner = $this->owner($request);
 
-        $hasConsent = Consent::where('owner_id', $owner->id)
-            ->where('purpose', 'lab_results')
-            ->where('status', 'active')
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->exists();
+        /** @var Collection<int, LabResult> $rows */
+        $rows = LabResult::query()->with('animal')->where('status', 'completed')
+            ->orderByDesc('reported_at')->limit(self::LIMIT)->get();
 
-        if (! $hasConsent) {
-            return response()->json(['message' => 'Nemate pristanko za pristup lab. nalazima'], 403);
-        }
-
-        $results = LabResult::with(['animal', 'encounter'])
-            ->whereHas('animal', fn ($q) => $q->where('owner_id', $owner->id))
-            ->where('status', 'completed')
-            ->orderBy('reported_at', 'desc')
-            ->get();
+        $this->audit($owner, 'portal.lab_results_read', ['count' => $rows->count()]);
 
         return response()->json([
-            'data' => $results->map(fn ($r) => [
+            'data' => $rows->map(fn (LabResult $r) => [
                 'id' => $r->id,
-                'animal' => $r->animal->name,
+                'animal' => $r->animal?->name,
                 'test_name' => $r->test_name,
                 'category' => $r->category,
                 'reported_at' => $r->reported_at,
                 'results' => $r->results,
-                'has_abnormal' => $r->hasAbnormalResults(),
                 'abnormal_results' => $r->getAbnormalResults(),
                 'interpretation' => $r->interpretation,
                 'lab_name' => $r->lab_name,
-            ]),
+            ])->values(),
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function animalSummary(Animal $a): array
+    {
+        return [
+            'id' => $a->id,
+            'name' => $a->name,
+            'species' => $a->species?->getLocalizedName(),
+            'breed' => $a->breed?->getLocalizedName(),
+            'sex' => $a->sex,
+            'age' => $a->getAge(),
+            'microchip' => $a->microchip,
+            'passport_number' => $a->passport_number,
+            'weight_kg' => $a->weight_kg,
+            'is_sterilized' => $a->is_sterilized,
+            'medical_alerts' => $a->medical_alerts,
+        ];
     }
 }

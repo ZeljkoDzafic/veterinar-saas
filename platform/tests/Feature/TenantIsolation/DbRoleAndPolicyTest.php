@@ -37,7 +37,7 @@ class DbRoleAndPolicyTest extends TestCase
     #[Test]
     public function everyRlsTableIsForced(): void
     {
-        $rows = DB::select("select relname from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace and relrowsecurity and not relforcerowsecurity");
+        $rows = DB::select("select relname from pg_class where relkind in ('r', 'p') and not relispartition and relnamespace = 'public'::regnamespace and relrowsecurity and not relforcerowsecurity");
 
         $this->assertSame([], array_map(fn ($r) => $r->relname, $rows));
     }

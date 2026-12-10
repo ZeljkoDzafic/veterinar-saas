@@ -10,10 +10,12 @@ use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('public')->middleware('throttle:60,1')->group(function () {
+Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->group(function () {
     // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
     Route::middleware('public.system')->group(function () {
         Route::get('/practices', [DirectoryController::class, 'index']);
+        // Geo search: the visitor's position goes in the POST body, never in the URL (A-12).
+        Route::post('/practices/search', [DirectoryController::class, 'search'])->middleware('throttle:30,1');
         Route::get('/practices/{slug}', [DirectoryController::class, 'show']);
         Route::get('/practices/{slug}/services', [DirectoryController::class, 'services']);
         Route::get('/species', [DirectoryController::class, 'species']);
@@ -21,7 +23,7 @@ Route::prefix('public')->middleware('throttle:60,1')->group(function () {
 
         // Emergency: the status is addressed by an unguessable token, never by row id (A-05).
         Route::post('/emergency', [EmergencyController::class, 'create'])->middleware('throttle:10,1');
-        Route::get('/emergency/nearby', [EmergencyController::class, 'nearby'])->middleware('throttle:30,1');
+        Route::post('/emergency/nearby', [EmergencyController::class, 'nearby'])->middleware('throttle:30,1');
         Route::get('/emergency/{token}', [EmergencyController::class, 'status'])
             ->where('token', '[A-Za-z0-9]{48}')
             ->middleware('throttle:20,1');
@@ -30,9 +32,9 @@ Route::prefix('public')->middleware('throttle:60,1')->group(function () {
     // Booking: tenant context comes from the practice slug, RLS confines it to that organization.
     Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
         Route::get('/slots', [BookingController::class, 'availableSlots']);
-        Route::post('/appointments', [BookingController::class, 'create']);
+        Route::post('/appointments', [BookingController::class, 'create'])->middleware('throttle:10,1');
         Route::get('/my-appointments', [BookingController::class, 'myAppointments'])
-            ->middleware('auth:sanctum');
+            ->middleware(['auth:portal', 'portal.owner']);
     });
 });
 
@@ -42,11 +44,14 @@ Route::prefix('portal/auth/otp')->middleware('public.system')->group(function ()
     Route::post('/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
 });
 
-Route::prefix('portal')->middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+// Owner portal (A-10, A-15). `auth:portal` accepts ONLY a bearer token whose tokenable is an Owner
+// row (guard provider `owners`; a staff user's token is refused); `portal.owner` re-checks the
+// token abilities and the owner on every request and sets the owner-scoped RLS context.
+Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:120,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    // Records
+    // Records (read-only, own data)
     Route::get('/animals', [RecordsController::class, 'animals']);
     Route::get('/animals/{animalId}', [RecordsController::class, 'animal']);
     Route::get('/animals/{animalId}/records', [RecordsController::class, 'animalRecords']);
@@ -55,10 +60,13 @@ Route::prefix('portal')->middleware(['auth:sanctum', 'throttle:120,1'])->group(f
     Route::get('/medications', [RecordsController::class, 'medications']);
     Route::get('/lab-results', [RecordsController::class, 'labResults']);
 
-    // Consent
+    // Consent: sharing the record with another practice, marketing messages
     Route::get('/consents', [ConsentController::class, 'index']);
-    Route::post('/consents', [ConsentController::class, 'grant']);
+    Route::post('/animals/{animalId}/shares', [ConsentController::class, 'shareRecord']);
     Route::post('/consents/{id}/revoke', [ConsentController::class, 'revoke']);
+    Route::get('/marketing-consents', [ConsentController::class, 'marketing']);
+    Route::post('/marketing-consents/{purpose}', [ConsentController::class, 'grantMarketing']);
+    Route::post('/marketing-consents/{purpose}/revoke', [ConsentController::class, 'revokeMarketing']);
     Route::get('/data-sharing-requests', [ConsentController::class, 'dataSharingRequests']);
 });
 

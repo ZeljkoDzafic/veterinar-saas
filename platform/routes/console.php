@@ -116,3 +116,6 @@ Schedule::command('consents:expire-shares')->hourly()->withoutOverlapping();
 
 // Retention: dnevni dry-run (samo broji); --apply tek kad RETENTION_APPLY=true. Nikad ne briše.
 Schedule::command('documents:retention-review'.(config('retention.apply') ? ' --apply' : ''))->dailyAt('04:00')->withoutOverlapping();
+
+// audit_logs partitions: create upcoming months daily (no DDL rights needed, SECURITY DEFINER function).
+Schedule::command('audit:partitions')->dailyAt('02:10')->withoutOverlapping();

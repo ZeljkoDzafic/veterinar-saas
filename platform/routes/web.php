@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\Auth\MfaController;
+use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
-use App\Http\Controllers\Auth\MfaController;
-use App\Http\Controllers\OrganizationSwitchController;
 use Illuminate\Support\Facades\Route;
 
 // Branded landing page; staff sign in at /practice.

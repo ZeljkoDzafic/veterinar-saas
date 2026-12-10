@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../api/veterinarian_api.dart';
-import '../models/animal.dart'
-import '../models/appointment.dart'
-import '../models/vaccination.dart'
-import '../models/medication.dart'
-import '../theme/vet_tokens.dart'
-import '../widgets/vet_widgets.dart'
+import '../models/animal.dart';
+import '../models/appointment.dart';
+import '../models/vaccination.dart';
+import '../models/medication.dart';
+import '../theme/vet_tokens.dart';
+import '../widgets/vet_widgets.dart';
 import '../l10n/app_localizations.dart';
-import 'animal_detail_screen.dart'
-import 'vaccination_screen.dart'
-import 'medication_screen.dart'
-import 'consent_screen.dart'
-import 'settings_screen.dart'
+import 'animal_detail_screen.dart';
+import 'vaccination_screen.dart';
+import 'consent_screen.dart';
+import 'settings_screen.dart';
 
 /// Portal vlasnika - termini, životinje, vakcinacije, lijekovi, saglasnosti.
 class PortalScreen extends StatefulWidget {
@@ -24,13 +22,12 @@ class PortalScreen extends StatefulWidget {
 
 class _PortalScreenState extends State<PortalScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final PortalApi _api = PortalApi(token: ''); // Token će doći iz auth servisa
 
   // Podaci
-  List<Animal> _animals = [];
-  List<Appointment> _appointments = [];
-  List<Vaccination> _vaccinations = [];
-  List<Medication> _medications = [];
+  final List<Animal> _animals = [];
+  final List<Appointment> _appointments = [];
+  final List<Vaccination> _vaccinations = [];
+  final List<Medication> _medications = [];
   bool _loading = true;
 
   @override
@@ -218,13 +215,13 @@ class _PortalScreenState extends State<PortalScreen> with SingleTickerProviderSt
   }
 
   Widget _buildConsentsTab(AppLocalizations l10n, ColorScheme colorScheme) {
-    return ConsentScreen(
+    return const ConsentScreen(
       // TODO: Proslijediti API klijent
     );
   }
 
   Widget _buildSettingsTab(AppLocalizations l10n, ColorScheme colorScheme) {
-    return SettingsScreen(
+    return const SettingsScreen(
       // TODO: Proslijediti postavke
     );
   }
@@ -244,6 +241,7 @@ class _PortalScreenState extends State<PortalScreen> with SingleTickerProviderSt
   }
 
   void _requestRefill(Medication m) {
+    final l10n = AppLocalizations.of(context)!;
     // TODO: Implementirati refill zahtjev
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.refillRequested)),
@@ -251,6 +249,7 @@ class _PortalScreenState extends State<PortalScreen> with SingleTickerProviderSt
   }
 
   void _cancelAppointment(Appointment a) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -278,6 +277,7 @@ class _PortalScreenState extends State<PortalScreen> with SingleTickerProviderSt
   }
 
   void _confirmLogout() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -416,7 +416,7 @@ class _AnimalTile extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 28,
-                backgroundColor: speciesColor.withOpacity(0.15),
+                backgroundColor: speciesColor.withValues(alpha: 0.15),
                 child: Icon(_speciesIcon(animal.species), color: speciesColor, size: 28),
               ),
               const SizedBox(width: VetTokens.spaceMd),
@@ -433,8 +433,8 @@ class _AnimalTile extends StatelessWidget {
                         const SizedBox(width: VetTokens.spaceXs),
                         Chip(
                           label: Text(animal.speciesDisplay, style: textTheme.labelSmall?.copyWith(color: speciesColor)),
-                          backgroundColor: speciesColor.withOpacity(0.1),
-                          side: BorderSide(color: speciesColor.withOpacity(0.3)),
+                          backgroundColor: speciesColor.withValues(alpha: 0.1),
+                          side: BorderSide(color: speciesColor.withValues(alpha: 0.3)),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],

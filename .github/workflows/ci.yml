@@ -14,10 +14,6 @@ env:
   COMPOSER_NO_INTERACTION: 1
   COMPOSER_ALLOW_SUPERUSER: 1
 
-defaults:
-  run:
-    working-directory: platform
-
 jobs:
   secrets:
     name: Secret scan (gitleaks)
@@ -105,3 +101,84 @@ jobs:
           php artisan key:generate
       - name: Run tests
         run: php artisan test
+
+  schema-drift:
+    name: Schema drift (db/schema.sql vs migrations)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: veterinar_saas_test
+          POSTGRES_USER: veterinar
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d veterinar_saas_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      APP_ENV: testing
+      APP_TIMEZONE: UTC
+      APP_LOCALE: sr
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: veterinar_saas_test
+      DB_USERNAME: veterinar
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, redis, zip, gd, intl, bcmath, pcntl
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Migrate an empty database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force
+      - name: pg_dump 17 and compare with db/schema.sql
+        working-directory: .
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: veterinar
+          PGPASSWORD: secret
+          PGDATABASE: veterinar_saas_test
+        run: |
+          PG_DUMP="docker run --rm --network host -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE postgres:17-alpine pg_dump" \
+            scripts/dump-schema.sh > /tmp/schema.sql
+          if ! diff -u db/schema.sql /tmp/schema.sql; then
+            echo "::error::db/schema.sql is stale. Regenerate it with scripts/dump-schema.sh > db/schema.sql and commit it together with the migration (ADR-0013)."
+            exit 1
+          fi
+
+  mobile:
+    name: Flutter (analyze, test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # Platform folders are generated, not committed (mobile/README.md); the analyzer needs them.
+      - name: Generate platform folders
+        run: |
+          flutter create --org net.mojveterinar --project-name veterinarian_saas_mobile --platforms android,ios .
+          rm -f test/widget_test.dart   # the template test references a MyApp that does not exist here
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      - name: Test
+        run: flutter test

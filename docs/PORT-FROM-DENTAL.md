@@ -49,7 +49,11 @@ Postoji u vet-saasu: javna pretraga (`/api/public/practices`) sa geo upitom (`ea
 
 Dopunjeno u ovoj grani (PD-07): validacija ulaza (`per_page` je bio neograničen), escape LIKE džokera, `radius_km` po ugovoru, filter `emergency` = dežurna sada (i noćne smjene), `on_duty_now`, `no-store`, test da koordinate ne idu u log/queue.
 
-Ostaje (sigurnosna grana ili kasnije): hitno rutiranje i token statusa (A-05), koraci radijusa i fallback na nacionalni broj u `/emergency/nearby`, filter `open_now` i jezika, zona po ambulanti (šema nema). Rizik: pod aktivnim RLS-om javni upiti nad `organizations`/`directory_listings` ne vide ništa bez javne politike (zadatak A-02).
+Ostaje (sigurnosna grana ili kasnije): hitno rutiranje i token statusa (A-05), koraci radijusa i fallback na nacionalni broj u `/emergency/nearby`, filter `open_now` i jezika, zona po ambulanti (šema nema). Rizik: pod aktivnim RLS-om javni upiti nad `organizations`/`directory_listings` ne vide ništa bez javne politike. Riješeno u fazi 3 (A-15): javne rute rade kroz pregledani `SystemContext` (`SystemContextUsageTest`), testirano pod `veterinar_app`; koordinate idu samo u POST tijelu (A-12).
+
+## Ažuriranje (faza 3, `feature/phase3`)
+
+Sa radnim portalom (A-10) zatvoreni su ostaci porta koji su čekali auth: pristanak za marketing kroz portal (PD-02) i portal endpoint za davanje/opoziv dijeljenja kartona (PD-03 b). `OrganizationRunner` koristi `SystemContext` (PD-09). Ostaje: Policy primaoca i RLS politika "primalac vidi saglasnosti upućene sebi" (PD-03 a, c), UI.
 
 ## Šta ova grana namjerno ne dira
 

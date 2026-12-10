@@ -14,12 +14,25 @@ class DirectoryController extends Controller
     public function __construct(private readonly DutyNowResolver $duty) {}
 
     /**
-     * Javna pretraga ambulanti. Koordinate upita (`lat`/`lng`) su tranzijentne: koriste se samo u
-     * upitu, ne bilježe se ni u log ni u red poslova (ADR-0009). Koordinate ambulante su javni
+     * Javna pretraga ambulanti bez koordinata (GET). Koordinate (`lat`/`lng`) idu SAMO u tijelu
+     * `POST /public/practices/search` (A-12): GET sa koordinatama u query stringu odbija
+     * middleware `no.query.coordinates` jer URL završava u proxy/access logovima. Koordinate upita
+     * su tranzijentne: koriste se samo u upitu, ne bilježe se ni u log ni u red poslova (ADR-0009). Koordinate ambulante su javni
      * podatak o poslovnom prostoru. Filter `emergency` (ugovor: samo ambulante sa dežurnom smjenom
      * SADA) se nikad ne kešira. Ulazi su ograničeni (radijus, veličina stranice).
      */
     public function index(Request $request): JsonResponse
+    {
+        return $this->searchPractices($request);
+    }
+
+    /** `POST /public/practices/search`: isti filteri kao GET, plus lat/lng u tijelu zahtjeva. */
+    public function search(Request $request): JsonResponse
+    {
+        return $this->searchPractices($request);
+    }
+
+    private function searchPractices(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'species' => ['nullable', 'string', 'max:50'],

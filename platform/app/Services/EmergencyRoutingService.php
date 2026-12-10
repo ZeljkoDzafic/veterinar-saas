@@ -2,12 +2,11 @@
 
 namespace App\Services;
 
+use App\Domain\Directory\DutyNowResolver;
 use App\Models\EmergencyCase;
-use App\Models\EmergencyDutyShift;
 use App\Models\EmergencyRoutingLog;
 use App\Models\Organization;
 use App\Models\Service;
-use Carbon\Carbon;
 
 class EmergencyRoutingService
 {
@@ -154,22 +153,8 @@ class EmergencyRoutingService
 
     protected function hasActiveDutyShift(string $organizationId): bool
     {
-        $now = now();
-
-        return EmergencyDutyShift::where('organization_id', $organizationId)
-            ->whereIn('date', [$now->toDateString(), $now->copy()->subDay()->toDateString()])
-            ->get()
-            ->contains(function (EmergencyDutyShift $shift) use ($now): bool {
-                $shiftDate = $shift->date->toDateString();
-                $startsAt = Carbon::parse($shiftDate.' '.$shift->start_time->format('H:i:s'));
-                $endsAt = Carbon::parse($shiftDate.' '.$shift->end_time->format('H:i:s'));
-
-                if ($endsAt <= $startsAt) {
-                    $endsAt->addDay();
-                }
-
-                return $now->betweenIncluded($startsAt, $endsAt);
-            });
+        // One definition of "on duty now" (overnight and 24h shifts included): the directory resolver.
+        return app(DutyNowResolver::class)->isOnDuty((int) $organizationId);
     }
 
     protected function checkSpeciesCapability(string $organizationId, string $species): bool

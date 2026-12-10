@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'l10n/app_localizations.dart';
 
 /// Rješava locale za aplikaciju na osnovu:
 /// 1. Korisnikova spremljena postavka (SharedPreferences) - ako je postavljena

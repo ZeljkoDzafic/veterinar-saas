@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../models/practice_search_item.dart';
 import '../../theme/vet_tokens.dart';
 import '../../l10n/app_localizations.dart';
-import '../../widgets/vet_widgets.dart';
 
 class PracticeDetailScreen extends StatelessWidget {
   final PracticeSearchItem practice;
@@ -76,7 +75,7 @@ class PracticeDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: VetTokens.spaceSm),
                       if (practice.emergencyAvailable)
-                        Expanded(
+                        const Expanded(
                           child: _InfoChip(
                             icon: Icons.emergency,
                             label: 'Hitna pomoć',
@@ -97,8 +96,8 @@ class PracticeDetailScreen extends StatelessWidget {
                       children: practice.species.map((s) => Chip(
                         label: Text(_speciesDisplayName(s)),
                         avatar: Icon(_speciesIcon(s), size: 14, color: VetTokens.speciesColors[s] ?? colorScheme.primary),
-                        backgroundColor: (VetTokens.speciesColors[s] ?? colorScheme.primary).withOpacity(0.1),
-                        side: BorderSide(color: (VetTokens.speciesColors[s] ?? colorScheme.primary).withOpacity(0.3)),
+                        backgroundColor: (VetTokens.speciesColors[s] ?? colorScheme.primary).withValues(alpha: 0.1),
+                        side: BorderSide(color: (VetTokens.speciesColors[s] ?? colorScheme.primary).withValues(alpha: 0.3)),
                       )).toList(),
                     ),
                     const SizedBox(height: VetTokens.spaceLg),
@@ -113,7 +112,7 @@ class PracticeDetailScreen extends StatelessWidget {
                       runSpacing: VetTokens.spaceXs,
                       children: practice.languages.map((l) => Chip(
                         label: Text(l.toUpperCase()),
-                        backgroundColor: colorScheme.surfaceVariant,
+                        backgroundColor: colorScheme.surfaceContainerHighest,
                         side: BorderSide(color: colorScheme.outlineVariant),
                       )).toList(),
                     ),
@@ -186,9 +185,9 @@ class _InfoChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: VetTokens.spaceMd, vertical: VetTokens.spaceSm),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(VetTokens.radiusMedium),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

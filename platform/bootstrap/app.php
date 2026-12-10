@@ -2,7 +2,10 @@
 
 use App\Http\Middleware\EnsureOrganizationAccess;
 use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\EnsurePortalOwner;
 use App\Http\Middleware\EnsureTenantContext;
+use App\Http\Middleware\EnsureTokenOrganization;
+use App\Http\Middleware\RejectCoordinatesInQuery;
 use App\Http\Middleware\RequireStaffMfa;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Http\Middleware\RunsInSystemContext;
@@ -30,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'mfa' => RequireStaffMfa::class,
             'public.system' => RunsInSystemContext::class,
             'public.tenant' => ResolvePublicTenant::class,
+            'token.org' => EnsureTokenOrganization::class,
+            'portal.owner' => EnsurePortalOwner::class,
+            'no.query.coordinates' => RejectCoordinatesInQuery::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -3,6 +3,7 @@
 namespace App\Support\Tenancy;
 
 use App\Models\Organization;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
@@ -48,15 +49,15 @@ class TenantContext
 
         $this->resolving = true;
         try {
-            $user = Auth::user();
-            if (! $user) {
+            $userId = $this->authenticatedUserId();
+            if ($userId === null) {
                 return;
             }
 
             // user_organizations is RLS-protected by user id: make the DB aware of who is asking first.
             $this->applyToDatabase();
 
-            $orgIds = $this->membershipOrganizationIds((int) $user->getAuthIdentifier());
+            $orgIds = $this->membershipOrganizationIds($userId);
             if ($orgIds === []) {
                 return;
             }
@@ -78,6 +79,18 @@ class TenantContext
         } finally {
             $this->resolving = false;
         }
+    }
+
+    /**
+     * Id of the authenticated STAFF user, or null. Only a `User` counts: the default guard can be
+     * switched to the owner-portal guard whose principal is an Owner row, and an owner id must
+     * never be mistaken for a user id (it would select another person's memberships and RLS rows).
+     */
+    public function authenticatedUserId(): ?int
+    {
+        $user = Auth::user();
+
+        return $user instanceof User ? (int) $user->getAuthIdentifier() : null;
     }
 
     /**
@@ -159,13 +172,13 @@ class TenantContext
      */
     public function switchTo(int $organizationId): bool
     {
-        $user = Auth::user();
-        if (! $user) {
+        $userId = $this->authenticatedUserId();
+        if ($userId === null) {
             return false;
         }
 
         $this->applyToDatabase();
-        if (! in_array($organizationId, $this->membershipOrganizationIds((int) $user->getAuthIdentifier()), true)) {
+        if (! in_array($organizationId, $this->membershipOrganizationIds($userId), true)) {
             return false;
         }
 
@@ -225,7 +238,7 @@ class TenantContext
     public function applyToDatabase(): void
     {
         $tenantKey = $this->tenantId ?? '';
-        $userId = Auth::id();
+        $userId = $this->authenticatedUserId();
         $userKey = $userId !== null ? (string) $userId : '';
 
         if ($this->appliedToDatabase
@@ -270,5 +283,7 @@ class TenantContext
         $connection->statement("select set_config('app.current_organization_id', '0', false)");
         $connection->statement("select set_config('app.current_user_id', '0', false)");
         $connection->statement("select set_config('app.is_platform_admin', '', false)");
+        // The owner portal context never outlives the unit of work it was set for (A-10).
+        $connection->statement("select set_config('app.current_owner_id', '0', false)");
     }
 }

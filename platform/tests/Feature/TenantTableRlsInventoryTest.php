@@ -29,6 +29,7 @@ class TenantTableRlsInventoryTest extends TestCase
             WHERE c.table_schema = 'public'
               AND c.column_name = 'organization_id'
               AND NOT t.rowsecurity
+              AND NOT EXISTS (SELECT 1 FROM pg_class pc WHERE pc.relnamespace = 'public'::regnamespace AND pc.relname = c.table_name AND pc.relispartition)
             ORDER BY 1
         ");
 
@@ -58,6 +59,7 @@ class TenantTableRlsInventoryTest extends TestCase
         $rows = DB::select("
             SELECT t.tablename FROM pg_tables t
             WHERE t.schemaname = 'public' AND t.rowsecurity
+              AND NOT EXISTS (SELECT 1 FROM pg_class pc WHERE pc.relnamespace = 'public'::regnamespace AND pc.relname = t.tablename AND pc.relispartition)
               AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = t.tablename)
         ");
 

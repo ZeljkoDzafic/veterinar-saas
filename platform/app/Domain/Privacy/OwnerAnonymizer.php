@@ -124,6 +124,9 @@ class OwnerAnonymizer
 
             DB::table('owner_locales')->where('owner_id', $owner->id)->delete();
 
+            // Portal tokens belong to the owner row: an anonymized owner must not stay logged in.
+            $owner->tokens()->delete();
+
             $owner->forceFill([
                 'user_id' => null,
                 'first_name' => 'Obrisan',

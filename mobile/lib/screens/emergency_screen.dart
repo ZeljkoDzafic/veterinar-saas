@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api/veterinarian_api.dart';
 import '../models/emergency.dart';
 import '../theme/vet_tokens.dart';
-import '../widgets/vet_widgets.dart';
 import '../l10n/app_localizations.dart';
 
 /// Hitna pomoć ekran - UVIJEK dostupan bez prijave, telefon prvak.
@@ -94,7 +93,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, size: 64, color: VetTokens.error),
+            const Icon(Icons.error_outline, size: 64, color: VetTokens.error),
             const SizedBox(height: VetTokens.spaceMd),
             Text(
               'Dežurne ordinacije trenutno nisu dostupne',
@@ -130,7 +129,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber, size: 64, color: VetTokens.warning),
+            const Icon(Icons.warning_amber, size: 64, color: VetTokens.warning),
             const SizedBox(height: VetTokens.spaceMd),
             Text(
               'Nema dostupnih podataka',
@@ -169,11 +168,11 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
               decoration: BoxDecoration(
                 color: VetTokens.emergencyContainer,
                 borderRadius: BorderRadius.circular(VetTokens.radiusMedium),
-                border: Border.all(color: VetTokens.emergency.withOpacity(0.5)),
+                border: Border.all(color: VetTokens.emergency.withValues(alpha: 0.5)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: VetTokens.emergency, size: 28),
+                  const Icon(Icons.warning_amber_rounded, color: VetTokens.emergency, size: 28),
                   const SizedBox(width: VetTokens.spaceMd),
                   Expanded(
                     child: Text(
@@ -345,14 +344,14 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: VetTokens.spaceMd),
-        _NationalNumberTile(country: 'Bosna i Hercegovina (FBiH)', number: '124'),
-        _NationalNumberTile(country: 'Republika Srpska', number: '124'),
-        _NationalNumberTile(country: 'Srbija', number: '1985'),
-        _NationalNumberTile(country: 'Crna Gora', number: '112'),
-        _NationalNumberTile(country: 'Sjeverna Makedonija', number: '194'),
-        _NationalNumberTile(country: 'Slovenija', number: '112'),
-        _NationalNumberTile(country: 'Hrvatska', number: '112'),
-        _NationalNumberTile(country: 'Europski hitni broj', number: '112'),
+        const _NationalNumberTile(country: 'Bosna i Hercegovina (FBiH)', number: '124'),
+        const _NationalNumberTile(country: 'Republika Srpska', number: '124'),
+        const _NationalNumberTile(country: 'Srbija', number: '1985'),
+        const _NationalNumberTile(country: 'Crna Gora', number: '112'),
+        const _NationalNumberTile(country: 'Sjeverna Makedonija', number: '194'),
+        const _NationalNumberTile(country: 'Slovenija', number: '112'),
+        const _NationalNumberTile(country: 'Hrvatska', number: '112'),
+        const _NationalNumberTile(country: 'Europski hitni broj', number: '112'),
       ],
     );
   }
@@ -366,27 +365,27 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: VetTokens.spaceMd),
-        _RedFlagTile(
+        const _RedFlagTile(
           title: 'GDV (Zavrtanje želuca)',
           symptoms: 'Napuhnuti stomak, neuspješne povraćanja, bezuje, slabost',
           urgency: 'HITNO - pozovite odmah',
         ),
-        _RedFlagTile(
+        const _RedFlagTile(
           title: 'Anafilaksija',
           symptoms: 'Otek lica/grla, teško disanje, pucanje, kolaps',
           urgency: 'HITNO - pozovite odmah',
         ),
-        _RedFlagTile(
+        const _RedFlagTile(
           title: 'Disneja (Teško disanje)',
           symptoms: 'Otvorena usta, plavo-siva sluznica, naporano disanje',
           urgency: 'HITNO - pozovite odmah',
         ),
-        _RedFlagTile(
+        const _RedFlagTile(
           title: 'Urinarni zator (mačke)',
           symptoms: 'Čežnja za uriniranjem, bol, lizanje genitalija, apstinencija',
           urgency: 'HITNO - unutar 1-2h',
         ),
-        _RedFlagTile(
+        const _RedFlagTile(
           title: 'Distocija (Teški porod)',
           symptoms: 'Dugotrajan porod (>2h), plod u rodnom kanalu, materijalna slabost',
           urgency: 'HITNO - pozovite odmah',
@@ -454,7 +453,6 @@ class _RedFlagTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Card(
       margin: const EdgeInsets.only(bottom: VetTokens.spaceSm),
@@ -465,7 +463,7 @@ class _RedFlagTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.flag, color: VetTokens.emergency, size: 20),
+                const Icon(Icons.flag, color: VetTokens.emergency, size: 20),
                 const SizedBox(width: VetTokens.spaceSm),
                 Expanded(
                   child: Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),

@@ -2,6 +2,7 @@
 
 namespace App\Support\Deploy;
 
+use App\Support\Audit\AuditPartitions;
 use App\Support\Tenancy\SystemContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -26,6 +27,7 @@ class DeployChecker
             'rls_policies' => $this->rlsPolicies(),
             'audit_table' => $this->auditTable(),
             'audit_append_only' => $this->auditAppendOnly(),
+            'audit_partitions' => $this->auditPartitions(),
             'staff_mfa' => $this->staffMfa(),
             'sanctum_expiry' => $this->sanctumExpiry(),
             'fiscalization' => $this->fiscalization(),
@@ -92,7 +94,7 @@ class DeployChecker
     /** @return array{0: bool, 1: string} */
     public function rlsForced(): array
     {
-        $rows = DB::select("SELECT relname FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace AND relrowsecurity AND NOT relforcerowsecurity");
+        $rows = DB::select("SELECT relname FROM pg_class WHERE relkind IN ('r', 'p') AND NOT relispartition AND relnamespace = 'public'::regnamespace AND relrowsecurity AND NOT relforcerowsecurity");
         $names = array_map(fn ($r) => $r->relname, $rows);
 
         return [$names === [], $names === [] ? 'FORCE ROW LEVEL SECURITY on every RLS table' : 'RLS not forced on: '.implode(', ', $names)];
@@ -101,7 +103,7 @@ class DeployChecker
     /** @return array{0: bool, 1: string} */
     public function rlsPolicies(): array
     {
-        $rows = DB::select("SELECT t.tablename FROM pg_tables t WHERE t.schemaname = 'public' AND t.rowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = t.tablename)");
+        $rows = DB::select("SELECT t.tablename FROM pg_tables t WHERE t.schemaname = 'public' AND t.rowsecurity AND NOT EXISTS (SELECT 1 FROM pg_class pc WHERE pc.relnamespace = 'public'::regnamespace AND pc.relname = t.tablename AND pc.relispartition) AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = t.tablename)");
         $names = array_map(fn ($r) => $r->tablename, $rows);
 
         return [$names === [], $names === [] ? 'Every RLS table has a policy' : 'RLS tables without policy: '.implode(', ', $names)];
@@ -119,6 +121,39 @@ class DeployChecker
         ];
     }
 
+    /**
+     * audit_logs must be partitioned by month, this month and the next must exist (the scheduler
+     * keeps them ahead), the DEFAULT partition must be empty and the app role must have no
+     * privilege on any partition (direct access would bypass the parent's RLS).
+     *
+     * @return array{0: bool, 1: string}
+     */
+    public function auditPartitions(): array
+    {
+        $partitions = app(AuditPartitions::class);
+        if (! $partitions->isPartitioned()) {
+            return [false, 'audit_logs must be partitioned by month (migration 0032)'];
+        }
+
+        $missing = $partitions->missing(1);
+        if ($missing !== []) {
+            return [false, 'Missing audit partitions: '.implode(', ', $missing).' (run php artisan audit:partitions; is the scheduler running?)'];
+        }
+
+        $default = $partitions->defaultRows();
+        if ($default > 0) {
+            return [false, "audit_logs_default holds {$default} row(s): move them and create the missing month"];
+        }
+
+        $exposed = DB::selectOne("SELECT count(*) AS n FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+            WHERE i.inhparent = to_regclass('public.audit_logs') AND has_table_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE')")->n;
+        if ((int) $exposed > 0) {
+            return [false, "{$exposed} audit partition(s) are directly accessible to the app role (REVOKE ALL on partitions)"];
+        }
+
+        return [true, 'audit_logs is partitioned by month, current and next month exist, default partition is empty'];
+    }
+
     /** @return array{0: bool, 1: string} */
     public function staffMfa(): array
     {
@@ -134,6 +169,7 @@ class DeployChecker
             SELECT c.table_name FROM information_schema.columns c
             JOIN pg_tables t ON t.tablename = c.table_name AND t.schemaname = 'public'
             WHERE c.table_schema = 'public' AND c.column_name = 'organization_id' AND NOT t.rowsecurity
+            AND NOT EXISTS (SELECT 1 FROM pg_class pc WHERE pc.relnamespace = 'public'::regnamespace AND pc.relname = c.table_name AND pc.relispartition)
         ");
         $names = array_map(fn ($r) => $r->table_name, $rows);
 

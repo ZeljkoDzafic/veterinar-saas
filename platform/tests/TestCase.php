@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 abstract class TestCase extends BaseTestCase
 {
+    private static bool $typesDropped = false;
+
     use RefreshDatabase {
         refreshTestDatabase as refreshTestDatabaseTrait;
     }
@@ -43,9 +45,15 @@ abstract class TestCase extends BaseTestCase
             return;
         }
 
-        $types = DB::select("SELECT typname FROM pg_type WHERE typtype = 'e' AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')");
-        foreach ($types as $type) {
-            DB::statement("DROP TYPE IF EXISTS {$type->typname} CASCADE");
+        // Leftover enum types are dropped once per process, BEFORE the one migrate:fresh. Dropping them
+        // again in every test would remove the types the migrations created and make the schema differ
+        // from db/schema.sql for every test after the first (SchemaDriftTest).
+        if (! self::$typesDropped) {
+            $types = DB::select("SELECT typname FROM pg_type WHERE typtype = 'e' AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')");
+            foreach ($types as $type) {
+                DB::statement("DROP TYPE IF EXISTS {$type->typname} CASCADE");
+            }
+            self::$typesDropped = true;
         }
 
         $this->refreshTestDatabaseTrait();
