@@ -5,6 +5,7 @@ namespace App\Filament\Practice\Resources;
 use App\Filament\Practice\Resources\AppointmentResource\Pages;
 use App\Models\Animal;
 use App\Models\Appointment;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -86,7 +87,10 @@ class AppointmentResource extends Resource
                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
                             $duration = (int) ($get('duration_minutes') ?: 30);
                             if ($state) {
-                                try { $set('ends_at', \Carbon\Carbon::parse($state)->addMinutes($duration)->format('Y-m-d H:i:s')); } catch (\Throwable $e) {}
+                                try {
+                                    $set('ends_at', Carbon::parse($state)->addMinutes($duration)->format('Y-m-d H:i:s'));
+                                } catch (\Throwable $e) {
+                                }
                             }
                         }),
                     Forms\Components\TextInput::make('duration_minutes')
@@ -99,7 +103,10 @@ class AppointmentResource extends Resource
                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
                             $start = $get('starts_at');
                             if ($start && $state) {
-                                try { $set('ends_at', \Carbon\Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s')); } catch (\Throwable $e) {}
+                                try {
+                                    $set('ends_at', Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s'));
+                                } catch (\Throwable $e) {
+                                }
                             }
                         }),
                     Forms\Components\DateTimePicker::make('ends_at')

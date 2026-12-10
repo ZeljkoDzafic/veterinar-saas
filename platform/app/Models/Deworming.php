@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Deworming extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'deworming';
 
     protected $fillable = [

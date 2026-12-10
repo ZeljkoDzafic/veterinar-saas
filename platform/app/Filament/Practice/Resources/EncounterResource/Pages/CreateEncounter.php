@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources\EncounterResource\Pages;
 
 use App\Filament\Practice\Resources\EncounterResource;
+use App\Models\Animal;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateEncounter extends CreateRecord
@@ -11,13 +12,14 @@ class CreateEncounter extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        if (empty($data['owner_id']) && !empty($data['animal_id'])) {
-            $animal = \App\Models\Animal::find($data['animal_id']);
+        if (empty($data['owner_id']) && ! empty($data['animal_id'])) {
+            $animal = Animal::find($data['animal_id']);
             $data['owner_id'] = $animal?->owner_id;
         }
         if (empty($data['started_at'])) {
             $data['started_at'] = now();
         }
+
         return $data;
     }
 

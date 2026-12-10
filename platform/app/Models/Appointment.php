@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Appointment extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'appointments';
 
     protected $fillable = [

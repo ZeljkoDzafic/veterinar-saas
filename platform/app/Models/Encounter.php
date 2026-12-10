@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Encounter extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'encounters';
 
     protected $fillable = [

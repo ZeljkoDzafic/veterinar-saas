@@ -3,6 +3,8 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\EncounterResource\Pages;
+use App\Models\Animal;
+use App\Models\Appointment;
 use App\Models\Encounter;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -33,14 +35,17 @@ class EncounterResource extends Resource
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->first_name} {$record->last_name}")
                         ->required()
                         ->live()
-                        ->afterStateUpdated(function (Forms\Set $set) { $set('animal_id', null); $set('appointment_id', null); }),
+                        ->afterStateUpdated(function (Forms\Set $set) {
+                            $set('animal_id', null);
+                            $set('appointment_id', null);
+                        }),
                     Forms\Components\Select::make('animal_id')
                         ->label('Životinja')
-                        ->options(fn (Forms\Get $get) => \App\Models\Animal::query()
+                        ->options(fn (Forms\Get $get) => Animal::query()
                             ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
                             ->orderBy('name')
                             ->get()
-                            ->mapWithKeys(fn ($a) => [$a->id => $a->name . ' (' . ($a->owner?->getFullName() ?? '-') . ')'])
+                            ->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.($a->owner?->getFullName() ?? '-').')'])
                             ->all())
                         ->searchable()
                         ->preload()
@@ -89,13 +94,13 @@ class EncounterResource extends Resource
                         ->preload(),
                     Forms\Components\Select::make('appointment_id')
                         ->label('Termin')
-                        ->options(fn (Forms\Get $get) => \App\Models\Appointment::query()
+                        ->options(fn (Forms\Get $get) => Appointment::query()
                             ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
                             ->when($get('animal_id'), fn ($q, $animalId) => $q->where('animal_id', $animalId))
                             ->latest('starts_at')
                             ->limit(50)
                             ->get()
-                            ->mapWithKeys(fn ($a) => [$a->id => '#' . $a->id . ' - ' . ($a->animal?->name ?? 'Životinja') . ' - ' . optional($a->starts_at)->format('d.m.Y H:i')])
+                            ->mapWithKeys(fn ($a) => [$a->id => '#'.$a->id.' - '.($a->animal?->name ?? 'Životinja').' - '.optional($a->starts_at)->format('d.m.Y H:i')])
                             ->all())
                         ->searchable()
                         ->preload(),

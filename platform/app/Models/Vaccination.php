@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Vaccination extends BaseModel
 {
     use SoftDeletes;
+
     protected $table = 'vaccinations';
 
     protected $fillable = [
@@ -110,6 +111,7 @@ class Vaccination extends BaseModel
         $animal = $this->animal;
         $owner = $this->owner ?: $animal?->owner;
         $vaccine = $this->vaccine;
+
         return [
             'certificate_number' => $this->certificate_number,
             'issued_at' => now()->toIso8601String(),

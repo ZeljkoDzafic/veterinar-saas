@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources\VaccinationResource\Pages;
 
 use App\Filament\Practice\Resources\VaccinationResource;
+use App\Models\Animal;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateVaccination extends CreateRecord
@@ -11,14 +12,15 @@ class CreateVaccination extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        if (empty($data['owner_id']) && !empty($data['animal_id'])) {
-            $animal = \App\Models\Animal::find($data['animal_id']);
+        if (empty($data['owner_id']) && ! empty($data['animal_id'])) {
+            $animal = Animal::find($data['animal_id']);
             $data['owner_id'] = $animal?->owner_id;
         }
         $data['administered_by'] = $data['administered_by'] ?? auth()->id();
         if (empty($data['administered_at'])) {
             $data['administered_at'] = now();
         }
+
         return $data;
     }
 
