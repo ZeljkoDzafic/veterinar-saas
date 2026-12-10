@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Middleware\InSystemContext;
 use App\Models\EmergencyCase;
 use App\Services\EmergencyRoutingService;
 use Illuminate\Bus\Queueable;
@@ -14,14 +15,22 @@ class ProcessEmergencyTriage implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(
-        public string $caseId,
-        public array $inputData = []
-    ) {}
+    /**
+     * The payload is the case id ONLY: no description, phone, name or coordinates are queued
+     * (AGENTS rule 6/7; the worker reads the case itself).
+     */
+    public function __construct(public string $caseId) {}
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        // Public intake cases belong to no organization yet: cross-tenant by design.
+        return [new InSystemContext];
+    }
 
     public function handle(EmergencyRoutingService $routingService): void
     {
-        $case = EmergencyCase::find($this->caseId);
+        $case = EmergencyCase::withoutGlobalScopes()->find($this->caseId);
         if (! $case) {
             return;
         }

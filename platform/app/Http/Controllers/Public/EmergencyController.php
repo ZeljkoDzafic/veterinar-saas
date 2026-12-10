@@ -8,15 +8,22 @@ use App\Models\EmergencyCase;
 use App\Services\EmergencyRoutingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
+/**
+ * Anonymous emergency intake (A-05, AUDIT S4/S5). Runs under the public.system middleware.
+ *
+ * Rules enforced here:
+ *  - the caller never supplies, and is never linked to, an existing animal or owner record
+ *    (a public intake always creates a NEW case with only what the caller typed);
+ *  - status is addressed by an unguessable token (only its hash is stored), never the row id;
+ *  - coordinates are used in memory for ONE nearest-practice computation and are never stored,
+ *    queued or logged (AGENTS rule 6); only practice ids and rounded distances are kept;
+ *  - the queue payload is the case id only (no description, no phone, no coordinates).
+ */
 class EmergencyController extends Controller
 {
-    protected EmergencyRoutingService $routingService;
-
-    public function __construct(EmergencyRoutingService $routingService)
-    {
-        $this->routingService = $routingService;
-    }
+    public function __construct(protected EmergencyRoutingService $routingService) {}
 
     public function create(Request $request): JsonResponse
     {
@@ -24,29 +31,39 @@ class EmergencyController extends Controller
             'description' => 'required|string|max:5000',
             'caller_name' => 'nullable|string|max:255',
             'caller_phone' => 'nullable|string|max:50',
-            'animal_id' => 'nullable|exists:animals,id',
-            'owner_id' => 'nullable|exists:owners,id',
+            'species' => 'nullable|string|max:20',
             'lat' => 'nullable|numeric|between:-90,90',
             'lng' => 'nullable|numeric|between:-180,180',
         ]);
 
+        $candidates = [];
+        if (isset($validated['lat'], $validated['lng'])) {
+            $candidates = $this->routingService->candidatesFor(
+                (float) $validated['lat'],
+                (float) $validated['lng'],
+                $validated['species'] ?? null,
+            );
+        }
+        unset($validated['lat'], $validated['lng']);
+
+        $token = Str::random(48);
+
         $case = EmergencyCase::create([
-            'organization_id' => null, // will be set after routing
-            'animal_id' => $validated['animal_id'] ?? null,
-            'owner_id' => $validated['owner_id'] ?? null,
-            'caller_name' => $validated['caller_name'],
-            'caller_phone' => $validated['caller_phone'],
+            'organization_id' => null, // belongs to no organization until routed
+            'caller_name' => $validated['caller_name'] ?? null,
+            'caller_phone' => $validated['caller_phone'] ?? null,
             'description' => $validated['description'],
             'received_at' => now(),
             'status' => 'received',
+            'public_token_hash' => hash('sha256', $token),
+            'metadata' => ['species' => $validated['species'] ?? null, 'route_candidates' => $candidates],
         ]);
 
-        // Trigger async triage and routing
-        ProcessEmergencyTriage::dispatch($case->id, $validated);
+        ProcessEmergencyTriage::dispatch($case->id);
 
         return response()->json([
             'data' => [
-                'id' => $case->id,
+                'token' => $token, // shown once; required to read the status
                 'status' => 'received',
                 'message' => 'Vaš poziv je primljen. Trijaža i rutiranje su u toku.',
                 'emergency_numbers' => config('emergency.national_numbers'),
@@ -54,20 +71,24 @@ class EmergencyController extends Controller
         ], 201);
     }
 
-    public function status(string $id): JsonResponse
+    public function status(string $token): JsonResponse
     {
-        $case = EmergencyCase::with(['routedToOrganization', 'routedToPractitioner', 'acceptor'])
-            ->findOrFail($id);
+        $case = EmergencyCase::withoutGlobalScopes()
+            ->with('routedToOrganization')
+            ->where('public_token_hash', hash('sha256', $token))
+            ->first();
+
+        // Unknown token: same answer as any other nonexistent resource.
+        abort_if($case === null, 404);
 
         return response()->json([
             'data' => [
-                'id' => $case->id,
                 'status' => $case->status,
                 'triage_urgency' => $case->triage_urgency,
-                'triage_result' => $case->triage_result,
-                'routed_to' => $case->routedToOrganization?->name,
-                'routed_to_practitioner' => $case->routedToPractitioner?->getFullName(),
-                'accepted_by' => $case->acceptor?->getFullName(),
+                'routed_to' => $case->routedToOrganization ? [
+                    'name' => $case->routedToOrganization->name,
+                    'phone' => $case->routedToOrganization->phone,
+                ] : null,
                 'accepted_at' => $case->accepted_at,
                 'arrived_at' => $case->arrived_at,
                 'emergency_numbers' => config('emergency.national_numbers'),
@@ -90,15 +111,13 @@ class EmergencyController extends Controller
         $urgency = $validated['urgency'] ?? 'emergency';
 
         $practices = $this->routingService->findNearbyPractices(
-            $validated['lat'],
-            $validated['lng'],
-            $radius,
+            (float) $validated['lat'],
+            (float) $validated['lng'],
+            (float) $radius,
             $species,
             $urgency
         );
 
-        return response()->json([
-            'data' => $practices,
-        ]);
+        return response()->json(['data' => $practices]);
     }
 }

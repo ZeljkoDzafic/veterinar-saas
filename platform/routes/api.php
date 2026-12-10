@@ -11,20 +11,24 @@ use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('public')->middleware('throttle:60,1')->group(function () {
-    // Directory
-    Route::get('/practices', [DirectoryController::class, 'index']);
-    Route::get('/practices/{slug}', [DirectoryController::class, 'show']);
-    Route::get('/practices/{slug}/services', [DirectoryController::class, 'services']);
-    Route::get('/species', [DirectoryController::class, 'species']);
-    Route::get('/emergency-numbers', [DirectoryController::class, 'emergencyNumbers']);
+    // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
+    Route::middleware('public.system')->group(function () {
+        Route::get('/practices', [DirectoryController::class, 'index']);
+        Route::get('/practices/{slug}', [DirectoryController::class, 'show']);
+        Route::get('/practices/{slug}/services', [DirectoryController::class, 'services']);
+        Route::get('/species', [DirectoryController::class, 'species']);
+        Route::get('/emergency-numbers', [DirectoryController::class, 'emergencyNumbers']);
 
-    // Emergency
-    Route::post('/emergency', [EmergencyController::class, 'create'])->middleware('throttle:10,1');
-    Route::get('/emergency/nearby', [EmergencyController::class, 'nearby']);
-    Route::get('/emergency/{id}', [EmergencyController::class, 'status']);
+        // Emergency: the status is addressed by an unguessable token, never by row id (A-05).
+        Route::post('/emergency', [EmergencyController::class, 'create'])->middleware('throttle:10,1');
+        Route::get('/emergency/nearby', [EmergencyController::class, 'nearby'])->middleware('throttle:30,1');
+        Route::get('/emergency/{token}', [EmergencyController::class, 'status'])
+            ->where('token', '[A-Za-z0-9]{48}')
+            ->middleware('throttle:20,1');
+    });
 
-    // Booking
-    Route::prefix('{slug}/booking')->group(function () {
+    // Booking: tenant context comes from the practice slug, RLS confines it to that organization.
+    Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
         Route::get('/slots', [BookingController::class, 'availableSlots']);
         Route::post('/appointments', [BookingController::class, 'create']);
         Route::get('/my-appointments', [BookingController::class, 'myAppointments'])
