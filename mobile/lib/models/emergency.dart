@@ -33,7 +33,8 @@ class EmergencyPractice {
   final String address;
   final String phone;
   final double distanceKm;
-  final EmergencyDutyShift dutyShift;
+  final EmergencyDutyShift? dutyShift;
+  final String? emergencyHours;
 
   EmergencyPractice({
     required this.id,
@@ -41,7 +42,8 @@ class EmergencyPractice {
     required this.address,
     required this.phone,
     required this.distanceKm,
-    required this.dutyShift,
+    this.dutyShift,
+    this.emergencyHours,
   });
 
   factory EmergencyPractice.fromJson(Map<String, dynamic> json) {
@@ -51,7 +53,24 @@ class EmergencyPractice {
       address: json['address'] as String,
       phone: json['phone'] as String,
       distanceKm: (json['distance_km'] as num).toDouble(),
-      dutyShift: EmergencyDutyShift.fromJson(json['duty_shift'] as Map<String, dynamic>),
+      dutyShift: json['duty_shift'] is Map<String, dynamic>
+          ? EmergencyDutyShift.fromJson(json['duty_shift'] as Map<String, dynamic>)
+          : null,
+      emergencyHours: json['emergency_hours'] as String?,
+    );
+  }
+
+  factory EmergencyPractice.fromRoutingJson(Map<String, dynamic> json) {
+    return EmergencyPractice(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      address: [json['address'], json['city']]
+          .whereType<String>()
+          .where((value) => value.isNotEmpty)
+          .join(', '),
+      phone: (json['emergency_phone'] ?? json['phone']) as String,
+      distanceKm: (json['distance_km'] as num).toDouble(),
+      emergencyHours: json['emergency_hours'] as String?,
     );
   }
 }

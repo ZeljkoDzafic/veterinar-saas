@@ -94,14 +94,47 @@ class VeterinarianApi {
 
   /// `GET /public/emergency/nearby` — po ugovoru NIKAD prazan odgovor (bar javni broj hitne).
   Future<EmergencyResponse> emergencyNearby({String? city, double? lat, double? lng, String? species}) async {
+    if (lat == null || lng == null) {
+      return EmergencyResponse(
+        type: 'national_number',
+        nationalNumber: null,
+        message: 'Lokacija nije dostupna. Pozovite hitni broj za svoju zemlju.',
+        disclaimer: 'U hitnom slučaju odmah pozovite veterinarsku službu.',
+      );
+    }
+
     final Map<String, dynamic> json = await _getJson('/public/emergency/nearby', <String, String>{
-      if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
-      if (lat != null) 'lat': lat.toString(),
-      if (lng != null) 'lng': lng.toString(),
+      'lat': lat.toString(),
+      'lng': lng.toString(),
       if (species != null && species.isNotEmpty) 'species': species,
     });
 
-    return EmergencyResponse.fromJson(json);
+    final Object? data = json['data'];
+    if (data is Map<String, dynamic>) {
+      return EmergencyResponse.fromJson(data);
+    }
+
+    if (data is List<dynamic>) {
+      for (final Object? item in data) {
+        if (item is Map<String, dynamic> && item['has_duty_shift'] == true) {
+          return EmergencyResponse(
+            type: 'duty_practice',
+            practice: EmergencyPractice.fromRoutingJson(item),
+            message: 'Pronađena je dežurna veterinarska ordinacija.',
+            disclaimer: 'Pozovite ordinaciju i potvrdite prijem prije polaska.',
+          );
+        }
+      }
+
+      return EmergencyResponse(
+        type: 'national_number',
+        nationalNumber: null,
+        message: 'Nema potvrđene dežurne ordinacije u blizini.',
+        disclaimer: 'Pozovite hitni broj za svoju zemlju ili najbližu veterinarsku službu.',
+      );
+    }
+
+    throw const VeterinarianApiException(502);
   }
 
   /// `GET /public/certificates/{token}` — verifikacija vakcinalnog certifikata (javno, bez prijave).
@@ -150,7 +183,7 @@ class PortalApi {
 
   /// `GET /portal/animals/{id}` — zdravstvena kartica životinje.
   Future<Animal> getAnimal(String id) async {
-    final json = await _getJson('/portal/animals/$id');
+    final json = await _getJson('/portal/animals/${Uri.encodeComponent(id)}');
     return Animal.fromJson(json['data']);
   }
 
@@ -214,8 +247,11 @@ class PortalApi {
   }
 
   /// `DELETE /portal/consents/{id}` — opoziv grant-a.
-  Future<void> revokeConsent(String id) async {
-    await _deleteJson('/portal/consents/$id');
+  Future<void> revokeConsent(String id, {String reason = 'owner_portal'}) async {
+    await _postJson(
+      '/portal/consents/${Uri.encodeComponent(id)}/revoke',
+      {'reason': reason},
+    );
   }
 
   /// `GET /portal/export` — export podataka (GDPR).
@@ -242,14 +278,6 @@ class PortalApi {
         .post(uri, headers: {..._authHeaders, 'Content-Type': 'application/json'}, body: jsonEncode(body))
         .timeout(apiTimeout);
     if (response.statusCode != 200 && response.statusCode != 201) {
-      throw PortalApiException(response.statusCode);
-    }
-  }
-
-  Future<void> _deleteJson(String path) async {
-    final uri = Uri.parse('$_baseUrl$path');
-    final response = await _client.delete(uri, headers: _authHeaders).timeout(apiTimeout);
-    if (response.statusCode != 200 && response.statusCode != 204) {
       throw PortalApiException(response.statusCode);
     }
   }

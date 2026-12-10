@@ -40,6 +40,7 @@ Route::prefix('portal')->middleware('auth:sanctum')->group(function () {
 
     // Records
     Route::get('/animals', [RecordsController::class, 'animals']);
+    Route::get('/animals/{animalId}', [RecordsController::class, 'animal']);
     Route::get('/animals/{animalId}/records', [RecordsController::class, 'animalRecords']);
     Route::get('/records/{recordId}', [RecordsController::class, 'clinicalRecord']);
     Route::get('/vaccinations', [RecordsController::class, 'vaccinations']);

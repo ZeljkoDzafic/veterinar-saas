@@ -7,6 +7,7 @@ use App\Models\EmergencyDutyShift;
 use App\Models\EmergencyRoutingLog;
 use App\Models\Organization;
 use App\Models\Service;
+use Carbon\Carbon;
 
 class EmergencyRoutingService
 {
@@ -157,17 +158,19 @@ class EmergencyRoutingService
         $now = now();
 
         return EmergencyDutyShift::where('organization_id', $organizationId)
-            ->where('date', $now->toDateString())
-            ->where(function ($q) use ($now) {
-                $start = $now->copy()->setTimeFrom($q->getModel()->start_time);
-                $end = $now->copy()->setTimeFrom($q->getModel()->end_time);
-                if ($end <= $start) {
-                    $end->addDay();
+            ->whereIn('date', [$now->toDateString(), $now->copy()->subDay()->toDateString()])
+            ->get()
+            ->contains(function (EmergencyDutyShift $shift) use ($now): bool {
+                $shiftDate = $shift->date->toDateString();
+                $startsAt = Carbon::parse($shiftDate.' '.$shift->start_time->format('H:i:s'));
+                $endsAt = Carbon::parse($shiftDate.' '.$shift->end_time->format('H:i:s'));
+
+                if ($endsAt <= $startsAt) {
+                    $endsAt->addDay();
                 }
-                $q->where('start_time', '<=', $start->format('H:i:s'))
-                    ->where('end_time', '>=', $end->format('H:i:s'));
-            })
-            ->exists();
+
+                return $now->betweenIncluded($startsAt, $endsAt);
+            });
     }
 
     protected function checkSpeciesCapability(string $organizationId, string $species): bool

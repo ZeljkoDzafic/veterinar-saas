@@ -88,7 +88,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
   }
 
   Widget _buildError() {
-    return Center(
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(VetTokens.spaceLg),
         child: Column(
@@ -97,16 +97,25 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
             Icon(Icons.error_outline, size: 64, color: VetTokens.error),
             const SizedBox(height: VetTokens.spaceMd),
             Text(
-              'Greška pri učitavanju',
+              'Dežurne ordinacije trenutno nisu dostupne',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: VetTokens.spaceSm),
-            Text(_error!, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              'Provjerite vezu i pokušajte ponovo. Ako je hitno, pozovite broj za svoju zemlju.',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: VetTokens.spaceLg),
             FilledButton.icon(
               onPressed: _loadEmergency,
               icon: const Icon(Icons.refresh),
               label: const Text('Pokušaj ponovo'),
+            ),
+            const SizedBox(height: VetTokens.spaceXl),
+            _buildNationalNumbersSection(
+              Theme.of(context).colorScheme,
+              Theme.of(context).textTheme,
             ),
           ],
         ),
@@ -256,7 +265,9 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
             _InfoRow(
               icon: Icons.access_time,
               label: 'Dežurno',
-              value: '${_formatTime(practice.dutyShift.startsAt)} – ${_formatTime(practice.dutyShift.endsAt)}',
+              value: practice.dutyShift != null
+                  ? '${_formatTime(practice.dutyShift!.startsAt)} – ${_formatTime(practice.dutyShift!.endsAt)}'
+                  : practice.emergencyHours ?? 'Dežurstvo je aktivno',
             ),
             const SizedBox(height: VetTokens.spaceLg),
             SizedBox(

@@ -35,6 +35,30 @@ class RecordsController extends Controller
         ]);
     }
 
+    public function animal(Request $request, string $animalId): JsonResponse
+    {
+        $owner = $request->user('portal')->owner;
+        $animal = $owner->animals()
+            ->with(['species', 'breed'])
+            ->findOrFail($animalId);
+
+        return response()->json([
+            'data' => [
+                'id' => $animal->id,
+                'name' => $animal->name,
+                'species' => $animal->species?->getLocalizedName(),
+                'breed' => $animal->breed?->getLocalizedName(),
+                'sex' => $animal->sex,
+                'age' => $animal->getAge(),
+                'microchip' => $animal->microchip,
+                'passport_number' => $animal->passport_number,
+                'weight_kg' => $animal->weight_kg,
+                'is_sterilized' => $animal->is_sterilized,
+                'medical_alerts' => $animal->medical_alerts,
+            ],
+        ]);
+    }
+
     public function animalRecords(Request $request, string $animalId): JsonResponse
     {
         $owner = $request->user('portal')->owner;
