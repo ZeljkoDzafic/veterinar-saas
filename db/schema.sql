@@ -3,8 +3,6 @@
 --
 
 
--- Dumped from database version 17.12
--- Dumped by pg_dump version 17.12
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -26,10 +24,24 @@ CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 
 
 --
+-- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
+
+
+--
 -- Name: citext; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION citext; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION citext IS 'data type for case-insensitive character strings';
 
 
 --
@@ -40,10 +52,24 @@ CREATE EXTENSION IF NOT EXISTS cube WITH SCHEMA public;
 
 
 --
+-- Name: EXTENSION cube; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION cube IS 'data type for multidimensional cubes';
+
+
+--
 -- Name: earthdistance; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS earthdistance WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION earthdistance; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION earthdistance IS 'calculate great-circle distances on the surface of the Earth';
 
 
 --
@@ -54,10 +80,24 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
+-- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
+
+
+--
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -417,6 +457,86 @@ CREATE TYPE public.verification_status AS ENUM (
 
 
 --
+-- Name: app_current_owner_animal_ids(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_current_owner_animal_ids() RETURNS SETOF bigint
+    LANGUAGE sql STABLE
+    AS $$
+        SELECT a.id FROM animals a
+        WHERE a.deleted_at IS NULL
+          AND (a.owner_id = app_current_owner_id()
+               OR EXISTS (SELECT 1 FROM owner_animal oa WHERE oa.animal_id = a.id AND oa.owner_id = app_current_owner_id()))
+    $$;
+
+
+--
+-- Name: app_current_owner_id(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_current_owner_id() RETURNS bigint
+    LANGUAGE sql STABLE
+    AS $$ SELECT NULLIF(current_setting('app.current_owner_id', true), '')::bigint $$;
+
+
+--
+-- Name: app_current_owner_org_id(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_current_owner_org_id() RETURNS bigint
+    LANGUAGE sql STABLE
+    AS $$ SELECT o.organization_id FROM owners o WHERE o.id = app_current_owner_id() $$;
+
+
+--
+-- Name: ensure_audit_log_partition(date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ensure_audit_log_partition(p_month date) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+    v_start date := date_trunc('month', p_month)::date;
+    v_end   date := (date_trunc('month', p_month) + interval '1 month')::date;
+    v_name  text := 'audit_logs_p' || to_char(date_trunc('month', p_month), 'YYYYMM');
+    v_role  text;
+BEGIN
+    IF p_month < date '2000-01-01' OR p_month > date '2100-01-01' THEN
+        RAISE EXCEPTION 'audit partition month out of range: %', p_month;
+    END IF;
+    IF to_regclass('public.' || quote_ident(v_name)) IS NOT NULL THEN
+        RETURN v_name;
+    END IF;
+
+    EXECUTE format('CREATE TABLE public.%I PARTITION OF public.audit_logs FOR VALUES FROM (%L) TO (%L)', v_name, v_start, v_end);
+    EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC', v_name);
+    FOREACH v_role IN ARRAY ARRAY['veterinar_app', 'veterinar_system'] LOOP
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = v_role) THEN
+            EXECUTE format('REVOKE ALL ON public.%I FROM %I', v_name, v_role);
+        END IF;
+    END LOOP;
+    EXECUTE format('CREATE TRIGGER %I BEFORE TRUNCATE ON public.%I FOR EACH STATEMENT EXECUTE FUNCTION prevent_append_only_mutation()', v_name || '_no_truncate', v_name);
+
+    RETURN v_name;
+END
+$$;
+
+
+--
+-- Name: prevent_append_only_mutation(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.prevent_append_only_mutation() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    RAISE EXCEPTION '% is append-only', TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
+END;
+$$;
+
+
+--
 -- Name: prevent_audit_logs_mutation(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -583,6 +703,8 @@ CREATE TABLE public.animal_locales (
     description text
 );
 
+ALTER TABLE ONLY public.animal_locales FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: animal_locales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -657,6 +779,49 @@ CREATE SEQUENCE public.animals_id_seq
 --
 
 ALTER SEQUENCE public.animals_id_seq OWNED BY public.animals.id;
+
+
+--
+-- Name: api_keys; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.api_keys (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    name character varying(80) NOT NULL,
+    prefix character varying(8) NOT NULL,
+    key_hash character(64) NOT NULL,
+    scopes json NOT NULL,
+    rate_limit_per_minute smallint DEFAULT '60'::smallint NOT NULL,
+    expires_at timestamp(0) without time zone NOT NULL,
+    last_used_at timestamp(0) without time zone,
+    revoked_at timestamp(0) without time zone,
+    created_by_user_id bigint,
+    rotated_from_id bigint,
+    created_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT api_keys_rate_limit_check CHECK (((rate_limit_per_minute >= 1) AND (rate_limit_per_minute <= 600)))
+);
+
+ALTER TABLE ONLY public.api_keys FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: api_keys_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.api_keys_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: api_keys_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.api_keys_id_seq OWNED BY public.api_keys.id;
 
 
 --
@@ -767,7 +932,7 @@ CREATE TABLE public.audit_logs (
     organization_id bigint,
     event_type character varying(255) NOT NULL,
     entity_type character varying(255) NOT NULL,
-    entity_id bigint NOT NULL,
+    entity_id bigint,
     user_id bigint,
     ip_address character varying(255),
     user_agent character varying(255),
@@ -777,7 +942,8 @@ CREATE TABLE public.audit_logs (
     correlation_id character varying(255),
     session_id character varying(255),
     occurred_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
+)
+PARTITION BY RANGE (occurred_at);
 
 ALTER TABLE ONLY public.audit_logs FORCE ROW LEVEL SECURITY;
 
@@ -799,6 +965,28 @@ CREATE SEQUENCE public.audit_logs_id_seq
 --
 
 ALTER SEQUENCE public.audit_logs_id_seq OWNED BY public.audit_logs.id;
+
+
+--
+-- Name: audit_logs_default; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.audit_logs_default (
+    id bigint DEFAULT nextval('public.audit_logs_id_seq'::regclass) NOT NULL,
+    organization_id bigint,
+    event_type character varying(255) NOT NULL,
+    entity_type character varying(255) NOT NULL,
+    entity_id bigint,
+    user_id bigint,
+    ip_address character varying(255),
+    user_agent character varying(255),
+    old_values json,
+    new_values json,
+    metadata json,
+    correlation_id character varying(255),
+    session_id character varying(255),
+    occurred_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
 
 
 --
@@ -1119,6 +1307,8 @@ CREATE TABLE public.directory_listing_locales (
     specialties jsonb
 );
 
+ALTER TABLE ONLY public.directory_listing_locales FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: directory_listing_locales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -1301,7 +1491,7 @@ ALTER SEQUENCE public.documents_id_seq OWNED BY public.documents.id;
 
 CREATE TABLE public.emergency_cases (
     id bigint NOT NULL,
-    organization_id bigint NOT NULL,
+    organization_id bigint,
     animal_id bigint,
     owner_id bigint,
     caller_name character varying(255),
@@ -1323,6 +1513,7 @@ CREATE TABLE public.emergency_cases (
     metadata json,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
+    public_token_hash character(64),
     CONSTRAINT emergency_cases_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'triaged'::character varying, 'routed'::character varying, 'accepted'::character varying, 'arrived'::character varying, 'in_treatment'::character varying, 'completed'::character varying, 'referred'::character varying, 'cancelled'::character varying])::text[]))),
     CONSTRAINT emergency_cases_triage_urgency_check CHECK (((triage_urgency)::text = ANY ((ARRAY['emergency'::character varying, 'urgent'::character varying, 'soon'::character varying, 'routine'::character varying])::text[])))
 );
@@ -1978,6 +2169,50 @@ ALTER SEQUENCE public.lab_results_id_seq OWNED BY public.lab_results.id;
 
 
 --
+-- Name: marketing_consents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.marketing_consents (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    purpose character varying(32) NOT NULL,
+    source character varying(32) NOT NULL,
+    notice_version character varying(32) NOT NULL,
+    recorded_by_user_id bigint,
+    granted_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    revoked_at timestamp(0) without time zone,
+    revoke_source character varying(32),
+    revoked_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT marketing_consents_purpose_check CHECK (((purpose)::text = ANY ((ARRAY['birthday_greeting'::character varying, 'recall'::character varying])::text[]))),
+    CONSTRAINT marketing_consents_source_check CHECK (((source)::text = ANY ((ARRAY['owner_portal'::character varying, 'in_practice'::character varying, 'unsubscribe_link'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.marketing_consents FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: marketing_consents_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.marketing_consents_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: marketing_consents_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.marketing_consents_id_seq OWNED BY public.marketing_consents.id;
+
+
+--
 -- Name: marketplace_item_locales; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1989,6 +2224,8 @@ CREATE TABLE public.marketplace_item_locales (
     description text,
     category character varying(255)
 );
+
+ALTER TABLE ONLY public.marketplace_item_locales FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -2147,6 +2384,8 @@ CREATE TABLE public.memberships (
     CONSTRAINT memberships_status_check CHECK (((status)::text = ANY ((ARRAY['trial'::character varying, 'active'::character varying, 'past_due'::character varying, 'cancelled'::character varying, 'expired'::character varying])::text[])))
 );
 
+ALTER TABLE ONLY public.memberships FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: memberships_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -2301,6 +2540,8 @@ CREATE TABLE public.organization_locales (
     city character varying(255)
 );
 
+ALTER TABLE ONLY public.organization_locales FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: organization_locales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -2420,6 +2661,50 @@ ALTER SEQUENCE public.outbox_events_id_seq OWNED BY public.outbox_events.id;
 
 
 --
+-- Name: owner_account_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_account_requests (
+    id bigint NOT NULL,
+    kind character varying(16) NOT NULL,
+    email_hash character(64) NOT NULL,
+    email_encrypted text,
+    token_hash character(64),
+    status character varying(16) DEFAULT 'pending'::character varying NOT NULL,
+    blocked_reason character varying(64),
+    requested_at timestamp(0) without time zone NOT NULL,
+    confirmed_at timestamp(0) without time zone,
+    scheduled_for timestamp(0) without time zone,
+    executed_at timestamp(0) without time zone,
+    cancelled_at timestamp(0) without time zone,
+    result json,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT owner_account_requests_kind_check CHECK (((kind)::text = ANY ((ARRAY['delete'::character varying, 'export'::character varying])::text[]))),
+    CONSTRAINT owner_account_requests_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'scheduled'::character varying, 'blocked'::character varying, 'executed'::character varying, 'cancelled'::character varying, 'expired'::character varying])::text[])))
+);
+
+
+--
+-- Name: owner_account_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_account_requests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_account_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_account_requests_id_seq OWNED BY public.owner_account_requests.id;
+
+
+--
 -- Name: owner_animal; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2468,6 +2753,8 @@ CREATE TABLE public.owner_locales (
     city character varying(255)
 );
 
+ALTER TABLE ONLY public.owner_locales FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: owner_locales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -2504,10 +2791,6 @@ CREATE TABLE public.owners (
     city character varying(255),
     country_code character(2),
     postal_code character varying(255),
-    latitude numeric(10,7),
-    longitude numeric(10,7),
-    geocode_expires_at date,
-    geocode_status character varying(255) DEFAULT 'pending'::character varying NOT NULL,
     tax_id character varying(255),
     preferences json,
     preferred_language character varying(10) DEFAULT 'bs'::character varying NOT NULL,
@@ -2517,7 +2800,7 @@ CREATE TABLE public.owners (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT owners_geocode_status_check CHECK (((geocode_status)::text = ANY ((ARRAY['pending'::character varying, 'geocoded'::character varying, 'failed'::character varying, 'manual'::character varying])::text[])))
+    anonymized_at timestamp(0) without time zone
 );
 
 ALTER TABLE ONLY public.owners FORCE ROW LEVEL SECURITY;
@@ -2540,6 +2823,17 @@ CREATE SEQUENCE public.owners_id_seq
 --
 
 ALTER SEQUENCE public.owners_id_seq OWNED BY public.owners.id;
+
+
+--
+-- Name: password_reset_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.password_reset_tokens (
+    email character varying(255) NOT NULL,
+    token character varying(255) NOT NULL,
+    created_at timestamp(0) without time zone
+);
 
 
 --
@@ -2590,6 +2884,43 @@ ALTER SEQUENCE public.payments_id_seq OWNED BY public.payments.id;
 
 
 --
+-- Name: personal_access_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.personal_access_tokens (
+    id bigint NOT NULL,
+    tokenable_type character varying(255) NOT NULL,
+    tokenable_id bigint NOT NULL,
+    name text NOT NULL,
+    token character varying(64) NOT NULL,
+    abilities text,
+    last_used_at timestamp(0) without time zone,
+    expires_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: personal_access_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.personal_access_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: personal_access_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.personal_access_tokens_id_seq OWNED BY public.personal_access_tokens.id;
+
+
+--
 -- Name: practitioner_locales; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2602,6 +2933,8 @@ CREATE TABLE public.practitioner_locales (
     title character varying(255),
     bio text
 );
+
+ALTER TABLE ONLY public.practitioner_locales FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -2849,6 +3182,8 @@ CREATE TABLE public.room_locales (
     description text
 );
 
+ALTER TABLE ONLY public.room_locales FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: room_locales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -2971,6 +3306,8 @@ CREATE TABLE public.service_locales (
     description text
 );
 
+ALTER TABLE ONLY public.service_locales FORCE ROW LEVEL SECURITY;
+
 
 --
 -- Name: service_locales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -3047,6 +3384,8 @@ CREATE TABLE public.service_resources (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone
 );
+
+ALTER TABLE ONLY public.service_resources FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -3303,6 +3642,8 @@ CREATE TABLE public.users (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
+    totp_secret text,
+    totp_confirmed_at timestamp(0) without time zone,
     CONSTRAINT users_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'inactive'::character varying, 'suspended'::character varying])::text[])))
 );
 
@@ -3700,6 +4041,13 @@ ALTER SEQUENCE public.withdrawal_rule_catalogues_id_seq OWNED BY public.withdraw
 
 
 --
+-- Name: audit_logs_default; Type: TABLE ATTACH; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.audit_logs ATTACH PARTITION public.audit_logs_default DEFAULT;
+
+
+--
 -- Name: absences id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3732,6 +4080,13 @@ ALTER TABLE ONLY public.animal_locales ALTER COLUMN id SET DEFAULT nextval('publ
 --
 
 ALTER TABLE ONLY public.animals ALTER COLUMN id SET DEFAULT nextval('public.animals_id_seq'::regclass);
+
+
+--
+-- Name: api_keys id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.api_keys ALTER COLUMN id SET DEFAULT nextval('public.api_keys_id_seq'::regclass);
 
 
 --
@@ -3924,6 +4279,13 @@ ALTER TABLE ONLY public.lab_results ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: marketing_consents id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.marketing_consents ALTER COLUMN id SET DEFAULT nextval('public.marketing_consents_id_seq'::regclass);
+
+
+--
 -- Name: marketplace_item_locales id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3994,6 +4356,13 @@ ALTER TABLE ONLY public.outbox_events ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
+-- Name: owner_account_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_account_requests ALTER COLUMN id SET DEFAULT nextval('public.owner_account_requests_id_seq'::regclass);
+
+
+--
 -- Name: owner_animal id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4019,6 +4388,13 @@ ALTER TABLE ONLY public.owners ALTER COLUMN id SET DEFAULT nextval('public.owner
 --
 
 ALTER TABLE ONLY public.payments ALTER COLUMN id SET DEFAULT nextval('public.payments_id_seq'::regclass);
+
+
+--
+-- Name: personal_access_tokens id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.personal_access_tokens ALTER COLUMN id SET DEFAULT nextval('public.personal_access_tokens_id_seq'::regclass);
 
 
 --
@@ -4268,6 +4644,14 @@ ALTER TABLE ONLY public.animals
 
 
 --
+-- Name: api_keys api_keys_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.api_keys
+    ADD CONSTRAINT api_keys_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: appointment_resources appointment_resources_no_overlap; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4296,7 +4680,15 @@ ALTER TABLE ONLY public.appointments
 --
 
 ALTER TABLE ONLY public.audit_logs
-    ADD CONSTRAINT audit_logs_pkey PRIMARY KEY (id);
+    ADD CONSTRAINT audit_logs_pkey PRIMARY KEY (id, occurred_at);
+
+
+--
+-- Name: audit_logs_default audit_logs_default_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.audit_logs_default
+    ADD CONSTRAINT audit_logs_default_pkey PRIMARY KEY (id, occurred_at);
 
 
 --
@@ -4433,6 +4825,14 @@ ALTER TABLE ONLY public.documents
 
 ALTER TABLE ONLY public.emergency_cases
     ADD CONSTRAINT emergency_cases_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: emergency_cases emergency_cases_public_token_hash_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.emergency_cases
+    ADD CONSTRAINT emergency_cases_public_token_hash_unique UNIQUE (public_token_hash);
 
 
 --
@@ -4580,6 +4980,14 @@ ALTER TABLE ONLY public.lab_results
 
 
 --
+-- Name: marketing_consents marketing_consents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.marketing_consents
+    ADD CONSTRAINT marketing_consents_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: marketplace_item_locales marketplace_item_locales_marketplace_item_id_locale_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4692,6 +5100,22 @@ ALTER TABLE ONLY public.outbox_events
 
 
 --
+-- Name: owner_account_requests owner_account_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_account_requests
+    ADD CONSTRAINT owner_account_requests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_account_requests owner_account_requests_token_hash_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_account_requests
+    ADD CONSTRAINT owner_account_requests_token_hash_unique UNIQUE (token_hash);
+
+
+--
 -- Name: owner_animal owner_animal_owner_id_animal_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4732,6 +5156,14 @@ ALTER TABLE ONLY public.owners
 
 
 --
+-- Name: password_reset_tokens password_reset_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.password_reset_tokens
+    ADD CONSTRAINT password_reset_tokens_pkey PRIMARY KEY (email);
+
+
+--
 -- Name: payments payments_payment_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4745,6 +5177,22 @@ ALTER TABLE ONLY public.payments
 
 ALTER TABLE ONLY public.payments
     ADD CONSTRAINT payments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: personal_access_tokens personal_access_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.personal_access_tokens
+    ADD CONSTRAINT personal_access_tokens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: personal_access_tokens personal_access_tokens_token_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.personal_access_tokens
+    ADD CONSTRAINT personal_access_tokens_token_unique UNIQUE (token);
 
 
 --
@@ -5146,6 +5594,13 @@ CREATE INDEX animals_passport_number_index ON public.animals USING btree (passpo
 
 
 --
+-- Name: api_keys_organization_id_revoked_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX api_keys_organization_id_revoked_at_index ON public.api_keys USING btree (organization_id, revoked_at);
+
+
+--
 -- Name: appointment_resources_appointment_id_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5205,35 +5660,70 @@ CREATE INDEX appointments_status_starts_at_index ON public.appointments USING bt
 -- Name: audit_logs_correlation_id_index; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX audit_logs_correlation_id_index ON public.audit_logs USING btree (correlation_id);
+CREATE INDEX audit_logs_correlation_id_index ON ONLY public.audit_logs USING btree (correlation_id);
+
+
+--
+-- Name: audit_logs_default_correlation_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX audit_logs_default_correlation_id_idx ON public.audit_logs_default USING btree (correlation_id);
 
 
 --
 -- Name: audit_logs_entity_type_entity_id_occurred_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX audit_logs_entity_type_entity_id_occurred_at_index ON public.audit_logs USING btree (entity_type, entity_id, occurred_at);
+CREATE INDEX audit_logs_entity_type_entity_id_occurred_at_index ON ONLY public.audit_logs USING btree (entity_type, entity_id, occurred_at);
+
+
+--
+-- Name: audit_logs_default_entity_type_entity_id_occurred_at_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX audit_logs_default_entity_type_entity_id_occurred_at_idx ON public.audit_logs_default USING btree (entity_type, entity_id, occurred_at);
 
 
 --
 -- Name: audit_logs_event_type_index; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX audit_logs_event_type_index ON public.audit_logs USING btree (event_type);
+CREATE INDEX audit_logs_event_type_index ON ONLY public.audit_logs USING btree (event_type);
+
+
+--
+-- Name: audit_logs_default_event_type_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX audit_logs_default_event_type_idx ON public.audit_logs_default USING btree (event_type);
 
 
 --
 -- Name: audit_logs_organization_id_occurred_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX audit_logs_organization_id_occurred_at_index ON public.audit_logs USING btree (organization_id, occurred_at);
+CREATE INDEX audit_logs_organization_id_occurred_at_index ON ONLY public.audit_logs USING btree (organization_id, occurred_at);
+
+
+--
+-- Name: audit_logs_default_organization_id_occurred_at_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX audit_logs_default_organization_id_occurred_at_idx ON public.audit_logs_default USING btree (organization_id, occurred_at);
 
 
 --
 -- Name: audit_logs_user_id_occurred_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX audit_logs_user_id_occurred_at_index ON public.audit_logs USING btree (user_id, occurred_at);
+CREATE INDEX audit_logs_user_id_occurred_at_index ON ONLY public.audit_logs USING btree (user_id, occurred_at);
+
+
+--
+-- Name: audit_logs_default_user_id_occurred_at_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX audit_logs_default_user_id_occurred_at_idx ON public.audit_logs_default USING btree (user_id, occurred_at);
 
 
 --
@@ -5776,6 +6266,20 @@ CREATE INDEX lab_results_test_code_reported_at_index ON public.lab_results USING
 
 
 --
+-- Name: marketing_consents_active_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX marketing_consents_active_idx ON public.marketing_consents USING btree (organization_id, owner_id, purpose) WHERE (revoked_at IS NULL);
+
+
+--
+-- Name: marketing_consents_organization_id_purpose_revoked_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX marketing_consents_organization_id_purpose_revoked_at_index ON public.marketing_consents USING btree (organization_id, purpose, revoked_at);
+
+
+--
 -- Name: marketplace_items_attributes_gin_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5902,6 +6406,20 @@ CREATE INDEX outbox_events_organization_id_status_occurred_at_index ON public.ou
 
 
 --
+-- Name: owner_account_requests_email_hash_kind_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_account_requests_email_hash_kind_status_index ON public.owner_account_requests USING btree (email_hash, kind, status);
+
+
+--
+-- Name: owner_account_requests_status_scheduled_for_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_account_requests_status_scheduled_for_index ON public.owner_account_requests USING btree (status, scheduled_for);
+
+
+--
 -- Name: owners_organization_id_email_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5955,6 +6473,20 @@ CREATE INDEX payments_payment_number_index ON public.payments USING btree (payme
 --
 
 CREATE INDEX payments_transaction_id_index ON public.payments USING btree (transaction_id);
+
+
+--
+-- Name: personal_access_tokens_expires_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX personal_access_tokens_expires_at_index ON public.personal_access_tokens USING btree (expires_at);
+
+
+--
+-- Name: personal_access_tokens_tokenable_type_tokenable_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX personal_access_tokens_tokenable_type_tokenable_id_index ON public.personal_access_tokens USING btree (tokenable_type, tokenable_id);
 
 
 --
@@ -6252,10 +6784,80 @@ CREATE INDEX withdrawal_confirmations_organization_id_meat_until_index ON public
 
 
 --
+-- Name: audit_logs_default_correlation_id_idx; Type: INDEX ATTACH; Schema: public; Owner: -
+--
+
+ALTER INDEX public.audit_logs_correlation_id_index ATTACH PARTITION public.audit_logs_default_correlation_id_idx;
+
+
+--
+-- Name: audit_logs_default_entity_type_entity_id_occurred_at_idx; Type: INDEX ATTACH; Schema: public; Owner: -
+--
+
+ALTER INDEX public.audit_logs_entity_type_entity_id_occurred_at_index ATTACH PARTITION public.audit_logs_default_entity_type_entity_id_occurred_at_idx;
+
+
+--
+-- Name: audit_logs_default_event_type_idx; Type: INDEX ATTACH; Schema: public; Owner: -
+--
+
+ALTER INDEX public.audit_logs_event_type_index ATTACH PARTITION public.audit_logs_default_event_type_idx;
+
+
+--
+-- Name: audit_logs_default_organization_id_occurred_at_idx; Type: INDEX ATTACH; Schema: public; Owner: -
+--
+
+ALTER INDEX public.audit_logs_organization_id_occurred_at_index ATTACH PARTITION public.audit_logs_default_organization_id_occurred_at_idx;
+
+
+--
+-- Name: audit_logs_default_pkey; Type: INDEX ATTACH; Schema: public; Owner: -
+--
+
+ALTER INDEX public.audit_logs_pkey ATTACH PARTITION public.audit_logs_default_pkey;
+
+
+--
+-- Name: audit_logs_default_user_id_occurred_at_idx; Type: INDEX ATTACH; Schema: public; Owner: -
+--
+
+ALTER INDEX public.audit_logs_user_id_occurred_at_index ATTACH PARTITION public.audit_logs_default_user_id_occurred_at_idx;
+
+
+--
 -- Name: audit_logs audit_logs_append_only; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER audit_logs_append_only BEFORE DELETE OR UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION public.prevent_audit_logs_mutation();
+CREATE TRIGGER audit_logs_append_only BEFORE DELETE OR UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION public.prevent_append_only_mutation();
+
+
+--
+-- Name: audit_logs_default audit_logs_default_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER audit_logs_default_no_truncate BEFORE TRUNCATE ON public.audit_logs_default FOR EACH STATEMENT EXECUTE FUNCTION public.prevent_append_only_mutation();
+
+
+--
+-- Name: audit_logs audit_logs_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER audit_logs_no_truncate BEFORE TRUNCATE ON public.audit_logs FOR EACH STATEMENT EXECUTE FUNCTION public.prevent_append_only_mutation();
+
+
+--
+-- Name: consent_audit_log consent_audit_log_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER consent_audit_log_append_only BEFORE DELETE OR UPDATE ON public.consent_audit_log FOR EACH ROW EXECUTE FUNCTION public.prevent_append_only_mutation();
+
+
+--
+-- Name: consent_audit_log consent_audit_log_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER consent_audit_log_no_truncate BEFORE TRUNCATE ON public.consent_audit_log FOR EACH STATEMENT EXECUTE FUNCTION public.prevent_append_only_mutation();
 
 
 --
@@ -6379,6 +6981,30 @@ ALTER TABLE ONLY public.animals
 
 
 --
+-- Name: api_keys api_keys_created_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.api_keys
+    ADD CONSTRAINT api_keys_created_by_user_id_foreign FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: api_keys api_keys_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.api_keys
+    ADD CONSTRAINT api_keys_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: api_keys api_keys_rotated_from_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.api_keys
+    ADD CONSTRAINT api_keys_rotated_from_id_foreign FOREIGN KEY (rotated_from_id) REFERENCES public.api_keys(id) ON DELETE SET NULL;
+
+
+--
 -- Name: appointment_resources appointment_resources_appointment_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6470,7 +7096,7 @@ ALTER TABLE ONLY public.appointments
 -- Name: audit_logs audit_logs_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.audit_logs
+ALTER TABLE public.audit_logs
     ADD CONSTRAINT audit_logs_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
@@ -6478,7 +7104,7 @@ ALTER TABLE ONLY public.audit_logs
 -- Name: audit_logs audit_logs_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.audit_logs
+ALTER TABLE public.audit_logs
     ADD CONSTRAINT audit_logs_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
@@ -7216,6 +7842,38 @@ ALTER TABLE ONLY public.lab_results
 
 ALTER TABLE ONLY public.lab_results
     ADD CONSTRAINT lab_results_requested_by_foreign FOREIGN KEY (requested_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: marketing_consents marketing_consents_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.marketing_consents
+    ADD CONSTRAINT marketing_consents_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: marketing_consents marketing_consents_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.marketing_consents
+    ADD CONSTRAINT marketing_consents_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: marketing_consents marketing_consents_recorded_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.marketing_consents
+    ADD CONSTRAINT marketing_consents_recorded_by_user_id_foreign FOREIGN KEY (recorded_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: marketing_consents marketing_consents_revoked_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.marketing_consents
+    ADD CONSTRAINT marketing_consents_revoked_by_user_id_foreign FOREIGN KEY (revoked_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --
@@ -7974,6 +8632,23 @@ CREATE POLICY animal_identities_org_isolation ON public.animal_identities USING 
 
 
 --
+-- Name: animal_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.animal_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: animal_locales animal_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_locales_parent_isolation ON public.animal_locales USING ((EXISTS ( SELECT 1
+   FROM public.animals p
+  WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.animals p
+  WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
 -- Name: animals; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -7984,6 +8659,28 @@ ALTER TABLE public.animals ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY animals_org_isolation ON public.animals USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: animals animals_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animals_owner_select ON public.animals FOR SELECT USING (((deleted_at IS NULL) AND ((owner_id = public.app_current_owner_id()) OR (EXISTS ( SELECT 1
+   FROM public.owner_animal oa
+  WHERE ((oa.animal_id = animals.id) AND (oa.owner_id = public.app_current_owner_id())))))));
+
+
+--
+-- Name: api_keys; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.api_keys ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: api_keys api_keys_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY api_keys_org_isolation ON public.api_keys USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --
@@ -8013,19 +8710,37 @@ CREATE POLICY appointments_org_isolation ON public.appointments USING ((organiza
 
 
 --
+-- Name: appointments appointments_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY appointments_owner_select ON public.appointments FOR SELECT USING (((owner_id = public.app_current_owner_id()) AND (deleted_at IS NULL)));
+
+
+--
 -- Name: audit_logs; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: audit_logs audit_logs_isolation; Type: POLICY; Schema: public; Owner: -
+-- Name: audit_logs audit_logs_insert; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY audit_logs_isolation ON public.audit_logs USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR ((NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint IN ( SELECT ur.user_id
-   FROM (public.user_roles ur
-     JOIN public.roles r ON ((r.id = ur.role_id)))
-  WHERE ((r.key)::text = 'platform_admin'::text))))) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+CREATE POLICY audit_logs_insert ON public.audit_logs FOR INSERT WITH CHECK (((organization_id IS NULL) OR (organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+
+
+--
+-- Name: audit_logs audit_logs_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY audit_logs_owner_insert ON public.audit_logs FOR INSERT WITH CHECK ((organization_id = public.app_current_owner_org_id()));
+
+
+--
+-- Name: audit_logs audit_logs_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY audit_logs_select ON public.audit_logs FOR SELECT USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --
@@ -8038,7 +8753,14 @@ ALTER TABLE public.breeds ENABLE ROW LEVEL SECURITY;
 -- Name: breeds breeds_global_read; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY breeds_global_read ON public.breeds USING ((NULLIF(current_setting('app.current_organization_id'::text, true), ''::text) IS NOT NULL));
+CREATE POLICY breeds_global_read ON public.breeds FOR SELECT USING (true);
+
+
+--
+-- Name: breeds breeds_platform_write; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY breeds_platform_write ON public.breeds USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
 
 
 --
@@ -8055,10 +8777,46 @@ CREATE POLICY clinical_records_org_isolation ON public.clinical_records USING ((
 
 
 --
+-- Name: clinical_records clinical_records_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY clinical_records_owner_select ON public.clinical_records FOR SELECT USING ((((status)::text = 'signed'::text) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
 -- Name: consent_audit_log; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.consent_audit_log ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: consent_audit_log consent_audit_log_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consent_audit_log_owner_insert ON public.consent_audit_log FOR INSERT WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.consents c
+  WHERE ((c.id = consent_audit_log.consent_id) AND (c.owner_id = public.app_current_owner_id())))));
+
+
+--
+-- Name: consent_audit_log consent_audit_log_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consent_audit_log_owner_select ON public.consent_audit_log FOR SELECT USING ((EXISTS ( SELECT 1
+   FROM public.consents c
+  WHERE ((c.id = consent_audit_log.consent_id) AND (c.owner_id = public.app_current_owner_id())))));
+
+
+--
+-- Name: consent_audit_log consent_audit_log_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consent_audit_log_parent_isolation ON public.consent_audit_log USING ((EXISTS ( SELECT 1
+   FROM public.consents p
+  WHERE ((p.id = consent_audit_log.consent_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.consents p
+  WHERE ((p.id = consent_audit_log.consent_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
 
 --
 -- Name: consents; Type: ROW SECURITY; Schema: public; Owner: -
@@ -8074,10 +8832,38 @@ CREATE POLICY consents_org_isolation ON public.consents USING ((organization_id 
 
 
 --
+-- Name: consents consents_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consents_owner_insert ON public.consents FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
+-- Name: consents consents_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consents_owner_select ON public.consents FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: consents consents_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consents_owner_update ON public.consents FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
 -- Name: data_sharing_requests; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.data_sharing_requests ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: data_sharing_requests data_sharing_requests_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY data_sharing_requests_owner_select ON public.data_sharing_requests FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
 
 --
 -- Name: data_sharing_requests data_sharing_requests_select_isolation; Type: POLICY; Schema: public; Owner: -
@@ -8104,6 +8890,23 @@ ALTER TABLE public.deworming ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY deworming_org_isolation ON public.deworming USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: directory_listing_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.directory_listing_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: directory_listing_locales directory_listing_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY directory_listing_locales_parent_isolation ON public.directory_listing_locales USING ((EXISTS ( SELECT 1
+   FROM public.directory_listings p
+  WHERE ((p.id = directory_listing_locales.directory_listing_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.directory_listings p
+  WHERE ((p.id = directory_listing_locales.directory_listing_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
 
 
 --
@@ -8159,7 +8962,7 @@ ALTER TABLE public.emergency_cases ENABLE ROW LEVEL SECURITY;
 -- Name: emergency_cases emergency_cases_org_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY emergency_cases_org_isolation ON public.emergency_cases USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+CREATE POLICY emergency_cases_org_isolation ON public.emergency_cases USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (routed_to_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (routed_to_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
 
 
 --
@@ -8199,6 +9002,13 @@ ALTER TABLE public.encounters ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY encounters_org_isolation ON public.encounters USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: encounters encounters_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY encounters_owner_select ON public.encounters FOR SELECT USING (((owner_id = public.app_current_owner_id()) AND (deleted_at IS NULL)));
 
 
 --
@@ -8332,6 +9142,64 @@ CREATE POLICY lab_results_org_isolation ON public.lab_results USING ((organizati
 
 
 --
+-- Name: lab_results lab_results_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lab_results_owner_select ON public.lab_results FOR SELECT USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids)));
+
+
+--
+-- Name: marketing_consents; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.marketing_consents ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: marketing_consents marketing_consents_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY marketing_consents_org_isolation ON public.marketing_consents USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: marketing_consents marketing_consents_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY marketing_consents_owner_insert ON public.marketing_consents FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
+-- Name: marketing_consents marketing_consents_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY marketing_consents_owner_select ON public.marketing_consents FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: marketing_consents marketing_consents_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY marketing_consents_owner_update ON public.marketing_consents FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
+-- Name: marketplace_item_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.marketplace_item_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: marketplace_item_locales marketplace_item_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY marketplace_item_locales_parent_isolation ON public.marketplace_item_locales USING ((EXISTS ( SELECT 1
+   FROM public.marketplace_items p
+  WHERE ((p.id = marketplace_item_locales.marketplace_item_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.marketplace_items p
+  WHERE ((p.id = marketplace_item_locales.marketplace_item_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
 -- Name: marketplace_items; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8358,16 +9226,43 @@ CREATE POLICY medications_org_isolation ON public.medications USING ((organizati
 
 
 --
+-- Name: medications medications_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY medications_owner_select ON public.medications FOR SELECT USING (((deleted_at IS NULL) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
+-- Name: memberships; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.memberships ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: memberships memberships_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY memberships_org_isolation ON public.memberships USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
+
+
+--
 -- Name: notification_templates; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.notification_templates ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: notification_templates notification_templates_org_isolation; Type: POLICY; Schema: public; Owner: -
+-- Name: notification_templates notification_templates_select; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY notification_templates_org_isolation ON public.notification_templates USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (organization_id IS NULL))) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+CREATE POLICY notification_templates_select ON public.notification_templates FOR SELECT USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (organization_id IS NULL)));
+
+
+--
+-- Name: notification_templates notification_templates_write; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY notification_templates_write ON public.notification_templates USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --
@@ -8384,10 +9279,16 @@ CREATE POLICY notifications_org_isolation ON public.notifications USING ((organi
 
 
 --
--- Name: organizations org_isolation; Type: POLICY; Schema: public; Owner: -
+-- Name: organization_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
-CREATE POLICY org_isolation ON public.organizations USING ((id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+ALTER TABLE public.organization_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: organization_locales organization_locales_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY organization_locales_org_isolation ON public.organization_locales USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
 
 
 --
@@ -8395,6 +9296,31 @@ CREATE POLICY org_isolation ON public.organizations USING ((id = (NULLIF(current
 --
 
 ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: organizations organizations_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY organizations_owner_select ON public.organizations FOR SELECT USING (((id = public.app_current_owner_org_id()) OR (id IN ( SELECT d.target_organization_id
+   FROM public.data_sharing_requests d
+  WHERE (d.owner_id = public.app_current_owner_id())))));
+
+
+--
+-- Name: organizations organizations_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY organizations_select ON public.organizations FOR SELECT USING (((id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (id IN ( SELECT uo.organization_id
+   FROM public.user_organizations uo
+  WHERE (uo.user_id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint))) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
+
+
+--
+-- Name: organizations organizations_write; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY organizations_write ON public.organizations USING (((id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text))) WITH CHECK (((id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
+
 
 --
 -- Name: outbox_events; Type: ROW SECURITY; Schema: public; Owner: -
@@ -8427,6 +9353,30 @@ CREATE POLICY owner_animal_isolation ON public.owner_animal USING ((owner_id IN 
 
 
 --
+-- Name: owner_animal owner_animal_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_animal_owner_select ON public.owner_animal FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_locales owner_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_locales_parent_isolation ON public.owner_locales USING ((EXISTS ( SELECT 1
+   FROM public.owners p
+  WHERE ((p.id = owner_locales.owner_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.owners p
+  WHERE ((p.id = owner_locales.owner_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
 -- Name: owners; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8437,6 +9387,13 @@ ALTER TABLE public.owners ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY owners_org_isolation ON public.owners USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owners owners_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owners_owner_select ON public.owners FOR SELECT USING (((id = public.app_current_owner_id()) AND (deleted_at IS NULL)));
 
 
 --
@@ -8453,6 +9410,23 @@ CREATE POLICY payments_org_isolation ON public.payments USING ((organization_id 
 
 
 --
+-- Name: practitioner_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.practitioner_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: practitioner_locales practitioner_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY practitioner_locales_parent_isolation ON public.practitioner_locales USING ((EXISTS ( SELECT 1
+   FROM public.practitioners p
+  WHERE ((p.id = practitioner_locales.practitioner_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.practitioners p
+  WHERE ((p.id = practitioner_locales.practitioner_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
 -- Name: practitioners; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8463,6 +9437,19 @@ ALTER TABLE public.practitioners ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY practitioners_org_isolation ON public.practitioners USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: practitioners practitioners_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY practitioners_owner_select ON public.practitioners FOR SELECT USING ((id IN ( SELECT e.practitioner_id
+   FROM public.encounters e
+  WHERE ((e.owner_id = public.app_current_owner_id()) AND (e.practitioner_id IS NOT NULL))
+UNION
+ SELECT ap.practitioner_id
+   FROM public.appointments ap
+  WHERE ((ap.owner_id = public.app_current_owner_id()) AND (ap.practitioner_id IS NOT NULL)))));
 
 
 --
@@ -8518,7 +9505,31 @@ ALTER TABLE public.roles ENABLE ROW LEVEL SECURITY;
 -- Name: roles roles_global_read; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY roles_global_read ON public.roles USING ((NULLIF(current_setting('app.current_organization_id'::text, true), ''::text) IS NOT NULL));
+CREATE POLICY roles_global_read ON public.roles FOR SELECT USING (true);
+
+
+--
+-- Name: roles roles_platform_write; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY roles_platform_write ON public.roles USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
+-- Name: room_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.room_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: room_locales room_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY room_locales_parent_isolation ON public.room_locales USING ((EXISTS ( SELECT 1
+   FROM public.rooms p
+  WHERE ((p.id = room_locales.room_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.rooms p
+  WHERE ((p.id = room_locales.room_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
 
 
 --
@@ -8548,6 +9559,23 @@ CREATE POLICY schedules_org_isolation ON public.schedules USING ((organization_i
 
 
 --
+-- Name: service_locales; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.service_locales ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: service_locales service_locales_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_locales_parent_isolation ON public.service_locales USING ((EXISTS ( SELECT 1
+   FROM public.services p
+  WHERE ((p.id = service_locales.service_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.services p
+  WHERE ((p.id = service_locales.service_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
 -- Name: service_pricing; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8558,6 +9586,23 @@ ALTER TABLE public.service_pricing ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY service_pricing_org_isolation ON public.service_pricing USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: service_resources; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.service_resources ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: service_resources service_resources_parent_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_resources_parent_isolation ON public.service_resources USING ((EXISTS ( SELECT 1
+   FROM public.services p
+  WHERE ((p.id = service_resources.service_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM public.services p
+  WHERE ((p.id = service_resources.service_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
 
 
 --
@@ -8574,6 +9619,15 @@ CREATE POLICY services_org_isolation ON public.services USING ((organization_id 
 
 
 --
+-- Name: services services_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY services_owner_select ON public.services FOR SELECT USING ((id IN ( SELECT ap.service_id
+   FROM public.appointments ap
+  WHERE (ap.owner_id = public.app_current_owner_id()))));
+
+
+--
 -- Name: species; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8583,7 +9637,14 @@ ALTER TABLE public.species ENABLE ROW LEVEL SECURITY;
 -- Name: species species_global_read; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY species_global_read ON public.species USING ((NULLIF(current_setting('app.current_organization_id'::text, true), ''::text) IS NOT NULL));
+CREATE POLICY species_global_read ON public.species FOR SELECT USING (true);
+
+
+--
+-- Name: species species_platform_write; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY species_platform_write ON public.species USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
 
 
 --
@@ -8600,15 +9661,6 @@ CREATE POLICY surgery_records_org_isolation ON public.surgery_records USING ((or
 
 
 --
--- Name: users user_org_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY user_org_isolation ON public.users USING (((id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (EXISTS ( SELECT 1
-   FROM public.user_organizations uo
-  WHERE ((uo.user_id = users.id) AND (uo.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))));
-
-
---
 -- Name: user_organizations; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8618,7 +9670,7 @@ ALTER TABLE public.user_organizations ENABLE ROW LEVEL SECURITY;
 -- Name: user_organizations user_organizations_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY user_organizations_isolation ON public.user_organizations USING (((user_id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+CREATE POLICY user_organizations_isolation ON public.user_organizations USING (((user_id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
 
 
 --
@@ -8631,7 +9683,7 @@ ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 -- Name: user_roles user_roles_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY user_roles_isolation ON public.user_roles USING (((user_id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+CREATE POLICY user_roles_isolation ON public.user_roles USING (((user_id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
 
 
 --
@@ -8639,6 +9691,33 @@ CREATE POLICY user_roles_isolation ON public.user_roles USING (((user_id = (NULL
 --
 
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: users users_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY users_insert ON public.users FOR INSERT WITH CHECK ((((NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint IS NOT NULL) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)));
+
+
+--
+-- Name: users users_modify; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY users_modify ON public.users FOR UPDATE USING (((id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text) OR (EXISTS ( SELECT 1
+   FROM public.user_organizations uo
+  WHERE ((uo.user_id = users.id) AND (uo.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))))) WITH CHECK (((id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text) OR (EXISTS ( SELECT 1
+   FROM public.user_organizations uo
+  WHERE ((uo.user_id = users.id) AND (uo.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))));
+
+
+--
+-- Name: users users_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY users_select ON public.users FOR SELECT USING (((id = (NULLIF(current_setting('app.current_user_id'::text, true), ''::text))::bigint) OR (COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text) OR (EXISTS ( SELECT 1
+   FROM public.user_organizations uo
+  WHERE ((uo.user_id = users.id) AND (uo.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))));
+
 
 --
 -- Name: vaccination_certificates; Type: ROW SECURITY; Schema: public; Owner: -
@@ -8651,6 +9730,13 @@ ALTER TABLE public.vaccination_certificates ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY vaccination_certificates_org_isolation ON public.vaccination_certificates USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: vaccination_certificates vaccination_certificates_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY vaccination_certificates_owner_select ON public.vaccination_certificates FOR SELECT USING ((owner_id = public.app_current_owner_id()));
 
 
 --
@@ -8680,6 +9766,13 @@ CREATE POLICY vaccinations_org_isolation ON public.vaccinations USING ((organiza
 
 
 --
+-- Name: vaccinations vaccinations_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY vaccinations_owner_select ON public.vaccinations FOR SELECT USING (((deleted_at IS NULL) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
 -- Name: vaccines; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8689,7 +9782,14 @@ ALTER TABLE public.vaccines ENABLE ROW LEVEL SECURITY;
 -- Name: vaccines vaccines_global_read; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY vaccines_global_read ON public.vaccines USING ((NULLIF(current_setting('app.current_organization_id'::text, true), ''::text) IS NOT NULL));
+CREATE POLICY vaccines_global_read ON public.vaccines FOR SELECT USING (true);
+
+
+--
+-- Name: vaccines vaccines_platform_write; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY vaccines_platform_write ON public.vaccines USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
 
 
 --

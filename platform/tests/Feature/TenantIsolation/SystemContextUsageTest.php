@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature\TenantIsolation;
+
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Finder\Finder;
+use Tests\TestCase;
+
+/**
+ * Every place that steps out of row level security into the BYPASSRLS system role is listed here
+ * with the reason it was reviewed. A new use fails this test until someone reviews it and adds a
+ * line (A-15: review of the public directory / emergency routing / webhooks exceptions).
+ */
+class SystemContextUsageTest extends TestCase
+{
+    /** file => why a cross-tenant (system role) read/write is legitimate there */
+    private const REVIEWED = [
+        'app/Auth/SystemScopedUserProvider.php' => 'who is signing in is known before any tenant context exists; returns the identity row only',
+        'app/Models/PersonalAccessToken.php' => 'resolving the token principal (user or owner row) happens before any context exists',
+        'app/Support/Auth/OrganizationTokens.php' => 'membership check for token issue/validation (identity, no tenant data)',
+        'app/Support/Privacy/OrganizationRunner.php' => 'lists/validates organizations (ids and status only) for per-organization jobs',
+        'app/Support/Tenancy/TenantContext.php' => 'loads the Organization row for runAs() of a trusted caller',
+        'app/Support/Tenancy/TenantRunner.php' => 'lists active organization ids for scheduled commands',
+        'app/Support/Deploy/DeployChecker.php' => 'proves the app role can step into the system role',
+        'app/Support/Audit/AuditPartitions.php' => 'counts rows in the default partition (count only, no content)',
+        'app/Http/Middleware/RunsInSystemContext.php' => 'public directory/emergency/OTP routes; controllers answer with allow-listed fields only',
+        'app/Http/Middleware/EnsureTokenOrganization.php' => 'loads the token claim organization after membership was verified',
+        'app/Http/Middleware/ResolvePublicTenant.php' => 'resolves the practice by its public slug, then runs as an ordinary tenant request',
+        'app/Http/Controllers/Portal/ConsentController.php' => 'is the recipient practice published in the public directory (boolean only)',
+        'app/Http/Controllers/Webhooks/PaymentWebhookController.php' => 'after the provider signature was verified',
+        'app/Http/Controllers/Webhooks/MessagingWebhookController.php' => 'after the provider signature was verified',
+        'app/Jobs/Middleware/InSystemContext.php' => 'public emergency triage job (unrouted case has no organization)',
+        'routes/console.php' => 'emergency cleanup and outbox dispatch (cross-tenant queues by design)',
+    ];
+
+    #[Test]
+    public function everyUseOfTheSystemRoleIsReviewedAndListed(): void
+    {
+        $found = [];
+        $finder = (new Finder)->files()->in([base_path('app'), base_path('routes')])->name('*.php');
+        foreach ($finder as $file) {
+            $relative = str_replace(base_path().'/', '', $file->getPathname());
+            if ($relative === 'app/Support/Tenancy/SystemContext.php') {
+                continue;
+            }
+            if (preg_match('/SystemContext::run\(/', $file->getContents())) {
+                $found[] = $relative;
+            }
+        }
+        sort($found);
+
+        $expected = array_keys(self::REVIEWED);
+        sort($expected);
+        $this->assertSame($expected, $found, 'SystemContext usage changed: review it, then update REVIEWED (file => reason).');
+    }
+
+    #[Test]
+    public function onlyTheReviewedPublicRoutesRunWholeRequestsInTheSystemRole(): void
+    {
+        $systemRoutes = [];
+        foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+            if (in_array('public.system', $route->gatherMiddleware(), true)) {
+                $systemRoutes[] = implode('|', array_diff($route->methods(), ['HEAD'])).' '.$route->uri();
+            }
+        }
+        sort($systemRoutes);
+
+        $this->assertSame([
+            'GET api/public/emergency-numbers',
+            'GET api/public/emergency/{token}',
+            'GET api/public/practices',
+            'GET api/public/practices/{slug}',
+            'GET api/public/practices/{slug}/services',
+            'GET api/public/species',
+            'POST api/portal/auth/otp/send',
+            'POST api/portal/auth/otp/verify',
+            'POST api/public/emergency',
+            'POST api/public/emergency/nearby',
+            'POST api/public/practices/search',
+        ], $systemRoutes);
+    }
+}
