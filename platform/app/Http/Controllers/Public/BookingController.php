@@ -13,10 +13,10 @@ use App\Services\SchedulingService;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantContext;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 class BookingController extends Controller
 {

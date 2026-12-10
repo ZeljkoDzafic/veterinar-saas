@@ -4,8 +4,11 @@ namespace Tests\Feature\Jobs;
 
 use App\Jobs\FiscalizeInvoice;
 use App\Jobs\GenerateCertificatePdf;
+use App\Jobs\Middleware\InTenantContext;
 use App\Models\Invoice;
 use App\Models\VaccinationCertificate;
+use App\Services\FiscalizationService;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -74,7 +77,7 @@ class FiscalizeAndCertificateJobsTest extends TestCase
 
         $job = new FiscalizeInvoice($this->invoiceId, $this->orgId);
         $job->withFakeQueueInteractions();
-        $this->runThroughMiddleware($job, fn () => $job->handle(app(\App\Services\FiscalizationService::class)));
+        $this->runThroughMiddleware($job, fn () => $job->handle(app(FiscalizationService::class)));
         $job->assertFailed();
 
         Http::assertNothingSent();
@@ -90,11 +93,11 @@ class FiscalizeAndCertificateJobsTest extends TestCase
         // Through the queue middleware the RLS context is set from the organization id, so the app
         // role can load the invoice at all; a job without an organization is refused.
         $job = new FiscalizeInvoice($this->invoiceId, $this->orgId);
-        $seen = app(\App\Support\Tenancy\TenantContext::class)->runAs($this->orgId, fn () => Invoice::query()->find($this->invoiceId));
+        $seen = app(TenantContext::class)->runAs($this->orgId, fn () => Invoice::query()->find($this->invoiceId));
         $this->assertNotNull($seen);
 
         $this->expectException(\InvalidArgumentException::class);
-        $middleware = new \App\Jobs\Middleware\InTenantContext(null);
+        $middleware = new InTenantContext(null);
         $middleware->handle($job, fn () => null);
     }
 

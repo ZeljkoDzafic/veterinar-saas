@@ -131,7 +131,7 @@ class AuditPartitioningTest extends TestCase
 
         $this->actAsOwnerRole();
         $this->assertSame([], app(AuditPartitions::class)->missing(6));
-        $this->assertSame(1, (int) DB::selectOne("select count(*) as n from pg_class where relname = ?", ['audit_logs_p'.$this->thisMonth()->addMonths(6)->format('Ym')])->n);
+        $this->assertSame(1, (int) DB::selectOne('select count(*) as n from pg_class where relname = ?', ['audit_logs_p'.$this->thisMonth()->addMonths(6)->format('Ym')])->n);
     }
 
     #[Test]
@@ -203,7 +203,7 @@ class AuditPartitioningTest extends TestCase
         $after = DB::select('select id, event_type, entity_id, metadata, occurred_at from audit_logs order by id');
         $this->assertEquals($before, $after, 'same rows, same ids, same timestamps');
         $this->assertSame(0, app(AuditPartitions::class)->defaultRows(), 'every old month got its own partition');
-        $this->assertSame('audit_logs_p202503', DB::selectOne("select tableoid::regclass::text as p from audit_logs where id = 7")->p);
+        $this->assertSame('audit_logs_p202503', DB::selectOne('select tableoid::regclass::text as p from audit_logs where id = 7')->p);
         $this->assertNull(DB::selectOne("select to_regclass('public.audit_logs_unpartitioned') as t")->t, 'the old table is gone');
 
         // the sequence continues after the highest copied id

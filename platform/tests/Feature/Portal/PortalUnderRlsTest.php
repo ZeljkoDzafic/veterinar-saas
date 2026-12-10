@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Portal;
 
+use App\Domain\Privacy\OwnerAnonymizer;
+use App\Jobs\SendOtpSms;
 use App\Models\Consent;
 use App\Models\Organization;
 use App\Models\Owner;
@@ -113,7 +115,7 @@ class PortalUnderRlsTest extends TestCase
         Queue::fake();
         $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertOk();
         $code = null;
-        Queue::assertPushed(\App\Jobs\SendOtpSms::class, function ($job) use (&$code) {
+        Queue::assertPushed(SendOtpSms::class, function ($job) use (&$code) {
             $code = $job->code;
 
             return true;
@@ -453,7 +455,7 @@ class PortalUnderRlsTest extends TestCase
         $this->assertSame(1, $this->asOwner(fn () => DB::table('personal_access_tokens')->where('tokenable_id', $this->ownerA1->id)->count()));
 
         $this->asOwner(function () {
-            app(\App\Domain\Privacy\OwnerAnonymizer::class)->anonymizeByEmail('a1@example.test');
+            app(OwnerAnonymizer::class)->anonymizeByEmail('a1@example.test');
         });
 
         $this->assertSame(0, $this->asOwner(fn () => DB::table('personal_access_tokens')->where('tokenable_id', $this->ownerA1->id)->count()));

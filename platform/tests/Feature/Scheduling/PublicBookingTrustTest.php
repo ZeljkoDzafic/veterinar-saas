@@ -6,6 +6,7 @@ use App\Models\Organization;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\UsesRlsRole;
 use Tests\Support\PortFixtures;
@@ -72,7 +73,7 @@ class PublicBookingTrustTest extends TestCase
         ], $override);
     }
 
-    private function book(array $payload, ?Organization $org = null): \Illuminate\Testing\TestResponse
+    private function book(array $payload, ?Organization $org = null): TestResponse
     {
         return $this->postJson('/api/public/'.($org ?? $this->org)->slug.'/booking/appointments', $payload);
     }

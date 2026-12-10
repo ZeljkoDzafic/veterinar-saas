@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\TenantIsolation;
 
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
@@ -58,7 +59,7 @@ class SystemContextUsageTest extends TestCase
     public function onlyTheReviewedPublicRoutesRunWholeRequestsInTheSystemRole(): void
     {
         $systemRoutes = [];
-        foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+        foreach (Route::getRoutes() as $route) {
             if (in_array('public.system', $route->gatherMiddleware(), true)) {
                 $systemRoutes[] = implode('|', array_diff($route->methods(), ['HEAD'])).' '.$route->uri();
             }

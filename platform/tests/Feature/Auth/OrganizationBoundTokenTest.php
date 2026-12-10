@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Organization;
+use App\Models\Owner;
 use App\Models\User;
 use App\Support\Auth\OrganizationTokens;
 use Illuminate\Support\Facades\DB;
@@ -130,7 +131,7 @@ class OrganizationBoundTokenTest extends TestCase
     public function anOwnerPortalTokenIsNotAStaffToken(): void
     {
         $token = $this->asOwner(function () {
-            $owner = \App\Models\Owner::withoutGlobalScopes()->where('organization_id', $this->orgA->id)->first();
+            $owner = Owner::withoutGlobalScopes()->where('organization_id', $this->orgA->id)->first();
 
             return $owner->createToken('p', ['portal', 'org:'.$this->orgA->id, 'owner:'.$owner->id]);
         })->plainTextToken;

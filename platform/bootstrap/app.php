@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureOrganizationAccess;
-use App\Http\Middleware\EnsurePortalOwner;
 use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\EnsurePortalOwner;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Http\Middleware\EnsureTokenOrganization;
 use App\Http\Middleware\RejectCoordinatesInQuery;

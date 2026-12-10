@@ -8,9 +8,9 @@ use App\Models\Owner;
 use App\Support\Audit\AuditLogger;
 use App\Support\Auth\OtpStore;
 use App\Support\Tenancy\TenantScope;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
