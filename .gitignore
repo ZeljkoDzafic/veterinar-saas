@@ -111,3 +111,4 @@ mobile/windows/build/
 platform/public/css/filament/
 platform/public/js/filament/
 platform/public/fonts/filament/
+!db/*.sql

@@ -1,6 +1,7 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use App\Providers\AuditServiceProvider;
 use App\Providers\AuthorizationServiceProvider;
 use App\Providers\Filament\PlatformPanelProvider;
 use App\Providers\Filament\PracticePanelProvider;
@@ -10,6 +11,7 @@ return [
     AppServiceProvider::class,
     TenancyServiceProvider::class,
     AuthorizationServiceProvider::class,
+    AuditServiceProvider::class,
     PracticePanelProvider::class,
     PlatformPanelProvider::class,
 ];

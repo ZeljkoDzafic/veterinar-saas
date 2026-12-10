@@ -16,7 +16,7 @@ class EncounterResource extends Resource
 {
     protected static ?string $model = Encounter::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-stethoscope';
+    protected static ?string $navigationIcon = 'heroicon-o-heart';
 
     protected static ?string $navigationGroup = 'Klinika';
 

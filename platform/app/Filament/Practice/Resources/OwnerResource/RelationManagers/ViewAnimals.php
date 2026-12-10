@@ -15,7 +15,7 @@ class ViewAnimals extends RelationManager
 
     protected static ?string $title = 'Životinje';
 
-    protected static ?string $icon = 'heroicon-o-paw-print';
+    protected static ?string $icon = 'heroicon-o-identification';
 
     public function form(Form $form): Form
     {

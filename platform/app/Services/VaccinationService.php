@@ -124,7 +124,7 @@ class VaccinationService
             }
 
             if (! empty($channels)) {
-                SendVaccinationReminder::dispatch($reminder->id, $channels);
+                SendVaccinationReminder::dispatch($reminder->id, $channels, $reminder->organization_id);
                 $reminder->markSent($channels);
                 $sent++;
             }

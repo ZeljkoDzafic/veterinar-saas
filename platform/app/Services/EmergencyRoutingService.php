@@ -27,7 +27,7 @@ class EmergencyRoutingService
         }
 
         if ($urgency === 'emergency' || $urgency === 'urgent') {
-            $query->whereHas('directoryListing', fn ($q) => $q->whereJsonContains('emergency_info.accepts_emergency', true)
+            $query->whereHas('directoryListing', fn ($q) => $q->whereJsonContains('emergency_info', ['accepts_emergency' => true])
             );
         }
 
@@ -36,7 +36,7 @@ class EmergencyRoutingService
             ->orderBy('distance_m')
             ->get();
 
-        return $practices->map(function ($org) {
+        return $practices->map(function ($org) use ($species) {
             $distanceKm = round($org->distance_m / 1000, 1);
             $hasDutyShift = $this->hasActiveDutyShift($org->id);
 
@@ -53,81 +53,80 @@ class EmergencyRoutingService
                 'estimated_duration_min' => $this->estimateDuration($distanceKm),
                 'accepts_emergency' => $org->directoryListing?->emergency_info['accepts_emergency'] ?? false,
                 'has_duty_shift' => $hasDutyShift,
-                'has_species_capability' => $species ? $this->checkSpeciesCapability($org->id, $species) : true,
+                'has_species_capability' => ($species !== null && $species !== '') ? $this->checkSpeciesCapability($org->id, $species) : true,
             ];
         })->toArray();
     }
 
+    /**
+     * Nearest practices for a caller position, computed ONCE at intake from coordinates that live
+     * only in this call. Returns practice ids with distance rounded to whole km; the coordinates
+     * themselves are never stored (rule 6). Capped, ordered by distance.
+     *
+     * @return list<array{organization_id: int, distance_km: int}>
+     */
+    public function candidatesFor(float $lat, float $lng, ?string $species = null, int $limit = 10): array
+    {
+        $maxRadius = (float) config('emergency.routing.max_radius_km', 100);
+        $practices = $this->findNearbyPractices($lat, $lng, $maxRadius, $species, 'emergency');
+
+        return array_values(array_map(
+            fn (array $p) => ['organization_id' => (int) $p['id'], 'distance_km' => (int) round($p['distance_km'])],
+            array_slice($practices, 0, $limit),
+        ));
+    }
+
+    /**
+     * Route a triaged case to the first stored candidate that has not been contacted yet.
+     * Works from candidate practice ids only; there are no coordinates to read here.
+     */
     public function routeEmergencyCase(EmergencyCase $case): void
     {
-        $lat = $case->metadata['lat'] ?? null;
-        $lng = $case->metadata['lng'] ?? null;
-        $species = $case->animal?->species?->code ?? $case->metadata['species'] ?? null;
-        $urgency = $case->triage_urgency ?? 'emergency';
+        $candidates = $case->metadata['route_candidates'] ?? [];
 
-        if (! $lat || ! $lng) {
-            // Use owner address if available
-            if ($case->owner && $case->owner->latitude && $case->owner->longitude) {
-                $lat = $case->owner->latitude;
-                $lng = $case->owner->longitude;
-            }
-        }
-
-        if (! $lat || ! $lng) {
+        if ($candidates === []) {
             $case->update(['status' => 'triaged']);
 
             return;
         }
 
-        $radius = config('emergency.routing.initial_radius_km', 25);
-        $maxRadius = config('emergency.routing.max_radius_km', 100);
-        $step = config('emergency.routing.radius_step_km', 10);
+        foreach ($candidates as $candidate) {
+            $organizationId = (int) $candidate['organization_id'];
 
-        while ($radius <= $maxRadius) {
-            $practices = $this->findNearbyPractices($lat, $lng, $radius, $species, $urgency);
-
-            foreach ($practices as $practice) {
-                // Skip if already contacted
-                if (EmergencyRoutingLog::where('emergency_case_id', $case->id)
-                    ->where('organization_id', $practice['id'])
-                    ->exists()) {
-                    continue;
-                }
-
-                // Log routing attempt
-                EmergencyRoutingLog::create([
-                    'emergency_case_id' => $case->id,
-                    'organization_id' => $practice['id'],
-                    'distance_km' => $practice['distance_km'],
-                    'estimated_duration_min' => $practice['estimated_duration_min'],
-                    'has_species_capability' => $practice['has_species_capability'],
-                    'has_emergency_capability' => $practice['accepts_emergency'],
-                    'has_duty_shift' => $practice['has_duty_shift'],
-                    'result' => 'contacted',
-                    'contacted_at' => now(),
-                ]);
-
-                // In real implementation, this would trigger notification to practice
-                // For now, just mark as contacted
-                $case->update([
-                    'status' => 'routed',
-                    'routed_to_organization_id' => $practice['id'],
-                    'routed_at' => now(),
-                ]);
-
-                return; // Route to first available practice
+            if (EmergencyRoutingLog::where('emergency_case_id', $case->id)
+                ->where('organization_id', $organizationId)
+                ->exists()) {
+                continue;
             }
 
-            $radius += $step;
+            $species = $case->metadata['species'] ?? null;
+            $distanceKm = (float) $candidate['distance_km'];
+
+            EmergencyRoutingLog::create([
+                'emergency_case_id' => $case->id,
+                'organization_id' => $organizationId,
+                'distance_km' => $distanceKm,
+                'estimated_duration_min' => $this->estimateDuration($distanceKm),
+                'has_species_capability' => ($species !== null && $species !== '') ? $this->checkSpeciesCapability((string) $organizationId, $species) : true,
+                'has_emergency_capability' => true,
+                'has_duty_shift' => $this->hasActiveDutyShift((string) $organizationId),
+                'result' => 'contacted',
+                'contacted_at' => now(),
+            ]);
+
+            // Notification to the practice is a separate, tracked task; here the case is marked routed.
+            $case->update([
+                'status' => 'routed',
+                'routed_to_organization_id' => $organizationId,
+                'routed_at' => now(),
+            ]);
+
+            return;
         }
 
-        // No practice found within max radius
         $case->update([
             'status' => 'triaged',
-            'metadata' => array_merge($case->metadata ?? [], [
-                'routing_failed' => true,
-                'max_radius_reached' => $maxRadius,
-            ]),
+            'metadata' => array_merge($case->metadata ?? [], ['routing_failed' => true]),
         ]);
     }
 

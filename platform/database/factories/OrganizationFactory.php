@@ -20,7 +20,7 @@ class OrganizationFactory extends Factory
             'description' => fake()->paragraph(),
             'address' => fake()->streetAddress(),
             'city' => fake()->city(),
-            'country_code' => fake()->randomElement(['BA', 'RS', 'HR', 'ME', 'MK', 'SI']),
+            'country_code' => null, // FK to countries; set explicitly after CountrySeeder
             'postal_code' => fake()->postcode(),
             'phone' => fake()->phoneNumber(),
             'email' => fake()->companyEmail(),

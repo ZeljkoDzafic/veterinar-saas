@@ -24,10 +24,6 @@ class Owner extends BaseModel
         'city',
         'country_code',
         'postal_code',
-        'latitude',
-        'longitude',
-        'geocode_expires_at',
-        'geocode_status',
         'tax_id',
         'preferences',
         'preferred_language',
@@ -38,9 +34,6 @@ class Owner extends BaseModel
 
     protected $casts = [
         'preferences' => 'array',
-        'geocode_expires_at' => 'datetime',
-        'latitude' => 'decimal:7',
-        'longitude' => 'decimal:7',
     ];
 
     public function user(): BelongsTo
@@ -98,12 +91,5 @@ class Owner extends BaseModel
     public function getPreferredContactMethod(): string
     {
         return $this->preferences['contact_method'] ?? 'push';
-    }
-
-    public function hasValidGeocode(): bool
-    {
-        return $this->geocode_status === 'geocoded'
-            && $this->geocode_expires_at
-            && $this->geocode_expires_at->isFuture();
     }
 }

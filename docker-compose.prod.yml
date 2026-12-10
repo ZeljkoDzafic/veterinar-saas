@@ -41,7 +41,8 @@ services:
       # Preflight i cekanje baze iz entrypointa vaze i ovdje (bez njih bi migracija pala dok se
       # baza tek budi).
       APP_PRODUCTION_BOOT: "true"
-    command: php artisan migrate --force --no-interaction
+    # Migracije idu kroz privilegovanu (vlasnicku) konekciju; runtime aplikacija koristi veterinar_app.
+    command: php artisan migrate --force --no-interaction --database=pgsql_migration
     volumes:
       - app-storage:/app/storage
 

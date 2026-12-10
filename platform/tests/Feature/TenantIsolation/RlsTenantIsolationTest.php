@@ -11,10 +11,13 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\UsesRlsRole;
 use Tests\TestCase;
 
 class RlsTenantIsolationTest extends TestCase
 {
+    use UsesRlsRole;
+
     protected int $orgAId;
 
     protected int $orgBId;
@@ -24,7 +27,6 @@ class RlsTenantIsolationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->requireRlsEnforcedRole();
 
         $mig = config('database.migration_connection') ?: config('database.default');
 
@@ -49,28 +51,21 @@ class RlsTenantIsolationTest extends TestCase
         ]);
 
         $this->userA = User::on($mig)->findOrFail($userAId);
-    }
 
-    protected function requireRlsEnforcedRole(): void
-    {
-        $row = DB::selectOne('select rolsuper, rolbypassrls from pg_roles where rolname = current_user');
-        if ($row && (($row->rolsuper ?? false) || ($row->rolbypassrls ?? false))) {
-            $this->markTestSkipped('RLS isolation test requires a non-superuser, NOBYPASSRLS DB role (configure DB_MIGRATION_* and a dedicated app role).');
-        }
+        // From here on every statement runs as the unprivileged runtime role: RLS is in force.
+        $this->actAsAppRole();
     }
 
     protected function makeOwner(int $orgId, string $name): int
     {
-        $mig = config('database.migration_connection') ?: config('database.default');
-
-        return (int) DB::connection($mig)->table('owners')->insertGetId([
+        return (int) $this->asOwner(fn () => DB::table('owners')->insertGetId([
             'organization_id' => $orgId,
             'first_name' => $name,
             'last_name' => 'Test',
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ]));
     }
 
     #[Test]
@@ -91,11 +86,10 @@ class RlsTenantIsolationTest extends TestCase
 
         $this->assertSame(0, Owner::query()->whereKey($ownerB)->update(['first_name' => 'Hacked']));
 
-        $mig = config('database.migration_connection') ?: config('database.default');
-        $this->assertSame('Boris', DB::connection($mig)->table('owners')->where('id', $ownerB)->value('first_name'));
+        $this->assertSame('Boris', $this->asOwner(fn () => DB::table('owners')->where('id', $ownerB)->value('first_name')));
 
         $this->assertSame(0, Owner::query()->whereKey($ownerB)->delete());
-        $this->assertNotNull(DB::connection($mig)->table('owners')->where('id', $ownerB)->first());
+        $this->assertNotNull($this->asOwner(fn () => DB::table('owners')->where('id', $ownerB)->first()));
     }
 
     #[Test]
@@ -125,14 +119,14 @@ class RlsTenantIsolationTest extends TestCase
 
         $thrown = false;
         try {
-            DB::table('owners')->insert([
+            DB::transaction(fn () => DB::table('owners')->insert([
                 'organization_id' => $this->orgBId,
                 'first_name' => 'Cross',
                 'last_name' => 'Tenant',
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ]));
         } catch (\Throwable $e) {
             $thrown = true;
         }
@@ -140,7 +134,7 @@ class RlsTenantIsolationTest extends TestCase
         $this->assertTrue($thrown, 'Cross-tenant insert mora biti blokiran RLS politikom.');
 
         $mig = config('database.migration_connection') ?: config('database.default');
-        $this->assertSame(0, DB::connection($mig)->table('owners')->where('organization_id', $this->orgBId)->where('first_name', 'Cross')->count());
+        $this->assertSame(0, $this->asOwner(fn () => DB::table('owners')->where('organization_id', $this->orgBId)->where('first_name', 'Cross')->count()));
     }
 
     #[Test]
@@ -190,8 +184,7 @@ class RlsTenantIsolationTest extends TestCase
         $update->assertOk();
         $this->assertSame(0, $update->json('updated'));
 
-        $mig = config('database.migration_connection') ?: config('database.default');
-        $this->assertSame('Boris', DB::connection($mig)->table('owners')->where('id', $ownerB)->value('first_name'));
+        $this->assertSame('Boris', $this->asOwner(fn () => DB::table('owners')->where('id', $ownerB)->value('first_name')));
 
         $updateOwn = $this->actingAs($this->userA)->patchJson('/_test/tenant-owners/'.$ownerA, []);
         $updateOwn->assertOk();

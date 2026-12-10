@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Database\Factories\OrganizationFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,7 +14,8 @@ use Illuminate\Support\Str;
 
 class Organization extends Model
 {
-    use SoftDeletes;
+    /** @use HasFactory<OrganizationFactory> */
+    use HasFactory, SoftDeletes;
 
     protected $table = 'organizations';
 
