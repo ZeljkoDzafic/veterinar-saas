@@ -3,10 +3,11 @@
 
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://localhost:8000/api/v1',
+  defaultValue: 'http://localhost:8000/api',
 );
 
-// Javni API base (bez /api/v1 prefiksa za /public/* endpointe)
+// Backend rute su /api/public/* i /api/portal/* (nema /v1). Ako klijent gradi putanje
+// iz publicApiBaseUrl, treba dodati /api/public; provjeriti u lib/api (NIJE verifikovano).
 const String publicApiBaseUrl = String.fromEnvironment(
   'PUBLIC_API_BASE_URL',
   defaultValue: 'http://localhost:8000',
