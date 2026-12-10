@@ -42,4 +42,21 @@ trait UsesRlsRole
         DB::statement("select set_config('app.current_user_id', ?, false)", [$userId !== null ? (string) $userId : '0']);
         DB::statement("select set_config('app.is_platform_admin', ?, false)", [$platformAdmin ? 'on' : '']);
     }
+
+    /**
+     * Fixture mode for generated rows: owner privileges plus relaxed FK enforcement, so isolation
+     * tests can place rows of several organizations next to each other without building each
+     * model's whole object graph. Restores the runtime role afterwards.
+     */
+    protected function asOwnerWithoutFks(callable $callback): mixed
+    {
+        return $this->asOwner(function () use ($callback) {
+            DB::statement('SET LOCAL session_replication_role = replica');
+            try {
+                return DB::transaction($callback);
+            } finally {
+                DB::statement('SET LOCAL session_replication_role = origin');
+            }
+        });
+    }
 }

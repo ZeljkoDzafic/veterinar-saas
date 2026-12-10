@@ -92,6 +92,16 @@ class PanelAndAuthUnderRlsTest extends TestCase
     }
 
     #[Test]
+    public function directObjectReferenceToAnotherOrganizationsRecordIsNotFound(): void
+    {
+        $idA = (int) $this->asOwner(fn () => DB::table('owners')->where('organization_id', $this->orgA->id)->value('id'));
+        $idB = (int) $this->asOwner(fn () => DB::table('owners')->where('organization_id', $this->orgB->id)->value('id'));
+
+        $this->actingAs($this->userA)->get("/practice/owners/{$idA}/edit")->assertOk();
+        $this->actingAs($this->userA)->get("/practice/owners/{$idB}/edit")->assertNotFound();
+    }
+
+    #[Test]
     public function userWithoutMembershipCannotEnterThePracticePanel(): void
     {
         $outsider = $this->asOwner(fn () => User::factory()->create());
