@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\RequireStaffMfa;
 use App\Support\Brand\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Navigation\NavigationGroup;
@@ -31,22 +32,16 @@ class PlatformPanelProvider extends PanelProvider
             ->widgets([])
             ->navigationGroups([
                 NavigationGroup::make('Administracija platforme')
-                    ->icon('heroicon-o-cog-6-tooth')
                     ->collapsed(false),
                 NavigationGroup::make('Organizacije i korisnici')
-                    ->icon('heroicon-o-users')
                     ->collapsed(false),
                 NavigationGroup::make('Globalni katalog')
-                    ->icon('heroicon-o-book-open')
                     ->collapsed(false),
                 NavigationGroup::make('Marketplace i direktorijum')
-                    ->icon('heroicon-o-shopping-bag')
                     ->collapsed(false),
                 NavigationGroup::make('Naplata i usklađenost')
-                    ->icon('heroicon-o-currency-dollar')
                     ->collapsed(false),
                 NavigationGroup::make('Audit i nadzor')
-                    ->icon('heroicon-o-shield-check')
                     ->collapsed(false),
             ])
             ->navigationItems([])
@@ -55,6 +50,7 @@ class PlatformPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                RequireStaffMfa::class,
                 EnsurePlatformAdmin::class,
             ]);
 

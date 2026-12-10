@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Audit\ReadAuditAggregator;
 use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -25,6 +26,8 @@ class EnsureTenantContext
         try {
             return $next($request);
         } finally {
+            // Read audit rows need the organization context to still be in force (RLS WITH CHECK).
+            app(ReadAuditAggregator::class)->flush();
             $this->tenantContext->clearDatabaseContext();
         }
     }

@@ -161,7 +161,7 @@ class ConsentSharingTest extends TestCase
 
         $this->reader()->read($this->recipient->id, $this->source->id, $this->animal->id, ['vaccinations']);
 
-        $events = AuditLog::query()->orderBy('id')->get();
+        $events = AuditLog::query()->whereIn('event_type', ['consent_grant.granted', 'shared_record.read', 'shared_record.accessed'])->orderBy('id')->get();
         $this->assertSame(['consent_grant.granted', 'shared_record.read', 'shared_record.accessed'], $events->pluck('event_type')->all());
         $this->assertSame([$this->source->id, $this->recipient->id, $this->source->id], $events->pluck('organization_id')->all());
         $dump = json_encode($events->toArray());

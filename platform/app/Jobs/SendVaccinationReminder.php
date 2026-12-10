@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Middleware\InTenantContext;
 use App\Mail\VaccinationReminderMail;
 use App\Models\VaccinationReminder;
 use Illuminate\Bus\Queueable;
@@ -18,8 +19,15 @@ class SendVaccinationReminder implements ShouldQueue
 
     public function __construct(
         public string $reminderId,
-        public array $channels = ['push', 'email', 'sms']
+        public array $channels = ['push', 'email', 'sms'],
+        public int|string|null $organizationId = null
     ) {}
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        return [new InTenantContext($this->organizationId)];
+    }
 
     public function handle(): void
     {

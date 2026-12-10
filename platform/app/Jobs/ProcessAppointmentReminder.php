@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Middleware\InTenantContext;
 use App\Models\Appointment;
 use App\Notifications\AppointmentReminder;
 use Illuminate\Bus\Queueable;
@@ -16,8 +17,15 @@ class ProcessAppointmentReminder implements ShouldQueue
 
     public function __construct(
         public string $appointmentId,
-        public int $hoursBefore = 24
+        public int $hoursBefore = 24,
+        public int|string|null $organizationId = null
     ) {}
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        return [new InTenantContext($this->organizationId)];
+    }
 
     public function handle(): void
     {

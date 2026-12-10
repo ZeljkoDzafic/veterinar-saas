@@ -123,7 +123,12 @@ services:
       POSTGRES_DB: veterinar_saas
       POSTGRES_USER: veterinar
       POSTGRES_PASSWORD: secret
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+    # db/bootstrap.sql + 10-roles.sh pripremaju veterinar_app (NOBYPASSRLS) i veterinar_system pri
+    # PRVOM kreiranju volumena; postojeci volumen: pokreni bootstrap rucno (docs/DEPLOYMENT.md).
+    volumes:
+      - "pgdata:/var/lib/postgresql/data"
+      - "./db/bootstrap.sql:/bootstrap/bootstrap.sql:ro"
+      - "./db/initdb/10-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro"
     # Default 5434 (ne 5432): 5432 i 6379 na ovoj masini vec drze drugi projekti (dental-saas,
     # termini-saas), pa je `docker compose up` padao sa "port is already allocated".
     # HOST_POSTGRES_PORT je izlaz-ventil za konflikt sa drugim, nepovezanim projektima na istoj

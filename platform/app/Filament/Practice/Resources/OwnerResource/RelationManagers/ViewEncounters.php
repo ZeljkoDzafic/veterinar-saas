@@ -14,7 +14,7 @@ class ViewEncounters extends RelationManager
 
     protected static ?string $title = 'Pregledi';
 
-    protected static ?string $icon = 'heroicon-o-stethoscope';
+    protected static ?string $icon = 'heroicon-o-heart';
 
     public function form(Form $form): Form
     {

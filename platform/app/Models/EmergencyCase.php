@@ -30,7 +30,10 @@ class EmergencyCase extends BaseModel
         'status',
         'outcome',
         'metadata',
+        'public_token_hash',
     ];
+
+    protected $hidden = ['public_token_hash'];
 
     protected $casts = [
         'triage_result' => 'array',

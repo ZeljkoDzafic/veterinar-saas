@@ -3,13 +3,20 @@
 namespace App\Models;
 
 use App\Support\Authorization\HasPermissions;
+use App\Support\Tenancy\TenantContext;
+use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasName
 {
-    use HasApiTokens, HasPermissions, Notifiable;
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, HasPermissions, Notifiable;
 
     protected $table = 'users';
 
@@ -28,6 +35,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'totp_secret',
     ];
 
     protected $casts = [
@@ -35,7 +43,41 @@ class User extends Authenticatable
         'password' => 'hashed',
         'preferences' => 'array',
         'last_login_at' => 'datetime',
+        'totp_secret' => 'encrypted',
+        'totp_confirmed_at' => 'datetime',
     ];
+
+    /**
+     * Panel access: practice = active user with at least one active membership; platform = platform_admin.
+     * Without FilamentUser every panel answers 403 outside APP_ENV=local.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if ($this->status !== 'active') {
+            return false;
+        }
+
+        // user_organizations/user_roles are RLS-protected by user id: tell the DB who is asking.
+        $tenants = app(TenantContext::class);
+        $tenants->applyToDatabase();
+
+        return match ($panel->getId()) {
+            'platform' => $this->hasRole('platform_admin'),
+            'practice' => $tenants->membershipOrganizationIds((int) $this->getKey()) !== [],
+            default => false,
+        };
+    }
+
+    /** Filament reads a `name` attribute by default; users here have first_name/last_name. */
+    public function getFilamentName(): string
+    {
+        return $this->getFullName() !== '' ? $this->getFullName() : (string) $this->email;
+    }
+
+    public function hasTotp(): bool
+    {
+        return $this->totp_secret !== null && $this->totp_confirmed_at !== null;
+    }
 
     public function organizations()
     {

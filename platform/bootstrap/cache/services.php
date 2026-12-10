@@ -69,8 +69,9 @@
     65 => 'App\\Providers\\AppServiceProvider',
     66 => 'App\\Providers\\TenancyServiceProvider',
     67 => 'App\\Providers\\AuthorizationServiceProvider',
-    68 => 'App\\Providers\\Filament\\PracticePanelProvider',
-    69 => 'App\\Providers\\Filament\\PlatformPanelProvider',
+    68 => 'App\\Providers\\AuditServiceProvider',
+    69 => 'App\\Providers\\Filament\\PracticePanelProvider',
+    70 => 'App\\Providers\\Filament\\PlatformPanelProvider',
   ),
   'eager' => 
   array (
@@ -127,8 +128,9 @@
     50 => 'App\\Providers\\AppServiceProvider',
     51 => 'App\\Providers\\TenancyServiceProvider',
     52 => 'App\\Providers\\AuthorizationServiceProvider',
-    53 => 'App\\Providers\\Filament\\PracticePanelProvider',
-    54 => 'App\\Providers\\Filament\\PlatformPanelProvider',
+    53 => 'App\\Providers\\AuditServiceProvider',
+    54 => 'App\\Providers\\Filament\\PracticePanelProvider',
+    55 => 'App\\Providers\\Filament\\PlatformPanelProvider',
   ),
   'deferred' => 
   array (

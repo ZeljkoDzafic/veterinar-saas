@@ -14,10 +14,10 @@ use Tests\TestCase;
  */
 class TenantTableRlsInventoryTest extends TestCase
 {
-    private const KNOWN_GAPS = ['memberships', 'organization_locales'];
+    private const KNOWN_GAPS = [];
 
     /** RLS enabled but no policy: denies every non-owner role (AUDIT-2026-12 S3). */
-    private const KNOWN_NO_POLICY = ['consent_audit_log'];
+    private const KNOWN_NO_POLICY = [];
 
     /** @return list<string> */
     private function tenantTablesWithoutRls(): array
