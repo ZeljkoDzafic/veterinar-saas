@@ -30,6 +30,9 @@ services:
   migrate:
     build:
       context: ./platform
+      # Bez target-a Docker gradi POSLJEDNJU fazu Dockerfile-a, a to je `development`
+      # (bez vendor/, dev entrypoint): migrate pada sa "Could not open input file: artisan".
+      target: production
     restart: "no"
     env_file:
       - path: .env
@@ -45,6 +48,9 @@ services:
   app:
     build:
       context: ./platform
+      # Bez target-a Docker gradi POSLJEDNJU fazu Dockerfile-a, a to je `development`
+      # (bez vendor/, dev entrypoint): migrate pada sa "Could not open input file: artisan".
+      target: production
     restart: unless-stopped
     depends_on:
       migrate:
@@ -96,6 +102,9 @@ services:
   worker:
     build:
       context: ./platform
+      # Bez target-a Docker gradi POSLJEDNJU fazu Dockerfile-a, a to je `development`
+      # (bez vendor/, dev entrypoint): migrate pada sa "Could not open input file: artisan".
+      target: production
     restart: unless-stopped
     # Vidi komentar uz `app` — bez ovoga worker nema kredencijale za bazu ni Redis.
     env_file:
@@ -118,6 +127,9 @@ services:
   scheduler:
     build:
       context: ./platform
+      # Bez target-a Docker gradi POSLJEDNJU fazu Dockerfile-a, a to je `development`
+      # (bez vendor/, dev entrypoint): migrate pada sa "Could not open input file: artisan".
+      target: production
     restart: unless-stopped
     # Vidi komentar uz `app`.
     env_file:
