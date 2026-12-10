@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Events\OutboxDispatcher;
 use App\Models\Animal;
 use App\Models\EmergencyCase;
 use App\Models\FiscalizationLog;
@@ -76,3 +77,11 @@ Artisan::command('fiscalization:retry-failed', function () {
 
     $this->info("Retried {$logs->count()} failed fiscalizations");
 })->describe('Retry failed fiscalizations');
+
+Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po pokretanju}', function (OutboxDispatcher $dispatcher) {
+    $result = $dispatcher->process((int) $this->option('limit'));
+
+    $this->info("Outbox: processed {$result['processed']}, failed {$result['failed']}");
+})->describe('Dispatch pending domain outbox events');
+
+Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();

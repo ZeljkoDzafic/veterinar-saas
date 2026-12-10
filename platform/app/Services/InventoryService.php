@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Models\InventoryBatch;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
@@ -11,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryService
 {
+    public function __construct(private OutboxEventRecorder $outbox) {}
+
     public function receiveStock(
         string $organizationId,
         string $itemId,
@@ -21,12 +25,24 @@ class InventoryService
         ?string $supplierName = null,
         ?string $invoiceRef = null,
         ?array $storageConditions = null,
-        ?string $notes = null
+        ?string $notes = null,
+        ?string $idempotencyKey = null
     ): InventoryBatch {
-        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchNumber, $expiryDate, $unitCost, $supplierName, $invoiceRef, $storageConditions, $notes) {
+        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchNumber, $expiryDate, $unitCost, $supplierName, $invoiceRef, $storageConditions, $notes, $idempotencyKey) {
             $item = InventoryItem::where('organization_id', $organizationId)
                 ->where('id', $itemId)
                 ->firstOrFail();
+
+            // VS-005: retry prijema istog batch-a vraća postojeći batch bez nove
+            // ledger posljedice (batch_number je unikatan po ordinaciji+artiklu).
+            $existing = InventoryBatch::where('organization_id', $organizationId)
+                ->where('inventory_item_id', $itemId)
+                ->where('batch_number', $batchNumber)
+                ->first();
+
+            if ($existing) {
+                return $existing;
+            }
 
             $batch = InventoryBatch::create([
                 'organization_id' => $organizationId,
@@ -52,8 +68,17 @@ class InventoryService
                 'unit' => $item->default_unit,
                 'unit_cost' => $unitCost,
                 'performed_by' => auth()->id(),
+                'idempotency_key' => $idempotencyKey !== null && $idempotencyKey !== '' ? "receipt:{$idempotencyKey}" : null,
                 'occurred_at' => now(),
             ]);
+
+            $this->outbox->record(
+                $organizationId,
+                'stock.received',
+                InventoryBatch::class,
+                $batch->id,
+                ['item_id' => $itemId, 'batch_number' => $batchNumber, 'quantity' => $quantity]
+            );
 
             return $batch;
         });
@@ -66,25 +91,46 @@ class InventoryService
         ?string $batchId = null,
         ?string $animalId = null,
         ?string $encounterId = null,
-        ?string $reason = null
+        ?string $reason = null,
+        ?string $idempotencyKey = null
     ): array {
-        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchId, $animalId, $encounterId, $reason) {
+        if ($quantity <= 0) {
+            throw new \InvalidArgumentException('Količina utroška mora biti pozitivna.');
+        }
+
+        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchId, $animalId, $encounterId, $reason, $idempotencyKey) {
+            // VS-005: retry sa istim ključem vraća već nastale pokrete — jedna posljedica.
+            if ($idempotencyKey) {
+                $existing = InventoryMovement::where('organization_id', $organizationId)
+                    ->where('idempotency_key', 'like', "{$idempotencyKey}:%")
+                    ->orderBy('id')
+                    ->get();
+
+                if ($existing->isNotEmpty()) {
+                    return $existing->all();
+                }
+            }
+
             $item = InventoryItem::where('organization_id', $organizationId)
                 ->where('id', $itemId)
                 ->firstOrFail();
 
+            // Zaključaj batch redove — paralelni utrošak ne može oboje pročitati istu zalihu.
             $batches = $item->batches()
                 ->where('status', 'active')
                 ->where('quantity_remaining', '>', 0)
+                ->when($batchId, fn ($q) => $q->where('id', $batchId))
                 ->orderBy('expiry_date')
+                ->lockForUpdate()
                 ->get();
 
-            if ($batchId) {
-                $batches = $batches->where('id', $batchId);
+            if ($batches->isEmpty()) {
+                throw new InsufficientStockException('Nema dostupnih batch-eva za izdavanje.');
             }
 
-            if ($batches->isEmpty()) {
-                throw new \Exception('Nema dostupnih batch-eva za izdavanje');
+            $available = (float) $batches->sum('quantity_remaining');
+            if ($available < $quantity) {
+                throw new InsufficientStockException('Nedovoljno zaliha. Nedostaje '.($quantity - $available)." {$item->default_unit}");
             }
 
             $remaining = $quantity;
@@ -95,11 +141,10 @@ class InventoryService
                     break;
                 }
 
-                $available = $batch->quantity_remaining;
-                $toDispense = min($remaining, $available);
+                $toDispense = min($remaining, (float) $batch->quantity_remaining);
 
                 $batch->decrement('quantity_remaining', $toDispense);
-                if ($batch->quantity_remaining <= 0) {
+                if ((float) $batch->quantity_remaining <= 0) {
                     $batch->update(['status' => 'depleted']);
                 }
 
@@ -115,6 +160,7 @@ class InventoryService
                     'related_encounter_id' => $encounterId,
                     'performed_by' => auth()->id(),
                     'reason' => $reason,
+                    'idempotency_key' => $idempotencyKey !== null && $idempotencyKey !== '' ? "{$idempotencyKey}:{$batch->id}" : null,
                     'occurred_at' => now(),
                 ]);
 
@@ -122,9 +168,18 @@ class InventoryService
                 $remaining -= $toDispense;
             }
 
-            if ($remaining > 0) {
-                throw new \Exception("Nedovoljno zaliha. Nedostaje {$remaining} {$item->default_unit}");
-            }
+            $this->outbox->record(
+                $organizationId,
+                'stock.dispensed',
+                InventoryItem::class,
+                $item->id,
+                [
+                    'quantity' => $quantity,
+                    'movement_ids' => array_column($movements, 'id'),
+                    'animal_id' => $animalId,
+                    'idempotency_key' => $idempotencyKey,
+                ]
+            );
 
             return $movements;
         });

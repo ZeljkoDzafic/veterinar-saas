@@ -17,7 +17,7 @@ class TenantTableRlsInventoryTest extends TestCase
     private const KNOWN_GAPS = ['memberships', 'organization_locales'];
 
     /** RLS enabled but no policy: denies every non-owner role (AUDIT-2026-12 S3). */
-    private const KNOWN_NO_POLICY = ['consent_audit_log', 'review_helpful_votes', 'roles'];
+    private const KNOWN_NO_POLICY = ['consent_audit_log'];
 
     /** @return list<string> */
     private function tenantTablesWithoutRls(): array

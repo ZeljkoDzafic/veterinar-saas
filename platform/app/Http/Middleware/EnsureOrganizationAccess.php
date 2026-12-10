@@ -27,12 +27,17 @@ class EnsureOrganizationAccess
         }
 
         if (! $tenant) {
+            $tenantService->clearDatabaseContext();
             abort(403, 'No organization assigned to this user.');
         }
 
         if (! $user->belongsToOrganization($tenant)) {
+            $tenantService->clearDatabaseContext();
             abort(403, 'Access denied to this organization');
         }
+
+        // Auth may have been resolved after EnsureTenantContext; ensure DB RLS context matches.
+        $tenantService->applyToDatabase();
 
         return $next($request);
     }

@@ -312,6 +312,6 @@ class VaccinationService
             ->whereYear('issued_at', $year)
             ->count() + 1;
 
-        return "MVC-{$year}-{$animal->organization_id}-".str_pad($sequence, 6, '0', STR_PAD_LEFT);
+        return "MVC-{$year}-{$animal->organization_id}-".str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
     }
 }

@@ -12,16 +12,20 @@ class EnsureTenantContext
 
     public function handle(Request $request, Closure $next)
     {
-        // Resolve tenant context
         $tenant = $this->tenantContext->getTenant();
 
         if ($tenant) {
-            // Share with views
             view()->share('currentOrganization', $tenant);
-            // Set app.current_organization_id for RLS
             config(['app.current_organization_id' => $tenant->id]);
         }
 
-        return $next($request);
+        // Always apply (even empty) so DB RLS context cannot leak from a previous request on long-lived workers.
+        $this->tenantContext->applyToDatabase();
+
+        try {
+            return $next($request);
+        } finally {
+            $this->tenantContext->clearDatabaseContext();
+        }
     }
 }

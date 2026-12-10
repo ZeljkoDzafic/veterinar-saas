@@ -57,6 +57,7 @@ docker/logs/
 *.pid
 *.seed
 *.sql
+!db/schema.sql
 
 # PHPStan
 .phpstan.cache/

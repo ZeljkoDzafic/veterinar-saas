@@ -20,6 +20,21 @@ return [
                 'application_name' => 'veterinar-saas',
             ],
         ],
+
+        // Used by migrate:fresh/--force in CI/local when app role is NO SUPERUSER/BYPASSRLS.
+        'pgsql_migration' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_MIGRATION_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_MIGRATION_PORT', env('DB_PORT', '5432')),
+            'database' => env('DB_MIGRATION_DATABASE', env('DB_DATABASE', 'veterinar_saas')),
+            'username' => env('DB_MIGRATION_USERNAME', env('DB_USERNAME', 'veterinar')),
+            'password' => env('DB_MIGRATION_PASSWORD', env('DB_PASSWORD', 'secret')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
         'pgsql_test' => [
             'driver' => 'pgsql',
             'host' => env('DB_HOST', '127.0.0.1'),
@@ -39,6 +54,7 @@ return [
     ],
     'migrations' => 'migrations',
     'migrations_table' => 'migrations',
+    'migration_connection' => env('DB_MIGRATION_CONNECTION', env('DB_CONNECTION', 'pgsql')),
     'redis' => [
         'client' => env('REDIS_CLIENT', 'phpredis'),
         'default' => [

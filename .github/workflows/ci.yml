@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+defaults:
+  run:
+    working-directory: platform
+
 env:
   COMPOSER_NO_INTERACTION: 1
   COMPOSER_ALLOW_SUPERUSER: 1
@@ -72,7 +76,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd="pg_isready -U veterinar -d veterinar_saas_test"
+          --health-cmd="pg_isready -U postgres -d veterinar_saas_test"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5

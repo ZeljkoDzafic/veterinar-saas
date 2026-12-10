@@ -42,6 +42,26 @@ class Vaccination extends BaseModel
         'is_booster' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        parent::booted();
+
+        // Vakcinacija sa izdatim certifikatom je evidencija primjene: identitet,
+        // vakcina, batch, put/doma i datum se ne mijenjaju (VS-004). Naknadno se
+        // smiju dopisati samo neželjena reakcija i napomena.
+        static::updating(function (Vaccination $vaccination) {
+            if (empty($vaccination->getOriginal('certificate_number'))) {
+                return;
+            }
+
+            $blocked = array_diff(array_keys($vaccination->getDirty()), ['adverse_reaction', 'notes', 'updated_at']);
+
+            if ($blocked !== []) {
+                throw new \RuntimeException('Vakcinacija sa izdatim certifikatom je nepromjenjiva. Dozvoljena je samo dopuna neželjene reakcije i napomene.');
+            }
+        });
+    }
+
     public function animal(): BelongsTo
     {
         return $this->belongsTo(Animal::class);
@@ -103,7 +123,7 @@ class Vaccination extends BaseModel
             ->whereYear('administered_at', $year)
             ->count() + 1;
 
-        return "VAC-{$year}-{$this->organization_id}-".str_pad($sequence, 6, '0', STR_PAD_LEFT);
+        return "VAC-{$year}-{$this->organization_id}-".str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
     }
 
     public function generateCertificateData(): array
