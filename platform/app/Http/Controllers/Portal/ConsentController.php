@@ -11,6 +11,7 @@ use App\Models\MarketingConsent;
 use App\Support\Privacy\PrivacyAudit;
 use App\Support\Tenancy\SystemContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,7 @@ class ConsentController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Consent> $consents */
         $consents = Consent::query()->with('animal')->orderByDesc('granted_at')->limit(200)->get();
 
         return response()->json([
@@ -167,6 +169,7 @@ class ConsentController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, DataSharingRequest> $requests */
         $requests = DataSharingRequest::query()->with(['organization', 'targetOrganization', 'animal'])
             ->orderByDesc('requested_at')->limit(200)->get();
 

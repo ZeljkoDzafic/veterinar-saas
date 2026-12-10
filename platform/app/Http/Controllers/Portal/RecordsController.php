@@ -8,6 +8,7 @@ use App\Models\Encounter;
 use App\Models\LabResult;
 use App\Models\Medication;
 use App\Models\Vaccination;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,11 +29,11 @@ class RecordsController extends PortalController
     {
         $this->owner($request);
 
-        return response()->json([
-            'data' => Animal::query()->where('status', 'active')->with(['species', 'breed'])
-                ->orderBy('name')->limit(self::LIMIT)->get()
-                ->map(fn (Animal $a) => $this->animalSummary($a))->values(),
-        ]);
+        /** @var Collection<int, Animal> $animals */
+        $animals = Animal::query()->where('status', 'active')->with(['species', 'breed'])
+            ->orderBy('name')->limit(self::LIMIT)->get();
+
+        return response()->json(['data' => $animals->map(fn (Animal $a) => $this->animalSummary($a))->values()]);
     }
 
     public function animal(Request $request, string $animalId): JsonResponse
@@ -48,6 +49,7 @@ class RecordsController extends PortalController
         $owner = $this->owner($request);
         $animal = Animal::query()->with(['species', 'breed'])->findOrFail($animalId);
 
+        /** @var Collection<int, Encounter> $encounters */
         $encounters = Encounter::query()
             ->with(['clinicalRecords' => fn ($q) => $q->where('status', 'signed'), 'practitioner'])
             ->where('animal_id', $animal->id)
@@ -109,6 +111,7 @@ class RecordsController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Vaccination> $rows */
         $rows = Vaccination::query()->with(['vaccine', 'animal'])
             ->orderByDesc('administered_at')->limit(self::LIMIT)->get();
 
@@ -131,6 +134,7 @@ class RecordsController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Medication> $rows */
         $rows = Medication::query()->with('animal')->where('status', 'active')
             ->orderByDesc('started_at')->limit(self::LIMIT)->get();
 
@@ -156,6 +160,7 @@ class RecordsController extends PortalController
     {
         $owner = $this->owner($request);
 
+        /** @var Collection<int, LabResult> $rows */
         $rows = LabResult::query()->with('animal')->where('status', 'completed')
             ->orderByDesc('reported_at')->limit(self::LIMIT)->get();
 
