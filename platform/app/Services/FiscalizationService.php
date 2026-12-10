@@ -14,8 +14,9 @@ class FiscalizationService
 
     public function __construct()
     {
+        // Adapters are instantiated lazily (after the enabled check) because they read certificates.
         $this->adapters = [
-            'fbi' => new FbiAdapter,
+            'fbi' => FbiAdapter::class,
             // 'rs' => new RsAdapter(),
             // 'serbia' => new SerbiaAdapter(),
             // 'mk' => new MkAdapter(),
@@ -217,11 +218,17 @@ class FiscalizationService
 
     protected function getAdapter(string $jurisdiction): FiscalizationAdapterInterface
     {
+        if (! config("fiscalization.jurisdictions.{$jurisdiction}.enabled", false)) {
+            throw new \RuntimeException("Fiscalization is disabled for jurisdiction: {$jurisdiction}");
+        }
+
         if (! isset($this->adapters[$jurisdiction])) {
             throw new \Exception("Fiscalization adapter not found for jurisdiction: {$jurisdiction}");
         }
 
-        return $this->adapters[$jurisdiction];
+        $adapter = $this->adapters[$jurisdiction];
+
+        return is_string($adapter) ? new $adapter : $adapter;
     }
 
     protected function buildPayload(Invoice $invoice): array
@@ -237,10 +244,29 @@ class FiscalizationService
             'buyer_address' => $owner->address,
             'buyer_city' => $owner->city,
             'buyer_country' => $owner->country_code,
-            'line_items' => $invoice->line_items,
+            'line_items' => $this->neutralLineItems((array) $invoice->line_items),
             'total' => $invoice->total,
             'vat_amount' => $invoice->vat_amount,
             'currency' => $invoice->currency,
         ];
+    }
+
+    /**
+     * Reduce line items to the allowlisted keys with a neutral service name.
+     *
+     * @param  array<int, mixed>  $items
+     * @return array<int, array<string, mixed>>
+     */
+    protected function neutralLineItems(array $items): array
+    {
+        $allowed = array_flip((array) config('fiscalization.payload_allowlist', []));
+        $neutral = (string) config('fiscalization.neutral_line_item_name', 'Usluga');
+
+        return array_values(array_map(function ($item) use ($allowed, $neutral): array {
+            $row = array_intersect_key((array) $item, $allowed);
+            $row['service_name'] = $neutral;
+
+            return $row;
+        }, $items));
     }
 }
