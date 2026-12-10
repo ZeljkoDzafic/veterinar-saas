@@ -72,9 +72,11 @@ class AuditServiceProvider extends ServiceProvider
                 request()->session()->forget(RequireStaffMfa::SESSION_KEY);
             }
         });
-        Event::listen(Logout::class, fn (Logout $e) => $e->user && app(AuditLogger::class)->record(
-            'auth.logout', null, ['guard' => $e->guard], userId: $e->user->getAuthIdentifier(), entityType: 'auth',
-        ));
+        Event::listen(Logout::class, function (Logout $e) {
+            if ($e->user !== null) {
+                app(AuditLogger::class)->record('auth.logout', null, ['guard' => $e->guard], userId: $e->user->getAuthIdentifier(), entityType: 'auth');
+            }
+        });
         Event::listen(Failed::class, fn (Failed $e) => app(AuditLogger::class)->record(
             'auth.login_failed',
             null,

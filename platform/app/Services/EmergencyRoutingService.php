@@ -53,7 +53,7 @@ class EmergencyRoutingService
                 'estimated_duration_min' => $this->estimateDuration($distanceKm),
                 'accepts_emergency' => $org->directoryListing?->emergency_info['accepts_emergency'] ?? false,
                 'has_duty_shift' => $hasDutyShift,
-                'has_species_capability' => $species ? $this->checkSpeciesCapability($org->id, $species) : true,
+                'has_species_capability' => ($species !== null && $species !== '') ? $this->checkSpeciesCapability($org->id, $species) : true,
             ];
         })->toArray();
     }
@@ -107,7 +107,7 @@ class EmergencyRoutingService
                 'organization_id' => $organizationId,
                 'distance_km' => $distanceKm,
                 'estimated_duration_min' => $this->estimateDuration($distanceKm),
-                'has_species_capability' => $species ? $this->checkSpeciesCapability((string) $organizationId, $species) : true,
+                'has_species_capability' => ($species !== null && $species !== '') ? $this->checkSpeciesCapability((string) $organizationId, $species) : true,
                 'has_emergency_capability' => true,
                 'has_duty_shift' => $this->hasActiveDutyShift((string) $organizationId),
                 'result' => 'contacted',

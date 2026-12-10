@@ -9,10 +9,10 @@ use App\Models\User;
 use App\Support\Audit\AuditLogger;
 use App\Support\Auth\OtpStore;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\View\View;
 use PragmaRX\Google2FA\Google2FA;
 
 /**

@@ -15,7 +15,7 @@ class ReadAuditAggregator
 {
     private const MAX_IDS = 100;
 
-    /** @var array<string, array{org: int|string|null, ids: array<int|string, true>, count: int}> */
+    /** @var array<string, array{org: int|string|null, ids: array<int|string, true>, count: int, table: string}> */
     private array $buffer = [];
 
     public function __construct(private readonly AuditLogger $audit) {}

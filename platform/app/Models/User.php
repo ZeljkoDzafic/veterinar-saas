@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\Authorization\HasPermissions;
 use App\Support\Tenancy\TenantContext;
+use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
@@ -14,6 +15,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements FilamentUser, HasName
 {
+    /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasPermissions, Notifiable;
 
     protected $table = 'users';

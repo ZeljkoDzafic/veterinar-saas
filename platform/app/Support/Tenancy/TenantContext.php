@@ -107,7 +107,7 @@ class TenantContext
             return null;
         }
 
-        if ($this->tenant && (string) $this->tenant->getKey() === $id) {
+        if ($this->tenant !== null && (string) $this->tenant->getKey() === $id) {
             return $this->tenant;
         }
 

@@ -41,16 +41,18 @@ class AuditLogger
     ): void {
         $organizationId ??= $subject?->getAttribute('organization_id') ?? $this->tenants->getTenantId();
 
+        $correlation = request()->headers->get('X-Correlation-ID');
+
         DB::table('audit_logs')->insert([
             'organization_id' => $organizationId !== null && $organizationId !== '' ? (int) $organizationId : null,
             'event_type' => Str::limit($eventType, 120, ''),
-            'entity_type' => $entityType ?? ($subject ? $subject->getTable() : 'system'),
+            'entity_type' => $entityType ?? ($subject !== null ? $subject->getTable() : 'system'),
             'entity_id' => $entityId ?? $subject?->getKey(),
             'user_id' => $userId ?? Auth::id(),
             'ip_address' => request()->ip(),
             'user_agent' => Str::limit((string) request()->userAgent(), 250, ''),
             'metadata' => json_encode(self::scrub($metadata), JSON_UNESCAPED_UNICODE),
-            'correlation_id' => request()->headers->get('X-Correlation-ID') ? Str::limit(request()->headers->get('X-Correlation-ID'), 100, '') : null,
+            'correlation_id' => $correlation !== null && $correlation !== '' ? Str::limit($correlation, 100, '') : null,
             'occurred_at' => now(),
         ]);
     }
@@ -63,7 +65,7 @@ class AuditLogger
     {
         $clean = [];
         foreach ($data as $key => $value) {
-            if (is_string($key) && self::isDenied($key)) {
+            if (self::isDenied($key)) {
                 $clean[$key] = '[redacted]';
 
                 continue;
@@ -79,9 +81,9 @@ class AuditLogger
         return $clean;
     }
 
-    private static function isDenied(string $key): bool
+    private static function isDenied(string|int $key): bool
     {
-        $key = strtolower($key);
+        $key = strtolower((string) $key);
         // Structural keys that merely contain a denied fragment but carry no content.
         if (in_array($key, ['changed_fields', 'count', 'ids', 'status', 'reason_code'], true)) {
             return false;
