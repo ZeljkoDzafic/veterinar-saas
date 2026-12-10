@@ -59,6 +59,18 @@ class OrganizationRunner
             ->all();
     }
 
+    /** Postoji li aktivna ambulanta (čita privilegovana konekcija, jer `organizations` vidi samo tekuću). */
+    public function organizationIsActive(int $organizationId): bool
+    {
+        $connection = config('database.migration_connection') ?: config('database.default');
+
+        return DB::connection(is_string($connection) ? $connection : null)
+            ->table('organizations')
+            ->where('id', $organizationId)
+            ->where('status', 'active')
+            ->exists();
+    }
+
     private function current(string $name): string
     {
         $row = DB::selectOne('select current_setting(?, true) as value', [$name]);
