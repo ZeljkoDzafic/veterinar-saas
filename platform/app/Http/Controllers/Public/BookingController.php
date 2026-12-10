@@ -8,7 +8,13 @@ use App\Models\Appointment;
 use App\Models\Organization;
 use App\Models\Owner;
 use App\Models\Service;
+use App\Models\Species;
 use App\Services\SchedulingService;
+use App\Support\Audit\AuditLogger;
+use App\Support\Tenancy\TenantContext;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,7 +36,6 @@ class BookingController extends Controller
             'date_from' => 'required|date|after_or_equal:today',
             'date_to' => 'nullable|date|after_or_equal:date_from',
             'practitioner_id' => 'nullable|exists:practitioners,id',
-            'animal_id' => 'nullable|exists:animals,id',
         ]);
 
         $service = Service::where('organization_id', $org->id)
@@ -65,105 +70,139 @@ class BookingController extends Controller
         ]);
     }
 
+    /**
+     * Anonymous online booking REQUEST (A-11, AUDIT N5). The caller is nobody the practice knows,
+     * so the endpoint never accepts an `animal_id` or `owner_id` (that would let anyone book, read
+     * names for or attach visits to an existing client's animal) and never attaches the request to
+     * an existing owner record found by phone/e-mail. It always creates a NEW, unverified owner and
+     * animal record from what the caller typed and a `requested` appointment that staff confirm
+     * (Constitution §5: nothing is confirmed without reserved resources); duplicates are merged by
+     * the practice. Existing clients book through the authenticated portal, where the animal is
+     * verified by the owner-scoped RLS context. Emergency and staff-only services are refused
+     * (phone first, rule 8).
+     */
     public function create(Request $request, string $slug): JsonResponse
     {
-        $org = Organization::where('slug', $slug)->where('status', 'active')->firstOrFail();
+        $org = app(TenantContext::class)->getTenant();
+        abort_if($org === null, 404);
 
         $validated = $request->validate([
-            'service_id' => 'required|exists:services,id',
-            'animal_id' => 'required|exists:animals,id',
-            'owner_id' => 'required|exists:owners,id',
-            'starts_at' => 'required|date',
-            'ends_at' => 'required|date|after:starts_at',
-            'practitioner_id' => 'nullable|exists:practitioners,id',
-            'room_id' => 'nullable|exists:rooms,id',
+            'service_id' => 'required|integer|exists:services,id',
+            'starts_at' => 'required|date|after:now',
+            'practitioner_id' => 'nullable|integer|exists:practitioners,id',
             'reason' => 'nullable|string|max:1000',
-            'booking_mode' => 'nullable|in:direct,indirect,staff_only',
+            'owner' => 'required|array',
+            'owner.first_name' => 'required|string|max:100',
+            'owner.last_name' => 'required|string|max:100',
+            'owner.phone' => 'required|string|min:6|max:50',
+            'owner.email' => 'nullable|email|max:255',
+            'animal' => 'required|array',
+            'animal.name' => 'required|string|max:100',
+            'animal.species_code' => 'required|string|max:30|exists:species,code',
+            'animal.sex' => 'nullable|in:male,female,unknown',
         ]);
-
-        // Verify animal belongs to owner
-        $animal = Animal::where('id', $validated['animal_id'])
-            ->where('owner_id', $validated['owner_id'])
-            ->where('organization_id', $org->id)
-            ->firstOrFail();
 
         $service = Service::where('organization_id', $org->id)
             ->where('id', $validated['service_id'])
             ->where('is_active', true)
             ->firstOrFail();
 
-        // Check if owner can book this service directly
-        $bookingMode = $validated['booking_mode'] ?? $service->booking_mode;
-        if ($bookingMode === 'direct' && ! $service->is_emergency) {
-            // Allow direct booking
-        } elseif ($bookingMode === 'staff_only') {
+        if ($service->is_emergency || $service->booking_mode !== 'direct' && $service->booking_mode !== 'indirect') {
             return response()->json([
-                'message' => 'Ova usluga se može rezervirati samo putem recepcije.',
-            ], 403);
+                'message' => 'Ova usluga se ne može rezervirati putem interneta. Pozovite ambulantu.',
+                'phone' => $org->phone,
+                'emergency_numbers' => config('emergency.national_numbers'),
+            ], 422);
         }
 
-        // Check availability
+        $speciesCode = (string) $validated['animal']['species_code'];
+        if (! $service->isAllowedForSpecies($speciesCode)) {
+            return response()->json(['message' => 'Usluga nije dostupna za odabranu vrstu životinje.'], 422);
+        }
+
+        // Abuse brake per phone number (the IP throttle is on the route).
+        $phone = preg_replace('/[\s\-()]/', '', (string) $validated['owner']['phone']) ?? '';
+        $limiterKey = 'public_booking:'.$org->id.':'.hash('sha256', $phone);
+        if (RateLimiter::tooManyAttempts($limiterKey, 3)) {
+            return response()->json(['message' => 'Previše zahtjeva. Pozovite ambulantu.'], 429);
+        }
+        RateLimiter::hit($limiterKey, 3600);
+
+        $startsAt = Carbon::parse($validated['starts_at']);
+        $endsAt = $startsAt->copy()->addMinutes((int) $service->duration_minutes);
+
         $conflicts = Appointment::findConflicts(
-            $org->id,
-            $validated['starts_at'],
-            $validated['ends_at'],
-            $service->buffer_before_minutes,
-            $service->buffer_after_minutes,
-            $validated['practitioner_id'] ?? null,
-            $validated['room_id'] ?? null
+            (string) $org->id,
+            $startsAt,
+            $endsAt,
+            (int) $service->buffer_before_minutes,
+            (int) $service->buffer_after_minutes,
+            isset($validated['practitioner_id']) ? (string) $validated['practitioner_id'] : null,
         );
-
         if ($conflicts->isNotEmpty()) {
-            return response()->json([
-                'message' => 'Termin nije dostupan. Izaberite drugo vrijeme.',
-            ], 409);
+            return response()->json(['message' => 'Termin nije dostupan. Izaberite drugo vrijeme.'], 409);
         }
 
-        $appointment = Appointment::create([
-            'organization_id' => $org->id,
-            'animal_id' => $animal->id,
-            'owner_id' => $animal->owner_id,
-            'service_id' => $service->id,
-            'practitioner_id' => $validated['practitioner_id'] ?? null,
-            'room_id' => $validated['room_id'] ?? null,
-            'status' => $bookingMode === 'direct' ? 'confirmed' : 'requested',
-            'booking_mode' => $bookingMode,
-            'starts_at' => $validated['starts_at'],
-            'ends_at' => $validated['ends_at'],
-            'duration_minutes' => $service->duration_minutes,
-            'buffer_before_minutes' => $service->buffer_before_minutes,
-            'buffer_after_minutes' => $service->buffer_after_minutes,
-            'reason' => $validated['reason'],
-            'created_by' => auth()->id(),
-        ]);
+        $appointment = DB::transaction(function () use ($org, $validated, $service, $speciesCode, $startsAt, $endsAt) {
+            $owner = Owner::create([
+                'organization_id' => $org->id,
+                'first_name' => $validated['owner']['first_name'],
+                'last_name' => $validated['owner']['last_name'],
+                'phone' => $validated['owner']['phone'],
+                'email' => $validated['owner']['email'] ?? null,
+                'is_active' => true,
+                'marketing_opt_in' => false,
+                'preferences' => ['source' => 'public_booking', 'unverified' => true],
+            ]);
 
-        if ($bookingMode === 'direct') {
-            $appointment->confirm(auth()->user());
-        }
+            $animal = Animal::create([
+                'organization_id' => $org->id,
+                'owner_id' => $owner->id,
+                'species_id' => Species::where('code', $speciesCode)->value('id'),
+                'name' => $validated['animal']['name'],
+                'sex' => $validated['animal']['sex'] ?? 'unknown',
+                'status' => 'active',
+            ]);
+
+            return Appointment::create([
+                'organization_id' => $org->id,
+                'animal_id' => $animal->id,
+                'owner_id' => $owner->id,
+                'service_id' => $service->id,
+                'practitioner_id' => $validated['practitioner_id'] ?? null,
+                'status' => 'requested',
+                'booking_mode' => 'indirect',
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'duration_minutes' => $service->duration_minutes,
+                'buffer_before_minutes' => $service->buffer_before_minutes,
+                'buffer_after_minutes' => $service->buffer_after_minutes,
+                'reason' => $validated['reason'] ?? null,
+                'metadata' => ['source' => 'public_booking'],
+            ]);
+        });
+
+        app(AuditLogger::class)->record('public_booking.requested', $appointment, ['source' => 'public'], organizationId: $org->id);
 
         return response()->json([
             'data' => [
-                'id' => $appointment->id,
-                'status' => $appointment->status,
+                'status' => 'requested',
                 'starts_at' => $appointment->starts_at,
                 'ends_at' => $appointment->ends_at,
                 'service' => $service->name,
-                'practitioner' => $appointment->practitioner?->getFullName(),
-                'room' => $appointment->room?->name,
+                'message' => 'Zahtjev je primljen. Ambulanta će potvrditi termin.',
             ],
         ], 201);
     }
 
     public function myAppointments(Request $request): JsonResponse
     {
-        $owner = $request->user('portal')->owner;
-        if (! $owner) {
-            return response()->json(['message' => 'Nema povezanog vlasničkog profila'], 404);
-        }
+        $owner = $request->user('portal');
+        // The token is bound to ONE practice (org claim, A-15): another practice's slug is a 404.
+        abort_unless($owner instanceof Owner && (string) $owner->organization_id === (string) app(TenantContext::class)->getTenantId(), 404);
 
-        $query = Appointment::with(['service', 'practitioner', 'room', 'animal'])
-            ->where('owner_id', $owner->id)
-            ->where('organization_id', app('tenant')->id);
+        $query = Appointment::with(['service', 'practitioner', 'animal'])
+            ->where('owner_id', $owner->id);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -189,7 +228,6 @@ class BookingController extends Controller
                 'service' => $a->service->name,
                 'animal' => $a->animal->name,
                 'practitioner' => $a->practitioner?->getFullName(),
-                'room' => $a->room?->name,
             ]),
             'meta' => [
                 'current_page' => $appointments->currentPage(),
