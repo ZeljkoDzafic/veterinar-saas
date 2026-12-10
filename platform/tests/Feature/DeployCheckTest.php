@@ -45,11 +45,10 @@ class DeployCheckTest extends TestCase
     }
 
     #[Test]
-    public function tenantRlsCheckReportsKnownGaps(): void
+    public function everyTenantTableHasRls(): void
     {
         [$ok, $message] = (new DeployChecker)->tenantRls();
 
-        $this->assertFalse($ok);
-        $this->assertStringContainsString('memberships', $message);
+        $this->assertTrue($ok, $message);
     }
 }

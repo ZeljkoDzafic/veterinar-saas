@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Support\Authorization\HasPermissions;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasPermissions, Notifiable;
+    use HasApiTokens, HasFactory, HasPermissions, Notifiable;
 
     protected $table = 'users';
 
