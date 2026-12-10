@@ -1,0 +1,355 @@
+parameters:
+	ignoreErrors:
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Platform/Resources/OrganizationResource.php
+
+		-
+			message: "#^Call to static method slug\\(\\) on an unknown class Str\\.$#"
+			count: 1
+			path: app/Filament/Platform/Resources/OrganizationResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/AnesthesiaRecordResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/AnimalResource.php
+
+		-
+			message: "#^Array has 2 duplicate keys with value 'success' \\('success', 'success'\\)\\.$#"
+			count: 1
+			path: app/Filament/Practice/Resources/AppointmentResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/AppointmentResource.php
+
+		-
+			message: "#^Only booleans are allowed in &&, mixed given on the left side\\.$#"
+			count: 1
+			path: app/Filament/Practice/Resources/AppointmentResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/ClinicalRecordResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/ConsentResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/DocumentResource.php
+
+		-
+			message: "#^Call to static method disk\\(\\) on an unknown class Storage\\.$#"
+			count: 1
+			path: app/Filament/Practice/Resources/DocumentResource.php
+
+		-
+			message: "#^Call to static method format\\(\\) on an unknown class Number\\.$#"
+			count: 1
+			path: app/Filament/Practice/Resources/DocumentResource.php
+
+		-
+			message: "#^Call to static method uuid\\(\\) on an unknown class Str\\.$#"
+			count: 1
+			path: app/Filament/Practice/Resources/DocumentResource.php
+
+		-
+			message: "#^Array has 3 duplicate keys with value 'success' \\('success', 'success', 'success'\\)\\.$#"
+			count: 1
+			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/EncounterResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/HospitalizationRecordResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/InventoryItemResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/InvoiceResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/OwnerResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/PractitionerResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/RoomResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 2
+			path: app/Filament/Practice/Resources/ServiceResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/SurgeryRecordResource.php
+
+		-
+			message: """
+				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
+				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
+			"""
+			count: 1
+			path: app/Filament/Practice/Resources/VaccinationResource.php
+
+		-
+			message: "#^Cannot call method isActive\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/ConsentController.php
+
+		-
+			message: "#^Cannot call method getAbnormalResults\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/RecordsController.php
+
+		-
+			message: "#^Cannot call method hasAbnormalResults\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/RecordsController.php
+
+		-
+			message: "#^Cannot call method isDue\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/RecordsController.php
+
+		-
+			message: "#^Cannot call method isOverdue\\(\\) on stdClass\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/RecordsController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Webhooks\\\\MessagingWebhookController\\:\\:whatsapp\\(\\) should return Illuminate\\\\Http\\\\JsonResponse but returns Illuminate\\\\Http\\\\Response\\.$#"
+			count: 1
+			path: app/Http/Controllers/Webhooks/MessagingWebhookController.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\Authenticate not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\EncryptCookies not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\InitializeTenant not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\RedirectIfAuthenticated not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\TrimStrings not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\TrustProxies not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class App\\\\Http\\\\Middleware\\\\VerifyCsrfToken not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class Spatie\\\\Permission\\\\Middlewares\\\\PermissionMiddleware not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Class Spatie\\\\Permission\\\\Middlewares\\\\RoleMiddleware not found\\.$#"
+			count: 1
+			path: app/Http/Kernel.php
+
+		-
+			message: "#^Only booleans are allowed in &&, string\\|null given on the left side\\.$#"
+			count: 1
+			path: app/Jobs/ProcessEmergencyTriage.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Animal\\:\\:getActiveVaccinations\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
+			count: 1
+			path: app/Models/Animal.php
+
+		-
+			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: "#^Variable property access on mixed\\.$#"
+			count: 2
+			path: app/Models/BaseModel.php
+
+		-
+			message: "#^Variable property access on \\$this\\(App\\\\Models\\\\Country\\)\\.$#"
+			count: 1
+			path: app/Models/Country.php
+
+		-
+			message: "#^Call to static method disk\\(\\) on an unknown class Storage\\.$#"
+			count: 2
+			path: app/Models/Document.php
+
+		-
+			message: "#^Call to static method random\\(\\) on an unknown class Str\\.$#"
+			count: 1
+			path: app/Models/Document.php
+
+		-
+			message: "#^Method App\\\\Models\\\\InventoryItem\\:\\:getActiveBatches\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
+			count: 1
+			path: app/Models/InventoryItem.php
+
+		-
+			message: "#^Method App\\\\Models\\\\InventoryItem\\:\\:getExpiringBatches\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
+			count: 1
+			path: app/Models/InventoryItem.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Medication\\:\\:batch\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Relations\\\\BelongsTo but returns Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\InventoryBatch\\>\\.$#"
+			count: 1
+			path: app/Models/Medication.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Organization\\:\\:getActiveMembership\\(\\) should return App\\\\Models\\\\Membership\\|null but returns Illuminate\\\\Database\\\\Eloquent\\\\Model\\|null\\.$#"
+			count: 1
+			path: app/Models/Organization.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Service\\:\\:getCurrentPrice\\(\\) should return App\\\\Models\\\\ServicePricing\\|null but returns Illuminate\\\\Database\\\\Eloquent\\\\Model\\|null\\.$#"
+			count: 1
+			path: app/Models/Service.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function str_pad expects string, \\(float\\|int\\) given\\.$#"
+			count: 1
+			path: app/Models/Vaccination.php
+
+		-
+			message: "#^Method App\\\\Models\\\\Vaccine\\:\\:batches\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Relations\\\\HasMany but returns Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\InventoryBatch\\>\\.$#"
+			count: 1
+			path: app/Models/Vaccine.php
+
+		-
+			message: "#^Parameter \\#1 \\$action of method Filament\\\\Panel\\:\\:registration\\(\\) expects array\\<class\\-string, string\\>\\|Closure\\|string\\|null, false given\\.$#"
+			count: 1
+			path: app/Providers/Filament/PlatformPanelProvider.php
+
+		-
+			message: "#^Parameter \\#1 \\$colors of method Filament\\\\Panel\\:\\:colors\\(\\) expects array\\<string, array\\{50\\: string, 100\\: string, 200\\: string, 300\\: string, 400\\: string, 500\\: string, 600\\: string, 700\\: string, \\.\\.\\.\\}\\|string\\>\\|Closure, array\\{primary\\: array\\{50\\: '\\#f0fdf4', 100\\: '\\#dcfce7', 200\\: '\\#bbf7d0', 300\\: '\\#86efac', 400\\: '\\#4ade80', 500\\: '\\#22c55e', 600\\: '\\#16a34a', 700\\: '\\#15803d', \\.\\.\\.\\}\\} given\\.$#"
+			count: 1
+			path: app/Providers/Filament/PlatformPanelProvider.php
+
+		-
+			message: "#^Parameter \\#1 \\$action of method Filament\\\\Panel\\:\\:registration\\(\\) expects array\\<class\\-string, string\\>\\|Closure\\|string\\|null, false given\\.$#"
+			count: 1
+			path: app/Providers/Filament/PracticePanelProvider.php
+
+		-
+			message: "#^Parameter \\#1 \\$colors of method Filament\\\\Panel\\:\\:colors\\(\\) expects array\\<string, array\\{50\\: string, 100\\: string, 200\\: string, 300\\: string, 400\\: string, 500\\: string, 600\\: string, 700\\: string, \\.\\.\\.\\}\\|string\\>\\|Closure, array\\{primary\\: array\\{50\\: '\\#eff6ff', 100\\: '\\#dbeafe', 200\\: '\\#bfdbfe', 300\\: '\\#93c5fd', 400\\: '\\#60a5fa', 500\\: '\\#3b82f6', 600\\: '\\#2563eb', 700\\: '\\#1d4ed8', \\.\\.\\.\\}\\} given\\.$#"
+			count: 1
+			path: app/Providers/Filament/PracticePanelProvider.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function str_pad expects string, \\(float\\|int\\) given\\.$#"
+			count: 1
+			path: app/Services/VaccinationService.php

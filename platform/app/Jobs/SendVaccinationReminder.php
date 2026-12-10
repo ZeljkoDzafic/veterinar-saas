@@ -9,6 +9,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class SendVaccinationReminder implements ShouldQueue
 {
@@ -37,7 +39,7 @@ class SendVaccinationReminder implements ShouldQueue
             try {
                 $this->sendViaChannel($owner, $reminder, $channel);
             } catch (\Exception $e) {
-                \Log::error("Failed to send vaccination reminder via {$channel}", [
+                Log::error("Failed to send vaccination reminder via {$channel}", [
                     'reminder_id' => $this->reminderId,
                     'error' => $e->getMessage(),
                 ]);
@@ -99,7 +101,7 @@ class SendVaccinationReminder implements ShouldQueue
             return;
         }
 
-        \Mail::to($owner->email)->send(new VaccinationReminderMail($message));
+        Mail::to($owner->email)->send(new VaccinationReminderMail($message));
     }
 
     protected function sendSms($owner, array $message): void

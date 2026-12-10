@@ -9,6 +9,10 @@ use App\Services\VaccinationService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
+// Only commands that exist are scheduled. Others (appointment reminders, duty-shift
+// checks, fiscalization queue) are tracked in .specify/specs/004-competitive-parity/tasks.md.
+Schedule::command('vaccination:reminders')->dailyAt('06:00')->withoutOverlapping();
+
 Artisan::command('vaccination:reminders', function (VaccinationService $service) {
     $count = $service->processReminders();
     $this->info("Processed {$count} vaccination reminders");
@@ -54,7 +58,7 @@ Artisan::command('inventory:check-stock {--org= : Organization ID}', function (I
 
 Artisan::command('emergency:cleanup {--days=30 : Days to keep}', function () {
     $days = $this->option('days');
-    $deleted = EmergencyCase::where('status', 'in', ['completed', 'cancelled', 'referred'])
+    $deleted = EmergencyCase::whereIn('status', ['completed', 'cancelled', 'referred'])
         ->where('updated_at', '<', now()->subDays($days))
         ->delete();
 
@@ -81,47 +85,3 @@ Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po po
 })->describe('Dispatch pending domain outbox events');
 
 Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();
-
-Artisan::command('deploy:check', function () {
-    $this->info('Running deployment checks...');
-
-    // Check DB role
-    $role = DB::selectOne("SELECT current_user, current_setting('role') as role");
-    $this->line("DB User: {$role->current_user}, Role: {$role->role}");
-
-    // Check RLS enabled
-    $rlsTables = DB::select("
-        SELECT tablename FROM pg_tables 
-        WHERE schemaname = 'public' 
-        AND rowsecurity = true
-    ");
-    $this->info('RLS enabled on '.count($rlsTables).' tables');
-
-    // Check audit partitions
-    $partitions = DB::select("
-        SELECT count(*) as cnt FROM pg_partition_tree('audit_logs') 
-        WHERE relname != 'audit_logs'
-    ");
-    $this->info('Audit log partitions: '.($partitions[0]->cnt ?? 0));
-
-    // Check Redis
-    try {
-        Redis::ping();
-        $this->info('Redis: OK');
-    } catch (Exception $e) {
-        $this->error('Redis: FAILED - '.$e->getMessage());
-    }
-
-    // Check APP_KEY
-    if (config('app.key')) {
-        $this->info('APP_KEY: SET');
-    } else {
-        $this->error('APP_KEY: NOT SET');
-    }
-
-    // Check fail-closed fiscalization
-    $failClosed = config('fiscalization.fail_closed');
-    $this->line('Fiscalization fail-closed: '.($failClosed ? 'ENABLED' : 'DISABLED'));
-
-    $this->info('Deployment checks completed');
-})->describe('Run pre-deployment checks');

@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Support\Brand\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
@@ -13,7 +14,7 @@ class PlatformPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        $panel = $panel
             ->id('platform')
             ->path('platform')
             ->login()
@@ -21,21 +22,6 @@ class PlatformPanelProvider extends PanelProvider
             ->passwordReset()
             ->emailVerification()
             ->profile()
-            ->brandName('Veterinar-SAAS Platform')
-            ->colors([
-                'primary' => [
-                    50 => '#f0fdf4',
-                    100 => '#dcfce7',
-                    200 => '#bbf7d0',
-                    300 => '#86efac',
-                    400 => '#4ade80',
-                    500 => '#22c55e',
-                    600 => '#16a34a',
-                    700 => '#15803d',
-                    800 => '#166534',
-                    900 => '#14532d',
-                ],
-            ])
             ->discoverResources(in: app_path('Filament/Platform/Resources'), for: 'App\\Filament\\Platform\\Resources')
             ->discoverPages(in: app_path('Filament/Platform/Pages'), for: 'App\\Filament\\Platform\\Pages')
             ->discoverWidgets(in: app_path('Filament/Platform/Widgets'), for: 'App\\Filament\\Platform\\Widgets')
@@ -71,5 +57,7 @@ class PlatformPanelProvider extends PanelProvider
                 Authenticate::class,
                 EnsurePlatformAdmin::class,
             ]);
+
+        return Brand::apply($panel, Brand::NAME.' Platform');
     }
 }

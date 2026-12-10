@@ -10,7 +10,7 @@ use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('public')->group(function () {
+Route::prefix('public')->middleware('throttle:60,1')->group(function () {
     // Directory
     Route::get('/practices', [DirectoryController::class, 'index']);
     Route::get('/practices/{slug}', [DirectoryController::class, 'show']);
@@ -19,7 +19,7 @@ Route::prefix('public')->group(function () {
     Route::get('/emergency-numbers', [DirectoryController::class, 'emergencyNumbers']);
 
     // Emergency
-    Route::post('/emergency', [EmergencyController::class, 'create']);
+    Route::post('/emergency', [EmergencyController::class, 'create'])->middleware('throttle:10,1');
     Route::get('/emergency/nearby', [EmergencyController::class, 'nearby']);
     Route::get('/emergency/{id}', [EmergencyController::class, 'status']);
 
@@ -32,9 +32,13 @@ Route::prefix('public')->group(function () {
     });
 });
 
-Route::prefix('portal')->middleware('auth:sanctum')->group(function () {
-    Route::post('/auth/otp/send', [AuthController::class, 'sendOtp']);
-    Route::post('/auth/otp/verify', [AuthController::class, 'verifyOtp']);
+// OTP login must be reachable without a token (it is how a token is obtained).
+Route::prefix('portal/auth/otp')->group(function () {
+    Route::post('/send', [AuthController::class, 'sendOtp'])->middleware('throttle:5,1');
+    Route::post('/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
+});
+
+Route::prefix('portal')->middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 

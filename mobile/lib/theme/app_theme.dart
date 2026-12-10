@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'vet_tokens.dart';
 
-/// Tema za Veterinar-SAAS mobilnu aplikaciju.
+/// Tema za Moj Veterinar mobilnu aplikaciju.
 /// Svijetla i tamna tema prate sistemsku postavku.
 
 class AppTheme {

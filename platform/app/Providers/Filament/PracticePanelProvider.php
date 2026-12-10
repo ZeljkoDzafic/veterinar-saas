@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Http\Middleware\EnsureOrganizationAccess;
 use App\Http\Middleware\EnsureTenantContext;
+use App\Support\Brand\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
@@ -14,7 +15,7 @@ class PracticePanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        $panel = $panel
             ->id('practice')
             ->path('practice')
             ->login()
@@ -22,21 +23,6 @@ class PracticePanelProvider extends PanelProvider
             ->passwordReset()
             ->emailVerification()
             ->profile()
-            ->brandName(fn () => app('tenant')?->name ?? 'Veterinar-SAAS Practice')
-            ->colors([
-                'primary' => [
-                    50 => '#eff6ff',
-                    100 => '#dbeafe',
-                    200 => '#bfdbfe',
-                    300 => '#93c5fd',
-                    400 => '#60a5fa',
-                    500 => '#3b82f6',
-                    600 => '#2563eb',
-                    700 => '#1d4ed8',
-                    800 => '#1e40af',
-                    900 => '#1e3a8a',
-                ],
-            ])
             ->discoverResources(in: app_path('Filament/Practice/Resources'), for: 'App\\Filament\\Practice\\Resources')
             ->discoverPages(in: app_path('Filament/Practice/Pages'), for: 'App\\Filament\\Practice\\Pages')
             ->discoverWidgets(in: app_path('Filament/Practice/Widgets'), for: 'App\\Filament\\Practice\\Widgets')
@@ -79,5 +65,7 @@ class PracticePanelProvider extends PanelProvider
                 EnsureTenantContext::class,
                 EnsureOrganizationAccess::class,
             ]);
+
+        return Brand::apply($panel, Brand::NAME);
     }
 }

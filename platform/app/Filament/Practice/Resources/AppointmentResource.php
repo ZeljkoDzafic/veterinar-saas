@@ -103,7 +103,7 @@ class AppointmentResource extends Resource
                         ->live()
                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
                             $start = $get('starts_at');
-                            if (! empty($start) && ! empty($state)) {
+                            if ($start && $state) {
                                 try {
                                     $set('ends_at', Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s'));
                                 } catch (\Throwable $e) {

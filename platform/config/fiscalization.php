@@ -10,6 +10,8 @@ return [
     'jurisdictions' => [
         'fbi' => [
             'name' => 'Federacija BiH',
+            // Fail-closed: no jurisdiction is active until the owner confirms a certified sandbox (NEPOTVRDJENO).
+            'enabled' => (bool) env('FISCALIZATION_FBI_ENABLED', false),
             'class' => FbiAdapter::class,
             'endpoint' => env('FISCALIZATION_FBI_ENDPOINT', 'https://fiskalizacija.fbi.gov.ba'),
             'cert' => env('FISCALIZATION_FBI_CERT'),
@@ -19,6 +21,8 @@ return [
         ],
         'rs' => [
             'name' => 'Republika Srpska',
+            // Fail-closed: no jurisdiction is active until the owner confirms a certified sandbox (NEPOTVRDJENO).
+            'enabled' => (bool) env('FISCALIZATION_RS_ENABLED', false),
             'class' => RsAdapter::class,
             'endpoint' => env('FISCALIZATION_RS_ENDPOINT', 'https://fiskalizacija.poreska-uprava.rs'),
             'cert' => env('FISCALIZATION_RS_CERT'),
@@ -28,6 +32,8 @@ return [
         ],
         'serbia' => [
             'name' => 'Srbija',
+            // Fail-closed: no jurisdiction is active until the owner confirms a certified sandbox (NEPOTVRDJENO).
+            'enabled' => (bool) env('FISCALIZATION_SERBIA_ENABLED', false),
             'class' => SerbiaAdapter::class,
             'endpoint' => env('FISCALIZATION_SERBIA_ENDPOINT', 'https://efiskalizacija.poreska.gov.rs'),
             'cert' => env('FISCALIZATION_SERBIA_CERT'),
@@ -37,6 +43,8 @@ return [
         ],
         'mk' => [
             'name' => 'Severna Makedonija',
+            // Fail-closed: no jurisdiction is active until the owner confirms a certified sandbox (NEPOTVRDJENO).
+            'enabled' => (bool) env('FISCALIZATION_MK_ENABLED', false),
             'class' => MkAdapter::class,
             'endpoint' => env('FISCALIZATION_MK_ENDPOINT', 'https://fiskalizacija.davki.gov.mk'),
             'cert' => env('FISCALIZATION_MK_CERT'),
@@ -46,6 +54,8 @@ return [
         ],
     ],
     'fail_closed' => true,
+    // Fiscal payloads never carry animal names, diagnoses or drug names.
+    'neutral_line_item_name' => 'Usluga',
     'payload_allowlist' => [
         'service_code',
         'service_name',
