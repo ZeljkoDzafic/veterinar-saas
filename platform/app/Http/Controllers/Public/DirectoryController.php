@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Directory\DutyNowResolver;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\Species;
@@ -10,8 +11,30 @@ use Illuminate\Http\Request;
 
 class DirectoryController extends Controller
 {
+    public function __construct(private readonly DutyNowResolver $duty) {}
+
+    /**
+     * Javna pretraga ambulanti. Koordinate upita (`lat`/`lng`) su tranzijentne: koriste se samo u
+     * upitu, ne bilježe se ni u log ni u red poslova (ADR-0009). Koordinate ambulante su javni
+     * podatak o poslovnom prostoru. Filter `emergency` (ugovor: samo ambulante sa dežurnom smjenom
+     * SADA) se nikad ne kešira. Ulazi su ograničeni (radijus, veličina stranice).
+     */
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'species' => ['nullable', 'string', 'max:50'],
+            'service' => ['nullable', 'string', 'max:50'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'country' => ['nullable', 'string', 'size:2'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
+            'radius_km' => ['nullable', 'numeric', 'min:1', 'max:100'],
+            'radius' => ['nullable', 'numeric', 'min:1', 'max:100'],
+            'emergency' => ['nullable', 'boolean'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
         $query = Organization::with(['directoryListing'])
             ->where('status', 'active')
             ->whereHas('directoryListing', fn ($q) => $q->where('status', 'published'));
@@ -25,25 +48,34 @@ class DirectoryController extends Controller
         }
 
         if ($request->filled('city')) {
-            $query->where('city', 'ILIKE', "%{$request->city}%");
+            // Posebni znakovi LIKE-a se escape-uju: korisnik ne postavlja uzorak.
+            $city = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $validated['city']);
+            $query->where('city', 'ILIKE', "%{$city}%");
         }
 
         if ($request->filled('country')) {
             $query->where('country_code', $request->country);
         }
 
-        if ($request->filled('lat') && $request->filled('lng') && $request->filled('radius')) {
-            $lat = $request->float('lat');
-            $lng = $request->float('lng');
-            $radius = $request->float('radius', 25);
+        if ($request->filled('lat') && $request->filled('lng')) {
+            $lat = (float) $validated['lat'];
+            $lng = (float) $validated['lng'];
+            $radius = (float) ($validated['radius_km'] ?? $validated['radius'] ?? 25);
             $query->selectRaw('*, earth_distance(ll_to_earth(latitude, longitude), ll_to_earth(?, ?)) as distance_km', [$lat, $lng])
                 ->whereRaw('earth_distance(ll_to_earth(latitude, longitude), ll_to_earth(?, ?)) <= ?', [$lat, $lng, $radius * 1000])
                 ->orderBy('distance_km');
         }
 
-        $practices = $query->paginate($request->integer('per_page', 20));
+        if ($request->boolean('emergency')) {
+            $candidateIds = (clone $query)->limit(500)->pluck('organizations.id')->map(fn ($id) => (int) $id)->all();
+            $onDutyIds = array_keys(array_filter($this->duty->resolve($candidateIds)));
+            $query->whereIn('organizations.id', $onDutyIds === [] ? [0] : $onDutyIds);
+        }
 
-        return response()->json([
+        $practices = $query->paginate((int) ($validated['per_page'] ?? 20));
+        $onDuty = $this->duty->resolve($practices->pluck('id')->map(fn ($id) => (int) $id)->all());
+
+        $response = response()->json([
             'data' => $practices->map(fn ($org) => [
                 'id' => $org->id,
                 'name' => $org->name,
@@ -58,6 +90,7 @@ class DirectoryController extends Controller
                 'emergency_phone' => $org->directoryListing?->emergency_info['phone'] ?? $org->phone,
                 'emergency_hours' => $org->directoryListing?->emergency_info['duty_hours'] ?? null,
                 'accepts_emergency' => $org->directoryListing?->emergency_info['accepts_emergency'] ?? false,
+                'on_duty_now' => $onDuty[(int) $org->id] ?? false,
                 'services' => $org->directoryListing?->services_offered ?? [],
                 'species_treated' => $org->directoryListing?->species_treated ?? [],
                 'rating' => $org->directoryListing?->rating_average ?? 0,
@@ -71,6 +104,11 @@ class DirectoryController extends Controller
                 'total' => $practices->total(),
             ],
         ]);
+
+        // Stanje "dežurna sada" se ne smije keširati: pogrešno keširan status je sigurnosni rizik.
+        return $request->boolean('emergency')
+            ? $response->header('Cache-Control', 'no-store')
+            : $response;
     }
 
     public function show(string $slug): JsonResponse
