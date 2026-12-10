@@ -62,10 +62,11 @@ Route::prefix('portal')->middleware(['auth:sanctum', 'throttle:120,1'])->group(f
     Route::get('/data-sharing-requests', [ConsentController::class, 'dataSharingRequests']);
 });
 
-Route::prefix('webhooks')->group(function () {
+// Webhooks: signature verified inside each controller BEFORE any processing; unset secret = 503.
+Route::prefix('webhooks')->middleware('throttle:300,1')->group(function () {
     Route::post('/payments/stripe', [PaymentWebhookController::class, 'stripe']);
     Route::post('/payments/paypal', [PaymentWebhookController::class, 'paypal']);
-    Route::any('/messaging/whatsapp', [MessagingWebhookController::class, 'whatsapp']);
-    Route::any('/messaging/viber', [MessagingWebhookController::class, 'viber']);
-    Route::any('/messaging/sms', [MessagingWebhookController::class, 'sms']);
+    Route::match(['get', 'post'], '/messaging/whatsapp', [MessagingWebhookController::class, 'whatsapp']);
+    Route::post('/messaging/viber', [MessagingWebhookController::class, 'viber']);
+    Route::post('/messaging/sms', [MessagingWebhookController::class, 'sms']);
 });
