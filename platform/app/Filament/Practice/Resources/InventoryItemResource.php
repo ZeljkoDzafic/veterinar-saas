@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class InventoryItemResource extends Resource
 {
@@ -235,10 +236,6 @@ class InventoryItemResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('view_batches')
-                    ->label('Batch-evi')
-                    ->icon('heroicon-o-cube')
-                    ->url(fn (InventoryItem $record) => InventoryBatchResource::getUrl('index', ['item' => $record->id])),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
