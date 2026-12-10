@@ -36,11 +36,25 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 - [ ] D-03 Booking limiti, samootkazivanje, waitlist, ICS
 - [ ] D-04 Kartoni: čip/pasoš, alergije, težina, prilozi, više vlasnika, prijenos
 - [ ] D-05 Receptura i lijekovi (NEPOTVRĐENO regulatorno), račun lijekova + zaliha
-- [ ] D-06 Brisanje naloga, izvoz, retention dry-run
+- [x] D-06 Brisanje naloga, izvoz, retention dry-run (grana `feature/port-from-dental`: PD-01, PD-05)
 - [ ] D-07 Android/PWA hardening; Flutter `flutter create`, analyze, test; poravnati `apiBaseUrl` sa rutama
 ### PK-E
 - [ ] E-01 Farme i terenske posjete
 - [ ] E-02 Depoziti i paketi
-- [ ] E-03 Cross-clinic dijeljenje UX
+- [~] E-03 Cross-clinic dijeljenje UX (servis, čitač, istek, opoziv i audit su gotovi u PD-03; UX i Policy čekaju sigurnosnu granu)
 - [ ] E-04 AI nacrt (nikad dijagnoza)
 - [ ] E-05 BUDUĆE: registar/čipovi
+
+## FAZA 3 — port iz dental-saas (grana `feature/port-from-dental`)
+
+Izvor i tabela statusa: [docs/PORT-FROM-DENTAL.md](../../../docs/PORT-FROM-DENTAL.md). Ne dira tenant middleware, RLS politike/uloge, audit servis, auth/MFA, hitni tok, OTP, `platform_admin` ni webhook potpise (to je `feature/security-p0`). Migracije 0017_01_01_000030..32. Verifikovano: Pint i PHPUnit u kontejneru (PHP 8.4, PostgreSQL 17); PHPStan i Flutter vidi CHANGELOG.
+
+- [x] PD-01 Brisanje i izvoz naloga vlasnika: javni zahtjev sa istim odgovorom za svaku adresu, jednokratan potpisan link koji izvršava tek POST, grace period (`PRIVACY_DELETION_GRACE_DAYS`, zadano 14), anonimizacija uz minimalan zapis, nadolazeći termin blokira (ne otkazuje tiho), izvoz JSON kroz sve ambulante, `owners:process-account-requests` dnevno. Pravni tekst i rok grace perioda NEPOTVRĐENI.
+- [x] PD-02 Marketinški pristanak (`marketing_consents`, RLS, opoziv, verzija teksta, audit) + rođendanske čestitke za ljubimce (`animals:birthday-greetings`) i recall (`animals:recall-invites`: kontrola i revakcinacija) samo uz pristanak, samo e-poštom (jedini kanal koji šalje), odjava jednim klikom (potpisan link, POST), Filament akcija na vlasniku. Otvoreno: pristanak kroz vlasnički portal (čeka auth iz sigurnosne grane), kaskada SMS/Viber/WhatsApp (čeka kanale), rođendan VLASNIKA (šema nema datum rođenja), pravni tekst pristanka.
+- [~] PD-03 Dijeljenje kartona između ambulanti uz saglasnost: `ConsentSharingService` (mapirano na `consents`, jedan red po kategoriji, istek obavezan, opoziv, `consents:expire-shares`) i `SharedRecordReader` (provjera pri SVAKOM čitanju, audit u obje ambulante). TODO nakon sigurnosne grane: (a) Policy ko u primaocu smije čitati, (b) portal endpoint za davanje/opoziv, (c) RLS politika "primalac vidi saglasnosti upućene sebi" pa `sharedWith()` postaje jedan upit, (d) UI.
+- [~] PD-04 API ključevi po ambulanti (`api_keys`, RLS, hash, dozvole, istek, rotacija sa grace periodom, opoziv, audit bez tajne, rate limit po ključu), integracioni API (`/api/integration/practice|appointments`), Filament stranica za org_admin, ugovor `openapi.yaml` proširen (javne, booking, portal, integracione rute) + test "ruta mora biti u ugovoru" (i obrnuto, `x-status: planned`), javni `/api-docs`. TODO: kad sigurnosna grana definiše hitni ugovor (A-05), ukloniti izuzetak `public/emergency` iz `OpenApiContractTest`; kad se uvede tenant iz članstva, `ApiKeys` stranica čita istu apstrakciju (`TenantContext::getTenantId`). Spoj sa auth granom: `routes/api.php` ima jednu `require` liniju na kraju.
+- [x] PD-05 Retention review/report (dry-run, nikad ne briše) + pregled za platform admina; test da brisanje naloga i retention ne konfliktuju. Rokovi po državi NEPOTVRĐENI.
+- [~] PD-06 Okvir statutornih izvještaja (registar šablona, validator, agregati, CSV `reports:statutory`, NEPOTVRĐENO oznaka). Nema potvrđenih obrazaca; `vet-evidence-placeholder` je samo mjesto za polja. Filament stranica nije građena.
+- [x] PD-07 Imenik: ulazi ograničeni (`per_page` je bio neograničen), LIKE džokeri, `radius_km` po ugovoru, filter `emergency` = dežurna sada (uključuje noćne smjene), `on_duty_now`, `no-store`, test da koordinate ne idu u log/queue. Hitno rutiranje (`/emergency/nearby`, token, koordinate u queue-u) ostaje u sigurnosnoj grani.
+- [~] PD-08 Flutter / Android hardening: vidi sekciju Mobile u CHANGELOG-u.
+- [ ] PD-09 TODO za sistemske poslove nakon sigurnosne grane: `OrganizationRunner` (jedno mjesto) zamijeniti njihovim mehanizmom za sistemske poslove ako ga uvedu; `organizations` je pod RLS-om (vidi samo tekuću), pa runner listu ambulanti čita preko `DB_MIGRATION_CONNECTION`.
