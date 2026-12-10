@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Veterinar-SAAS Public API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Javni API endpointi za Veterinar-SAAS platformu.
     Svi endpointi su pod `/public/` prefiksom i ne zahtijevaju autentikaciju (security: []).
@@ -14,11 +14,9 @@ info:
     identifier: Proprietary
 
 servers:
-  - url: https://api.veterinar-saas.example/v1
-    description: Production
-  - url: https://staging-api.veterinar-saas.example/v1
-    description: Staging
-  - url: http://localhost:8000/api/v1
+  - url: https://mojveterinar.net/api
+    description: Production (domena i TLS NEPOTVRĐENI do puštanja)
+  - url: http://localhost:8000/api
     description: Local development
 
 security:
@@ -35,6 +33,12 @@ tags:
     description: Digitalni vakcinalni certifikati
   - name: triage
     description: AI trijaža (samo za informacije, ne za dijagnozu)
+  - name: booking
+    description: Zakazivanje termina
+  - name: portal
+    description: Vlasnički portal (token)
+  - name: integration
+    description: Integracioni API ambulante (API ključ)
 
 paths:
   /public/practices:
@@ -188,6 +192,7 @@ paths:
 
   /public/slots:
     get:
+      x-status: planned
       summary: Slobodni termini za jednu uslugu na jednoj lokaciji
       description: |
         Vraća agregirane slobodne vremenske slotove (ne pojedinačne rezervacije).
@@ -296,6 +301,7 @@ paths:
 
   /public/certificates/{token}:
     get:
+      x-status: planned
       summary: Verifikacija digitalnog vakcinalnog certifikata
       description: |
         Javni endpoint za verifikaciju certifikata (bez prijave).
@@ -327,6 +333,7 @@ paths:
 
   /public/triage/red-flags:
     get:
+      x-status: planned
       summary: Lista crvenih zastavica za trijažu (informativno)
       description: |
         Vraži listu prepoznatih crvenih zastavica i njihovih simptoma.
@@ -341,7 +348,408 @@ paths:
               schema:
                 $ref: '#/components/schemas/RedFlagsListResponse'
 
+  /public/practices/{slug}/services:
+    get:
+      summary: Usluge ordinacije
+      tags:
+        - practices
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ordinacija ne postoji ili nije javno listana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/species:
+    get:
+      summary: Lista vrsta životinja
+      tags:
+        - practices
+      responses:
+        '200':
+          description: OK
+
+  /public/emergency-numbers:
+    get:
+      summary: Nacionalni hitni brojevi po državi (NEPOTVRĐENI do provjere po državi)
+      tags:
+        - emergency
+      responses:
+        '200':
+          description: OK
+
+  /public/{slug}/booking/slots:
+    get:
+      summary: Slobodni termini ordinacije (booking)
+      tags:
+        - booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ordinacija ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/{slug}/booking/appointments:
+    post:
+      summary: Zahtjev za termin (booking)
+      tags:
+        - booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Neispravni podaci
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Termin nije dostupan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/{slug}/booking/my-appointments:
+    get:
+      summary: Moji termini u ordinaciji
+      tags:
+        - booking
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/auth/otp/send:
+    post:
+      summary: Zahtjev za jednokratni kod (isti odgovor za svaki broj)
+      tags:
+        - portal
+      responses:
+        '200':
+          description: OK
+
+  /portal/auth/otp/verify:
+    post:
+      summary: Potvrda jednokratnog koda i izdavanje tokena
+      tags:
+        - portal
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nevažeći ili istekao kod
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/auth/logout:
+    post:
+      summary: Odjava (opoziv tekućeg tokena)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/me:
+    get:
+      summary: Podaci vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals:
+    get:
+      summary: Životinje vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nije prijavljen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals/{animalId}:
+    get:
+      summary: Jedna životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/animals/{animalId}/records:
+    get:
+      summary: Objavljeni zapisi životinje
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/records/{recordId}:
+    get:
+      summary: Jedan objavljeni zapis
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/vaccinations:
+    get:
+      summary: Vakcinacije životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/medications:
+    get:
+      summary: Lijekovi životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/lab-results:
+    get:
+      summary: Laboratorijski nalozi životinja vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/consents:
+    get:
+      summary: Saglasnosti vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Davanje saglasnosti
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Neispravni podaci
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/consents/{id}/revoke:
+    post:
+      summary: Opoziv saglasnosti
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/data-sharing-requests:
+    get:
+      summary: Zahtjevi za dijeljenje podataka između ambulanti
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /integration/practice:
+    get:
+      summary: Osnovni podaci ambulante (API ključ, dozvola practice:read)
+      tags:
+        - integration
+      security:
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nevažeći ključ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Ključ nema dozvolu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Previše zahtjeva
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /integration/appointments:
+    get:
+      summary: Termini ambulante bez kliničkog sadržaja (API ključ, dozvola appointments:read)
+      tags:
+        - integration
+      security:
+        - apiKeyAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Nevažeći ključ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Ključ nema dozvolu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Previše zahtjeva
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Sanctum token vlasnika (portal)
+    apiKeyAuth:
+      type: http
+      scheme: bearer
+      description: API ključ ambulante (`mvk.<ambulanta>.<id>.<tajna>`); prikazuje se jednom pri izdavanju
   schemas:
     PracticeSearchResponse:
       type: object

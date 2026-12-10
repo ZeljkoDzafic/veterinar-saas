@@ -65,3 +65,6 @@ Route::prefix('webhooks')->group(function () {
     Route::any('/messaging/viber', [MessagingWebhookController::class, 'viber']);
     Route::any('/messaging/sms', [MessagingWebhookController::class, 'sms']);
 });
+
+// Integracioni API ambulante (API ključ). Samostalan fajl da ne smeta izmjenama auth ruta.
+require __DIR__.'/integration.php';

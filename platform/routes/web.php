@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
 use Illuminate\Support\Facades\Route;
@@ -22,3 +23,7 @@ Route::prefix('odjava')->name('marketing.unsubscribe.')->group(function () {
     Route::get('/{organization}/{consent}', [MarketingUnsubscribeController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->whereNumber(['organization', 'consent'])->name('show');
     Route::post('/{organization}/{consent}', [MarketingUnsubscribeController::class, 'revoke'])->middleware(['signed', 'throttle:20,1'])->whereNumber(['organization', 'consent'])->name('revoke');
 });
+
+// Javna API dokumentacija generisana iz OpenAPI ugovora.
+Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');
+Route::get('/api-docs/openapi.yaml', [ApiDocsController::class, 'contract'])->name('public.api-docs.contract');

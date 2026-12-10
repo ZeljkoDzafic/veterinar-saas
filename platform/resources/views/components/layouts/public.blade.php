@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'wide' => false])
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -23,12 +23,14 @@
         .choice { display:flex; align-items:center; gap:.6rem; font-weight:400; margin:8px 0; }
         .btn { display:inline-block; margin-top:20px; padding:.8rem 1.4rem; border:0; border-radius:999px; background:var(--orange); color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
         .btn-ghost { background:transparent; color:var(--forest); border:2px solid var(--forest); }
+        .op { padding:12px 0; border-top:1px solid rgb(74 90 81 / .25); } .op code { font-size:.9rem; color:var(--ink); }
+        .badge { display:inline-block; margin-left:8px; padding:0 .55rem; border-radius:999px; background:var(--sand); color:var(--forest); font-size:.75rem; }
         .error { color:#b00020; font-size:.9rem; }
         :focus-visible { outline:3px solid #E8873F; outline-offset:3px; }
     </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" @if($wide) style="max-width:56rem" @endif>
     <a class="brand" href="/">@include('brand.mark', ['size' => 32])<span>{{ __('app.name') }}</span></a>
     <main class="card">
         {{ $slot }}
