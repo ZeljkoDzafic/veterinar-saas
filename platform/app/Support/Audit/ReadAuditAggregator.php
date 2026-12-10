@@ -20,10 +20,24 @@ class ReadAuditAggregator
 
     public function __construct(private readonly AuditLogger $audit) {}
 
+    private bool $checking = false;
+
     public function remember(Model $model): void
     {
-        if (! Auth::check()) {
+        // Auth::check() may itself load models (a Sanctum token's tokenable) whose `retrieved`
+        // event lands back here: without this guard that recursion never ends once the default
+        // guard has been switched to a token guard (e.g. a long-lived worker serving the portal).
+        if ($this->checking) {
             return;
+        }
+
+        $this->checking = true;
+        try {
+            if (! Auth::check()) {
+                return;
+            }
+        } finally {
+            $this->checking = false;
         }
 
         $table = $model->getTable();

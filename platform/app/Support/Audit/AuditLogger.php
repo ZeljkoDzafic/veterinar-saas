@@ -4,7 +4,6 @@ namespace App\Support\Audit;
 
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -48,7 +47,7 @@ class AuditLogger
             'event_type' => Str::limit($eventType, 120, ''),
             'entity_type' => $entityType ?? ($subject !== null ? $subject->getTable() : 'system'),
             'entity_id' => $entityId ?? $subject?->getKey(),
-            'user_id' => $userId ?? Auth::id(),
+            'user_id' => $userId ?? $this->tenants->authenticatedUserId(),
             'ip_address' => request()->ip(),
             'user_agent' => Str::limit((string) request()->userAgent(), 250, ''),
             'metadata' => json_encode(self::scrub($metadata), JSON_UNESCAPED_UNICODE),
