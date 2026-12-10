@@ -47,12 +47,8 @@ class SetUiLocale
             }
         }
 
-        foreach ($this->acceptedLanguages($request) as $tag) {
-            if (($found = self::normalize($tag)) !== null) {
-                return $found;
-            }
-        }
-
+        // Accept-Language preglednika/telefona se ne gleda (odluka vlasnika proizvoda 2026-12-10):
+        // srpski latinica je prvi jezik za svakoga; drugi jezik samo eksplicitno (?lang= ili birac).
         return self::DEFAULT;
     }
 
@@ -69,22 +65,5 @@ class SetUiLocale
         $primary = explode('-', $lower)[0];
 
         return in_array($primary, ['sr', 'bs', 'hr', 'sl', 'mk', 'en'], true) ? $primary : null;
-    }
-
-    /** @return list<string> */
-    protected function acceptedLanguages(Request $request): array
-    {
-        $header = (string) $request->header('Accept-Language', '');
-        $tags = [];
-        foreach (explode(',', $header) as $i => $part) {
-            $bits = explode(';q=', trim($part));
-            if ($bits[0] === '' || $bits[0] === '*') {
-                continue;
-            }
-            $tags[] = [$bits[0], isset($bits[1]) ? (float) $bits[1] : 1.0, $i];
-        }
-        usort($tags, fn ($a, $b) => [$b[1], $a[2]] <=> [$a[1], $b[2]]);
-
-        return array_map(fn ($t) => $t[0], $tags);
     }
 }
