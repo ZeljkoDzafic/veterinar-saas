@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,4 +15,10 @@ Route::prefix('vlasnik/zahtjev')->name('owner-request.')->group(function () {
     Route::get('/{token}', [OwnerRequestController::class, 'show'])->middleware(['signed', 'throttle:20,1'])->name('show');
     Route::post('/{token}', [OwnerRequestController::class, 'execute'])->middleware(['signed', 'throttle:10,1'])->name('execute');
     Route::post('/{token}/otkazi', [OwnerRequestController::class, 'cancel'])->middleware(['signed', 'throttle:10,1'])->name('cancel');
+});
+
+// Odjava iz marketinške poruke: potpisan link, posljedicu ima tek POST.
+Route::prefix('odjava')->name('marketing.unsubscribe.')->group(function () {
+    Route::get('/{organization}/{consent}', [MarketingUnsubscribeController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->whereNumber(['organization', 'consent'])->name('show');
+    Route::post('/{organization}/{consent}', [MarketingUnsubscribeController::class, 'revoke'])->middleware(['signed', 'throttle:20,1'])->whereNumber(['organization', 'consent'])->name('revoke');
 });

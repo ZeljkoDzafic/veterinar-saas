@@ -88,3 +88,7 @@ Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();
 
 // Port iz dental-saas: brisanje naloga vlasnika nakon grace perioda (dnevno).
 Schedule::command('owners:process-account-requests')->dailyAt('03:30')->withoutOverlapping();
+
+// Marketing (samo uz pristanak): rođendanske čestitke dnevno, pozivi na kontrolu sedmično.
+Schedule::command('animals:birthday-greetings')->dailyAt('09:00')->withoutOverlapping();
+Schedule::command('animals:recall-invites')->weeklyOn(1, '09:30')->withoutOverlapping();

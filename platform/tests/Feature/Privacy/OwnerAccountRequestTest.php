@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PortFixtures;
 use Tests\TestCase;
@@ -46,6 +47,16 @@ class OwnerAccountRequestTest extends TestCase
         return [$m[1], $url];
     }
 
+    /** Tijelo bez Livewire resursa koje test okruženje ubacuje samo u prvi odgovor procesa. */
+    private function body(TestResponse $response): string
+    {
+        $html = (string) preg_replace('#<!-- Livewire Styles -->.*?</style>#s', '', (string) $response->getContent());
+
+        $html = (string) preg_replace('#<!-- Livewire Scripts -->\s*<script.*?</script>#s', '', $html);
+
+        return (string) preg_replace('/\s+/', ' ', $html);
+    }
+
     #[Test]
     public function responseIsIdenticalForKnownAndUnknownAddresses(): void
     {
@@ -56,7 +67,7 @@ class OwnerAccountRequestTest extends TestCase
 
         $known->assertOk();
         $unknown->assertOk();
-        $this->assertSame($known->getContent(), $unknown->getContent());
+        $this->assertSame($this->body($known), $this->body($unknown));
         Mail::assertQueuedCount(1);
         $this->assertSame(1, OwnerAccountRequest::query()->count());
     }
@@ -256,8 +267,8 @@ class OwnerAccountRequestTest extends TestCase
         foreach (range(1, 5) as $i) {
             $r = $this->post(route('owner-request.submit'), ['email' => 'ana@example.test', 'kind' => 'export']);
             $r->assertOk();
-            $first ??= $r->getContent();
-            $this->assertSame($first, $r->getContent());
+            $first ??= $this->body($r);
+            $this->assertSame($first, $this->body($r));
         }
         $this->assertSame(3, OwnerAccountRequest::query()->count());
     }
