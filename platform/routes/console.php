@@ -6,6 +6,11 @@ use App\Models\FiscalizationLog;
 use App\Services\InventoryService;
 use App\Services\VaccinationService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+// Only commands that exist are scheduled. Others (appointment reminders, duty-shift
+// checks, fiscalization queue) are tracked in .specify/specs/004-competitive-parity/tasks.md.
+Schedule::command('vaccination:reminders')->dailyAt('06:00')->withoutOverlapping();
 
 Artisan::command('vaccination:reminders', function (VaccinationService $service) {
     $count = $service->processReminders();
@@ -52,7 +57,7 @@ Artisan::command('inventory:check-stock {--org= : Organization ID}', function (I
 
 Artisan::command('emergency:cleanup {--days=30 : Days to keep}', function () {
     $days = $this->option('days');
-    $deleted = EmergencyCase::where('status', 'in', ['completed', 'cancelled', 'referred'])
+    $deleted = EmergencyCase::whereIn('status', ['completed', 'cancelled', 'referred'])
         ->where('updated_at', '<', now()->subDays($days))
         ->delete();
 
