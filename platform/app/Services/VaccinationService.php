@@ -158,7 +158,7 @@ class VaccinationService
             ]);
 
             // Generate PDF
-            GenerateCertificatePdf::dispatch($certificate->id);
+            GenerateCertificatePdf::dispatch($certificate->id, $certificate->organization_id);
 
             return $certificate;
         });
@@ -194,7 +194,7 @@ class VaccinationService
                 ]);
             }
 
-            GenerateCertificatePdf::dispatch($certificate->id);
+            GenerateCertificatePdf::dispatch($certificate->id, $certificate->organization_id);
 
             return $certificate;
         });

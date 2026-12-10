@@ -7,6 +7,7 @@ use App\Jobs\FiscalizeInvoice;
 use App\Models\Invoice;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -260,7 +261,20 @@ class InvoiceResource extends Resource
                     ->icon('heroicon-o-qr-code')
                     ->color('warning')
                     ->visible(fn (Invoice $record) => $record->status === 'issued' && ! $record->fiscal_number)
-                    ->action(fn (Invoice $record) => FiscalizeInvoice::dispatch($record)),
+                    ->action(function (Invoice $record) {
+                        // Fail-closed (B-01): nothing is queued while the jurisdiction is not enabled.
+                        if (! FiscalizeInvoice::isEnabled($record->fiscalization_jurisdiction)) {
+                            Notification::make()
+                                ->title('Fiskalizacija nije uključena')
+                                ->body('Fiskalizacija je isključena dok se ne potvrdi sertifikovano okruženje za vašu jurisdikciju. Račun nije poslan.')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
+                        FiscalizeInvoice::dispatch($record->id, $record->organization_id);
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
