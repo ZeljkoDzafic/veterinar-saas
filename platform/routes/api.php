@@ -20,8 +20,8 @@ Route::prefix('public')->group(function () {
 
     // Emergency
     Route::post('/emergency', [EmergencyController::class, 'create']);
-    Route::get('/emergency/{id}', [EmergencyController::class, 'status']);
     Route::get('/emergency/nearby', [EmergencyController::class, 'nearby']);
+    Route::get('/emergency/{id}', [EmergencyController::class, 'status']);
 
     // Booking
     Route::prefix('{slug}/booking')->group(function () {
