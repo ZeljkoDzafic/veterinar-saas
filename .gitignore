@@ -105,3 +105,8 @@ mobile/windows/build/
 .github/workflows/*.yml.bak
 # Laravel compiled Blade views
 /platform/storage/framework/views/*.php
+
+# Filament published assets (php artisan filament:assets / filament:upgrade)
+platform/public/css/filament/
+platform/public/js/filament/
+platform/public/fonts/filament/
