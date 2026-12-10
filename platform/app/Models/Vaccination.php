@@ -5,9 +5,11 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Vaccination extends BaseModel
 {
+    use SoftDeletes;
     protected $table = 'vaccinations';
 
     protected $fillable = [
@@ -101,6 +103,37 @@ class Vaccination extends BaseModel
             ->count() + 1;
 
         return "VAC-{$year}-{$this->organization_id}-".str_pad($sequence, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function generateCertificateData(): array
+    {
+        $animal = $this->animal;
+        $owner = $this->owner ?: $animal?->owner;
+        $vaccine = $this->vaccine;
+        return [
+            'certificate_number' => $this->certificate_number,
+            'issued_at' => now()->toIso8601String(),
+            'animal' => [
+                'id' => $animal?->id,
+                'name' => $animal?->name,
+                'species' => $animal?->species?->code,
+                'breed' => $animal?->breed?->code,
+                'microchip' => $animal?->microchip,
+            ],
+            'owner' => [
+                'id' => $owner?->id,
+                'name' => $owner?->getFullName(),
+                'email' => $owner?->email,
+                'phone' => $owner?->phone,
+            ],
+            'vaccination' => [
+                'vaccine' => $vaccine?->name,
+                'administered_at' => optional($this->administered_at)->toIso8601String(),
+                'next_due_at' => optional($this->next_due_at)->toDateString(),
+                'batch' => $this->batch?->batch_number,
+                'route' => $this->route,
+            ],
+        ];
     }
 
     public function calculateNextDue(): ?Carbon

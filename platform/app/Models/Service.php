@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Service extends BaseModel
 {
+    use SoftDeletes;
     protected $table = 'services';
 
     protected $fillable = [

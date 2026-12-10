@@ -1,5 +1,5 @@
 #!/bin/sh
-# Development entrypoint - starts FrankenPHP directly without production boot sequence
+# Development entrypoint without the production boot sequence
 set -e
 
 # Create required directories
@@ -17,5 +17,10 @@ if [ ! -f vendor/autoload.php ]; then
     echo "[entrypoint.dev] vendor/autoload.php not found - run 'docker compose exec app composer install'" >&2
 fi
 
-# Run FrankenPHP with Caddyfile
-exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile
+case "${1:-}" in
+    -*)
+        set -- frankenphp run "$@"
+        ;;
+esac
+
+exec "$@"

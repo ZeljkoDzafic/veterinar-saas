@@ -8,6 +8,9 @@ services:
       context: ./platform
       target: development
     working_dir: /app
+    # tini kao PID 1: reapuje zombije (Horizon child procesi, healthcheck curl). Bez ovoga
+    # `docker compose up/stop` puca sa "PID ... is zombie and can not be killed".
+    init: true
     volumes: ["./platform:/app"]
     depends_on:
       postgres:
@@ -25,6 +28,11 @@ services:
       APP_PRODUCTION_BOOT: "false"
       # Lokalni razvoj koristi lokalni filesystem (ne MinIO) — jednostavnije, bez dodatnog servisa
       FILESYSTEM_DISK: "local"
+      # Xdebug je instaliran ali ISKLJUCEN po defaultu: u modu debug/coverage svaki PHP proces
+      # (svaki HTTP zahtjev, artisan, Horizon job) je visestruko sporiji — `php -v` je trajao ~27s.
+      # Ukljuci po potrebi: `XDEBUG_MODE=debug docker compose up -d app`, a za coverage
+      # `docker compose exec -e XDEBUG_MODE=coverage app php artisan test --coverage`.
+      XDEBUG_MODE: "${XDEBUG_MODE:-off}"
     ports: ["${HOST_APP_PORT:-8080}:80"]
     networks:
       - veterinar-network
@@ -48,6 +56,9 @@ services:
       context: ./platform
       target: development
     working_dir: /app
+    # tini kao PID 1: reapuje zombije (Horizon child procesi, healthcheck curl). Bez ovoga
+    # `docker compose up/stop` puca sa "PID ... is zombie and can not be killed".
+    init: true
     command: php artisan horizon
     volumes: ["./platform:/app"]
     depends_on:
@@ -58,6 +69,11 @@ services:
     environment:
       APP_PRODUCTION_BOOT: "false"
       FILESYSTEM_DISK: "local"
+      # Xdebug je instaliran ali ISKLJUCEN po defaultu: u modu debug/coverage svaki PHP proces
+      # (svaki HTTP zahtjev, artisan, Horizon job) je visestruko sporiji — `php -v` je trajao ~27s.
+      # Ukljuci po potrebi: `XDEBUG_MODE=debug docker compose up -d app`, a za coverage
+      # `docker compose exec -e XDEBUG_MODE=coverage app php artisan test --coverage`.
+      XDEBUG_MODE: "${XDEBUG_MODE:-off}"
     networks:
       - veterinar-network
     # T704: "running" je jedini status horizon:status ikad ispisuje kad je zdrav ("paused" ako je
@@ -73,6 +89,9 @@ services:
       context: ./platform
       target: development
     working_dir: /app
+    # tini kao PID 1: reapuje zombije (Horizon child procesi, healthcheck curl). Bez ovoga
+    # `docker compose up/stop` puca sa "PID ... is zombie and can not be killed".
+    init: true
     command: php artisan schedule:work
     volumes: ["./platform:/app"]
     # Bez ovoga scheduler nasljeduje HEALTHCHECK bazne frankenphp slike (curl :2019/metrics), a
@@ -91,6 +110,11 @@ services:
     environment:
       APP_PRODUCTION_BOOT: "false"
       FILESYSTEM_DISK: "local"
+      # Xdebug je instaliran ali ISKLJUCEN po defaultu: u modu debug/coverage svaki PHP proces
+      # (svaki HTTP zahtjev, artisan, Horizon job) je visestruko sporiji — `php -v` je trajao ~27s.
+      # Ukljuci po potrebi: `XDEBUG_MODE=debug docker compose up -d app`, a za coverage
+      # `docker compose exec -e XDEBUG_MODE=coverage app php artisan test --coverage`.
+      XDEBUG_MODE: "${XDEBUG_MODE:-off}"
     networks:
       - veterinar-network
   postgres:

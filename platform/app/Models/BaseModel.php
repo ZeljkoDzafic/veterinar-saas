@@ -6,13 +6,10 @@ use App\Support\Tenancy\TenantScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 abstract class BaseModel extends Model
 {
-    use SoftDeletes;
-
     public function usesTenantScope(): bool
     {
         return property_exists($this, 'tenantScoped') ? (bool) $this->tenantScoped : in_array('organization_id', $this->getFillable(), true);

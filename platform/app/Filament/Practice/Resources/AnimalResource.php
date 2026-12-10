@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\AnimalResource\Pages;
+use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
 use App\Models\Animal;
 use App\Models\Breed;
 use Filament\Forms;
@@ -214,7 +215,9 @@ class AnimalResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            ViewEncounters::class,
+        ];
     }
 
     public static function getPages(): array

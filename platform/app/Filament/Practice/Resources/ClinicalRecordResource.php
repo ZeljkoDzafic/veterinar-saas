@@ -199,9 +199,9 @@ class ClinicalRecordResource extends Resource
                         'entered_in_error' => 'Greška',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('author.getFullName')
+                Tables\Columns\TextColumn::make('author')
                     ->label('Autor')
-                    ->searchable()
+                    ->getStateUsing(fn (ClinicalRecord $record) => $record->author?->getFullName() ?? '—')
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('signed_at')
                     ->label('Potpisano')

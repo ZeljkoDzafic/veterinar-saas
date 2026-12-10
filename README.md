@@ -17,6 +17,10 @@ Regionalna multi-tenant SaaS platforma za veterinarske ordinacije i bolnice (BiH
 2. **Vlasnički portal** - Istorija, saglasnosti, zakazivanje, vakcinalni certifikati, lijekovi
 3. **Javni direktorijum/marketplace** - Pretraga po vrsti životinje, usluzi, lokaciji, hitna pomoć
 
+## Spec Kit
+
+[Specifikacija integrisanog veterinarskog SaaS-a](.specify/specs/003-integrated-veterinary-saas/spec.md) povezuje postojeće specifikacije 001 i 002 s planom pilota, terenskim radom i institucionalnim integracijama.
+
 ## Brzo pokretanje (Development)
 
 ```bash
@@ -37,10 +41,9 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
 
 # Pristupi aplikaciji
-# Web: http://localhost:8000
-# Horizon: http://localhost:8000/horizon
-# Mailpit: http://localhost:8025
-# MinIO Console: http://localhost:9001
+# Web: http://localhost:8080
+# Horizon: http://localhost:8080/horizon
+# Mailpit: http://localhost:18025
 ```
 
 ## Struktura repoa

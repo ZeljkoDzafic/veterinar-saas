@@ -3,14 +3,11 @@
 namespace Tests\Unit;
 
 use App\Models\Country;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class CountryModelTest extends TestCase
 {
-    use RefreshDatabase;
-
     #[Test]
     public function itCanCreateACountry(): void
     {

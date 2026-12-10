@@ -81,14 +81,30 @@ class AppointmentResource extends Resource
                 ->schema([
                     Forms\Components\DateTimePicker::make('starts_at')
                         ->label('Početak')
-                        ->required(),
-                    Forms\Components\DateTimePicker::make('ends_at')
-                        ->label('Kraj')
-                        ->required(),
+                        ->required()
+                        ->live()
+                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
+                            $duration = (int) ($get('duration_minutes') ?: 30);
+                            if ($state) {
+                                try { $set('ends_at', \Carbon\Carbon::parse($state)->addMinutes($duration)->format('Y-m-d H:i:s')); } catch (\Throwable $e) {}
+                            }
+                        }),
                     Forms\Components\TextInput::make('duration_minutes')
                         ->label('Trajanje (min)')
                         ->numeric()
-                        ->disabled(),
+                        ->default(30)
+                        ->minValue(5)
+                        ->required()
+                        ->live()
+                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
+                            $start = $get('starts_at');
+                            if ($start && $state) {
+                                try { $set('ends_at', \Carbon\Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s')); } catch (\Throwable $e) {}
+                            }
+                        }),
+                    Forms\Components\DateTimePicker::make('ends_at')
+                        ->label('Kraj')
+                        ->required(),
                     Forms\Components\Select::make('practitioner_id')
                         ->label('Veterinar')
                         ->relationship('practitioner', 'first_name')
@@ -163,8 +179,9 @@ class AppointmentResource extends Resource
                         'no_show' => 'Nije došao',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('practitioner.getFullName')
+                Tables\Columns\TextColumn::make('practitioner')
                     ->label('Veterinar')
+                    ->getStateUsing(fn (Appointment $record) => $record->practitioner?->getFullName() ?? '—')
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('room.name')
                     ->label('Prostorija')

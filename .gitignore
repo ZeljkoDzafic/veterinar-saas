@@ -103,3 +103,5 @@ mobile/windows/build/
 
 # CI/CD
 .github/workflows/*.yml.bak
+# Laravel compiled Blade views
+/platform/storage/framework/views/*.php

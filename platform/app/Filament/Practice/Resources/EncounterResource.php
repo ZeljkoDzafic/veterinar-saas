@@ -25,13 +25,27 @@ class EncounterResource extends Resource
         return $form->schema([
             Forms\Components\Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('animal_id')
-                        ->label('Životinja')
-                        ->relationship('animal', 'name')
+                    Forms\Components\Select::make('owner_id')
+                        ->label('Vlasnik')
+                        ->relationship('owner', 'first_name')
                         ->searchable()
                         ->preload()
-                        ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->name} ({$record->owner?->getFullName()})")
-                        ->required(),
+                        ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->first_name} {$record->last_name}")
+                        ->required()
+                        ->live()
+                        ->afterStateUpdated(function (Forms\Set $set) { $set('animal_id', null); $set('appointment_id', null); }),
+                    Forms\Components\Select::make('animal_id')
+                        ->label('Životinja')
+                        ->options(fn (Forms\Get $get) => \App\Models\Animal::query()
+                            ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
+                            ->orderBy('name')
+                            ->get()
+                            ->mapWithKeys(fn ($a) => [$a->id => $a->name . ' (' . ($a->owner?->getFullName() ?? '-') . ')'])
+                            ->all())
+                        ->searchable()
+                        ->preload()
+                        ->required()
+                        ->live(),
                     Forms\Components\Select::make('type')
                         ->options([
                             'consultation' => 'Konsultacija',
@@ -43,7 +57,8 @@ class EncounterResource extends Resource
                             'telemedicine' => 'Telemedicina',
                             'euthanasia' => 'Eutanazija',
                         ])
-                        ->required(),
+                        ->required()
+                        ->default('consultation'),
                     Forms\Components\Select::make('status')
                         ->options([
                             'planned' => 'Planirano',
@@ -51,9 +66,10 @@ class EncounterResource extends Resource
                             'completed' => 'Završeno',
                             'cancelled' => 'Otkazano',
                         ])
-                        ->default('planned'),
+                        ->default('in_progress'),
                     Forms\Components\DateTimePicker::make('started_at')
-                        ->label('Početo'),
+                        ->label('Početo')
+                        ->default(now()),
                     Forms\Components\DateTimePicker::make('ended_at')
                         ->label('Završeno'),
                 ])->columns(2),
@@ -73,10 +89,16 @@ class EncounterResource extends Resource
                         ->preload(),
                     Forms\Components\Select::make('appointment_id')
                         ->label('Termin')
-                        ->relationship('appointment', 'id')
+                        ->options(fn (Forms\Get $get) => \App\Models\Appointment::query()
+                            ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
+                            ->when($get('animal_id'), fn ($q, $animalId) => $q->where('animal_id', $animalId))
+                            ->latest('starts_at')
+                            ->limit(50)
+                            ->get()
+                            ->mapWithKeys(fn ($a) => [$a->id => '#' . $a->id . ' - ' . ($a->animal?->name ?? 'Životinja') . ' - ' . optional($a->starts_at)->format('d.m.Y H:i')])
+                            ->all())
                         ->searchable()
-                        ->preload()
-                        ->getOptionLabelFromRecordUsing(fn (object $record) => "Termin #{$record->id} - {$record->animal?->name}"),
+                        ->preload(),
                 ])->columns(3),
 
             Forms\Components\Section::make('Klinnički podaci')
@@ -158,8 +180,9 @@ class EncounterResource extends Resource
                     ->label('Početo')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('practitioner.getFullName')
+                Tables\Columns\TextColumn::make('practitioner')
                     ->label('Veterinar')
+                    ->getStateUsing(fn (Encounter $record) => $record->practitioner?->getFullName() ?? '—')
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('room.name')
                     ->label('Prostorija')
