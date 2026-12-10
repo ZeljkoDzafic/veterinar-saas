@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmergencyDutyShift extends BaseModel
@@ -22,8 +23,9 @@ class EmergencyDutyShift extends BaseModel
 
     protected $casts = [
         'date' => 'date',
-        'start_time' => 'time',
-        'end_time' => 'time',
+        // start_time/end_time are PostgreSQL `time` columns. Eloquent has no `time` cast (an unknown
+        // cast name silently leaves the raw "HH:MM:SS" string), so they stay strings on purpose
+        // and are interpreted only through startsAt()/endsAt().
         'backup_practitioner_ids' => 'array',
     ];
 
@@ -37,27 +39,33 @@ class EmergencyDutyShift extends BaseModel
         return $this->belongsTo(Practitioner::class);
     }
 
-    public function isActiveOn(\DateTime $dateTime): bool
+    /** Shift start as a moment on the shift date, in the given timezone (default: app timezone). */
+    public function startsAt(?string $timezone = null): CarbonImmutable
     {
-        if ($this->date->format('Y-m-d') !== $dateTime->format('Y-m-d')) {
-            return false;
-        }
+        return CarbonImmutable::parse($this->date->toDateString().' '.$this->start_time, $timezone ?? (string) config('app.timezone', 'UTC'));
+    }
 
-        $start = $dateTime->setTime(
-            (int) $this->start_time->format('H'),
-            (int) $this->start_time->format('i')
-        );
+    /** Shift end; a shift that ends at or before its start (overnight, 24h) ends the next day. */
+    public function endsAt(?string $timezone = null): CarbonImmutable
+    {
+        $start = $this->startsAt($timezone);
+        $end = CarbonImmutable::parse($this->date->toDateString().' '.$this->end_time, $start->getTimezone());
 
-        $end = $dateTime->setTime(
-            (int) $this->end_time->format('H'),
-            (int) $this->end_time->format('i')
-        );
+        return $end <= $start ? $end->addDay() : $end;
+    }
 
-        // Handle overnight shifts
-        if ($end <= $start) {
-            $end->modify('+1 day');
-        }
+    /** Whether the shift (including an overnight one that began on its date) covers the instant. */
+    public function isActiveAt(\DateTimeInterface $moment): bool
+    {
+        $moment = CarbonImmutable::instance($moment);
+        $timezone = $moment->getTimezone()->getName();
 
-        return $dateTime >= $start && $dateTime <= $end;
+        return $moment >= $this->startsAt($timezone) && $moment < $this->endsAt($timezone);
+    }
+
+    /** @deprecated use isActiveAt() */
+    public function isActiveOn(\DateTimeInterface $dateTime): bool
+    {
+        return $this->isActiveAt($dateTime);
     }
 }
