@@ -4,6 +4,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Security (faza 2, zadaci A-01..A-09, B-04; vidi `docs/AUDIT-2026-12.md` odjeljak 10)
+- **A-01** Tenant se izvodi samo iz članstva korisnika; `X-Organization-ID` i ulaz zahtjeva se ne koriste za izbor organizacije, neslaganje daje uniforman 404; validiran `POST /organizations/switch`.
+- **A-02** RLS stvarno aktivan: kontekst po zahtjevu, queue jobu i komandi (`TenantContext`, `InTenantContext`, `TenantRunner`), runtime rola `veterinar_app` (NOSUPERUSER NOBYPASSRLS) i sistemska `veterinar_system` samo preko `SystemContext`; RLS + FORCE za `memberships`, `organization_locales`, dječje tabele i `consent_audit_log`; globalni katalozi samo za čitanje. `db/bootstrap.sql`. `deploy:check` prolazi pod pravom ulogom (nove provjere: sistemska rola, FORCE, politike, audit append-only, MFA).
+- **A-03** `AuditLogger`: append-only (UPDATE/DELETE/TRUNCATE blokirani triggerom i privilegijama), događaji izmjene (samo imena polja), čitanje kartona (agregirano po zahtjevu), auth/tenant/platform događaji; metadata očišćena od PII i tajni.
+- **A-04** MFA za osoblje: email kod (hash, istek, 5 pokušaja) i opcioni TOTP (šifrovan secret); obavezno u produkciji (`STAFF_MFA_REQUIRED`).
+- **A-05/A-09** Hitni tok: status preko nepredvidivog tokena (u bazi samo hash), anonimni poziv ne prima/ne vezuje tuđe `animal_id`/`owner_id`, koordinate se ne čuvaju niti ulaze u queue (samo id praktike i km), queue payload je id slučaja; uklonjene kolone `owners.latitude/longitude/geocode_*`.
+- **A-06** Portal OTP: bcrypt hash, 10 min, 5 pokušaja, jednokratan, uniformni odgovori; `SendOtpSms` job (šifrovan payload, ne loguje kod, fail-closed bez provajdera).
+- **A-07** `platform_admin` bez implicitnog kliničkog pristupa (uklonjen `Gate::before`, platform scope u RLS-u bez kliničkih tabela).
+- **A-08** Potpisi webhookova: Stripe, PayPal (verify API, fail-closed), WhatsApp, Viber, SMS; bez tajne endpoint odgovara 503.
+- **B-04** Tenant-isolation suite generisan iz šeme (51 tenant tabela + dječje tabele), `TenantRowFactory`, test inventara svih tabela.
+
+### Fixed (otkriveno stvarnim pokretanjem panela pod neprivilegovanom ulogom)
+- Practice panel nije mogao renderovati stranicu: nepostojeće heroicons, grupe+stavke sa ikonama, `User` bez `FilamentUser`/`HasName`.
+- Nedostajale migracije `personal_access_tokens`, `password_reset_tokens`.
+- `spatie/laravel-multitenancy` lomio queue jobove (neutralisano konfiguracijom).
+- Hitni tok: `organization_id NOT NULL` pri javnom unosu, neispravan jsonb upit, nedefinisana `$species`.
+- Zajednički `notification_templates` mogao se preuzeti od tenanta; Stripe uplata se bilježila dvaput.
+
+### Changed
+- `docker-compose.prod.yml`: migracije kroz `--database=pgsql_migration` (vlasnik), aplikacija radi kao `veterinar_app`. `docker-compose.yml`: dev postgres kreira role pri prvom startu.
+- `TenantContext` je `scoped` (po zahtjevu/jobu), ne singleton.
+- `docs/architecture/adr/ADR-0014`: prijedlog usklađivanja stacka (11/3.3 → 12/4), čeka odluku.
+
 ### Added
 - Audit repoa (`docs/AUDIT-2026-12.md`), plan pariteta sa konkurencijom (`docs/PARITY-PLAN.md`), spec-kit 004.
 - `deploy:check` kao stvarna release kapija (izlazni kod 1 pri padu) i `docs/DEPLOYMENT.md`.
@@ -26,5 +49,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 - `emergency:cleanup` neispravan `in` operator; mrtvi Laravel 10 Kernel-i uklonjeni, raspored premješten u `routes/console.php`.
 - Generirani artefakti (`storage/framework`, `bootstrap/cache`) uklonjeni iz gita.
 
-### Known issues (vidi audit)
-- RLS se ne aktivira po zahtjevu; tenant se može odrediti zaglavljem; audit se ne upisuje; nema MFA-a. Faza 2, zadaci A-01..A-09 u spec-u 004.
+### Known issues (vidi audit odjeljak 10)
+- Vlasnički portal (autentifikovane rute) nije funkcionalan (N4); anonimno zakazivanje prima `animal_id`/`owner_id` (N5); koordinate u query stringu (N6); `db/schema.sql` nije regenerisan (N11); `audit_logs` nije particionisan (N12).
