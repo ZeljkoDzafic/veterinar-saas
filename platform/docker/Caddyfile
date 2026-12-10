@@ -9,7 +9,28 @@
 {$APP_URL} {
     root * /app/public
     encode zstd gzip
-    
+
+    # Access log: query strings of public endpoints are scrubbed (A-12, AGENTS rule 6). Coordinates
+    # already travel in POST bodies (the app answers 422 for lat/lng in a URL); this is the second
+    # layer for a client that still sends them. NEPROVJERENO: sintaksa nije pokrenuta u Caddy-ju.
+    log {
+        output stderr
+        format filter {
+            wrap json
+            fields {
+                request>uri query {
+                    delete lat
+                    delete lng
+                    delete lon
+                    delete latitude
+                    delete longitude
+                }
+                request>headers>Authorization delete
+                request>headers>Cookie delete
+            }
+        }
+    }
+
     # Security headers
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"

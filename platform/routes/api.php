@@ -10,10 +10,12 @@ use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('public')->middleware('throttle:60,1')->group(function () {
+Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->group(function () {
     // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
     Route::middleware('public.system')->group(function () {
         Route::get('/practices', [DirectoryController::class, 'index']);
+        // Geo search: the visitor's position goes in the POST body, never in the URL (A-12).
+        Route::post('/practices/search', [DirectoryController::class, 'search'])->middleware('throttle:30,1');
         Route::get('/practices/{slug}', [DirectoryController::class, 'show']);
         Route::get('/practices/{slug}/services', [DirectoryController::class, 'services']);
         Route::get('/species', [DirectoryController::class, 'species']);
@@ -21,7 +23,7 @@ Route::prefix('public')->middleware('throttle:60,1')->group(function () {
 
         // Emergency: the status is addressed by an unguessable token, never by row id (A-05).
         Route::post('/emergency', [EmergencyController::class, 'create'])->middleware('throttle:10,1');
-        Route::get('/emergency/nearby', [EmergencyController::class, 'nearby'])->middleware('throttle:30,1');
+        Route::post('/emergency/nearby', [EmergencyController::class, 'nearby'])->middleware('throttle:30,1');
         Route::get('/emergency/{token}', [EmergencyController::class, 'status'])
             ->where('token', '[A-Za-z0-9]{48}')
             ->middleware('throttle:20,1');

@@ -53,26 +53,10 @@ paths:
       parameters:
         - name: city
           in: query
-          description: Grad (obavezan ako nema lat/lng)
+          description: Grad. Koordinate se NE šalju u query stringu (422); za geo pretragu koristi POST /public/practices/search.
           schema:
             type: string
             maxLength: 100
-        - name: lat
-          in: query
-          description: Latitude (tranzijentna, ne persistuje se)
-          schema:
-            type: number
-            format: double
-            minimum: -90
-            maximum: 90
-        - name: lng
-          in: query
-          description: Longitude (tranzijentna, ne persistuje se)
-          schema:
-            type: number
-            format: double
-            minimum: -180
-            maximum: 180
         - name: radius_km
           in: query
           description: Radijus pretrage u km (default 25, max 100)
@@ -150,6 +134,46 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
           description: Rate limit premašen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /public/practices/search:
+    post:
+      summary: Geo pretraga ordinacija (koordinate u tijelu)
+      description: |
+        Isti filteri kao `GET /public/practices`, plus `lat`/`lng`. Koordinate idu SAMO u JSON tijelu
+        (query string završava u proxy/access logovima, ADR-0009, AGENTS pravilo 6); `GET` sa
+        `lat`/`lng` u URL-u dobija 422. Koordinate se ne čuvaju, ne loguju i ne idu u red poslova.
+      tags:
+        - practices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng]
+              properties:
+                lat: {type: number, format: double, minimum: -90, maximum: 90}
+                lng: {type: number, format: double, minimum: -180, maximum: 180}
+                radius_km: {type: integer, minimum: 1, maximum: 100, default: 25}
+                city: {type: string, maxLength: 100}
+                species: {type: string}
+                service: {type: string}
+                emergency: {type: boolean}
+                page: {type: integer, minimum: 1}
+                per_page: {type: integer, minimum: 1, maximum: 50}
+      responses:
+        '200':
+          description: Lista ordinacija po udaljenosti
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeSearchResponse'
+        '422':
+          description: Nevažeći parametri
           content:
             application/json:
               schema:
@@ -248,43 +272,30 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 
   /public/emergency/nearby:
-    get:
+    post:
       summary: Najbliža dežurna veterinarska ordinacija/bolnica
       description: |
         Hitno rutiranje — NIKAD ne vraća prazan odgovor.
         Ako nema dežurnih u radijusu, širi radijus, na kraju prikazuje nacionalni hitni broj.
         Dostupan BEZ prijave, telefon se prikazuje odmah.
+        Koordinate idu SAMO u JSON tijelu (A-12); u URL-u se odbijaju sa 422.
       tags:
         - emergency
-      parameters:
-        - name: city
-          in: query
-          description: Grad (obavezan ako nema lat/lng)
-          schema:
-            type: string
-            maxLength: 100
-        - name: lat
-          in: query
-          description: Latitude (tranzijentna)
-          schema:
-            type: number
-            format: double
-            minimum: -90
-            maximum: 90
-        - name: lng
-          in: query
-          description: Longitude (tranzijentna)
-          schema:
-            type: number
-            format: double
-            minimum: -180
-            maximum: 180
-        - name: species
-          in: query
-          description: Vrsta životinje (za filtriranje ordinacija koje tu vrstu tretiraju)
-          schema:
-            type: string
-            enum: [CANINE, FELINE, EQUINE, BOVINE, OVINE, CAPRINE, AVIAN, REPTILE, SMALL_MAMMAL, EXOTIC, WILDLIFE]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng]
+              properties:
+                lat: {type: number, format: double, minimum: -90, maximum: 90}
+                lng: {type: number, format: double, minimum: -180, maximum: 180}
+                radius_km: {type: number, minimum: 1, maximum: 100}
+                species:
+                  type: string
+                  description: Vrsta životinje (za filtriranje ordinacija koje tu vrstu tretiraju)
+                urgency: {type: string, enum: [emergency, urgent, soon, routine]}
       responses:
         '200':
           description: Hitna ordinacija ili nacionalni broj

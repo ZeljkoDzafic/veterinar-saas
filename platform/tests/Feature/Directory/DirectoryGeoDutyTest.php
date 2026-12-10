@@ -51,11 +51,11 @@ class DirectoryGeoDutyTest extends TestCase
         $this->practice('Daleko', 'Mostar', 43.3438, 17.8078);
         $this->practice('Skrivena', 'Sarajevo', 43.86, 18.42, false);
 
-        $response = $this->getJson('/api/public/practices?lat=43.85&lng=18.41&radius_km=30')->assertOk();
+        $response = $this->postJson('/api/public/practices/search', ['lat' => 43.85, 'lng' => 18.41, 'radius_km' => 30])->assertOk();
         $this->assertSame(['Blizu'], collect($response->json('data'))->pluck('name')->all());
         $this->assertGreaterThanOrEqual(0, $response->json('data.0.distance_km'));
 
-        $all = $this->getJson('/api/public/practices?lat=43.85&lng=18.41&radius_km=100')->assertOk();
+        $all = $this->postJson('/api/public/practices/search', ['lat' => 43.85, 'lng' => 18.41, 'radius_km' => 100])->assertOk();
         $this->assertSame(['Blizu', 'Daleko'], collect($all->json('data'))->pluck('name')->all());
     }
 
@@ -64,9 +64,9 @@ class DirectoryGeoDutyTest extends TestCase
     {
         $this->practice('Prva', 'Sarajevo', 43.85, 18.41);
 
-        $this->getJson('/api/public/practices?lat=91&lng=18')->assertUnprocessable();
-        $this->getJson('/api/public/practices?lat=43')->assertUnprocessable();
-        $this->getJson('/api/public/practices?radius_km=5000&lat=43&lng=18')->assertUnprocessable();
+        $this->postJson('/api/public/practices/search', ['lat' => 91, 'lng' => 18])->assertUnprocessable();
+        $this->postJson('/api/public/practices/search', ['lat' => 43])->assertUnprocessable();
+        $this->postJson('/api/public/practices/search', ['radius_km' => 5000, 'lat' => 43, 'lng' => 18])->assertUnprocessable();
         $this->getJson('/api/public/practices?per_page=100000')->assertUnprocessable();
 
         $this->assertCount(0, $this->getJson('/api/public/practices?city=%25')->assertOk()->json('data'), 'Znak % nije džoker.');
@@ -115,7 +115,7 @@ class DirectoryGeoDutyTest extends TestCase
         Log::spy();
         Queue::fake();
 
-        $this->getJson('/api/public/practices?lat=43.123456&lng=18.654321&radius_km=50&emergency=1')->assertOk();
+        $this->postJson('/api/public/practices/search', ['lat' => 43.123456, 'lng' => 18.654321, 'radius_km' => 50, 'emergency' => true])->assertOk();
 
         Queue::assertNothingPushed();
         Log::shouldNotHaveReceived('info');
