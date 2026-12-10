@@ -34,11 +34,13 @@ class Owner extends BaseModel
         'marketing_opt_in',
         'is_active',
         'notes',
+        'anonymized_at',
     ];
 
     protected $casts = [
         'preferences' => 'array',
         'geocode_expires_at' => 'datetime',
+        'anonymized_at' => 'datetime',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
     ];

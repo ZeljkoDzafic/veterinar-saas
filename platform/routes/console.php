@@ -85,3 +85,6 @@ Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po po
 })->describe('Dispatch pending domain outbox events');
 
 Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();
+
+// Port iz dental-saas: brisanje naloga vlasnika nakon grace perioda (dnevno).
+Schedule::command('owners:process-account-requests')->dailyAt('03:30')->withoutOverlapping();
