@@ -16,7 +16,7 @@ class AnimalResource extends Resource
 {
     protected static ?string $model = Animal::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-paw-print';
+    protected static ?string $navigationIcon = 'heroicon-o-identification';
 
     protected static ?string $navigationGroup = 'Vlasnici i pacijenti';
 

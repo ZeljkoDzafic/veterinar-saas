@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureOrganizationAccess;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureTenantContext;
+use App\Http\Middleware\RequireStaffMfa;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Http\Middleware\RunsInSystemContext;
 use App\Http\Middleware\SetUiLocale;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => EnsureTenantContext::class,
             'tenant.access' => EnsureOrganizationAccess::class,
             'platform.admin' => EnsurePlatformAdmin::class,
+            'mfa' => RequireStaffMfa::class,
             'public.system' => RunsInSystemContext::class,
             'public.tenant' => ResolvePublicTenant::class,
         ]);

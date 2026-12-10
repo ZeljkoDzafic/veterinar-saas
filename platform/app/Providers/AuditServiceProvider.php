@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\RequireStaffMfa;
 use App\Models\AnesthesiaRecord;
 use App\Models\Animal;
 use App\Models\ClinicalRecord;
@@ -65,6 +66,12 @@ class AuditServiceProvider extends ServiceProvider
         Event::listen(Login::class, fn (Login $e) => app(AuditLogger::class)->record(
             'auth.login', null, ['guard' => $e->guard], userId: $e->user->getAuthIdentifier(), entityType: 'auth',
         ));
+        // A fresh login never inherits a previous second-factor verification (A-04).
+        Event::listen(Login::class, function () {
+            if (app()->bound('session.store') && request()->hasSession()) {
+                request()->session()->forget(RequireStaffMfa::SESSION_KEY);
+            }
+        });
         Event::listen(Logout::class, fn (Logout $e) => $e->user && app(AuditLogger::class)->record(
             'auth.logout', null, ['guard' => $e->guard], userId: $e->user->getAuthIdentifier(), entityType: 'auth',
         ));

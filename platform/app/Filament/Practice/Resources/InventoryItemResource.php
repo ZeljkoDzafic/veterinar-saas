@@ -204,7 +204,7 @@ class InventoryItemResource extends Resource
                 Tables\Columns\IconColumn::make('requires_cold_chain')
                     ->label('Hladni lanac')
                     ->boolean()
-                    ->trueIcon('heroicon-o-snowflake')
+                    ->trueIcon('heroicon-o-cube-transparent')
                     ->trueColor('info'),
                 Tables\Columns\IconColumn::make('is_controlled')
                     ->label('Kontrolirana')

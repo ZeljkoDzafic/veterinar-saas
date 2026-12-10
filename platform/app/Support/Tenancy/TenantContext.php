@@ -70,6 +70,11 @@ class TenantContext
             if (Session::isStarted()) {
                 Session::put('current_organization_id', $chosen);
             }
+
+            // The DB context must follow the resolved tenant immediately (e.g. audit rows written
+            // by an auth event before any middleware ran would otherwise violate RLS WITH CHECK).
+            $this->appliedToDatabase = false;
+            $this->applyToDatabase();
         } finally {
             $this->resolving = false;
         }

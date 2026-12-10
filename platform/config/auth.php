@@ -47,4 +47,14 @@ return [
         ],
     ],
     'password_confirmation_timeout' => 10800,
+
+    /*
+    | Staff multi-factor authentication (A-04). Email one-time code by default; optional TOTP
+    | (authenticator app) once a user enrols. Mandatory in production; set STAFF_MFA_REQUIRED
+    | explicitly to override (deploy:check fails if it is off in production).
+    */
+    'staff_mfa' => [
+        'required' => (bool) env('STAFF_MFA_REQUIRED', env('APP_ENV') === 'production'),
+        'code_ttl_minutes' => 10,
+    ],
 ];
