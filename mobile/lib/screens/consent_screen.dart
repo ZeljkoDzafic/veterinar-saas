@@ -71,7 +71,7 @@ class _ConsentTile extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: onRevoke,
-                icon: const Icon(Icons.revoke, size: 18),
+                icon: const Icon(Icons.block, size: 18),
                 label: const Text('Opozovi'),
                 style: TextButton.styleFrom(foregroundColor: VetTokens.error),
               ),

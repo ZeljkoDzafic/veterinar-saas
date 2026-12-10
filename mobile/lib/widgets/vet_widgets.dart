@@ -1,5 +1,8 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
-import 'vet_tokens.dart';
+
+import '../theme/vet_tokens.dart';
 
 /// Zajednički widgeti za Veterinar-SAAS mobilnu aplikaciju.
 
@@ -18,10 +21,10 @@ class VetGlassBar extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           decoration: BoxDecoration(
-            color: colorScheme.surface.withOpacity(0.8),
+            color: colorScheme.surface.withValues(alpha: 0.8),
             border: Border(
               top: BorderSide(
-                color: colorScheme.outlineVariant.withOpacity(0.5),
+                color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                 width: 0.5,
               ),
             ),
@@ -190,8 +193,8 @@ class PracticeCard extends StatelessWidget {
                         size: 14,
                         color: speciesColor,
                       ),
-                      backgroundColor: speciesColor.withOpacity(0.1),
-                      side: BorderSide(color: speciesColor.withOpacity(0.3)),
+                      backgroundColor: speciesColor.withValues(alpha: 0.1),
+                      side: BorderSide(color: speciesColor.withValues(alpha: 0.3)),
                       padding: EdgeInsets.zero,
                       labelPadding: const EdgeInsets.symmetric(
                         horizontal: VetTokens.spaceXs,
@@ -214,7 +217,7 @@ class PracticeCard extends StatelessWidget {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    backgroundColor: colorScheme.surfaceVariant,
+                    backgroundColor: colorScheme.surfaceContainerHighest,
                     side: BorderSide(color: colorScheme.outlineVariant),
                     padding: EdgeInsets.zero,
                     labelPadding: const EdgeInsets.symmetric(
@@ -345,15 +348,14 @@ class StatusBadge extends StatelessWidget {
 
     Color backgroundColor;
     Color textColor;
-    IconData? icon;
 
     switch (type) {
       case StatusType.appointment:
-        backgroundColor = VetTokens.appointmentStatusColors[status]?.withOpacity(0.15) ?? colorScheme.surfaceVariant;
+        backgroundColor = VetTokens.appointmentStatusColors[status]?.withValues(alpha: 0.15) ?? colorScheme.surfaceContainerHighest;
         textColor = VetTokens.appointmentStatusColors[status] ?? colorScheme.onSurfaceVariant;
         break;
       case StatusType.vaccination:
-        backgroundColor = VetTokens.vaccinationStatusColors[status]?.withOpacity(0.15) ?? colorScheme.surfaceVariant;
+        backgroundColor = VetTokens.vaccinationStatusColors[status]?.withValues(alpha: 0.15) ?? colorScheme.surfaceContainerHighest;
         textColor = VetTokens.vaccinationStatusColors[status] ?? colorScheme.onSurfaceVariant;
         break;
       case StatusType.medication:
@@ -374,10 +376,6 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 12, color: textColor),
-            const SizedBox(width: 4),
-          ],
           Text(
             label,
             style: textTheme.labelSmall?.copyWith(
@@ -428,7 +426,7 @@ class EmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(VetTokens.spaceLg),
               decoration: BoxDecoration(
-                color: colorScheme.primaryContainer.withOpacity(0.3),
+                color: colorScheme.primaryContainer.withValues(alpha: 0.3),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -521,9 +519,9 @@ class _ShimmerPlaceholderState extends State<ShimmerPlaceholder>
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                colorScheme.surfaceVariant,
-                colorScheme.surfaceVariant.withOpacity(0.5),
-                colorScheme.surfaceVariant,
+                colorScheme.surfaceContainerHighest,
+                colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                colorScheme.surfaceContainerHighest,
               ],
               stops: [
                 _controller.value - 0.3,
@@ -571,7 +569,7 @@ class SpeciesFilterChip extends StatelessWidget {
         ],
       ),
       selectedColor: speciesColor,
-      backgroundColor: colorScheme.surfaceVariant,
+      backgroundColor: colorScheme.surfaceContainerHighest,
       labelStyle: textTheme.labelMedium?.copyWith(
         color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,

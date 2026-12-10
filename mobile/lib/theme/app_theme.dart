@@ -6,7 +6,7 @@ import 'vet_tokens.dart';
 
 class AppTheme {
   static ThemeData light() {
-    final ColorScheme colorScheme = const ColorScheme.light(
+    const ColorScheme colorScheme = ColorScheme.light(
       primary: VetTokens.primary,
       primaryContainer: VetTokens.primaryContainer,
       onPrimary: VetTokens.onPrimary,
@@ -20,7 +20,7 @@ class AppTheme {
       onTertiary: VetTokens.onTertiary,
       onTertiaryContainer: VetTokens.onTertiaryContainer,
       surface: VetTokens.surface,
-      surfaceVariant: VetTokens.surfaceVariant,
+      surfaceContainerHighest: VetTokens.surfaceVariant,
       onSurface: VetTokens.onSurface,
       onSurfaceVariant: VetTokens.onSurfaceVariant,
       outline: VetTokens.outline,
@@ -70,7 +70,7 @@ class AppTheme {
       // Card
       cardTheme: CardThemeData(
         color: colorScheme.surface,
-        surfaceTintColor: colorScheme.primaryContainer.withOpacity(0.5),
+        surfaceTintColor: colorScheme.primaryContainer.withValues(alpha: 0.5),
         shadowColor: colorScheme.shadow,
         elevation: 1,
         shape: RoundedRectangleBorder(
@@ -148,7 +148,7 @@ class AppTheme {
       // InputDecoration
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colorScheme.surfaceVariant.withOpacity(0.5),
+        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: VetTokens.spaceMd,
           vertical: VetTokens.spaceMd,
@@ -174,16 +174,16 @@ class AppTheme {
           borderSide: BorderSide(color: colorScheme.error, width: 2),
         ),
         labelStyle: VetTokens.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant),
-        hintStyle: VetTokens.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant.withOpacity(0.6)),
+        hintStyle: VetTokens.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6)),
         errorStyle: VetTokens.bodySmall.copyWith(color: colorScheme.error),
         floatingLabelStyle: VetTokens.bodySmall.copyWith(color: colorScheme.primary),
       ),
 
       // Chip
       chipTheme: ChipThemeData(
-        backgroundColor: colorScheme.surfaceVariant,
+        backgroundColor: colorScheme.surfaceContainerHighest,
         selectedColor: colorScheme.primaryContainer,
-        disabledColor: colorScheme.surfaceVariant.withOpacity(0.5),
+        disabledColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         labelStyle: VetTokens.labelMedium.copyWith(color: colorScheme.onSurface),
         secondaryLabelStyle: VetTokens.labelMedium.copyWith(color: colorScheme.onPrimaryContainer),
         padding: const EdgeInsets.symmetric(horizontal: VetTokens.spaceSm, vertical: VetTokens.spaceXs),
@@ -214,7 +214,7 @@ class AppTheme {
       // Dialog
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,
-        surfaceTintColor: colorScheme.primaryContainer.withOpacity(0.5),
+        surfaceTintColor: colorScheme.primaryContainer.withValues(alpha: 0.5),
         elevation: 8,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VetTokens.radiusLarge)),
         titleTextStyle: VetTokens.headlineSmall.copyWith(color: colorScheme.onSurface),
@@ -224,7 +224,7 @@ class AppTheme {
       // BottomSheet
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colorScheme.surface,
-        surfaceTintColor: colorScheme.primaryContainer.withOpacity(0.5),
+        surfaceTintColor: colorScheme.primaryContainer.withValues(alpha: 0.5),
         elevation: 8,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(VetTokens.radiusXLarge)),
@@ -260,7 +260,7 @@ class AppTheme {
             if (states.contains(WidgetState.selected)) {
               return colorScheme.primaryContainer;
             }
-            return colorScheme.surfaceVariant;
+            return colorScheme.surfaceContainerHighest;
           }),
           foregroundColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.selected)) {
@@ -306,7 +306,7 @@ class AppTheme {
   }
 
   static ThemeData dark() {
-    final ColorScheme colorScheme = const ColorScheme.dark(
+    const ColorScheme colorScheme = ColorScheme.dark(
       primary: VetTokens.primaryContainer,
       primaryContainer: VetTokens.primary,
       onPrimary: VetTokens.onPrimaryContainer,
@@ -320,7 +320,7 @@ class AppTheme {
       onTertiary: VetTokens.onTertiaryContainer,
       onTertiaryContainer: VetTokens.onTertiary,
       surface: Color(0xFF121212),
-      surfaceVariant: Color(0xFF1E1E1E),
+      surfaceContainerHighest: Color(0xFF1E1E1E),
       onSurface: Color(0xFFE6E6E6),
       onSurfaceVariant: Color(0xFFB0B0B0),
       outline: Color(0xFF8A8A8A),
@@ -367,7 +367,7 @@ class AppTheme {
 
       cardTheme: CardThemeData(
         color: colorScheme.surface,
-        surfaceTintColor: colorScheme.primaryContainer.withOpacity(0.3),
+        surfaceTintColor: colorScheme.primaryContainer.withValues(alpha: 0.3),
         shadowColor: colorScheme.shadow,
         elevation: 1,
         shape: RoundedRectangleBorder(
@@ -431,7 +431,7 @@ class AppTheme {
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colorScheme.surfaceVariant.withOpacity(0.5),
+        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: VetTokens.spaceMd,
           vertical: VetTokens.spaceMd,
@@ -457,15 +457,15 @@ class AppTheme {
           borderSide: BorderSide(color: colorScheme.error, width: 2),
         ),
         labelStyle: VetTokens.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant),
-        hintStyle: VetTokens.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant.withOpacity(0.6)),
+        hintStyle: VetTokens.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6)),
         errorStyle: VetTokens.bodySmall.copyWith(color: colorScheme.error),
         floatingLabelStyle: VetTokens.bodySmall.copyWith(color: colorScheme.primary),
       ),
 
       chipTheme: ChipThemeData(
-        backgroundColor: colorScheme.surfaceVariant,
+        backgroundColor: colorScheme.surfaceContainerHighest,
         selectedColor: colorScheme.primaryContainer,
-        disabledColor: colorScheme.surfaceVariant.withOpacity(0.5),
+        disabledColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         labelStyle: VetTokens.labelMedium.copyWith(color: colorScheme.onSurface),
         secondaryLabelStyle: VetTokens.labelMedium.copyWith(color: colorScheme.onPrimaryContainer),
         padding: const EdgeInsets.symmetric(horizontal: VetTokens.spaceSm, vertical: VetTokens.spaceXs),
@@ -493,7 +493,7 @@ class AppTheme {
 
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,
-        surfaceTintColor: colorScheme.primaryContainer.withOpacity(0.3),
+        surfaceTintColor: colorScheme.primaryContainer.withValues(alpha: 0.3),
         elevation: 8,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VetTokens.radiusLarge)),
         titleTextStyle: VetTokens.headlineSmall.copyWith(color: colorScheme.onSurface),
@@ -502,7 +502,7 @@ class AppTheme {
 
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colorScheme.surface,
-        surfaceTintColor: colorScheme.primaryContainer.withOpacity(0.3),
+        surfaceTintColor: colorScheme.primaryContainer.withValues(alpha: 0.3),
         elevation: 8,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(VetTokens.radiusXLarge)),
@@ -535,7 +535,7 @@ class AppTheme {
             if (states.contains(WidgetState.selected)) {
               return colorScheme.primaryContainer;
             }
-            return colorScheme.surfaceVariant;
+            return colorScheme.surfaceContainerHighest;
           }),
           foregroundColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.selected)) {

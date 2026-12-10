@@ -266,12 +266,41 @@ class PortalApi {
     return List<Map<String, dynamic>>.from(json['data']);
   }
 
-  /// `POST /portal/consents` — novi grant.
-  Future<void> grantConsent(Map<String, dynamic> data) async {
-    await _postJson('/portal/consents', data);
+  /// `POST /portal/animals/{id}/shares` — dijeljenje kartona jedne životinje sa DRUGOM ambulantom iz
+  /// javnog direktorijuma (kategorije, svrha, rok najviše 365 dana). Opšti `POST /portal/consents`
+  /// više ne postoji.
+  Future<void> shareRecord(
+    String animalId, {
+    required int recipientOrganizationId,
+    required List<String> categories,
+    required String purpose,
+    int? days,
+  }) async {
+    await _postJson('/portal/animals/${Uri.encodeComponent(animalId)}/shares', {
+      'recipient_organization_id': recipientOrganizationId,
+      'categories': categories,
+      'purpose': purpose,
+      if (days != null) 'days': days,
+    });
   }
 
-  /// `DELETE /portal/consents/{id}` — opoziv grant-a.
+  /// `GET /portal/marketing-consents` — pristanci po namjeni sa verzijom teksta.
+  Future<List<Map<String, dynamic>>> getMarketingConsents() async {
+    final json = await _getJson('/portal/marketing-consents');
+    return List<Map<String, dynamic>>.from(json['data']);
+  }
+
+  /// `POST /portal/marketing-consents/{purpose}` — pristanak uz verziju teksta koja je prikazana.
+  Future<void> grantMarketingConsent(String purpose, String noticeVersion) async {
+    await _postJson('/portal/marketing-consents/${Uri.encodeComponent(purpose)}', {'notice_version': noticeVersion});
+  }
+
+  /// `POST /portal/marketing-consents/{purpose}/revoke` — opoziv.
+  Future<void> revokeMarketingConsent(String purpose) async {
+    await _postJson('/portal/marketing-consents/${Uri.encodeComponent(purpose)}/revoke', {});
+  }
+
+  /// `POST /portal/consents/{id}/revoke` — opoziv dijeljenja kartona.
   Future<void> revokeConsent(String id, {String reason = 'owner_portal'}) async {
     await _postJson(
       '/portal/consents/${Uri.encodeComponent(id)}/revoke',

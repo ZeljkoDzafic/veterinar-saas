@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../api/veterinarian_api.dart';
 import '../models/practice_search_item.dart';
@@ -33,10 +32,6 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
 
   static const List<String> _speciesList = [
     'CANINE', 'FELINE', 'EQUINE', 'BOVINE', 'AVIAN', 'REPTILE', 'SMALL_MAMMAL', 'EXOTIC', 'WILDLIFE'
-  ];
-
-  static const List<String> _serviceList = [
-    'consultation', 'vaccination', 'surgery', 'hospitalization', 'emergency', 'imaging', 'dental', 'lab', 'telemedicine', 'euthanasia'
   ];
 
   @override
@@ -173,7 +168,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                       _onFilterChanged();
                     },
                   ),
-                ),
+                );
               },
             ),
           ),
@@ -299,7 +294,6 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
   }
 
   void _showFilterBottomSheet() {
-    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -362,8 +356,8 @@ class _FilterChip extends StatelessWidget {
       label: Text(label),
       onDeleted: onDeleted,
       deleteIconColor: colorScheme.onSurfaceVariant,
-      backgroundColor: colorScheme.primaryContainer.withOpacity(0.3),
-      side: BorderSide(color: colorScheme.primary.withOpacity(0.5)),
+      backgroundColor: colorScheme.primaryContainer.withValues(alpha: 0.3),
+      side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.5)),
     );
   }
 }
@@ -419,7 +413,6 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -445,7 +438,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                         _emergency = false;
                       });
                     },
-                    child: Text('Očisti sve'),
+                    child: const Text('Očisti sve'),
                   ),
                 ],
               ),
@@ -482,12 +475,12 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
 
                     // Toggle opcije
                     SwitchListTile(
-                      title: Text('Otvoreno sada'),
+                      title: const Text('Otvoreno sada'),
                       value: _openNow,
                       onChanged: (v) => setState(() => _openNow = v),
                     ),
                     SwitchListTile(
-                      title: Text('Sa hitnom pomoću'),
+                      title: const Text('Sa hitnom pomoću'),
                       value: _emergency,
                       onChanged: (v) => setState(() => _emergency = v),
                     ),
@@ -510,9 +503,9 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                 ),
               ),
             ],
-          );
-        },
-      );
+          ),
+        );
+      },
     );
   }
 

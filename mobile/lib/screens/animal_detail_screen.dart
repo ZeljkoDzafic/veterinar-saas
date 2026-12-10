@@ -2,8 +2,6 @@
 import 'package:flutter/material.dart';
 import '../../models/animal.dart';
 import '../../theme/vet_tokens.dart';
-import '../../widgets/vet_widgets.dart';
-import '../../l10n/app_localizations.dart';
 
 class AnimalDetailScreen extends StatelessWidget {
   final Animal animal;
@@ -12,7 +10,6 @@ class AnimalDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -32,7 +29,7 @@ class AnimalDetailScreen extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 30,
-                        backgroundColor: VetTokens.speciesColors[animal.species]?.withOpacity(0.15) ?? colorScheme.primaryContainer,
+                        backgroundColor: VetTokens.speciesColors[animal.species]?.withValues(alpha: 0.15) ?? colorScheme.primaryContainer,
                         child: Icon(
                           _speciesIcon(animal.species),
                           color: VetTokens.speciesColors[animal.species] ?? colorScheme.primary,
@@ -117,7 +114,7 @@ class AnimalDetailScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: VetTokens.spaceXs),
                     child: Row(
                       children: [
-                        Icon(Icons.warning_amber, color: VetTokens.error, size: 20),
+                        const Icon(Icons.warning_amber, color: VetTokens.error, size: 20),
                         const SizedBox(width: VetTokens.spaceSm),
                         Expanded(child: Text(a, style: textTheme.bodyMedium?.copyWith(color: VetTokens.onEmergency))),
                       ],
@@ -130,10 +127,10 @@ class AnimalDetailScreen extends StatelessWidget {
           ],
 
           // Sekcije za vakcinacije, lijekove, dijagnoze - placeholder
-          _SectionPlaceholder(title: 'Vakcinacije', icon: Icons.vaccines),
-          _SectionPlaceholder(title: 'Lijekovi', icon: Icons.medication),
-          _SectionPlaceholder(title: 'Dijagnoze', icon: Icons.medical_services),
-          _SectionPlaceholder(title: 'Dokumenti', icon: Icons.description),
+          const _SectionPlaceholder(title: 'Vakcinacije', icon: Icons.vaccines),
+          const _SectionPlaceholder(title: 'Lijekovi', icon: Icons.medication),
+          const _SectionPlaceholder(title: 'Dijagnoze', icon: Icons.medical_services),
+          const _SectionPlaceholder(title: 'Dokumenti', icon: Icons.description),
         ],
       ),
     );

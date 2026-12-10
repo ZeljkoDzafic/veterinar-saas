@@ -10,7 +10,6 @@ import 'screens/directory_screen.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/portal_screen.dart';
 import 'theme/app_theme.dart';
-import 'theme/vet_tokens.dart';
 import 'widgets/vet_widgets.dart';
 
 void main() {
@@ -69,8 +68,6 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-    final VetColors c = VetColors.of(context);
-
     return Scaffold(
       // Sadrzaj prolazi ispod prozirne tab trake (iOS materijal).
       extendBody: true,
@@ -97,7 +94,7 @@ class _HomeShellState extends State<HomeShell> {
             ),
             // Hitna pomoc je uvijek crvena, i kad nije izabrana: mora se naci bez trazenja.
             NavigationDestination(
-              icon: Icon(Icons.emergency, color: c.red),
+              icon: Icon(Icons.emergency, color: Theme.of(context).colorScheme.error),
               label: l10n.tabEmergency,
             ),
           ],

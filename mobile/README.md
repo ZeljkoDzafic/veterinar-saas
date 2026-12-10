@@ -67,7 +67,12 @@ mobile/
 cd mobile
 
 # Instaliraj zavisnosti
+flutter create --org net.mojveterinar --project-name veterinarian_saas_mobile --platforms android,ios .   # platform folders are generated, not committed
+rm -f test/widget_test.dart                                  # template test, not ours
 flutter pub get
+flutter gen-l10n
+flutter analyze --fatal-infos
+flutter test
 
 # Generiši kod (localization, freezed, etc.)
 flutter pub run build_runner build --delete-conflicting-outputs
