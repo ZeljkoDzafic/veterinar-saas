@@ -48,6 +48,14 @@ Razlozi (procjena):
 
 Ukupno: **oko 5–9 radnih dana** jednog iskusnog Laravel/Filament programera uključujući ispravke testova. Rollback: svaki korak je zaseban PR sa zelenim suiteom; destruktivnih migracija nema.
 
+## Dopuna (faza 3, `feature/phase3`)
+
+- `barryvdh/laravel-dompdf` se sada koristi (`GenerateCertificatePdf`, N13): nije za uklanjanje u koraku 0. `simplesoftwareio/simple-qrcode` i dalje nije korišten.
+- Nova zavisnost stack-a: Sanctum tokeni vezani za organizaciju (A-15) i `Owner` kao `tokenable` (A-10) oslanjaju se na `laravel/sanctum ^4`; pri koraku 1 provjeriti `Guard`/`PersonalAccessToken` API i naš `App\Models\PersonalAccessToken`.
+- Testovi koji štite nadogradnju: pun suite (389 testova), `SchemaDriftTest` (šema), `OpenApiContractTest` (rute), `PortalUnderRlsTest` i `OrganizationBoundTokenTest` (auth), render panela pod `veterinar_app`.
+- Dodatni rizici koraka 1 (Carbon 3): `EmergencyDutyShift`/`DutyNowResolver` računaju sa `CarbonImmutable`, a `AuditPartitions` sa mjesecima (`addMonths`); provjeriti ponašanje na kraju mjeseca.
+- Dodatni rizik koraka 2 (Filament 4): `InvoiceResource` akcija `fiscalize` koristi `Filament\Notifications\Notification`, `Tables\Actions\Action` (v3 namespace).
+
 ## Šta ova odluka NE radi
 
 - Ne mijenja ništa u ovoj grani: `composer.json` i zaključani paketi su netaknuti.
