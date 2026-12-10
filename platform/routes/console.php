@@ -95,3 +95,6 @@ Schedule::command('animals:recall-invites')->weeklyOn(1, '09:30')->withoutOverla
 
 // Dijeljenje kartona uz saglasnost: označi istekle (čitač ionako provjerava rok).
 Schedule::command('consents:expire-shares')->hourly()->withoutOverlapping();
+
+// Retention: dnevni dry-run (samo broji); --apply tek kad RETENTION_APPLY=true. Nikad ne briše.
+Schedule::command('documents:retention-review'.(config('retention.apply') ? ' --apply' : ''))->dailyAt('04:00')->withoutOverlapping();
