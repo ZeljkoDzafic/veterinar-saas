@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// Dizajn tokeni za Veterinar-SAAS mobilnu aplikaciju.
+/// Dizajn tokeni za Moj Veterinar mobilnu aplikaciju.
 /// Bazirano na Material 3, prilagođeno veterinarskom brendu.
 
 class VetTokens {
-  // Primarne boje - veterinarska plava/zelena
-  static const Color primary = Color(0xFF006D77); // Teal 700
-  static const Color primaryContainer = Color(0xFF83F0F8); // Teal 100
+  // Moj Veterinar: šumsko zelena + topla pješčana, narandžasti akcent
+  static const Color primary = Color(0xFF1F4D3A); // Teal 700
+  static const Color primaryContainer = Color(0xFFD6EADF); // Teal 100
   static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color onPrimaryContainer = Color(0xFF001F21);
+  static const Color onPrimaryContainer = Color(0xFF0B1D16);
 
   // Sekundarne boje - toplije tone za vlasnike
-  static const Color secondary = Color(0xFF4A6572); // Blue grey
-  static const Color secondaryContainer = Color(0xFFD0E4ED);
+  static const Color secondary = Color(0xFF6B5A3E); // Blue grey
+  static const Color secondaryContainer = Color(0xFFF3E9D7);
   static const Color onSecondary = Color(0xFFFFFFFF);
-  static const Color onSecondaryContainer = Color(0xFF0B1F25);
+  static const Color onSecondaryContainer = Color(0xFF2A2012);
 
   // Ternarne - za akcente (hitna pomoć, upozorenja)
-  static const Color tertiary = Color(0xFFB85C38); // Terracotta
-  static const Color tertiaryContainer = Color(0xFFFFDBCB);
+  static const Color tertiary = Color(0xFFB84E12); // Terracotta
+  static const Color tertiaryContainer = Color(0xFFFFE7D1);
   static const Color onTertiary = Color(0xFFFFFFFF);
-  static const Color onTertiaryContainer = Color(0xFF3D1407);
+  static const Color onTertiaryContainer = Color(0xFF34140A);
 
   // Greyscale
-  static const Color surface = Color(0xFFFCFCFC);
+  static const Color surface = Color(0xFFFBF7F0);
   static const Color surfaceVariant = Color(0xFFE0E4E7);
   static const Color onSurface = Color(0xFF191C1D);
   static const Color onSurfaceVariant = Color(0xFF444749);

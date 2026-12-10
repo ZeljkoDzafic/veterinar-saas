@@ -39,8 +39,8 @@ return [
         ],
     ],
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'noreply@veterinar-saas.example'),
-        'name' => env('MAIL_FROM_NAME', 'Veterinar-SAAS'),
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@mojveterinar.net'),
+        'name' => env('MAIL_FROM_NAME', 'Moj Veterinar'),
     ],
     'markdown' => [
         'theme' => 'default',

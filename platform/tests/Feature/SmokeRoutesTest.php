@@ -14,9 +14,9 @@ class SmokeRoutesTest extends TestCase
     }
 
     #[Test]
-    public function rootRedirectsToPracticePanelInsteadOfFailing(): void
+    public function rootRendersLandingPageInsteadOfFailing(): void
     {
-        $this->get('/')->assertRedirect('/practice');
+        $this->get('/')->assertOk()->assertSee('Moj Veterinar');
     }
 
     #[Test]

@@ -2,5 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-// The product has no marketing site yet; send visitors to the practice panel.
-Route::redirect('/', '/practice');
+// Branded landing page; staff sign in at /practice.
+Route::view('/', 'welcome');
