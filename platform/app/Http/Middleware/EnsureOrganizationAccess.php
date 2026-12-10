@@ -2,12 +2,21 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Staff requests: the tenant is the one derived from the user's memberships (TenantContext).
+ * A client may not choose it. If a client asserts a different organization (X-Organization-ID),
+ * that is answered with the same 404 as a nonexistent organization, so organization ids cannot
+ * be probed (A-01).
+ */
 class EnsureOrganizationAccess
 {
+    public function __construct(protected TenantContext $tenantContext) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -15,29 +24,25 @@ class EnsureOrganizationAccess
             return $next($request);
         }
 
-        // Resolve/set tenant from authenticated user for web panel requests.
-        $tenantService = app('tenant');
-        $tenant = $tenantService->getTenant();
+        $tenant = $this->tenantContext->getTenant();
         if (! $tenant) {
-            $defaultOrg = $user->organizations()->wherePivot('is_default', true)->first() ?: $user->organizations()->first();
-            if ($defaultOrg) {
-                $tenantService->setTenant($defaultOrg);
-                $tenant = $defaultOrg;
-            }
-        }
-
-        if (! $tenant) {
-            $tenantService->clearDatabaseContext();
+            $this->tenantContext->clearDatabaseContext();
             abort(403, 'No organization assigned to this user.');
         }
 
+        $asserted = $request->headers->get('X-Organization-ID');
+        if ($asserted !== null && trim($asserted) !== '' && trim($asserted) !== (string) $tenant->getKey()) {
+            $this->tenantContext->clearDatabaseContext();
+            abort(404);
+        }
+
         if (! $user->belongsToOrganization($tenant)) {
-            $tenantService->clearDatabaseContext();
-            abort(403, 'Access denied to this organization');
+            $this->tenantContext->clearDatabaseContext();
+            abort(404);
         }
 
         // Auth may have been resolved after EnsureTenantContext; ensure DB RLS context matches.
-        $tenantService->applyToDatabase();
+        $this->tenantContext->applyToDatabase();
 
         return $next($request);
     }

@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Auth\SystemScopedUserProvider;
+use App\Models\PersonalAccessToken;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Queue\Events\JobProcessing;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,10 +20,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Super-admin bypass for Filament/policies during early MVP.
-        Gate::before(function ($user, $ability) {
-            return method_exists($user, 'hasRole') && $user->hasRole('platform_admin') ? true : null;
-        });
+        // No Gate::before: platform_admin has NO implicit access (A-07, spec 003 "bez implicitnog
+        // citanja klinickih podataka"). Platform abilities are explicit gates (PermissionRegistrar).
+
+        Auth::provider('rls-eloquent', fn ($app, array $config) => new SystemScopedUserProvider($app['hash'], $config['model']));
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
 
         // Queue workers are long-lived: clear tenant DB context before each job.
         Queue::before(function (JobProcessing $event) {

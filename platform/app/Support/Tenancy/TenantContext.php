@@ -7,141 +7,254 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 
+/**
+ * Single source of truth for "which organization is this unit of work running for".
+ *
+ * Tenant derivation (A-01, AUDIT-2026-12 S2): the active organization comes ONLY from the
+ * authenticated user's memberships (user_organizations). The X-Organization-ID header and any
+ * request input are never consulted. A session value is honoured only if it still matches one
+ * of the user's memberships, otherwise the default membership is used.
+ *
+ * Unauthenticated work (public routes, jobs, commands) must set the tenant explicitly via
+ * setTenant()/runAs(); with no tenant set, the database context is '0' which matches no row
+ * under the fail-closed RLS policies (A-02).
+ */
 class TenantContext
 {
     protected ?Organization $tenant = null;
 
     protected ?string $tenantId = null;
 
+    protected bool $explicit = false;
+
+    protected bool $platformAdmin = false;
+
     protected ?string $appliedTenantId = null;
 
     protected ?string $appliedUserId = null;
 
+    protected bool $appliedPlatform = false;
+
     protected bool $appliedToDatabase = false;
 
-    public function __construct()
-    {
-        $this->resolve();
-    }
+    protected bool $resolving = false;
 
+    /** Resolve lazily from the authenticated user's memberships when nothing was set explicitly. */
     protected function resolve(): void
     {
-        // 1. Check header (API)
-        $headerTenant = request()->header('X-Organization-ID');
-        if ($headerTenant) {
-            $this->tenantId = (string) $headerTenant;
-
+        if ($this->tenantId !== null || $this->explicit || $this->resolving) {
             return;
         }
 
-        // 2. Check session (web)
-        $sessionTenant = Session::get('current_organization_id');
-        if ($sessionTenant) {
-            $this->tenantId = (string) $sessionTenant;
-
-            return;
-        }
-
-        // 3. Check authenticated user's default org (or first org)
-        if (Auth::check()) {
+        $this->resolving = true;
+        try {
             $user = Auth::user();
-            $defaultOrg = $user->organizations()->wherePivot('is_default', true)->first()
-                ?: $user->organizations()->first();
-            if ($defaultOrg) {
-                $this->tenantId = (string) $defaultOrg->id;
-                Session::put('current_organization_id', $this->tenantId);
+            if (! $user) {
+                return;
             }
+
+            // user_organizations is RLS-protected by user id: make the DB aware of who is asking first.
+            $this->applyToDatabase();
+
+            $orgIds = $this->membershipOrganizationIds((int) $user->getAuthIdentifier());
+            if ($orgIds === []) {
+                return;
+            }
+
+            $sessionOrg = Session::get('current_organization_id');
+            $chosen = ($sessionOrg !== null && in_array((int) $sessionOrg, $orgIds, true))
+                ? (int) $sessionOrg
+                : $orgIds[0];
+
+            $this->tenantId = (string) $chosen;
+            if (Session::isStarted()) {
+                Session::put('current_organization_id', $chosen);
+            }
+        } finally {
+            $this->resolving = false;
         }
+    }
+
+    /**
+     * Organizations the user is an active member of; the default membership first.
+     *
+     * @return list<int>
+     */
+    public function membershipOrganizationIds(int $userId): array
+    {
+        $rows = DB::table('user_organizations as uo')
+            ->join('organizations as o', 'o.id', '=', 'uo.organization_id')
+            ->where('uo.user_id', $userId)
+            ->whereNull('uo.left_at')
+            ->whereNull('o.deleted_at')
+            ->whereIn('o.status', ['active', 'pending'])
+            ->orderByDesc('uo.is_default')
+            ->orderBy('uo.id')
+            ->pluck('uo.organization_id');
+
+        return $rows->map(fn ($v) => (int) $v)->all();
     }
 
     public function getTenant(): ?Organization
     {
-        if ($this->tenant) {
+        $id = $this->getTenantId();
+        if ($id === null) {
+            return null;
+        }
+
+        if ($this->tenant && (string) $this->tenant->getKey() === $id) {
             return $this->tenant;
         }
 
-        // Re-resolve on each request lifecycle when session/auth becomes available.
-        if (! $this->tenantId) {
-            $this->resolve();
-        }
+        $this->applyToDatabase();
 
-        if ($this->tenantId) {
-            $this->tenant = Organization::withoutGlobalScopes()->find($this->tenantId);
-        }
-
-        return $this->tenant;
+        return $this->tenant = Organization::query()->find($id);
     }
 
     public function getTenantId(): ?string
     {
-        if (! $this->tenantId) {
-            $this->resolve();
-        }
+        $this->resolve();
 
         return $this->tenantId;
     }
 
+    /**
+     * Property-style access (`app('tenant')->id`) used throughout the code base.
+     */
+    public function __get(string $name): mixed
+    {
+        return $name === 'id' ? $this->getTenantId() : null;
+    }
+
+    public function __isset(string $name): bool
+    {
+        return $name === 'id' && $this->getTenantId() !== null;
+    }
+
+    /**
+     * Explicitly set the tenant for trusted callers (public slug resolution, jobs, commands,
+     * seeders, tests). HTTP staff requests go through EnsureOrganizationAccess, which checks
+     * membership before calling this.
+     */
     public function setTenant(Organization $organization): void
     {
         $this->tenant = $organization;
-        $this->tenantId = (string) $organization->id;
-        Session::put('current_organization_id', $organization->id);
+        $this->tenantId = (string) $organization->getKey();
+        $this->explicit = true;
+        if (Session::isStarted()) {
+            Session::put('current_organization_id', $organization->getKey());
+        }
+        $this->appliedToDatabase = false;
+        $this->applyToDatabase();
+    }
+
+    /**
+     * Switch to another organization the authenticated user belongs to.
+     * Returns false for non-members and nonexistent ids alike (callers answer a uniform 404).
+     */
+    public function switchTo(int $organizationId): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+
+        $this->applyToDatabase();
+        if (! in_array($organizationId, $this->membershipOrganizationIds((int) $user->getAuthIdentifier()), true)) {
+            return false;
+        }
+
+        $this->tenant = null;
+        $this->tenantId = (string) $organizationId;
+        $this->explicit = false;
+        Session::put('current_organization_id', $organizationId);
+        $this->appliedToDatabase = false;
+        $this->applyToDatabase();
+
+        return true;
+    }
+
+    /** Run a callback for an organization and restore the previous context afterwards. */
+    public function runAs(Organization|int|string $organization, callable $callback): mixed
+    {
+        $previous = [$this->tenant, $this->tenantId, $this->explicit];
+
+        if (! $organization instanceof Organization) {
+            $organization = SystemContext::run(fn () => Organization::query()->findOrFail($organization));
+        }
+
+        $this->setTenant($organization);
+
+        try {
+            return $callback();
+        } finally {
+            [$this->tenant, $this->tenantId, $this->explicit] = $previous;
+            $this->appliedToDatabase = false;
+            $this->applyToDatabase();
+        }
+    }
+
+    public function markPlatformAdmin(bool $value = true): void
+    {
+        $this->platformAdmin = $value;
         $this->appliedToDatabase = false;
         $this->applyToDatabase();
     }
 
     public function hasTenant(): bool
     {
-        return $this->getTenant() !== null;
+        return $this->getTenantId() !== null && $this->getTenant() !== null;
     }
 
     public function requiresTenant(): void
     {
         if (! $this->hasTenant()) {
-            abort(403, 'Organization context required');
+            abort(404);
         }
     }
 
     /**
-     * Apply tenant/user context to the current DB connection for PostgreSQL RLS.
-     * Always re-applies when tenant/user changed so middleware order cannot leak/stale context.
+     * Push tenant/user/platform context into PostgreSQL for RLS. Re-applies whenever it changed,
+     * so middleware order cannot leave a stale context behind.
      */
     public function applyToDatabase(): void
     {
-        $tenantId = $this->getTenantId();
+        $tenantKey = $this->tenantId ?? '';
         $userId = Auth::id();
-        $tenantKey = $tenantId ?? '';
         $userKey = $userId !== null ? (string) $userId : '';
 
-        if ($this->appliedToDatabase && $this->appliedTenantId === $tenantKey && $this->appliedUserId === $userKey) {
+        if ($this->appliedToDatabase
+            && $this->appliedTenantId === $tenantKey
+            && $this->appliedUserId === $userKey
+            && $this->appliedPlatform === $this->platformAdmin) {
             return;
         }
-
-        $connection = DB::connection();
-        if ($connection->getDriverName() !== 'pgsql') {
-            $this->appliedToDatabase = true;
-            $this->appliedTenantId = $tenantKey;
-            $this->appliedUserId = $userKey;
-
-            return;
-        }
-
-        // Always set both keys explicitly so a previous request/job context cannot leak.
-        // Use '0' when absent: bigint-castable and matches no real row (fail-closed), while avoiding ''::bigint errors.
-        $connection->statement("select set_config('app.current_organization_id', ?, false)", [$tenantKey !== '' ? $tenantKey : '0']);
-        $connection->statement("select set_config('app.current_user_id', ?, false)", [$userKey !== '' ? $userKey : '0']);
 
         $this->appliedToDatabase = true;
         $this->appliedTenantId = $tenantKey;
         $this->appliedUserId = $userKey;
+        $this->appliedPlatform = $this->platformAdmin;
+
+        $connection = DB::connection();
+        if ($connection->getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        // '0' matches no row and is bigint-castable: fail-closed without cast errors.
+        $connection->statement("select set_config('app.current_organization_id', ?, false)", [$tenantKey !== '' ? $tenantKey : '0']);
+        $connection->statement("select set_config('app.current_user_id', ?, false)", [$userKey !== '' ? $userKey : '0']);
+        $connection->statement("select set_config('app.is_platform_admin', ?, false)", [$this->platformAdmin ? 'on' : '']);
     }
 
     public function clearDatabaseContext(): void
     {
         $this->tenant = null;
         $this->tenantId = null;
+        $this->explicit = false;
+        $this->platformAdmin = false;
         $this->appliedTenantId = null;
         $this->appliedUserId = null;
+        $this->appliedPlatform = false;
         $this->appliedToDatabase = false;
 
         $connection = DB::connection();
@@ -151,5 +264,6 @@ class TenantContext
 
         $connection->statement("select set_config('app.current_organization_id', '0', false)");
         $connection->statement("select set_config('app.current_user_id', '0', false)");
+        $connection->statement("select set_config('app.is_platform_admin', '', false)");
     }
 }

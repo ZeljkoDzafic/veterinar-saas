@@ -24,7 +24,7 @@ return [
     ],
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'rls-eloquent',
             'model' => User::class,
         ],
         'owners' => [

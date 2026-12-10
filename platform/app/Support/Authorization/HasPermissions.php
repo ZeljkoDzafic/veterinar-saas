@@ -26,10 +26,7 @@ trait HasPermissions
             $arguments = func_num_args() > 2 ? func_get_arg(2) : [];
             $permission = $this->getPermissionKey($abilities, $resource);
 
-            if ($this instanceof User && method_exists($this, 'hasRole') && $this->hasRole('platform_admin')) {
-                return true;
-            }
-
+            // platform_admin gets no implicit bypass here either (A-07).
             return $this->hasPermission($permission, is_array($arguments) ? $arguments : []);
         }
 
