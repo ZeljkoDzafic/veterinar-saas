@@ -45,7 +45,7 @@ Statusi: **postoji** (već u vet-saasu), **prenosim** (ova grana), **gotovo** (p
 
 ## Imenik i hitna pomoć (stavka 7)
 
-Postoji u vet-saasu: javna pretraga (`/api/public/practices`) sa geo upitom (`earth_distance`), profil, usluge, `/emergency/nearby` sa `has_duty_shift`, tabela `emergency_duty_shifts`. Dental ima dodatno: keširanje pretrage, filtere jezika i radnog vremena, korake radijusa 10/25/50/100 sa garantovano neprazним odgovorom, gradove kao alternativu GPS-u.
+Postoji u vet-saasu: javna pretraga (`/api/public/practices`) sa geo upitom (`earth_distance`), profil, usluge, `/emergency/nearby` sa `has_duty_shift`, tabela `emergency_duty_shifts`. Dental ima dodatno: keširanje pretrage, filtere jezika i radnog vremena, korake radijusa 10/25/50/100 sa garantovano nepraznim odgovorom, gradove kao alternativu GPS-u.
 
 Dopunjeno u ovoj grani (PD-07): validacija ulaza (`per_page` je bio neograničen), escape LIKE džokera, `radius_km` po ugovoru, filter `emergency` = dežurna sada (i noćne smjene), `on_duty_now`, `no-store`, test da koordinate ne idu u log/queue.
 
