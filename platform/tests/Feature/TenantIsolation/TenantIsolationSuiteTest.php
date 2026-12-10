@@ -72,7 +72,8 @@ class TenantIsolationSuiteTest extends TestCase
         $live = array_map(fn ($r) => $r->table_name, DB::select("
             SELECT c.table_name FROM information_schema.columns c
             JOIN information_schema.tables t ON t.table_name = c.table_name AND t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
-            WHERE c.table_schema = 'public' AND c.column_name = 'organization_id' ORDER BY 1"));
+            WHERE c.table_schema = 'public' AND c.column_name = 'organization_id'
+              AND NOT EXISTS (SELECT 1 FROM pg_class pc WHERE pc.relnamespace = 'public'::regnamespace AND pc.relname = c.table_name AND pc.relispartition) ORDER BY 1"));
 
         $this->assertSame($live, self::discoverTenantTables(), 'tests/Feature/TenantIsolation/tenant-tables.php is stale: a tenant table was added or removed');
     }

@@ -76,7 +76,8 @@ class TenantRowFactory
     public static function tables(): array
     {
         return array_map(fn ($r) => $r->table_name, DB::select(
-            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1",
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+               AND NOT EXISTS (SELECT 1 FROM pg_class pc WHERE pc.relnamespace = 'public'::regnamespace AND pc.relname = table_name AND pc.relispartition) ORDER BY 1",
         ));
     }
 
