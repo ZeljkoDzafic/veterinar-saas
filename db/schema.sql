@@ -1429,6 +1429,96 @@ ALTER SEQUENCE public.deworming_id_seq OWNED BY public.deworming.id;
 
 
 --
+-- Name: directory_claim_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.directory_claim_requests (
+    id bigint NOT NULL,
+    directory_profile_id bigint NOT NULL,
+    status character varying(12) DEFAULT 'pending'::character varying NOT NULL,
+    method character varying(10) DEFAULT 'manual'::character varying NOT NULL,
+    contact_name character varying(120) NOT NULL,
+    contact_email character varying(200) NOT NULL,
+    contact_phone character varying(60),
+    message text,
+    code_hash character varying(100),
+    code_expires_at timestamp(0) without time zone,
+    code_attempts smallint DEFAULT '0'::smallint NOT NULL,
+    verified_at timestamp(0) without time zone,
+    reviewed_by bigint,
+    reviewed_at timestamp(0) without time zone,
+    decision_note character varying(300),
+    created_organization_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT directory_claim_requests_method_check CHECK (((method)::text = ANY ((ARRAY['code'::character varying, 'manual'::character varying])::text[]))),
+    CONSTRAINT directory_claim_requests_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'code_sent'::character varying, 'verified'::character varying, 'approved'::character varying, 'rejected'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.directory_claim_requests FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: directory_claim_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.directory_claim_requests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: directory_claim_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.directory_claim_requests_id_seq OWNED BY public.directory_claim_requests.id;
+
+
+--
+-- Name: directory_correction_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.directory_correction_requests (
+    id bigint NOT NULL,
+    directory_profile_id bigint NOT NULL,
+    kind character varying(12) NOT NULL,
+    message text NOT NULL,
+    contact_email character varying(200),
+    status character varying(12) DEFAULT 'open'::character varying NOT NULL,
+    handled_by bigint,
+    handled_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT directory_correction_requests_kind_check CHECK (((kind)::text = ANY ((ARRAY['correction'::character varying, 'removal'::character varying])::text[]))),
+    CONSTRAINT directory_correction_requests_status_check CHECK (((status)::text = ANY ((ARRAY['open'::character varying, 'applied'::character varying, 'dismissed'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.directory_correction_requests FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: directory_correction_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.directory_correction_requests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: directory_correction_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.directory_correction_requests_id_seq OWNED BY public.directory_correction_requests.id;
+
+
+--
 -- Name: directory_listing_locales; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1520,6 +1610,61 @@ CREATE SEQUENCE public.directory_listings_id_seq
 --
 
 ALTER SEQUENCE public.directory_listings_id_seq OWNED BY public.directory_listings.id;
+
+
+--
+-- Name: directory_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.directory_profiles (
+    id bigint NOT NULL,
+    slug character varying(160) NOT NULL,
+    name character varying(200) NOT NULL,
+    kind character varying(20) NOT NULL,
+    country_code character varying(2) DEFAULT 'BA'::character varying NOT NULL,
+    entity character varying(10),
+    canton character varying(80),
+    city character varying(120) NOT NULL,
+    city_slug character varying(120) NOT NULL,
+    address character varying(200),
+    phone character varying(60),
+    email character varying(200),
+    website character varying(200),
+    working_hours character varying(300),
+    serves_pets boolean DEFAULT false NOT NULL,
+    serves_livestock boolean DEFAULT false NOT NULL,
+    has_emergency boolean DEFAULT false NOT NULL,
+    open_weekends boolean DEFAULT false NOT NULL,
+    field_visits boolean DEFAULT false NOT NULL,
+    status character varying(12) DEFAULT 'active'::character varying NOT NULL,
+    claimed_organization_id bigint,
+    claimed_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT directory_profiles_kind_check CHECK (((kind)::text = ANY ((ARRAY['ambulance'::character varying, 'station'::character varying, 'pharmacy'::character varying, 'clinic'::character varying])::text[]))),
+    CONSTRAINT directory_profiles_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'claimed'::character varying, 'hidden'::character varying, 'removed'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.directory_profiles FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: directory_profiles_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.directory_profiles_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: directory_profiles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.directory_profiles_id_seq OWNED BY public.directory_profiles.id;
 
 
 --
@@ -4716,6 +4861,20 @@ ALTER TABLE ONLY public.deworming ALTER COLUMN id SET DEFAULT nextval('public.de
 
 
 --
+-- Name: directory_claim_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_claim_requests ALTER COLUMN id SET DEFAULT nextval('public.directory_claim_requests_id_seq'::regclass);
+
+
+--
+-- Name: directory_correction_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_correction_requests ALTER COLUMN id SET DEFAULT nextval('public.directory_correction_requests_id_seq'::regclass);
+
+
+--
 -- Name: directory_listing_locales id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4727,6 +4886,13 @@ ALTER TABLE ONLY public.directory_listing_locales ALTER COLUMN id SET DEFAULT ne
 --
 
 ALTER TABLE ONLY public.directory_listings ALTER COLUMN id SET DEFAULT nextval('public.directory_listings_id_seq'::regclass);
+
+
+--
+-- Name: directory_profiles id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_profiles ALTER COLUMN id SET DEFAULT nextval('public.directory_profiles_id_seq'::regclass);
 
 
 --
@@ -5430,6 +5596,22 @@ ALTER TABLE ONLY public.deworming
 
 
 --
+-- Name: directory_claim_requests directory_claim_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_claim_requests
+    ADD CONSTRAINT directory_claim_requests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: directory_correction_requests directory_correction_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_correction_requests
+    ADD CONSTRAINT directory_correction_requests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: directory_listing_locales directory_listing_locales_directory_listing_id_locale_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5459,6 +5641,22 @@ ALTER TABLE ONLY public.directory_listings
 
 ALTER TABLE ONLY public.directory_listings
     ADD CONSTRAINT directory_listings_slug_unique UNIQUE (slug);
+
+
+--
+-- Name: directory_profiles directory_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_profiles
+    ADD CONSTRAINT directory_profiles_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: directory_profiles directory_profiles_slug_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_profiles
+    ADD CONSTRAINT directory_profiles_slug_unique UNIQUE (slug);
 
 
 --
@@ -6623,6 +6821,34 @@ CREATE INDEX deworming_organization_id_animal_id_administered_at_index ON public
 
 
 --
+-- Name: directory_claim_requests_directory_profile_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX directory_claim_requests_directory_profile_id_index ON public.directory_claim_requests USING btree (directory_profile_id);
+
+
+--
+-- Name: directory_claim_requests_status_created_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX directory_claim_requests_status_created_at_index ON public.directory_claim_requests USING btree (status, created_at);
+
+
+--
+-- Name: directory_correction_requests_directory_profile_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX directory_correction_requests_directory_profile_id_index ON public.directory_correction_requests USING btree (directory_profile_id);
+
+
+--
+-- Name: directory_correction_requests_status_created_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX directory_correction_requests_status_created_at_index ON public.directory_correction_requests USING btree (status, created_at);
+
+
+--
 -- Name: directory_listings_services_offered_gin_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6655,6 +6881,20 @@ CREATE INDEX directory_listings_species_treated_gin_index ON public.directory_li
 --
 
 CREATE INDEX directory_listings_status_featured_until_index ON public.directory_listings USING btree (status, featured_until);
+
+
+--
+-- Name: directory_profiles_status_city_slug_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX directory_profiles_status_city_slug_index ON public.directory_profiles USING btree (status, city_slug);
+
+
+--
+-- Name: directory_profiles_status_kind_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX directory_profiles_status_kind_index ON public.directory_profiles USING btree (status, kind);
 
 
 --
@@ -8340,6 +8580,46 @@ ALTER TABLE ONLY public.deworming
 
 
 --
+-- Name: directory_claim_requests directory_claim_requests_created_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_claim_requests
+    ADD CONSTRAINT directory_claim_requests_created_organization_id_foreign FOREIGN KEY (created_organization_id) REFERENCES public.organizations(id) ON DELETE SET NULL;
+
+
+--
+-- Name: directory_claim_requests directory_claim_requests_directory_profile_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_claim_requests
+    ADD CONSTRAINT directory_claim_requests_directory_profile_id_foreign FOREIGN KEY (directory_profile_id) REFERENCES public.directory_profiles(id) ON DELETE CASCADE;
+
+
+--
+-- Name: directory_claim_requests directory_claim_requests_reviewed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_claim_requests
+    ADD CONSTRAINT directory_claim_requests_reviewed_by_foreign FOREIGN KEY (reviewed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: directory_correction_requests directory_correction_requests_directory_profile_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_correction_requests
+    ADD CONSTRAINT directory_correction_requests_directory_profile_id_foreign FOREIGN KEY (directory_profile_id) REFERENCES public.directory_profiles(id) ON DELETE CASCADE;
+
+
+--
+-- Name: directory_correction_requests directory_correction_requests_handled_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_correction_requests
+    ADD CONSTRAINT directory_correction_requests_handled_by_foreign FOREIGN KEY (handled_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: directory_listing_locales directory_listing_locales_directory_listing_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8353,6 +8633,14 @@ ALTER TABLE ONLY public.directory_listing_locales
 
 ALTER TABLE ONLY public.directory_listings
     ADD CONSTRAINT directory_listings_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: directory_profiles directory_profiles_claimed_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_profiles
+    ADD CONSTRAINT directory_profiles_claimed_organization_id_foreign FOREIGN KEY (claimed_organization_id) REFERENCES public.organizations(id) ON DELETE SET NULL;
 
 
 --
@@ -10308,6 +10596,32 @@ CREATE POLICY deworming_owner_select ON public.deworming FOR SELECT USING (((del
 
 
 --
+-- Name: directory_claim_requests; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.directory_claim_requests ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: directory_claim_requests directory_claim_requests_platform_all; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY directory_claim_requests_platform_all ON public.directory_claim_requests USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
+-- Name: directory_correction_requests; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.directory_correction_requests ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: directory_correction_requests directory_correction_requests_platform_all; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY directory_correction_requests_platform_all ON public.directory_correction_requests USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
 -- Name: directory_listing_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -10335,6 +10649,26 @@ ALTER TABLE public.directory_listings ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY directory_listings_org_isolation ON public.directory_listings USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: directory_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.directory_profiles ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: directory_profiles directory_profiles_platform_all; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY directory_profiles_platform_all ON public.directory_profiles USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
+-- Name: directory_profiles directory_profiles_public_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY directory_profiles_public_select ON public.directory_profiles FOR SELECT USING (((status)::text = ANY ((ARRAY['active'::character varying, 'claimed'::character varying])::text[])));
 
 
 --

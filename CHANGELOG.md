@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Imenik veterinara u BiH (grana `feat/vet-directory-bih`, spec 006)
+- Migracija `0060`: `directory_profiles` (nepreuzeti/preuzeti profili), `directory_claim_requests`, `directory_correction_requests` (globalne tabele, FORCE RLS: javnost čita samo active/claimed).
+- Javni HTML imenik `/imenik` (filteri grad/vrsta/životinje/hitna/vikend, strane gradova, profil sa JSON-LD, sitemap, robots, ulazi za vlasnike ljubimaca i poljoprivrednike, najbliži grad u pregledniku bez slanja položaja).
+- Preuzimanje profila (kod na javni kontakt ili ručna verifikacija, odobrenje kreira organizaciju i nalog), javna ispravka/uklanjanje; Filament platform resursi; seed CSV i `directory:import`; lang sr/en/bs/hr/sr-Cyrl.
 ### Tender P0: AI nacrt bilješke, zakazivanje kroz portal, mobilni backend (grana `feat/tender-ai-portal-booking`, spec 006)
 - AI (ADR-0017): `app/Domain/Clinical/Ai/*` (gateway, `NullAiGateway`, `AnthropicAiGateway` bez ključa, `OutputGuard`, `NoteDraftService`) + `PiiRedactor`; ISKLJUČENO (`AI_NOTE_DRAFT_ENABLED=false`); nacrt van kartona do izričite potvrde veterinara; audit bez sadržaja; sekcija u kartonu samo uz uključen flag. Preduslovi (DPA, regija, DPIA, klinički pregled) su odluke u `tasks.md`.
 - Portal: zakazivanje termina za prijavljenog vlasnika (`GET /portal/booking/services|practitioners|slots`, `POST /portal/appointments`) kroz `OwnerBookingService`; vlasnik i dalje nema RLS pravo upisa u `appointments`.
