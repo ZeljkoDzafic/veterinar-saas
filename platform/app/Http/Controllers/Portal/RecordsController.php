@@ -39,9 +39,12 @@ class RecordsController extends PortalController
     public function animal(Request $request, string $animalId): JsonResponse
     {
         $this->owner($request);
-        $animal = Animal::query()->with(['species', 'breed'])->findOrFail($animalId);
+        $animal = Animal::query()->with(['species', 'breed', 'allergies' => fn ($q) => $q->whereNull('resolved_at'), 'weights'])->findOrFail($animalId);
 
-        return response()->json(['data' => $this->animalSummary($animal)]);
+        return response()->json(['data' => $this->animalSummary($animal) + [
+            'allergies' => $animal->allergies->map(fn ($a) => ['allergen' => $a->allergen, 'reaction' => $a->reaction, 'severity' => $a->severity])->values(),
+            'weights' => $animal->weights->sortBy('measured_at')->map(fn ($w) => ['measured_at' => $w->measured_at?->toDateString(), 'weight_kg' => $w->weight_kg])->values(),
+        ]]);
     }
 
     public function animalRecords(Request $request, string $animalId): JsonResponse

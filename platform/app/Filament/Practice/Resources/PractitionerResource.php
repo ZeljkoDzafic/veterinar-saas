@@ -2,10 +2,12 @@
 
 namespace App\Filament\Practice\Resources;
 
+use App\Domain\Scheduling\CalendarFeed;
 use App\Filament\Practice\Resources\PractitionerResource\Pages;
 use App\Models\Practitioner;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -207,6 +209,16 @@ class PractitionerResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('calendarFeed')
+                    ->label('Kalendar (ICS link)')
+                    ->icon('heroicon-o-calendar-days')
+                    ->requiresConfirmation()
+                    ->modalDescription('Pravi se NOVI link; prethodni prestaje da radi. Link se prikazuje samo jednom i ne smije se dijeliti (daje uvid u termine).')
+                    ->action(function (Practitioner $record): void {
+                        $token = app(CalendarFeed::class)->rotate($record);
+                        Notification::make()->title('ICS link kalendara')
+                            ->body(url('/api/calendar/'.$token.'.ics'))->persistent()->success()->send();
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
