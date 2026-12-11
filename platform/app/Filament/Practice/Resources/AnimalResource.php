@@ -7,6 +7,7 @@ use App\Filament\Practice\Resources\AnimalResource\Pages;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewWeights;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Breed;
 use Filament\Forms;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class AnimalResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Animal::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-identification';

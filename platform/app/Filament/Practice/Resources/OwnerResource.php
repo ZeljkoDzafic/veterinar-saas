@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\OwnerResource\Pages;
 use App\Filament\Practice\Resources\OwnerResource\RelationManagers;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Country;
 use App\Models\Owner;
 use Filament\Forms;
@@ -14,6 +15,8 @@ use Filament\Tables\Table;
 
 class OwnerResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Owner::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-user';

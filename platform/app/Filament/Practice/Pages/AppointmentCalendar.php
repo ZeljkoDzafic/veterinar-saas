@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Pages;
 
 use App\Domain\Scheduling\StaffCalendar;
 use App\Filament\Practice\Resources\AppointmentResource;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\Practitioner;
 use App\Support\Authorization\PanelAccess;
 use Carbon\CarbonImmutable;
@@ -13,6 +14,8 @@ use Illuminate\Support\Collection;
 /** Kalendar termina za osoblje: dan / sedmica / mjesec, filter po veterinaru. */
 class AppointmentCalendar extends Page
 {
+    use HidesWarehouseNavigation;
+
     protected static ?string $navigationIcon = 'heroicon-o-calendar';
 
     protected static ?string $navigationGroup = 'Raspored i hitna pomoć';

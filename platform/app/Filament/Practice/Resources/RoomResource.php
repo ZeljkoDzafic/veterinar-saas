@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\RoomResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Room;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class RoomResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Room::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';

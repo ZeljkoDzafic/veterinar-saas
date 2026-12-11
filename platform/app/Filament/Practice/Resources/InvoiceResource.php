@@ -5,6 +5,7 @@ namespace App\Filament\Practice\Resources;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\InvoiceMedicationService;
 use App\Filament\Practice\Resources\InvoiceResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Jobs\FiscalizeInvoice;
 use App\Models\InventoryItem;
 use App\Models\Invoice;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class InvoiceResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Invoice::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';

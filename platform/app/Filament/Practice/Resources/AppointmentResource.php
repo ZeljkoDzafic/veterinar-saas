@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Resources;
 
 use App\Domain\Scheduling\AppointmentStatuses;
 use App\Filament\Practice\Resources\AppointmentResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Practitioner;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Gate;
 
 class AppointmentResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Appointment::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';

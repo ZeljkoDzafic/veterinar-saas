@@ -4,10 +4,10 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\WarehouseOnlyRole;
 use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RestrictWarehouseOnlyRole
 {
-    public const ROLE = 'central_warehouse';
+    public const ROLE = WarehouseOnlyRole::ROLE;
 
     /** Putanje (relativno, bez vodećeg "/") dozvoljene ovoj ulozi. */
     private const ALLOWED = [
@@ -53,13 +53,6 @@ class RestrictWarehouseOnlyRole
 
     private function isWarehouseOnly(User $user, int $organizationId): bool
     {
-        $keys = DB::table('user_roles')
-            ->join('roles', 'roles.id', '=', 'user_roles.role_id')
-            ->where('user_roles.user_id', $user->getKey())
-            ->where('user_roles.organization_id', $organizationId)
-            ->pluck('roles.key')
-            ->all();
-
-        return $keys !== [] && array_diff($keys, [self::ROLE]) === [];
+        return WarehouseOnlyRole::applies($user, $organizationId);
     }
 }
