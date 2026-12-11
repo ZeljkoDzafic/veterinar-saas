@@ -41,7 +41,7 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 ### PK-D
 - [ ] D-01 EntitlementService i planovi
 - [x] D-02 Kaskada podsjetnika (`AppointmentReminderService`, `appointments:send-reminders` svakih 15 min, prozori 24 h i 2 h, jedan podsjetnik po prozoru, saglasnost po kanalu u `owners.preferences.consent_channels`: mail dozvoljen osim ako odbijen, SMS tek uz izričit pristanak; push/WhatsApp pošiljaoci nisu spojeni), `AppointmentReminderTest`
-- [ ] D-03 Booking limiti, samootkazivanje, waitlist, ICS
+- [x] D-03 Booking limiti (`BookingLimits`, `config/booking.php`, prepisivo po ambulanti u `organizations.settings.booking`), samootkazivanje i ICS (faza 4/R-03), lista čekanja (`WaitlistService`: javni upis `POST /public/{slug}/booking/waitlist`, ponuda oslobođenog termina na otkazivanje, istek ponude `waitlist:process` i prosljeđivanje sljedećem; termin se NE rezerviše ponudom). Nema UI-a za osoblje (Filament stranica liste čekanja nije građena). Test `BookingLimitsAndWaitlistTest`
 - [ ] D-04 Kartoni: čip/pasoš, alergije, težina, prilozi, više vlasnika, prijenos
 - [ ] D-05 Receptura i lijekovi (NEPOTVRĐENO regulatorno), račun lijekova + zaliha
 - [x] D-06 Brisanje naloga, izvoz, retention dry-run (grana `feature/port-from-dental`: PD-01, PD-05)

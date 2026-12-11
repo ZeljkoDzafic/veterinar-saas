@@ -187,6 +187,12 @@ class Appointment extends BaseModel
             $this->id,
             ['action' => 'cancelled', 'by' => $user->id]
         );
+
+        try {
+            app(\App\Domain\Scheduling\WaitlistService::class)->offerFreed($this);
+        } catch (\Throwable $e) {
+            report($e); // never fail a cancellation because of the waiting list
+        }
     }
 
     public function getBufferStart(): \DateTime

@@ -397,6 +397,25 @@ paths:
         '200':
           description: OK
 
+  /public/{slug}/booking/waitlist:
+    post:
+      summary: Upis na listu čekanja (nema slobodnog termina); ponuda se šalje kad se termin oslobodi
+      tags:
+        - booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Upisan
+        '422':
+          description: Nevažeći zahtjev, hitna usluga ili lista puna
+        '429':
+          description: Previše zahtjeva
+
   /public/{slug}/booking/slots:
     get:
       summary: Slobodni termini ordinacije (booking)

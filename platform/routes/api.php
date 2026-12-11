@@ -38,6 +38,7 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
     Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
         Route::get('/slots', [BookingController::class, 'availableSlots']);
         Route::post('/appointments', [BookingController::class, 'create'])->middleware('throttle:10,1');
+        Route::post('/waitlist', [BookingController::class, 'joinWaitlist'])->middleware('throttle:5,1');
         Route::get('/my-appointments', [BookingController::class, 'myAppointments'])
             ->middleware(['auth:portal', 'portal.owner']);
     });

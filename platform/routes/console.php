@@ -134,3 +134,6 @@ Schedule::command('fiscalization:retry-failed')->everyFifteenMinutes()->withoutO
 
 // D-02: appointment reminder cascade (idempotent per appointment and window).
 Schedule::command('appointments:send-reminders')->everyFifteenMinutes()->withoutOverlapping();
+
+// D-03: unanswered waitlist offers expire and pass on.
+Schedule::command('waitlist:process')->everyTenMinutes()->withoutOverlapping();

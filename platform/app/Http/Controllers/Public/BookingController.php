@@ -129,6 +129,10 @@ class BookingController extends Controller
         RateLimiter::hit($limiterKey, 3600);
 
         $startsAt = Carbon::parse($validated['starts_at']);
+        $limit = app(\App\Domain\Scheduling\BookingLimits::class)->violation($org, $startsAt, $phone);
+        if ($limit !== null) {
+            return response()->json(['message' => $limit, 'phone' => $org->phone], 422);
+        }
         $endsAt = $startsAt->copy()->addMinutes((int) $service->duration_minutes);
 
         $conflicts = Appointment::findConflicts(
@@ -193,6 +197,49 @@ class BookingController extends Controller
                 'message' => 'Zahtjev je primljen. Ambulanta će potvrditi termin.',
             ],
         ], 201);
+    }
+
+    /** D-03: join the waiting list (no free slot). Same trust rules as the anonymous booking request. */
+    public function joinWaitlist(Request $request, string $slug): JsonResponse
+    {
+        $org = app(TenantContext::class)->getTenant();
+        abort_if($org === null, 404);
+
+        $v = $request->validate([
+            'service_id' => 'required|integer|exists:services,id',
+            'date_from' => 'required|date|after_or_equal:today',
+            'date_to' => 'nullable|date|after_or_equal:date_from',
+            'urgency' => 'nullable|in:routine,soon',
+            'owner.first_name' => 'required|string|max:100',
+            'owner.last_name' => 'required|string|max:100',
+            'owner.phone' => 'required|string|min:6|max:50',
+            'owner.email' => 'nullable|email|max:255',
+            'owner.sms' => 'nullable|boolean',
+            'animal.name' => 'required|string|max:100',
+            'animal.species_code' => 'required|string|max:30|exists:species,code',
+        ]);
+        $service = Service::where('organization_id', $org->id)->where('id', $v['service_id'])->where('is_active', true)->firstOrFail();
+        if ($service->is_emergency) {
+            return response()->json(['message' => 'Hitni slučajevi ne idu na listu čekanja. Pozovite ambulantu.', 'phone' => $org->phone], 422);
+        }
+
+        $phone = preg_replace('/[\s\-()]/', '', (string) $v['owner']['phone']) ?? '';
+        $key = 'public_waitlist:'.$org->id.':'.hash('sha256', $phone);
+        if (RateLimiter::tooManyAttempts($key, 2)) {
+            return response()->json(['message' => 'Previše zahtjeva. Pozovite ambulantu.'], 429);
+        }
+        RateLimiter::hit($key, 3600);
+
+        try {
+            app(\App\Domain\Scheduling\WaitlistService::class)->join(
+                $org, $service, $v['owner'], $v['animal'], Carbon::parse($v['date_from']),
+                isset($v['date_to']) ? Carbon::parse($v['date_to']) : null, $v['urgency'] ?? 'routine',
+            );
+        } catch (\DomainException) {
+            return response()->json(['message' => 'Lista čekanja je trenutno puna. Pozovite ambulantu.', 'phone' => $org->phone], 422);
+        }
+
+        return response()->json(['data' => ['status' => 'waiting', 'message' => 'Upisani ste na listu čekanja. Javit ćemo se kad se termin oslobodi.']], 201);
     }
 
     public function myAppointments(Request $request): JsonResponse
