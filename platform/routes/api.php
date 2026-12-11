@@ -7,11 +7,15 @@ use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\DirectoryController;
 use App\Http\Controllers\Public\EmergencyController;
+use App\Http\Controllers\Public\RedFlagsController;
 use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->group(function () {
+    // Static, informational list of triage red flags (no database, no personal data).
+    Route::get('/triage/red-flags', [RedFlagsController::class, 'index']);
+
     // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
     Route::middleware('public.system')->group(function () {
         Route::get('/practices', [DirectoryController::class, 'index']);
@@ -60,6 +64,7 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/vaccinations', [RecordsController::class, 'vaccinations']);
     Route::get('/medications', [RecordsController::class, 'medications']);
     Route::get('/lab-results', [RecordsController::class, 'labResults']);
+    Route::get('/export', [RecordsController::class, 'export'])->middleware('throttle:6,1');
 
     // Appointments (own): list, self-cancel, ICS
     Route::get('/appointments', [AppointmentController::class, 'index']);

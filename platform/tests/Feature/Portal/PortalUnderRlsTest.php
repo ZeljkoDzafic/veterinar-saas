@@ -476,6 +476,18 @@ class PortalUnderRlsTest extends TestCase
     }
 
     #[Test]
+    public function portalExportContainsOnlyTheOwnersOwnData(): void
+    {
+        $h = $this->bearer($this->ownerA1);
+        $json = $this->getJson('/api/portal/export', $h)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $names = collect($json->json('data.animals'))->pluck('name')->all();
+
+        $this->assertEqualsCanonicalizing(['Reks', 'Maca'], $names);
+        $this->assertSame($this->ownerA1->id, $json->json('data.owner.id'));
+        $this->getJson('/api/portal/export')->assertUnauthorized();
+    }
+
+    #[Test]
     public function anonymizingAnOwnerRevokesTheirTokens(): void
     {
         $this->bearer($this->ownerA1);

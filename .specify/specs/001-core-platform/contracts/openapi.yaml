@@ -344,7 +344,6 @@ paths:
 
   /public/triage/red-flags:
     get:
-      x-status: planned
       summary: Lista crvenih zastavica za trijažu (informativno)
       description: |
         Vraži listu prepoznatih crvenih zastavica i njihovih simptoma.
@@ -671,6 +670,17 @@ paths:
           description: text/calendar
         '404':
           description: Ne postoji
+
+  /portal/export:
+    get:
+      summary: Izvoz vlastitih podataka vlasnika (životinje, vakcinacije, lijekovi, nalazi)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
 
   /portal/vaccinations:
     get:
