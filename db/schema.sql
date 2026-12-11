@@ -650,6 +650,47 @@ ALTER SEQUENCE public.anesthesia_records_id_seq OWNED BY public.anesthesia_recor
 
 
 --
+-- Name: animal_allergies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.animal_allergies (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    animal_id bigint NOT NULL,
+    allergen character varying(150) NOT NULL,
+    reaction character varying(255),
+    severity character varying(16) DEFAULT 'moderate'::character varying NOT NULL,
+    noted_at date,
+    resolved_at timestamp(0) without time zone,
+    recorded_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT animal_allergies_severity_check CHECK (((severity)::text = ANY ((ARRAY['mild'::character varying, 'moderate'::character varying, 'severe'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.animal_allergies FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: animal_allergies_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.animal_allergies_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: animal_allergies_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.animal_allergies_id_seq OWNED BY public.animal_allergies.id;
+
+
+--
 -- Name: animal_identities; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -723,6 +764,44 @@ CREATE SEQUENCE public.animal_locales_id_seq
 --
 
 ALTER SEQUENCE public.animal_locales_id_seq OWNED BY public.animal_locales.id;
+
+
+--
+-- Name: animal_weights; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.animal_weights (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    animal_id bigint NOT NULL,
+    weight_kg numeric(6,2) NOT NULL,
+    measured_at date NOT NULL,
+    recorded_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT animal_weights_positive_check CHECK (((weight_kg > (0)::numeric) AND (weight_kg < (10000)::numeric)))
+);
+
+ALTER TABLE ONLY public.animal_weights FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: animal_weights_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.animal_weights_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: animal_weights_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.animal_weights_id_seq OWNED BY public.animal_weights.id;
 
 
 --
@@ -4062,6 +4141,13 @@ ALTER TABLE ONLY public.anesthesia_records ALTER COLUMN id SET DEFAULT nextval('
 
 
 --
+-- Name: animal_allergies id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_allergies ALTER COLUMN id SET DEFAULT nextval('public.animal_allergies_id_seq'::regclass);
+
+
+--
 -- Name: animal_identities id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4073,6 +4159,13 @@ ALTER TABLE ONLY public.animal_identities ALTER COLUMN id SET DEFAULT nextval('p
 --
 
 ALTER TABLE ONLY public.animal_locales ALTER COLUMN id SET DEFAULT nextval('public.animal_locales_id_seq'::regclass);
+
+
+--
+-- Name: animal_weights id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_weights ALTER COLUMN id SET DEFAULT nextval('public.animal_weights_id_seq'::regclass);
 
 
 --
@@ -4596,6 +4689,14 @@ ALTER TABLE ONLY public.anesthesia_records
 
 
 --
+-- Name: animal_allergies animal_allergies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_allergies
+    ADD CONSTRAINT animal_allergies_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: animal_identities animal_identities_identity_type_identity_value_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4625,6 +4726,14 @@ ALTER TABLE ONLY public.animal_locales
 
 ALTER TABLE ONLY public.animal_locales
     ADD CONSTRAINT animal_locales_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: animal_weights animal_weights_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_weights
+    ADD CONSTRAINT animal_weights_pkey PRIMARY KEY (id);
 
 
 --
@@ -5559,10 +5668,24 @@ CREATE INDEX anesthesia_records_organization_id_animal_id_started_at_index ON pu
 
 
 --
+-- Name: animal_allergies_organization_id_animal_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX animal_allergies_organization_id_animal_id_index ON public.animal_allergies USING btree (organization_id, animal_id);
+
+
+--
 -- Name: animal_identities_animal_id_identity_type_index; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX animal_identities_animal_id_identity_type_index ON public.animal_identities USING btree (animal_id, identity_type);
+
+
+--
+-- Name: animal_weights_organization_id_animal_id_measured_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX animal_weights_organization_id_animal_id_measured_at_index ON public.animal_weights USING btree (organization_id, animal_id, measured_at);
 
 
 --
@@ -6925,6 +7048,30 @@ ALTER TABLE ONLY public.anesthesia_records
 
 
 --
+-- Name: animal_allergies animal_allergies_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_allergies
+    ADD CONSTRAINT animal_allergies_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_allergies animal_allergies_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_allergies
+    ADD CONSTRAINT animal_allergies_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_allergies animal_allergies_recorded_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_allergies
+    ADD CONSTRAINT animal_allergies_recorded_by_user_id_foreign FOREIGN KEY (recorded_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: animal_identities animal_identities_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6946,6 +7093,30 @@ ALTER TABLE ONLY public.animal_identities
 
 ALTER TABLE ONLY public.animal_locales
     ADD CONSTRAINT animal_locales_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_weights animal_weights_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_weights
+    ADD CONSTRAINT animal_weights_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_weights animal_weights_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_weights
+    ADD CONSTRAINT animal_weights_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_weights animal_weights_recorded_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_weights
+    ADD CONSTRAINT animal_weights_recorded_by_user_id_foreign FOREIGN KEY (recorded_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --
@@ -8615,6 +8786,26 @@ CREATE POLICY anesthesia_records_org_isolation ON public.anesthesia_records USIN
 
 
 --
+-- Name: animal_allergies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.animal_allergies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: animal_allergies animal_allergies_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_allergies_org_isolation ON public.animal_allergies USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: animal_allergies animal_allergies_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_allergies_owner_select ON public.animal_allergies FOR SELECT USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids)));
+
+
+--
 -- Name: animal_identities; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -8646,6 +8837,26 @@ CREATE POLICY animal_locales_parent_isolation ON public.animal_locales USING ((E
   WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM public.animals p
   WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
+-- Name: animal_weights; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.animal_weights ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: animal_weights animal_weights_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_weights_org_isolation ON public.animal_weights USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: animal_weights animal_weights_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_weights_owner_select ON public.animal_weights FOR SELECT USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids)));
 
 
 --

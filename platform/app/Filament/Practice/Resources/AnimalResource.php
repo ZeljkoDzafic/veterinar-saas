@@ -3,7 +3,9 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\AnimalResource\Pages;
+use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
+use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewWeights;
 use App\Models\Animal;
 use App\Models\Breed;
 use Filament\Forms;
@@ -76,8 +78,14 @@ class AnimalResource extends Resource
                     Forms\Components\DatePicker::make('date_of_death')
                         ->label('Datum smrti'),
                     Forms\Components\TextInput::make('microchip')
-                        ->label('Mikročip')
-                        ->maxLength(50),
+                        ->label('Mikročip (15 cifara)')
+                        ->maxLength(50)
+                        ->rules([fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
+                            if (filled($value) && \App\Domain\Clinical\AnimalChartService::normalizeMicrochip((string) $value) === null) {
+                                $fail('Mikročip mora imati tačno 15 cifara (ISO 11784).');
+                            }
+                        }])
+                        ->dehydrateStateUsing(fn ($state) => filled($state) ? (\App\Domain\Clinical\AnimalChartService::normalizeMicrochip((string) $state) ?? $state) : null),
                     Forms\Components\TextInput::make('passport_number')
                         ->label('Broj pasoša'),
                     Forms\Components\Select::make('status')
@@ -217,6 +225,8 @@ class AnimalResource extends Resource
     {
         return [
             ViewEncounters::class,
+            ViewAllergies::class,
+            ViewWeights::class,
         ];
     }
 
