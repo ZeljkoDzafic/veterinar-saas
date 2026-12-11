@@ -2,9 +2,14 @@
 
 namespace App\Filament\Practice\Resources\EncounterResource\Pages;
 
+use App\Domain\Reporting\Pdf\EncounterReport;
+use App\Filament\Practice\Resources\ClinicalRecordResource;
 use App\Filament\Practice\Resources\EncounterResource;
+use App\Models\Encounter;
+use App\Support\Audit\AuditLogger;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Gate;
 
 class ViewEncounter extends ViewRecord
 {
@@ -26,6 +31,19 @@ class ViewEncounter extends ViewRecord
                 ->color('primary')
                 ->visible(fn (Encounter $record) => $record->status === 'in_progress')
                 ->action(fn (Encounter $record) => $record->update(['status' => 'completed', 'ended_at' => now()])),
+            Actions\Action::make('pdf')
+                ->label(__('reports.encounter.download'))
+                ->icon('heroicon-o-arrow-down-tray')
+                ->visible(fn (Encounter $record) => Gate::allows('encounter.export', $record))
+                ->action(function (Encounter $record) {
+                    abort_unless(Gate::allows('encounter.export', $record), 403);
+
+                    $report = app(EncounterReport::class);
+                    $content = $report->render($record);
+                    app(AuditLogger::class)->record('encounter.pdf_exported', $record, ['format' => 'pdf']);
+
+                    return response()->streamDownload(fn () => print ($content), $report->filename($record), ['Content-Type' => 'application/pdf']);
+                }),
             Actions\Action::make('new_soap')
                 ->label('SOAP zapis')
                 ->icon('heroicon-o-document-text')

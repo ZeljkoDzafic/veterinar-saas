@@ -61,5 +61,6 @@ return [
     'vaccinations',
     'vital_signs',
     'waitlist',
+    'warehouses',
     'withdrawal_confirmations',
 ];

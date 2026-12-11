@@ -9,7 +9,7 @@ namespace App\Domain\Reporting\Statutory;
 final class MetricCatalog
 {
     /** @var list<string> */
-    public const SCALAR = ['completed_visits', 'new_animals', 'no_shows', 'cancelled'];
+    public const SCALAR = ['completed_visits', 'new_animals', 'no_shows', 'cancelled', 'cancelled_justified', 'cancelled_by_vet', 'slot_exceeded'];
 
     /** @var list<string> */
     public const VACCINATIONS = ['vaccine', 'count', 'animals'];

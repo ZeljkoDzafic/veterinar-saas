@@ -12,6 +12,7 @@ class InventoryBatch extends BaseModel
     protected $fillable = [
         'organization_id',
         'inventory_item_id',
+        'warehouse_id',
         'batch_number',
         'manufacture_date',
         'expiry_date',
@@ -38,6 +39,11 @@ class InventoryBatch extends BaseModel
     public function inventoryItem(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class);
+    }
+
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 
     public function movements(): HasMany

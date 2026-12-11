@@ -115,7 +115,7 @@ class User extends Authenticatable implements FilamentUser, HasName
         $roleList = is_array($roles) ? $roles : [$roles];
 
         return $this->roles()
-            ->where('roles.key', $roleList)
+            ->whereIn('roles.key', $roleList)
             ->where('user_roles.organization_id', $orgId)
             ->exists();
     }

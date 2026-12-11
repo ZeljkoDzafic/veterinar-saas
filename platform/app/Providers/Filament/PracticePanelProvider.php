@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Http\Middleware\EnsureOrganizationAccess;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Http\Middleware\RequireStaffMfa;
+use App\Http\Middleware\RestrictWarehouseOnlyRole;
 use App\Support\Brand\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Navigation\NavigationGroup;
@@ -58,6 +59,7 @@ class PracticePanelProvider extends PanelProvider
                 RequireStaffMfa::class,
                 EnsureTenantContext::class,
                 EnsureOrganizationAccess::class,
+                RestrictWarehouseOnlyRole::class,
             ]);
 
         return Brand::apply($panel, Brand::NAME);

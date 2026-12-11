@@ -74,6 +74,20 @@ class RoleSeeder extends Seeder
                 'is_system' => true,
             ],
             [
+                'key' => 'group_admin',
+                'name' => 'Group Administrator',
+                'description' => 'Group overview (headquarters), aggregated per unit; no clinical access to other units',
+                'permissions' => ['group.overview', 'organization.settings.manage', 'organization.members.manage'],
+                'is_system' => true,
+            ],
+            [
+                'key' => 'central_warehouse',
+                'name' => 'Central Warehouse',
+                'description' => 'Stock only: warehouses, batches, expiry and stock transfers; no clinical records',
+                'permissions' => ['inventory.view', 'inventory.manage', 'warehouse.manage', 'warehouse.transfer'],
+                'is_system' => true,
+            ],
+            [
                 'key' => 'owner',
                 'name' => 'Pet Owner',
                 'description' => 'Portal access',

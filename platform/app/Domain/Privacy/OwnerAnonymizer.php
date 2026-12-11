@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
  */
 class OwnerAnonymizer
 {
-    private const ACTIVE_APPOINTMENT_STATUSES = ['requested', 'held', 'confirmed', 'checked_in', 'in_progress'];
+    private const ACTIVE_APPOINTMENT_STATUSES = ['requested', 'held', 'confirmed', 'checked_in', 'in_progress', 'slot_exceeded'];
 
     public function __construct(
         private readonly OrganizationRunner $runner,

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Middleware\RequireStaffMfa;
 use App\Models\AnesthesiaRecord;
 use App\Models\Animal;
+use App\Models\Appointment;
 use App\Models\ClinicalRecord;
 use App\Models\Consent;
 use App\Models\DataSharingRequest;
@@ -26,6 +27,7 @@ use App\Models\SurgeryRecord;
 use App\Models\Vaccination;
 use App\Models\VaccinationCertificate;
 use App\Models\VitalSign;
+use App\Models\Warehouse;
 use App\Models\WithdrawalConfirmation;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
@@ -46,6 +48,7 @@ class AuditServiceProvider extends ServiceProvider
         DataSharingRequest::class, Document::class, Invoice::class, Payment::class, InventoryMovement::class,
         LabSample::class, HerdAnimal::class, HerdHealthEvent::class,
         ReproductiveEvent::class, Farm::class, WithdrawalConfirmation::class,
+        Warehouse::class, Appointment::class,
     ];
 
     /** Models whose reads (patient file access) are audited, aggregated per request. */
