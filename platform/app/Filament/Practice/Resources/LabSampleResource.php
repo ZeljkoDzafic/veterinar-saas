@@ -47,11 +47,11 @@ class LabSampleResource extends Resource
         return $form->schema([
             Forms\Components\Section::make($t('sample'))->schema([
                 Forms\Components\Select::make('owner_id')->label($t('owner'))->relationship('owner', 'first_name')
-                    ->getOptionLabelFromRecordUsing(fn (object $r) => $r->getFullName())->searchable()->preload()->required(),
+                    ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName())->searchable()->preload()->required(),
                 Forms\Components\TextInput::make('sample_code')->label($t('sample_code'))->required()->maxLength(64),
                 Forms\Components\TextInput::make('sample_type')->label($t('sample_type'))->required()->maxLength(64),
                 Forms\Components\DateTimePicker::make('collected_at')->label($t('collected_at'))->default(now())->required(),
-                Forms\Components\TextInput::make('collected_by_name')->label($t('collected_by'))->default(fn () => auth()->user()?->name)->maxLength(255),
+                Forms\Components\TextInput::make('collected_by_name')->label($t('collected_by'))->default(fn () => auth()->user()?->getFullName())->maxLength(255),
                 Forms\Components\TagsInput::make('tests_requested')->label($t('tests_requested')),
                 Forms\Components\Select::make('animal_id')->label($t('subject_pet'))->relationship('animal', 'name')->searchable()->preload(),
                 Forms\Components\Select::make('farm_id')->label($t('subject_farm'))->relationship('farm', 'name')->searchable()->preload(),
@@ -88,7 +88,7 @@ class LabSampleResource extends Resource
                 Tables\Columns\TextColumn::make('owner.first_name')->label($t('owner')),
                 Tables\Columns\TextColumn::make('sample_type')->label($t('sample_type')),
                 Tables\Columns\TextColumn::make('collected_at')->label($t('collected_at'))->dateTime('d.m.Y H:i')->sortable(),
-                Tables\Columns\TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $s) => $t('status_'.$s)),
+                Tables\Columns\TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $state) => $t('status_'.$state)),
                 Tables\Columns\IconColumn::make('released_to_owner')->label($t('released'))->boolean(),
             ])
             ->filters([Tables\Filters\SelectFilter::make('status')->label($t('status'))->options(static::statusOptions())])

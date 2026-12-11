@@ -47,7 +47,7 @@ class LabSampleNotifier
 
         $this->outbox->record((string) $sample->organization_id, self::TYPE, LabSample::class, $sample->id, $data + ['owner_id' => $owner->id]);
 
-        if (config('push.enabled') && ($owner->preferences['notify_push'] ?? true) !== false) {
+        if (config('push.enabled') === true && ($owner->preferences['notify_push'] ?? true) !== false) {
             $title = __('owner_portal.notifications.lab_result_ready.title', [], $owner->preferred_language ?: config('app.locale'));
             $body = __('owner_portal.notifications.lab_result_ready.body', ['code' => $sample->sample_code], $owner->preferred_language ?: config('app.locale'));
             OwnerDevice::query()->where('owner_id', $owner->id)->get()->each(

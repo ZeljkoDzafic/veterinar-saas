@@ -12,6 +12,7 @@ use App\Models\OwnerDevice;
 use App\Models\ReproductiveEvent;
 use App\Models\Vaccination;
 use App\Models\VitalSign;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -29,6 +30,7 @@ class OwnerExtrasController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Appointment> $rows */
         $rows = Appointment::query()->with(['service', 'practitioner', 'animal'])
             ->when($request->boolean('upcoming'), fn ($q) => $q->where('starts_at', '>=', now()))
             ->orderBy('starts_at', $request->boolean('upcoming') ? 'asc' : 'desc')->limit(self::LIMIT)->get();
@@ -49,6 +51,7 @@ class OwnerExtrasController extends PortalController
         $this->owner($request);
         $animal = Animal::query()->findOrFail($animalId);
 
+        /** @var Collection<int, VitalSign> $rows */
         $rows = VitalSign::query()->where('animal_id', $animal->id)->whereNotNull('weight_kg')
             ->orderByDesc('recorded_at')->limit(self::LIMIT)->get();
 
@@ -61,6 +64,7 @@ class OwnerExtrasController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Deworming> $rows */
         $rows = Deworming::query()->with('animal')->orderByDesc('administered_at')->limit(self::LIMIT)->get();
 
         return response()->json(['data' => $rows->map(fn (Deworming $d) => [
@@ -76,6 +80,7 @@ class OwnerExtrasController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Document> $rows */
         $rows = Document::query()->orderByDesc('created_at')->limit(self::LIMIT)->get();
 
         return response()->json(['data' => $rows->map(fn (Document $d) => [
@@ -110,21 +115,26 @@ class OwnerExtrasController extends PortalController
     {
         $this->owner($request);
         $horizon = now()->addDays(min(max($request->integer('days', 60), 1), 365))->toDateString();
-        $items = collect();
+        /** @var list<array{kind: string, subject: string|null, title: string|null, due_at: string}> $items */
+        $items = [];
 
-        Vaccination::query()->with(['vaccine', 'animal'])->whereNotNull('next_due_at')->where('next_due_at', '<=', $horizon)->get()
-            ->each(fn (Vaccination $v) => $items->push(['kind' => 'pet_vaccination', 'subject' => $v->animal?->name, 'title' => $v->vaccine?->getLocalizedName(), 'due_at' => $v->next_due_at->toDateString()]));
-        Deworming::query()->with('animal')->whereNotNull('next_due_at')->where('next_due_at', '<=', $horizon)->get()
-            ->each(fn (Deworming $d) => $items->push(['kind' => 'pet_deworming', 'subject' => $d->animal?->name, 'title' => $d->product_name, 'due_at' => $d->next_due_at->toDateString()]));
-        HerdHealthEvent::query()->with('herd')->whereNotNull('next_due_at')->where('next_due_at', '<=', $horizon)->get()
-            ->each(fn (HerdHealthEvent $e) => $items->push(['kind' => 'herd_'.$e->event_type, 'subject' => $e->herd?->name, 'title' => $e->title, 'due_at' => $e->next_due_at->toDateString()]));
-        ReproductiveEvent::query()->with('herdAnimal')->whereNotNull('expected_calving_date')->where('expected_calving_date', '<=', $horizon)
-            ->where('expected_calving_date', '>=', now()->subDays(14)->toDateString())->get()
-            ->each(fn (ReproductiveEvent $e) => $items->push(['kind' => 'expected_calving', 'subject' => $e->herdAnimal?->ear_tag, 'title' => null, 'due_at' => $e->expected_calving_date->toDateString()]));
+        foreach (Vaccination::query()->with(['vaccine', 'animal'])->whereNotNull('next_due_at')->where('next_due_at', '<=', $horizon)->get() as $v) {
+            $items[] = ['kind' => 'pet_vaccination', 'subject' => $v->animal?->name, 'title' => $v->vaccine?->getLocalizedName(), 'due_at' => $v->next_due_at->toDateString()];
+        }
+        foreach (Deworming::query()->with('animal')->whereNotNull('next_due_at')->where('next_due_at', '<=', $horizon)->get() as $d) {
+            $items[] = ['kind' => 'pet_deworming', 'subject' => $d->animal?->name, 'title' => $d->product_name, 'due_at' => $d->next_due_at->toDateString()];
+        }
+        foreach (HerdHealthEvent::query()->with('herd')->whereNotNull('next_due_at')->where('next_due_at', '<=', $horizon)->get() as $e) {
+            $items[] = ['kind' => 'herd_'.$e->event_type, 'subject' => $e->herd?->name, 'title' => $e->title, 'due_at' => $e->next_due_at->toDateString()];
+        }
+        foreach (ReproductiveEvent::query()->with('herdAnimal')->whereNotNull('expected_calving_date')->where('expected_calving_date', '<=', $horizon)
+            ->where('expected_calving_date', '>=', now()->subDays(14)->toDateString())->get() as $r) {
+            $items[] = ['kind' => 'expected_calving', 'subject' => $r->herdAnimal?->ear_tag, 'title' => null, 'due_at' => $r->expected_calving_date->toDateString()];
+        }
 
         $today = now()->toDateString();
 
-        return response()->json(['data' => $items->sortBy('due_at')->map(fn ($i) => $i + ['overdue' => $i['due_at'] < $today])->values()]);
+        return response()->json(['data' => collect($items)->sortBy('due_at')->map(fn ($i) => $i + ['overdue' => $i['due_at'] < $today])->values()]);
     }
 
     public function notifications(Request $request): JsonResponse
@@ -132,6 +142,7 @@ class OwnerExtrasController extends PortalController
         $owner = $this->owner($request);
         $locale = $owner->preferred_language ?: (string) config('app.locale');
 
+        /** @var Collection<int, Notification> $rows */
         $rows = Notification::query()->where('channel', 'database')->orderByDesc('created_at')->limit(100)->get();
 
         return response()->json(['data' => $rows->map(fn (Notification $n) => [

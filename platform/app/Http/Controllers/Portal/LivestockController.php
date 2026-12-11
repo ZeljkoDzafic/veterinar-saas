@@ -9,6 +9,7 @@ use App\Models\HerdAnimal;
 use App\Models\HerdHealthEvent;
 use App\Models\ReproductiveEvent;
 use App\Models\WithdrawalConfirmation;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,6 +26,7 @@ class LivestockController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, Farm> $farms */
         $farms = Farm::query()->with('herds.species')->where('is_active', true)->orderBy('name')->limit(self::LIMIT)->get();
 
         return response()->json(['data' => $farms->map(fn (Farm $f) => [
@@ -46,6 +48,7 @@ class LivestockController extends PortalController
         $this->owner($request);
         $farm = Farm::query()->findOrFail($farmId);
 
+        /** @var Collection<int, HerdAnimal> $rows */
         $rows = HerdAnimal::query()->with(['species', 'herd'])->where('farm_id', $farm->id)
             ->when($request->filled('herd_id'), fn ($q) => $q->where('farm_herd_id', $request->integer('herd_id')))
             ->orderBy('ear_tag')->limit(self::LIMIT)->get();
@@ -68,6 +71,7 @@ class LivestockController extends PortalController
         $owner = $this->owner($request);
         $farm = Farm::query()->findOrFail($farmId);
 
+        /** @var Collection<int, HerdHealthEvent> $rows */
         $rows = HerdHealthEvent::query()->with(['herd', 'herdAnimal'])->where('farm_id', $farm->id)
             ->when($request->filled('type'), fn ($q) => $q->where('event_type', $request->string('type')))
             ->orderByDesc('performed_at')->limit(self::LIMIT)->get();
@@ -93,6 +97,7 @@ class LivestockController extends PortalController
         $this->owner($request);
         $farm = Farm::query()->findOrFail($farmId);
 
+        /** @var Collection<int, ReproductiveEvent> $rows */
         $rows = ReproductiveEvent::query()->with('herdAnimal')->where('farm_id', $farm->id)
             ->orderByDesc('event_date')->limit(self::LIMIT)->get();
 
@@ -113,16 +118,21 @@ class LivestockController extends PortalController
         $owner = $this->owner($request);
         $now = now();
 
-        $rows = WithdrawalConfirmation::query()->orderByDesc('administered_at')->limit(self::LIMIT)->get()
-            ->map(fn (WithdrawalConfirmation $c) => WithdrawalStatus::describe($c, $now));
-        if ($request->boolean('active')) {
-            $rows = $rows->where('active', true);
+        /** @var list<array<string, mixed>> $rows */
+        $rows = [];
+        /** @var Collection<int, WithdrawalConfirmation> $confirmations */
+        $confirmations = WithdrawalConfirmation::query()->orderByDesc('administered_at')->limit(self::LIMIT)->get();
+        foreach ($confirmations as $c) {
+            $described = WithdrawalStatus::describe($c, $now);
+            if (! $request->boolean('active') || $described['active'] === true) {
+                $rows[] = $described;
+            }
         }
 
-        $this->audit($owner, 'portal.withdrawals_read', ['count' => $rows->count()]);
+        $this->audit($owner, 'portal.withdrawals_read', ['count' => count($rows)]);
 
         return response()->json([
-            'data' => $rows->values(),
+            'data' => $rows,
             'disclaimer' => __('owner_portal.withdrawal_disclaimer'),
         ]);
     }

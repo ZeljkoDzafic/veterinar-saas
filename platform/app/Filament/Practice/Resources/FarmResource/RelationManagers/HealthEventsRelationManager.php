@@ -58,7 +58,7 @@ class HealthEventsRelationManager extends RelationManager
             ])
             ->defaultSort('performed_at', 'desc')
             ->headerActions([
-                Tables\Actions\CreateAction::make()->mutateFormDataUsing(fn (array $data) => $data + ['performed_by' => auth()->id(), 'performed_by_name' => auth()->user()?->name]),
+                Tables\Actions\CreateAction::make()->mutateFormDataUsing(fn (array $data) => $data + ['performed_by' => auth()->id(), 'performed_by_name' => auth()->user()?->getFullName()]),
             ])
             ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()]);
     }

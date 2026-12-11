@@ -33,7 +33,7 @@ class WithdrawalStatus
             'meat' => $meat,
             'milk' => $milk,
             'eggs' => $eggs,
-            'active' => (bool) collect([$meat, $milk, $eggs])->filter()->contains(fn ($l) => $l['active']),
+            'active' => ($meat['active'] ?? false) || ($milk['active'] ?? false) || ($eggs['active'] ?? false),
             'rule_version_verified' => $c->rule_version_verified,
             'notes' => $c->notes,
         ];

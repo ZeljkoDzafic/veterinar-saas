@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Models\LabSample;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,6 +17,7 @@ class SamplesController extends PortalController
     {
         $this->owner($request);
 
+        /** @var Collection<int, LabSample> $rows */
         $rows = LabSample::query()->with(['animal', 'herdAnimal', 'farm'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->orderByDesc('collected_at')->limit(200)->get();
