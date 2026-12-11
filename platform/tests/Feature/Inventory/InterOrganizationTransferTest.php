@@ -48,6 +48,7 @@ class InterOrganizationTransferTest extends TestCase
         $this->clinicUser = $this->memberOf($this->clinic, 'org_admin');
         $this->hqWarehouse = $this->makeWarehouse($this->hq, 'CEN', 'central', true);
         $this->clinicWarehouse = $this->makeWarehouse($this->clinic, 'AMB', 'unit', true);
+        $this->outsider = $this->makeUser('tudji@example.test');
         $this->actingAs($this->hqUser);
         app(TenantContext::class)->setTenant($this->hq);
         $item = $this->makeItem($this->hq, 'ABX');
@@ -57,6 +58,8 @@ class InterOrganizationTransferTest extends TestCase
     }
 
     private int $itemId;
+
+    private User $outsider;
 
     private function as(Organization $org, User $user, callable $fn): mixed
     {
@@ -156,10 +159,10 @@ class InterOrganizationTransferTest extends TestCase
     {
         $transfer = $this->ship(4);
 
-        $visible = $this->as($this->other, $this->makeUser('tudji@example.test'), fn () => StockTransfer::query()->count());
+        $visible = $this->as($this->other, $this->outsider, fn () => StockTransfer::query()->count());
         $this->assertSame(0, $visible);
 
-        $affected = $this->as($this->other, $this->makeUser('tudji2@example.test'), fn () => DB::table('stock_transfers')->where('id', $transfer->id)->update(['status' => 'cancelled']));
+        $affected = $this->as($this->other, $this->outsider, fn () => DB::table('stock_transfers')->where('id', $transfer->id)->update(['status' => 'cancelled']));
         $this->assertSame(0, $affected);
     }
 
@@ -170,7 +173,7 @@ class InterOrganizationTransferTest extends TestCase
 
         $this->as($this->clinic, $this->clinicUser, function () use ($transfer) {
             try {
-                DB::table('stock_transfers')->where('id', $transfer->id)->update(['lines' => '[]']);
+                DB::transaction(fn () => DB::table('stock_transfers')->where('id', $transfer->id)->update(['lines' => '[]']));
                 $this->fail('content must be immutable');
             } catch (QueryException $e) {
                 $this->assertStringContainsString('immutable', $e->getMessage());
