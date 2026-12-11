@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 
 class VetTokens {
   // Moj Veterinar: šumsko zelena + topla pješčana, narandžasti akcent
-  static const Color primary = Color(0xFF1F4D3A); // Teal 700
-  static const Color primaryContainer = Color(0xFFD6EADF); // Teal 100
+  static const Color primary = Color(0xFF1F4D3A); // šumsko zelena
+  static const Color primaryContainer = Color(0xFFD6EADF); // svijetla menta
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color onPrimaryContainer = Color(0xFF0B1D16);
 
   // Sekundarne boje - toplije tone za vlasnike
-  static const Color secondary = Color(0xFF6B5A3E); // Blue grey
+  static const Color secondary = Color(0xFF6B5A3E); // topla zemlja
   static const Color secondaryContainer = Color(0xFFF3E9D7);
   static const Color onSecondary = Color(0xFFFFFFFF);
   static const Color onSecondaryContainer = Color(0xFF2A2012);
@@ -82,6 +82,21 @@ class VetTokens {
     'completed': Color(0xFF388E3C),
   };
 
+  // Karenca: aktivna = upozorenje (narandžasto/crveno), istekla = zeleno
+  static const Color withdrawalActive = Color(0xFFB84E12);
+  static const Color withdrawalActiveContainer = Color(0xFFFFE7D1);
+
+  // Zastavice laboratorijskih rezultata: N normalno, H/L van raspona, HH/LL kritično
+  static const Map<String, Color> labFlagColors = {
+    'N': Color(0xFF2E7D32),
+    'H': Color(0xFFB84E12),
+    'L': Color(0xFFB84E12),
+    'HH': Color(0xFFBA1A1A),
+    'LL': Color(0xFFBA1A1A),
+    'A': Color(0xFFB84E12),
+    'P': Color(0xFFB84E12),
+  };
+
   // Shadow
   static const List<BoxShadow> cardShadow = [
     BoxShadow(
@@ -101,9 +116,9 @@ class VetTokens {
 
   // Border radius
   static const double radiusSmall = 8.0;
-  static const double radiusMedium = 12.0;
-  static const double radiusLarge = 16.0;
-  static const double radiusXLarge = 24.0;
+  static const double radiusMedium = 16.0;
+  static const double radiusLarge = 22.0;
+  static const double radiusXLarge = 30.0;
 
   // Spacing
   static const double spaceXs = 4.0;
@@ -113,10 +128,12 @@ class VetTokens {
   static const double spaceXl = 32.0;
 
   // Typography
-  static const String fontFamily = 'Inter';
+  /// Tekst: Figtree; naslovi: Quicksand (zaobljen, prijateljski). Fontovi su u assets/fonts.
+  static const String fontFamily = 'Figtree';
+  static const String headingFamily = 'Quicksand';
 
   static const TextStyle headlineLarge = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: headingFamily,
     fontSize: 32,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.5,
@@ -124,7 +141,7 @@ class VetTokens {
   );
 
   static const TextStyle headlineMedium = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: headingFamily,
     fontSize: 28,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.25,
@@ -132,7 +149,7 @@ class VetTokens {
   );
 
   static const TextStyle headlineSmall = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: headingFamily,
     fontSize: 24,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
@@ -140,7 +157,7 @@ class VetTokens {
   );
 
   static const TextStyle titleLarge = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: headingFamily,
     fontSize: 22,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
@@ -148,7 +165,7 @@ class VetTokens {
   );
 
   static const TextStyle titleMedium = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: headingFamily,
     fontSize: 18,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.15,
@@ -156,7 +173,7 @@ class VetTokens {
   );
 
   static const TextStyle titleSmall = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: headingFamily,
     fontSize: 16,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.1,

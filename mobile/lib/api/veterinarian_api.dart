@@ -6,10 +6,6 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/emergency.dart';
 import '../models/practice_search_item.dart';
-import '../models/animal.dart';
-import '../models/appointment.dart';
-import '../models/vaccination.dart';
-import '../models/medication.dart';
 
 /// Tanki klijent za javni Veterinar-SAAS API (`/public/*`) — neautentikovan po dizajnu
 /// (openapi.yaml `security: []`), pa nema token menadžmenta.
@@ -181,147 +177,6 @@ class VeterinarianApi {
   }
 }
 
-/// Autentifikovani klijent za vlasnički portal API (Sanctum token).
-class PortalApi {
-  PortalApi({http.Client? client, String? baseUrl, required this.token})
-      : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? apiBaseUrl;
-
-  final http.Client _client;
-  final String _baseUrl;
-  final String token;
-
-  /// `GET /portal/animals` — lista životinja vlasnika.
-  Future<List<Animal>> getAnimals() async {
-    final json = await _getJson('/portal/animals');
-    return (json['data'] as List).map((e) => Animal.fromJson(e)).toList();
-  }
-
-  /// `GET /portal/animals/{id}` — zdravstvena kartica životinje.
-  Future<Animal> getAnimal(String id) async {
-    final json = await _getJson('/portal/animals/${Uri.encodeComponent(id)}');
-    return Animal.fromJson(json['data']);
-  }
-
-  /// `GET /portal/appointments` — termini vlasnika.
-  Future<List<Appointment>> getAppointments({String? status, DateTime? from, DateTime? to}) async {
-    final query = <String, String>{};
-    if (status != null) query['status'] = status;
-    if (from != null) query['from'] = _date(from);
-    if (to != null) query['to'] = _date(to);
-
-    final json = await _getJson('/portal/appointments', query);
-    return (json['data'] as List).map((e) => Appointment.fromJson(e)).toList();
-  }
-
-  /// `POST /portal/appointments/{id}/cancel` — otkazivanje termina.
-  Future<void> cancelAppointment(String id, {String? reason}) async {
-    await _postJson('/portal/appointments/$id/cancel', {'reason': reason ?? 'owner_portal'});
-  }
-
-  /// `GET /portal/appointments/{id}/ics` — ICS kalendar.
-  Future<String> getAppointmentIcs(String id) async {
-    final response = await _client
-        .get(Uri.parse('$_baseUrl/portal/appointments/$id/ics'), headers: _authHeaders)
-        .timeout(apiTimeout);
-    if (response.statusCode != 200) throw PortalApiException(response.statusCode);
-    return utf8.decode(response.bodyBytes);
-  }
-
-  /// `GET /portal/vaccinations` — vakcinacije.
-  Future<List<Vaccination>> getVaccinations() async {
-    final json = await _getJson('/portal/vaccinations');
-    return (json['data'] as List).map((e) => Vaccination.fromJson(e)).toList();
-  }
-
-  /// `GET /portal/medications` — aktivni lijekovi.
-  Future<List<Medication>> getMedications() async {
-    final json = await _getJson('/portal/medications');
-    return (json['data'] as List).map((e) => Medication.fromJson(e)).toList();
-  }
-
-  // Refill i certifikat po vakcinaciji: rute NE postoje (zavise od D-05 receptura i odluke o certifikatima), klijent ih ne zove.
-
-  /// `GET /portal/consents` — saglasnosti.
-  Future<List<Map<String, dynamic>>> getConsents() async {
-    final json = await _getJson('/portal/consents');
-    return List<Map<String, dynamic>>.from(json['data']);
-  }
-
-  /// `POST /portal/animals/{id}/shares` — dijeljenje kartona jedne životinje sa DRUGOM ambulantom iz
-  /// javnog direktorijuma (kategorije, svrha, rok najviše 365 dana). Opšti `POST /portal/consents`
-  /// više ne postoji.
-  Future<void> shareRecord(
-    String animalId, {
-    required int recipientOrganizationId,
-    required List<String> categories,
-    required String purpose,
-    int? days,
-  }) async {
-    await _postJson('/portal/animals/${Uri.encodeComponent(animalId)}/shares', {
-      'recipient_organization_id': recipientOrganizationId,
-      'categories': categories,
-      'purpose': purpose,
-      if (days != null) 'days': days,
-    });
-  }
-
-  /// `GET /portal/marketing-consents` — pristanci po namjeni sa verzijom teksta.
-  Future<List<Map<String, dynamic>>> getMarketingConsents() async {
-    final json = await _getJson('/portal/marketing-consents');
-    return List<Map<String, dynamic>>.from(json['data']);
-  }
-
-  /// `POST /portal/marketing-consents/{purpose}` — pristanak uz verziju teksta koja je prikazana.
-  Future<void> grantMarketingConsent(String purpose, String noticeVersion) async {
-    await _postJson('/portal/marketing-consents/${Uri.encodeComponent(purpose)}', {'notice_version': noticeVersion});
-  }
-
-  /// `POST /portal/marketing-consents/{purpose}/revoke` — opoziv.
-  Future<void> revokeMarketingConsent(String purpose) async {
-    await _postJson('/portal/marketing-consents/${Uri.encodeComponent(purpose)}/revoke', {});
-  }
-
-  /// `POST /portal/consents/{id}/revoke` — opoziv dijeljenja kartona.
-  Future<void> revokeConsent(String id, {String reason = 'owner_portal'}) async {
-    await _postJson(
-      '/portal/consents/${Uri.encodeComponent(id)}/revoke',
-      {'reason': reason},
-    );
-  }
-
-  /// `GET /portal/export` — export podataka (GDPR).
-  Future<Map<String, dynamic>> exportData() async {
-    final json = await _getJson('/portal/export');
-    return json['data'];
-  }
-
-  Map<String, String> get _authHeaders => {
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      };
-
-  Future<Map<String, dynamic>> _getJson(String path, [Map<String, String> query = const {}]) async {
-    final uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query.isEmpty ? null : query);
-    final response = await _client.get(uri, headers: _authHeaders).timeout(apiTimeout);
-    if (response.statusCode != 200) throw PortalApiException(response.statusCode);
-    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-  }
-
-  Future<void> _postJson(String path, Map<String, dynamic> body) async {
-    final uri = Uri.parse('$_baseUrl$path');
-    final response = await _client
-        .post(uri, headers: {..._authHeaders, 'Content-Type': 'application/json'}, body: jsonEncode(body))
-        .timeout(apiTimeout);
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      throw PortalApiException(response.statusCode);
-    }
-  }
-
-  static String _date(DateTime value) =>
-      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
-}
-
 class VeterinarianApiException implements Exception {
   const VeterinarianApiException(this.statusCode);
 
@@ -329,13 +184,4 @@ class VeterinarianApiException implements Exception {
 
   @override
   String toString() => 'Veterinarian API greška (HTTP $statusCode)';
-}
-
-class PortalApiException implements Exception {
-  const PortalApiException(this.statusCode);
-
-  final int statusCode;
-
-  @override
-  String toString() => 'Portal API greška (HTTP $statusCode)';
 }
