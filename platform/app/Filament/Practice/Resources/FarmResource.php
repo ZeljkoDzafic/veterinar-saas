@@ -3,7 +3,10 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\FarmResource\Pages;
+use App\Filament\Practice\Resources\FarmResource\RelationManagers\HealthEventsRelationManager;
+use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdAnimalsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdsRelationManager;
+use App\Filament\Practice\Resources\FarmResource\RelationManagers\ReproductiveEventsRelationManager;
 use App\Models\Farm;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -94,6 +97,9 @@ class FarmResource extends Resource
     {
         return [
             HerdsRelationManager::class,
+            HerdAnimalsRelationManager::class,
+            HealthEventsRelationManager::class,
+            ReproductiveEventsRelationManager::class,
         ];
     }
 

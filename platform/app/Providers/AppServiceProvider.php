@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
+use App\Domain\Push\NullPushSender;
+use App\Domain\Push\PushSender;
 use App\Models\PersonalAccessToken;
 use App\Support\Sms\InfobipSmsGateway;
 use App\Support\Sms\NullSmsGateway;
@@ -18,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bindIf(\App\Domain\Push\PushSender::class, \App\Domain\Push\NullPushSender::class);
+        $this->app->bindIf(PushSender::class, NullPushSender::class);
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {
                 'infobip' => new InfobipSmsGateway(

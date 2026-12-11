@@ -666,6 +666,191 @@ paths:
         '200':
           description: OK
 
+  /portal/appointments:
+    get:
+      summary: Termini vlasnika (?upcoming=1)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/animals/{animalId}/weights:
+    get:
+      summary: Historija težine ljubimca
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/dewormings:
+    get:
+      summary: Dehelmintizacije ljubimaca vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/documents:
+    get:
+      summary: Dokumenti vidljivi vlasniku
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/documents/{id}/download:
+    get:
+      summary: Preuzimanje dokumenta vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/reminders:
+    get:
+      summary: Podsjetnici: vakcinacije, dehelmintizacije, rokovi stada, očekivana teljenja
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/notifications:
+    get:
+      summary: Obavještenja vlasnika (npr. nalaz spreman)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/notifications/{id}/read:
+    post:
+      summary: Označi obavještenje pročitanim
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/devices:
+    post:
+      summary: Registracija push uređaja (iza PUSH_ENABLED)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    delete:
+      summary: Odjava push uređaja
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/farms:
+    get:
+      summary: Gazdinstva i stada vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/farms/{farmId}/animals:
+    get:
+      summary: Grla gazdinstva (usne markice)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/farms/{farmId}/health-events:
+    get:
+      summary: Vakcinacije, tretmani, dehelmintizacije i pregledi stada
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/farms/{farmId}/reproductive-events:
+    get:
+      summary: Reproduktivni događaji (osjemenjivanje, teljenje)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/withdrawals:
+    get:
+      summary: Karence (meso/mlijeko/jaja) sa datumom isteka; pomoć, ne pravni savjet
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/samples:
+    get:
+      summary: Uzorci predati na analizu (oslobođeni od veterinara)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/samples/{id}:
+    get:
+      summary: Uzorak: status, vanjski lab, rezultati, referentne vrijednosti, napomena
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
   /portal/consents:
     get:
       summary: Saglasnosti vlasnika

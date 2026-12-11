@@ -47,6 +47,12 @@ class LabSample extends BaseModel
             }
         });
 
+        static::saving(function (self $sample) {
+            if ($sample->released_to_owner && $sample->released_at === null) {
+                $sample->released_at = now();
+            }
+        });
+
         // Nalaz spreman + oslobodjen: obavijesti vlasnika tacno jednom.
         static::saved(fn (self $sample) => app(LabSampleNotifier::class)->notifyIfReady($sample));
     }
