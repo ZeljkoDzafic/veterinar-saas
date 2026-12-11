@@ -207,6 +207,16 @@ class PractitionerResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('calendarFeed')
+                    ->label('Kalendar (ICS link)')
+                    ->icon('heroicon-o-calendar-days')
+                    ->requiresConfirmation()
+                    ->modalDescription('Pravi se NOVI link; prethodni prestaje da radi. Link se prikazuje samo jednom i ne smije se dijeliti (daje uvid u termine).')
+                    ->action(function (\App\Models\Practitioner $record): void {
+                        $token = app(\App\Domain\Scheduling\CalendarFeed::class)->rotate($record);
+                        \Filament\Notifications\Notification::make()->title('ICS link kalendara')
+                            ->body(url('/api/calendar/'.$token.'.ics'))->persistent()->success()->send();
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

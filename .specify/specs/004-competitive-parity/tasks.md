@@ -80,3 +80,6 @@ Preostalo, razvrstano:
 - KOD, nije urađeno u ovoj grani: D-02 kaskada podsjetnika termina (+ `consent_channels`); D-03 booking limiti/waitlist; D-04 kartoni (čip/pasoš, alergije, prilozi, prijenos); ICS kalendar feed osoblja (traži token/kolonu + migraciju); XLSX izvoz (traži paket); push notifikacije (traži FCM); E-03 UI i politika primaoca; PD-06 Filament stranica; zalihe lijekova na računu. E-01/E-02 (farme) i vlasnička oblast stada/karenca/uzorci su u grani `feat/owner-portal-livestock-samples`.
 - PODEŠAVANJE: `PORTAL_OTP_REQUIRE_PRACTICE=true` u produkciji nakon izbora ambulante u klijentu; Caddy scrubbing query stringa; SMS gateway; fiskalni sertifikati; backup/restore proba; UTC (`APP_TIMEZONE=UTC` u okruženju).
 - TREĆA STRANA: Flutter SDK build/analyze/test (nije izvršeno, slika nije povučena do kraja), Play Console, FCM, fiskalni sandbox, SMS/WhatsApp/Viber provajderi, GitHub CI izvršenje.
+
+## FAZA 5 (grana `feat/remaining-code-2`)
+- [x] R-05 ICS feed kalendara osoblja: `GET /api/calendar/{token}.ics`, token 48 znakova, SHA-256 u `practitioners.calendar_feed_token_hash` (migracija 0041, nova kolona, nema nove tabele pa RLS inventar nepromijenjen), rotacija opoziva, bez podataka vlasnika, Filament akcija "Kalendar (ICS link)", izuzetak u `SystemContextUsageTest`, `CalendarFeedTest`.

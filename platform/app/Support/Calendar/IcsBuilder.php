@@ -30,6 +30,26 @@ class IcsBuilder
         return implode("\r\n", array_map([self::class, 'fold'], $lines))."\r\n";
     }
 
+    /**
+     * @param  list<array{uid: string, start: CarbonInterface, end: CarbonInterface, summary: string, location?: string}>  $events
+     */
+    public static function calendar(array $events): string
+    {
+        $fmt = fn (CarbonInterface $d): string => $d->copy()->utc()->format('Ymd\THis\Z');
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Moj Veterinar//SR//', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Moj Veterinar'];
+        foreach ($events as $e) {
+            array_push($lines, 'BEGIN:VEVENT', 'UID:'.self::escape($e['uid']), 'DTSTAMP:'.$fmt(now()),
+                'DTSTART:'.$fmt($e['start']), 'DTEND:'.$fmt($e['end']), 'SUMMARY:'.self::escape($e['summary']));
+            if (($e['location'] ?? '') !== '') {
+                $lines[] = 'LOCATION:'.self::escape($e['location']);
+            }
+            $lines[] = 'END:VEVENT';
+        }
+        $lines[] = 'END:VCALENDAR';
+
+        return implode("\r\n", array_map([self::class, 'fold'], $lines))."\r\n";
+    }
+
     public static function escape(string $text): string
     {
         return str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\;', '\,', '\n', '\n', '\n'], $text);

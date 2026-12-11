@@ -3063,6 +3063,8 @@ CREATE TABLE public.practitioners (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
+    calendar_feed_token_hash character(64),
+    calendar_feed_rotated_at timestamp(0) without time zone,
     CONSTRAINT practitioners_license_status_check CHECK (((license_status)::text = ANY ((ARRAY['pending'::character varying, 'verified'::character varying, 'rejected'::character varying, 'expired'::character varying, 'suspended'::character varying])::text[]))),
     CONSTRAINT practitioners_provider_role_check CHECK (((provider_role)::text = ANY ((ARRAY['vet'::character varying, 'vet_technician'::character varying, 'surgeon'::character varying, 'anesthesiologist'::character varying, 'specialist'::character varying, 'reception'::character varying, 'manager'::character varying])::text[])))
 );
@@ -6610,6 +6612,13 @@ CREATE INDEX personal_access_tokens_expires_at_index ON public.personal_access_t
 --
 
 CREATE INDEX personal_access_tokens_tokenable_type_tokenable_id_index ON public.personal_access_tokens USING btree (tokenable_type, tokenable_id);
+
+
+--
+-- Name: practitioners_calendar_feed_token_hash_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX practitioners_calendar_feed_token_hash_idx ON public.practitioners USING btree (calendar_feed_token_hash) WHERE (calendar_feed_token_hash IS NOT NULL);
 
 
 --

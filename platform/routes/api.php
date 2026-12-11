@@ -5,6 +5,7 @@ use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\CalendarFeedController;
 use App\Http\Controllers\Public\DirectoryController;
 use App\Http\Controllers\Public\EmergencyController;
 use App\Http\Controllers\Public\RedFlagsController;
@@ -43,6 +44,9 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
             ->middleware(['auth:portal', 'portal.owner']);
     });
 });
+
+// Staff calendar feed: the URL token IS the credential (hashed at rest, rotatable), throttled, no-store.
+Route::get('calendar/{token}.ics', [CalendarFeedController::class, 'show'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1');
 
 // OTP login must be reachable without a token (it is how a token is obtained).
 Route::prefix('portal/auth/otp')->middleware('public.system')->group(function () {
