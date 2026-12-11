@@ -1,0 +1,68 @@
+/* Moj Veterinar admin theme for Filament 3 (practice + platform panels). Requires brand.css.
+   Same type pair, radii and palette as the public site; elevation differs by role, not one shadow everywhere. */
+:root { --mv-radius: 1.1rem; }
+html { font-family:var(--mv-font-body); }
+body.fi-body, .fi-body { background:var(--mv-bg) !important; font-family:var(--mv-font-body); }
+.dark .fi-body { background:#0B1D16 !important; }
+
+/* Headings */
+.fi-header-heading, .fi-section-header-heading, .fi-simple-header-heading, .fi-wi-stats-overview-stat-value, .fi-modal-heading, .fi-ta-empty-state-heading, h1, h2 {
+    font-family:var(--mv-font-display); font-weight:800; letter-spacing:-.015em;
+}
+.fi-header-heading { font-weight:900; font-size:1.9rem; }
+.fi-logo { height:auto !important; }
+
+/* Surfaces: sections are flat with a hairline, tables lift softly, modals float highest. */
+.fi-section { border-radius:var(--mv-radius) !important; box-shadow:none !important; border:1px solid var(--mv-line); background:var(--mv-surface); --tw-ring-shadow:0 0 #0000; }
+.fi-ta-ctn { border-radius:var(--mv-radius) !important; box-shadow:var(--mv-shadow-md) !important; overflow:hidden; --tw-ring-shadow:0 0 #0000; }
+.fi-wi-stats-overview-stat { border-radius:var(--mv-radius) !important; box-shadow:var(--mv-shadow-sm) !important; border:1px solid var(--mv-line); }
+.fi-modal-window { border-radius:var(--mv-r-lg) !important; box-shadow:var(--mv-shadow-lg) !important; }
+.fi-dropdown-panel { border-radius:var(--mv-r-md) !important; box-shadow:var(--mv-shadow-md) !important; }
+.fi-simple-main { border-radius:var(--mv-r-lg) !important; box-shadow:var(--mv-shadow-lg) !important; }
+.fi-input-wrp { border-radius:var(--mv-r-sm) !important; }
+.fi-btn { border-radius:999px; font-weight:600; transition:transform .15s ease, box-shadow .15s ease; }
+.fi-btn:hover { transform:translateY(-1px); }
+.fi-badge { border-radius:999px; font-weight:700; }
+.fi-ta-header-cell { font-family:var(--mv-font-display); letter-spacing:.02em; }
+.fi-ta-row:hover { background:color-mix(in srgb, var(--mv-sand) 55%, transparent); }
+
+/* Sidebar: sand rail in light mode, deep forest in dark; active item is a pill. */
+.fi-sidebar { background:var(--mv-sand) !important; border-inline-end:1px solid var(--mv-line) !important; box-shadow:none !important; }
+.dark .fi-sidebar { background:#0F2A20 !important; }
+.fi-sidebar-header { background:transparent !important; box-shadow:none !important; border-bottom:1px solid var(--mv-line); }
+.fi-sidebar-group-label { font-family:var(--mv-font-display); font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.7rem; }
+.fi-sidebar-item-button { border-radius:999px !important; }
+.fi-sidebar-item-active .fi-sidebar-item-button { background:var(--mv-forest-fill) !important; }
+.fi-sidebar-item-active .fi-sidebar-item-button span, .fi-sidebar-item-active .fi-sidebar-item-button svg { color:#fff !important; }
+.fi-topbar nav { background:color-mix(in srgb, var(--mv-bg) 85%, transparent) !important; backdrop-filter:saturate(1.4) blur(14px); box-shadow:none !important; border-bottom:1px solid var(--mv-line); }
+
+/* Dark mode surfaces follow the forest palette instead of Filament's neutral black. */
+.dark .fi-section, .dark .fi-ta-ctn, .dark .fi-simple-main, .dark .fi-modal-window, .dark .fi-wi-stats-overview-stat, .dark .fi-dropdown-panel { background:var(--mv-surface) !important; }
+.dark .fi-ta-header-ctn, .dark .fi-ta-header-cell, .dark .fi-ta-content { background:transparent !important; }
+.dark .fi-ta-row:hover { background:rgb(143 199 168 / .07); }
+.dark .fi-input-wrp { background:rgb(243 233 215 / .05) !important; }
+
+/* Focus: visible orange ring everywhere (WCAG 2.4.7). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline:3px solid var(--mv-orange-soft) !important; outline-offset:2px; }
+
+/* Empty-state: line-art pet silhouette in place of the generic icon. */
+.fi-ta-empty-state-icon-ctn { width:8.5rem !important; height:5.5rem !important; border-radius:0 !important; background:url(empty-light.svg) center/contain no-repeat !important; }
+.dark .fi-ta-empty-state-icon-ctn { background-image:url(empty-dark.svg) !important; }
+.fi-ta-empty-state-icon-ctn > svg, .fi-ta-empty-state-icon { display:none !important; }
+
+/* Loading: Livewire progress bar in the accent colour, skeleton for lazy widgets. */
+.fi-loading-section, .fi-wi-widget[wire\:loading] { position:relative; }
+.fi-loading-indicator { color:var(--mv-orange); }
+
+/* Owner card + vaccination schedule widgets */
+.mv-owner-grid { display:grid; gap:1.25rem; grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr)); }
+.mv-owner-grid .mv-id { box-shadow:var(--mv-shadow-md); }
+.mv-owner-grid a.mv-id { text-decoration:none; color:inherit; transition:transform .2s ease; }
+.mv-owner-grid a.mv-id:hover { transform:translateY(-2px) rotate(-.4deg); }
+.mv-sched { display:grid; gap:1.1rem; }
+.mv-sched-row { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.9rem; align-items:center; padding-bottom:1.1rem; border-bottom:1px solid var(--mv-line); }
+.mv-sched-row:last-child { border-bottom:0; padding-bottom:0; }
+.mv-sched-row .av { width:3rem; height:3rem; border-radius:50%; background:var(--mv-sand); color:var(--mv-forest); display:grid; place-items:center; padding:.3rem; }
+.mv-sched-row a { color:inherit; text-decoration:none; } .mv-sched-row a:hover .mv-strip-label { text-decoration:underline; }
+.mv-late { display:inline-block; margin-left:.4rem; padding:.1rem .55rem; border-radius:999px; background:var(--mv-orange); color:var(--mv-on-orange); font:700 .7rem var(--mv-font-display); letter-spacing:.06em; text-transform:uppercase; }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
