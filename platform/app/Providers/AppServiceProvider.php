@@ -18,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bindIf(\App\Domain\Push\PushSender::class, \App\Domain\Push\NullPushSender::class);
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {
                 'infobip' => new InfobipSmsGateway(
