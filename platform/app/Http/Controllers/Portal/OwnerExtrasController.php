@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Models\Animal;
-use App\Models\Appointment;
 use App\Models\Deworming;
 use App\Models\Document;
 use App\Models\HerdHealthEvent;
@@ -25,26 +24,6 @@ class OwnerExtrasController extends PortalController
     private const LIMIT = 200;
 
     private const DOC_DISKS = ['documents', 'local'];
-
-    public function appointments(Request $request): JsonResponse
-    {
-        $this->owner($request);
-
-        /** @var Collection<int, Appointment> $rows */
-        $rows = Appointment::query()->with(['service', 'practitioner', 'animal'])
-            ->when($request->boolean('upcoming'), fn ($q) => $q->where('starts_at', '>=', now()))
-            ->orderBy('starts_at', $request->boolean('upcoming') ? 'asc' : 'desc')->limit(self::LIMIT)->get();
-
-        return response()->json(['data' => $rows->map(fn (Appointment $a) => [
-            'id' => $a->id,
-            'status' => $a->status,
-            'starts_at' => $a->starts_at,
-            'ends_at' => $a->ends_at,
-            'animal' => $a->animal?->name,
-            'service' => $a->service?->name,
-            'practitioner' => $a->practitioner?->getFullName(),
-        ])->values()]);
-    }
 
     public function weights(Request $request, string $animalId): JsonResponse
     {

@@ -74,8 +74,7 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'cancel']);
     Route::get('/appointments/{id}/ics', [AppointmentController::class, 'ics']);
 
-    // Pet owner extras: appointments, weight, deworming, documents, reminders, notifications, push devices
-    Route::get('/appointments', [OwnerExtrasController::class, 'appointments']);
+    // Pet owner extras: weight, deworming, documents, reminders, notifications, push devices
     Route::get('/animals/{animalId}/weights', [OwnerExtrasController::class, 'weights']);
     Route::get('/dewormings', [OwnerExtrasController::class, 'dewormings']);
     Route::get('/documents', [OwnerExtrasController::class, 'documents']);

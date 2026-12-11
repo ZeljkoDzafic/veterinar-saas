@@ -715,17 +715,6 @@ paths:
         '200':
           description: OK
 
-  /portal/appointments:
-    get:
-      summary: Termini vlasnika (?upcoming=1)
-      tags:
-        - portal
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-
   /portal/animals/{animalId}/weights:
     get:
       summary: Historija težine ljubimca

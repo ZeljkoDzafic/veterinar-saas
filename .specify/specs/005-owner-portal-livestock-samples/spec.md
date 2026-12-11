@@ -25,7 +25,7 @@ Status: implementirano u grani `feat/owner-portal-livestock-samples` (čeka preg
 `herd_animals` (grla: `ear_tag` jedinstven po ordinaciji, vrsta, pol, datum rođenja, lokacija, status), `herd_health_events` (vrsta, naslov, preparat, `performed_at`, `next_due_at`, `performed_by_name` snimak, veza na `withdrawal_confirmations`, izvještaj u `notes`), `reproductive_events`, `lab_samples` (+ `released_to_owner`, `released_at`, `owner_notified_at`, `results` JSON `{name,value,unit,ref_low,ref_high,flag}`, `result_document_id`), `owner_devices` (push token šifrovan, `token_hash`). Dodatne vlasničke SELECT politike nad `farms`, `farm_herds`, `withdrawal_confirmations`, `deworming`, `vital_signs`, `documents`, `notifications`. Snimak imena (`collected_by_name`, `performed_by_name`) jer vlasnik ne čita `users`. Pravilo "uzorak ima predmet" čuva model (ne CHECK, jer generisani izolacijski test ne poznaje posebne CHECK-ove).
 
 ## API (Sanctum, `auth:portal` + `portal.owner`, u `openapi.yaml`)
-`GET /portal/farms`, `/farms/{id}/animals|health-events|reproductive-events`, `/withdrawals`, `/samples`, `/samples/{id}`, `/appointments`, `/animals/{id}/weights`, `/dewormings`, `/documents`, `/documents/{id}/download`, `/reminders`, `/notifications`, `POST /notifications/{id}/read`, `POST|DELETE /devices` (404 dok je `PUSH_ENABLED` isključen). Postojeći: `/animals`, `/vaccinations`, `/medications`, `/lab-results`, `/records/*`, saglasnosti.
+`GET /portal/farms`, `/farms/{id}/animals|health-events|reproductive-events`, `/withdrawals`, `/samples`, `/samples/{id}`, `/animals/{id}/weights`, `/dewormings`, `/documents`, `/documents/{id}/download`, `/reminders`, `/notifications`, `POST /notifications/{id}/read`, `POST|DELETE /devices` (404 dok je `PUSH_ENABLED` isključen). Postojeći: `/animals`, `/vaccinations`, `/medications`, `/lab-results`, `/records/*`, saglasnosti.
 
 ## Audit događaji
 Promjene (nazivi polja, ne vrijednosti): `lab_samples|herd_animals|herd_health_events|reproductive_events|farms|withdrawal_confirmations .created/.updated/.deleted` (ChangeAuditObserver); čitanje uzorka u osoblju (ReadAudit). Vlasnik: `portal.sample_read`, `portal.herd_health_read`, `portal.withdrawals_read`, `portal.document_downloaded`, `portal.push_device_registered` (bez tokena). Outbox: `lab_sample.result_ready` (samo identifikatori).
@@ -39,6 +39,6 @@ Aditivno: nove tabele i politike, bez izmjene postojećih podataka. `db/schema.s
 ## Otvoreno / NEPOTVRĐENO
 - Stvarno slanje push poruka: postoji samo interfejs `PushSender` i `NullPushSender`; provajder (FCM/APNs) nije povezan.
 - Web portal (Blade) i mobilna aplikacija ne koriste nove rute; samo API je gotov.
-- Zakazivanje termina iz portala za postojeće klijente ostaje otvoreno (ADR-0016); `/portal/appointments` je samo pregled.
+- Zakazivanje termina iz portala za postojeće klijente ostaje otvoreno (ADR-0016); `/portal/appointments` (PR #9) je pregled/otkazivanje.
 - Pravna ocjena karence, retencije i pristupa nalazima je nepotvrđena; katalog pravila karence mora potvrditi veterinar/regulator.
 - Uvoz PDF nalaza kroz Filament koristi postojeće `documents` (tip `lab_result`, vidljivost `owner`); upload tok dokumenata nije mijenjan.

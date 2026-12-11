@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ### Owner portal: livestock, samples, reminders, push (grana `feat/owner-portal-livestock-samples`, spec 005)
 - Migracija `0033`: `herd_animals`, `herd_health_events`, `reproductive_events`, `lab_samples`, `owner_devices` (FORCE RLS po ordinaciji) i vlasničke SELECT politike (stado/grla/karence/uzorci/dokumenti/obavještenja samo vlastiti redovi; uzorak tek kad ga veterinar oslobodi).
-- Portal API: `/portal/farms`, grla, događaji stada, reprodukcija, `/withdrawals` (karenca sa datumom isteka, aktivno upozorenje, disclaimer), `/samples`, `/reminders`, `/documents`, `/appointments`, težina, dehelmintizacije, obavještenja, push uređaji (iza `PUSH_ENABLED`, bez provajdera). OpenAPI ažuriran.
+- Portal API: `/portal/farms`, grla, događaji stada, reprodukcija, `/withdrawals` (karenca sa datumom isteka, aktivno upozorenje, disclaimer), `/samples`, `/reminders`, `/documents`, težina, dehelmintizacije, obavještenja, push uređaji (iza `PUSH_ENABLED`, bez provajdera). OpenAPI ažuriran.
 - Filament: `LabSampleResource`, upravljanje grlima, zdravstvenim i reproduktivnim događajima na gazdinstvu.
 - Lang: `owner_portal.php` (sr, en, bs, hr, sr-Cyrl). Karenca i očekivano teljenje upisuje veterinar; prikaz je pomoć, ne pravni savjet.
 
