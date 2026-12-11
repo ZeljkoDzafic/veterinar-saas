@@ -38,3 +38,8 @@ const String deepLinkAnimal = '$deepLinkScheme://animal';
 const String deepLinkVaccination = '$deepLinkScheme://vaccination';
 const String deepLinkMedication = '$deepLinkScheme://medication';
 const String deepLinkCertificate = '$deepLinkScheme://certificate';
+
+// Push registracija uređaja (`POST /portal/devices`). ISKLJUČENO dok se ne dostavi pravi FCM/APNs
+// setup (google-services.json i server ključ daje vlasnik proizvoda; ovdje NEMA nikakvih ključeva).
+// Server odgovara 404 `push_disabled` dok mu je PUSH_ENABLED isključen.
+const bool pushEnabled = bool.fromEnvironment('PUSH_ENABLED', defaultValue: false);

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Scheduling\WaitlistService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -187,6 +188,12 @@ class Appointment extends BaseModel
             $this->id,
             ['action' => 'cancelled', 'by' => $user->id]
         );
+
+        try {
+            app(WaitlistService::class)->offerFreed($this);
+        } catch (\Throwable $e) {
+            report($e); // never fail a cancellation because of the waiting list
+        }
     }
 
     public function getBufferStart(): \DateTime

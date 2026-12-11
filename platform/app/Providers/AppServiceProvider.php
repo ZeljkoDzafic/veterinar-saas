@@ -6,6 +6,7 @@ use App\Auth\SystemScopedUserProvider;
 use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\AnthropicAiGateway;
 use App\Domain\Clinical\Ai\NullAiGateway;
+use App\Domain\Push\FcmPushSender;
 use App\Domain\Push\NullPushSender;
 use App\Domain\Push\PushSender;
 use App\Models\PersonalAccessToken;
@@ -33,6 +34,15 @@ class AppServiceProvider extends ServiceProvider
             $model = config('ai.note_draft.model');
 
             return new AnthropicAiGateway($key, is_string($model) && $model !== '' ? $model : 'claude-sonnet-5-5');
+        });
+        $this->app->bind(PushSender::class, function () {
+            $fcm = (array) config('push.fcm');
+            $sender = new FcmPushSender(
+                (string) ($fcm['project_id'] ?? ''), (string) ($fcm['client_email'] ?? ''), (string) ($fcm['private_key'] ?? ''), (int) ($fcm['timeout_seconds'] ?? 10),
+            );
+
+            // Fail-closed: disabled flag or missing credentials means no network call at all.
+            return config('push.enabled') === true && $sender->isConfigured() ? $sender : new NullPushSender;
         });
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {

@@ -1,92 +1,65 @@
-class Animal {
-  final String id;
-  final String name;
-  final String species;
-  final String? breed;
-  final String sex; // male, female, neutered_male, spayed_female, unknown
-  final DateTime? dateOfBirth;
-  final String? microchip;
-  final String? colorMarkings;
-  final double? weightKg;
-  final int? bodyConditionScore;
-  final String? reproductiveStatus;
-  final List<String> alerts;
+import 'json_util.dart';
 
-  Animal({
+/// Ljubimac vlasnika (`GET /portal/animals`). Vrsta i rasa stižu već lokalizovane sa servera.
+class Animal {
+  const Animal({
     required this.id,
     required this.name,
-    required this.species,
+    this.species,
     this.breed,
-    required this.sex,
-    this.dateOfBirth,
+    this.sex,
+    this.age,
     this.microchip,
-    this.colorMarkings,
+    this.passportNumber,
     this.weightKg,
-    this.bodyConditionScore,
-    this.reproductiveStatus,
-    required this.alerts,
+    this.isSterilized = false,
+    this.medicalAlerts = const <String>[],
   });
 
+  final String id;
+  final String name;
+  final String? species;
+  final String? breed;
+  final String? sex;
+  final String? age;
+  final String? microchip;
+  final String? passportNumber;
+  final double? weightKg;
+  final bool isSterilized;
+  final List<String> medicalAlerts;
+
   factory Animal.fromJson(Map<String, dynamic> json) {
+    final Object? alerts = json['medical_alerts'];
     return Animal(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      species: json['species'] as String,
-      breed: json['breed'] as String?,
-      sex: json['sex'] as String,
-      dateOfBirth: json['date_of_birth'] != null
-          ? DateTime.parse(json['date_of_birth'] as String)
-          : null,
-      microchip: json['microchip'] as String?,
-      colorMarkings: json['color_markings'] as String?,
-      weightKg: json['weight_kg'] != null ? (json['weight_kg'] as num).toDouble() : null,
-      bodyConditionScore: json['body_condition_score'] as int?,
-      reproductiveStatus: json['reproductive_status'] as String?,
-      alerts: (json['alerts'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
+      id: asString(json['id']) ?? '',
+      name: asString(json['name']) ?? '',
+      species: asString(json['species']),
+      breed: asString(json['breed']),
+      sex: asString(json['sex']),
+      age: asString(json['age']),
+      microchip: asString(json['microchip']),
+      passportNumber: asString(json['passport_number']),
+      weightKg: asDouble(json['weight_kg']),
+      isSterilized: asBool(json['is_sterilized']),
+      medicalAlerts: alerts is List<dynamic>
+          ? alerts.map((Object? e) => asString(e)).whereType<String>().toList()
+          : (asString(alerts) != null ? <String>[asString(alerts)!] : const <String>[]),
     );
   }
 
-  int? get ageInMonths {
-    if (dateOfBirth == null) return null;
-    final now = DateTime.now();
-    return (now.difference(dateOfBirth!).inDays / 30.44).floor();
-  }
+  /// Vrsta za siluetu: grubo prepoznavanje iz lokalizovanog naziva (bs/sr/hr/en).
+  PetSilhouette get silhouette => silhouetteForSpecies(species);
+}
 
-  String get ageDisplay {
-    final months = ageInMonths;
-    if (months == null) return 'Nepoznato';
-    if (months < 12) return '$months mj.';
-    final years = months ~/ 12;
-    final remMonths = months % 12;
-    return remMonths > 0 ? '$years god. $remMonths mj.' : '$years god.';
-  }
+enum PetSilhouette { dog, cat, cow, horse, other }
 
-  String get speciesDisplay {
-    const Map<String, String> names = {
-      'CANINE': 'Pas',
-      'FELINE': 'Mačka',
-      'EQUINE': 'Konj',
-      'BOVINE': 'Govedo',
-      'AVIAN': 'Ptica',
-      'REPTILE': 'Gmaz',
-      'SMALL_MAMMAL': 'Sitni sisavac',
-      'EXOTIC': 'Ekskotična',
-      'WILDLIFE': 'Divlja',
-    };
-    return names[species] ?? species;
+PetSilhouette silhouetteForSpecies(String? species) {
+  final String s = (species ?? '').toLowerCase();
+  if (s.contains('pas') || s.contains('dog') || s.contains('canin') || s.contains('pse')) return PetSilhouette.dog;
+  if (s.contains('mac') || s.contains('mač') || s.contains('cat') || s.contains('felin')) return PetSilhouette.cat;
+  if (s.contains('gov') || s.contains('krav') || s.contains('cattle') || s.contains('bovin') || s.contains('tele')) {
+    return PetSilhouette.cow;
   }
-
-  String get sexDisplay {
-    const Map<String, String> names = {
-      'male': 'Mučjak',
-      'female': 'Ženka',
-      'neutered_male': 'Kastriran',
-      'spayed_female': 'Sterilisana',
-      'unknown': 'Nepoznato',
-    };
-    return names[sex] ?? sex;
-  }
+  if (s.contains('konj') || s.contains('horse') || s.contains('equin')) return PetSilhouette.horse;
+  return PetSilhouette.other;
 }

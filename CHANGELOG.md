@@ -10,6 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 - Mobilni backend (migracija `0050_01_01_000060`): favoriti, prijava izgubljenog ljubimca (javna lista bez podataka vlasnika i koordinata), javni QR profil ljubimca (opt-in, rotacija/opoziv, `/pet/{token}`), promo baneri (Practice `PromoBannerResource`, `GET /public/{slug}/banners`, `GET /portal/banners`). FORCE RLS, `tenant-tables.php`, `db/schema.sql`, audit, OpenAPI (obje kopije), lang (sr, en, bs, hr, sr-Cyrl).
 - Fixed: `Schedule` model je imao nevažeći `'time'` cast, pa je izračun slobodnih termina padao čim postoji raspored.
 
+### Mobile owner app (grana `feat/mobile-owner-screens`)
+- Prijava jednokratnim kodom, token u sigurnom skladištu; portal tabovi po tipu vlasnika (ljubimci / stočar / oba): ID kartica ljubimca, vakcinacije, dehelmintizacije, težine, termini (otkazivanje, ICS), dokumenti, gazdinstva, grla, događaji stada, reprodukcija, karence (dani do isteka, "pomoć, ne pravni savjet"), uzorci sa rezultatima, referencama, zastavicama i PDF nalazom, podsjetnici, obavještenja.
+- Push registracija uređaja iza `PUSH_ENABLED` bez Firebase-a i ključeva. Dizajn: Quicksand + Figtree, šumsko zelena + pješčana, line-art siluete. ARB: bs, en. Testovi: modeli, klijent, sesija, push, ključni ekrani.
+
 ### Owner portal: livestock, samples, reminders, push (grana `feat/owner-portal-livestock-samples`, spec 005)
 - Migracija `0033`: `herd_animals`, `herd_health_events`, `reproductive_events`, `lab_samples`, `owner_devices` (FORCE RLS po ordinaciji) i vlasničke SELECT politike (stado/grla/karence/uzorci/dokumenti/obavještenja samo vlastiti redovi; uzorak tek kad ga veterinar oslobodi).
 - Portal API: `/portal/farms`, grla, događaji stada, reprodukcija, `/withdrawals` (karenca sa datumom isteka, aktivno upozorenje, disclaimer), `/samples`, `/reminders`, `/documents`, težina, dehelmintizacije, obavještenja, push uređaji (iza `PUSH_ENABLED`, bez provajdera). OpenAPI ažuriran.

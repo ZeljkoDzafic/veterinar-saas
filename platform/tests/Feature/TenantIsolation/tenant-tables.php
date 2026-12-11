@@ -6,7 +6,9 @@
 return [
     'absences',
     'anesthesia_records',
+    'animal_allergies',
     'animal_public_profiles',
+    'animal_weights',
     'animals',
     'api_keys',
     'appointment_resources',

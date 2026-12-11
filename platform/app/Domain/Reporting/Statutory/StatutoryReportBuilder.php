@@ -8,6 +8,10 @@ use App\Models\Vaccination;
 use App\Support\Tenancy\TenantScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 
 /**
  * Gradi tabelu izvještaja iz šablona i AGREGATA jedne ambulante (mora se pozvati u njenom
@@ -129,5 +133,38 @@ final class StatutoryReportBuilder
     private function project(StatutoryTemplate $template, array $records): array
     {
         return array_map(fn (array $r): array => array_map(fn (string $c): string => (string) ($r[$c] ?? ''), $template->columns), $records);
+    }
+
+    /**
+     * XLSX (OpenSpout), the same content as the CSV: the UNCONFIRMED notice first for templates that
+     * are not official, then headers and rows. Only StringCell (never Cell::fromValue, which turns a
+     * value starting with "=" into a formula): no formula injection in Excel.
+     *
+     * @param  Table  $table
+     * @param  list<string>  $headers
+     */
+    public function toXlsx(array $table, array $headers, string $unconfirmedNotice): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'mvxlsx');
+        if ($path === false) {
+            return '';
+        }
+
+        try {
+            $writer = new XlsxWriter;
+            $writer->openToFile($path);
+            if (! $table['official']) {
+                $writer->addRow(new Row([new StringCell($unconfirmedNotice, null)]));
+            }
+            $writer->addRow(new Row(array_map(static fn (string $v): Cell => new StringCell($v, null), $headers)));
+            foreach ($table['rows'] as $row) {
+                $writer->addRow(new Row(array_map(static fn (string $v): Cell => new StringCell($v, null), $row)));
+            }
+            $writer->close();
+
+            return (string) file_get_contents($path);
+        } finally {
+            @unlink($path);
+        }
     }
 }

@@ -435,6 +435,11 @@ paths:
         podataka vlasnika; ime i mikročip samo uz dozvolu vlasnika. Ista stranica za čovjeka: `GET /pet/{token}`.
       tags:
         - practices
+  /calendar/{token}.ics:
+    get:
+      summary: ICS feed kalendara veterinara (token u URL-u je vjerodajnica; hash u bazi, rotacija opoziva)
+      tags:
+        - calendar
       parameters:
         - name: token
           in: path
@@ -452,6 +457,15 @@ paths:
       summary: Aktivni promo baneri ambulante za mobilnu aplikaciju
       tags:
         - practices
+          description: text/calendar (termini, usluga i ime životinje; bez podataka vlasnika)
+        '404':
+          description: Nepoznat ili opozvan token
+
+  /public/{slug}/booking/waitlist:
+    post:
+      summary: Upis na listu čekanja (nema slobodnog termina); ponuda se šalje kad se termin oslobodi
+      tags:
+        - booking
       parameters:
         - name: slug
           in: path
@@ -463,6 +477,12 @@ paths:
           description: OK
         '404':
           description: Ambulanta ne postoji
+        '201':
+          description: Upisan
+        '422':
+          description: Nevažeći zahtjev, hitna usluga ili lista puna
+        '429':
+          description: Previše zahtjeva
 
   /public/{slug}/booking/slots:
     get:

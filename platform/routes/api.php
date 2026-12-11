@@ -14,6 +14,7 @@ use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Portal\SamplesController;
 use App\Http\Controllers\Public\BannerController;
 use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\CalendarFeedController;
 use App\Http\Controllers\Public\DirectoryController;
 use App\Http\Controllers\Public\EmergencyController;
 use App\Http\Controllers\Public\LostPetController;
@@ -59,10 +60,14 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
     Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
         Route::get('/slots', [BookingController::class, 'availableSlots']);
         Route::post('/appointments', [BookingController::class, 'create'])->middleware('throttle:10,1');
+        Route::post('/waitlist', [BookingController::class, 'joinWaitlist'])->middleware('throttle:5,1');
         Route::get('/my-appointments', [BookingController::class, 'myAppointments'])
             ->middleware(['auth:portal', 'portal.owner']);
     });
 });
+
+// Staff calendar feed: the URL token IS the credential (hashed at rest, rotatable), throttled, no-store.
+Route::get('calendar/{token}.ics', [CalendarFeedController::class, 'show'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1');
 
 // OTP login must be reachable without a token (it is how a token is obtained).
 Route::prefix('portal/auth/otp')->middleware('public.system')->group(function () {
