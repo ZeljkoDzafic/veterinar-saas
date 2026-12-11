@@ -5,6 +5,7 @@ use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
+use App\Http\Controllers\Public\PetProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Branded landing page; staff sign in at /practice.
@@ -39,6 +40,12 @@ Route::prefix('odjava')->name('marketing.unsubscribe.')->group(function () {
     Route::get('/{organization}/{consent}', [MarketingUnsubscribeController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->whereNumber(['organization', 'consent'])->name('show');
     Route::post('/{organization}/{consent}', [MarketingUnsubscribeController::class, 'revoke'])->middleware(['signed', 'throttle:20,1'])->whereNumber(['organization', 'consent'])->name('revoke');
 });
+
+// Javni profil ljubimca iz QR koda (spec 006): minimum podataka, token umjesto ID-a, bez keša.
+Route::get('/pet/{token}', [PetProfileController::class, 'page'])
+    ->where('token', '[0-9a-f]{48}')
+    ->middleware(['public.system', 'throttle:20,1'])
+    ->name('public.pet-profile');
 
 // Javna API dokumentacija generisana iz OpenAPI ugovora.
 Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');

@@ -19,4 +19,17 @@ return [
         // Owner self-cancel is refused closer than this to the start (the practice then has to be called).
         'cancel_min_hours' => (int) env('PORTAL_CANCEL_MIN_HOURS', 2),
     ],
+
+    'booking' => [
+        // Zakazivanje prijavljenog vlasnika (006): najviše toliko budućih termina (requested/confirmed) po vlasniku.
+        'max_active_per_owner' => (int) env('PORTAL_BOOKING_MAX_ACTIVE', 5),
+        // Usluga sa booking_mode=direct se potvrđuje odmah (samo uz rezervisan resurs); inače ostaje `requested`.
+        'auto_confirm_direct' => (bool) env('PORTAL_BOOKING_AUTO_CONFIRM_DIRECT', true),
+    ],
+
+    'lost_pets' => [
+        // Javna lista prikazuje samo aktivne prijave mlađe od toliko dana.
+        'public_days' => (int) env('PORTAL_LOST_PET_PUBLIC_DAYS', 60),
+    ],
+
 ];

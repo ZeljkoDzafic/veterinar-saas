@@ -1,0 +1,50 @@
+<?php
+
+return [
+    'booking' => [
+        'service_unavailable' => 'This service cannot be booked through the app. Please call the practice.',
+        'practitioner_unavailable' => 'The selected veterinarian is not available.',
+        'animal_not_found' => 'Pet not found.',
+        'species_not_allowed' => 'This service is not available for your pet\'s species.',
+        'slot_unavailable' => 'This appointment slot is no longer free. Please choose another time.',
+        'resource_missing' => 'This appointment cannot be booked right now. Please call the practice.',
+        'too_many_active' => 'You have too many booked appointments. Cancel one or call the practice.',
+        'range_invalid' => 'Invalid period for the slot search (at most 14 days, not in the past).',
+    ],
+    'favorites' => [
+        'not_found' => 'Practice or veterinarian not found.',
+        'removed' => 'Removed from favorites.',
+    ],
+    'lost' => [
+        'animal_not_found' => 'Pet not found.',
+        'already_active' => 'There is already an active report for this pet.',
+        'not_active' => 'The report is no longer active.',
+    ],
+    'qr' => [
+        'not_enabled' => 'The public profile is not enabled.',
+        'page_title' => 'Pet profile',
+        'page_intro' => 'The owner chose to share these details. If you found this pet, please contact the practice.',
+        'name' => 'Name',
+        'species' => 'Species',
+        'breed' => 'Breed',
+        'color' => 'Color',
+        'microchip' => 'Microchip',
+        'contact_title' => 'Contact',
+        'contact_help' => 'The owner\'s personal details are not shown. The practice will connect you with the owner.',
+    ],
+    'banners' => [
+        'nav' => 'Promo banners',
+        'singular' => 'Banner',
+        'plural' => 'Banners',
+        'group' => 'Mobile app',
+        'title' => 'Title',
+        'body' => 'Text',
+        'image_url' => 'Image URL (https)',
+        'link_url' => 'Link URL (https)',
+        'service' => 'Service',
+        'starts_at' => 'Shown from',
+        'ends_at' => 'Shown until',
+        'is_active' => 'Active',
+        'sort_order' => 'Order',
+    ],
+];
