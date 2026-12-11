@@ -30,6 +30,10 @@ return [
         'vaccination' => ['push', 'mail', 'sms', 'whatsapp'],
         'medication' => ['push', 'mail'],
     ],
+    'reminders' => [
+        // Hours before the start; one reminder per window, only for appointments booked earlier than the window.
+        'windows_hours' => [24, 2],
+    ],
     'opt_in_required' => true,
     'rate_limit' => [
         'sms' => 10,

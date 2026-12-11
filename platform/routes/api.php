@@ -3,8 +3,12 @@
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\ConsentController;
+use App\Http\Controllers\Portal\LivestockController;
+use App\Http\Controllers\Portal\OwnerExtrasController;
 use App\Http\Controllers\Portal\RecordsController;
+use App\Http\Controllers\Portal\SamplesController;
 use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\CalendarFeedController;
 use App\Http\Controllers\Public\DirectoryController;
 use App\Http\Controllers\Public\EmergencyController;
 use App\Http\Controllers\Public\RedFlagsController;
@@ -38,10 +42,14 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
     Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
         Route::get('/slots', [BookingController::class, 'availableSlots']);
         Route::post('/appointments', [BookingController::class, 'create'])->middleware('throttle:10,1');
+        Route::post('/waitlist', [BookingController::class, 'joinWaitlist'])->middleware('throttle:5,1');
         Route::get('/my-appointments', [BookingController::class, 'myAppointments'])
             ->middleware(['auth:portal', 'portal.owner']);
     });
 });
+
+// Staff calendar feed: the URL token IS the credential (hashed at rest, rotatable), throttled, no-store.
+Route::get('calendar/{token}.ics', [CalendarFeedController::class, 'show'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1');
 
 // OTP login must be reachable without a token (it is how a token is obtained).
 Route::prefix('portal/auth/otp')->middleware('public.system')->group(function () {
@@ -70,6 +78,28 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/appointments', [AppointmentController::class, 'index']);
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'cancel']);
     Route::get('/appointments/{id}/ics', [AppointmentController::class, 'ics']);
+
+    // Pet owner extras: weight, deworming, documents, reminders, notifications, push devices
+    Route::get('/animals/{animalId}/weights', [OwnerExtrasController::class, 'weights']);
+    Route::get('/dewormings', [OwnerExtrasController::class, 'dewormings']);
+    Route::get('/documents', [OwnerExtrasController::class, 'documents']);
+    Route::get('/documents/{id}/download', [OwnerExtrasController::class, 'downloadDocument']);
+    Route::get('/reminders', [OwnerExtrasController::class, 'reminders']);
+    Route::get('/notifications', [OwnerExtrasController::class, 'notifications']);
+    Route::post('/notifications/{id}/read', [OwnerExtrasController::class, 'markRead']);
+    Route::post('/devices', [OwnerExtrasController::class, 'registerDevice']);
+    Route::delete('/devices', [OwnerExtrasController::class, 'unregisterDevice']);
+
+    // Livestock owner: farms, herds, animals (ear tags), health and reproductive events, withdrawal periods
+    Route::get('/farms', [LivestockController::class, 'farms']);
+    Route::get('/farms/{farmId}/animals', [LivestockController::class, 'animals']);
+    Route::get('/farms/{farmId}/health-events', [LivestockController::class, 'healthEvents']);
+    Route::get('/farms/{farmId}/reproductive-events', [LivestockController::class, 'reproductiveEvents']);
+    Route::get('/withdrawals', [LivestockController::class, 'withdrawals']);
+
+    // Samples / lab (released by the veterinarian)
+    Route::get('/samples', [SamplesController::class, 'index']);
+    Route::get('/samples/{id}', [SamplesController::class, 'show']);
 
     // Consent: sharing the record with another practice, marketing messages
     Route::get('/consents', [ConsentController::class, 'index']);

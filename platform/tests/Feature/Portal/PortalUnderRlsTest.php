@@ -488,6 +488,23 @@ class PortalUnderRlsTest extends TestCase
     }
 
     #[Test]
+    public function ownerSeesAllergiesAndWeightsOfOwnAnimalsOnly(): void
+    {
+        $this->asOwner(function () {
+            foreach (['a1' => 'Piletina', 'a2' => 'Tudja alergija'] as $key => $allergen) {
+                DB::table('animal_allergies')->insert(['organization_id' => $this->orgA->id, 'animal_id' => $this->animal[$key], 'allergen' => $allergen, 'severity' => 'severe', 'created_at' => now(), 'updated_at' => now()]);
+            }
+            DB::table('animal_weights')->insert(['organization_id' => $this->orgA->id, 'animal_id' => $this->animal['a1'], 'weight_kg' => 12.5, 'measured_at' => now()->toDateString(), 'created_at' => now(), 'updated_at' => now()]);
+        });
+        $h = $this->bearer($this->ownerA1);
+
+        $json = $this->getJson('/api/portal/animals/'.$this->animal['a1'], $h)->assertOk();
+        $this->assertSame(['Piletina'], collect($json->json('data.allergies'))->pluck('allergen')->all());
+        $this->assertCount(1, $json->json('data.weights'));
+        $this->getJson('/api/portal/animals/'.$this->animal['a2'], $h)->assertNotFound();
+    }
+
+    #[Test]
     public function anonymizingAnOwnerRevokesTheirTokens(): void
     {
         $this->bearer($this->ownerA1);

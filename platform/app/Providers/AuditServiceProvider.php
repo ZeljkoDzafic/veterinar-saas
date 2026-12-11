@@ -10,17 +10,23 @@ use App\Models\Consent;
 use App\Models\DataSharingRequest;
 use App\Models\Document;
 use App\Models\Encounter;
+use App\Models\Farm;
+use App\Models\HerdAnimal;
+use App\Models\HerdHealthEvent;
 use App\Models\HospitalizationRecord;
 use App\Models\InventoryMovement;
 use App\Models\Invoice;
 use App\Models\LabResult;
+use App\Models\LabSample;
 use App\Models\Medication;
 use App\Models\Owner;
 use App\Models\Payment;
+use App\Models\ReproductiveEvent;
 use App\Models\SurgeryRecord;
 use App\Models\Vaccination;
 use App\Models\VaccinationCertificate;
 use App\Models\VitalSign;
+use App\Models\WithdrawalConfirmation;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
@@ -38,13 +44,15 @@ class AuditServiceProvider extends ServiceProvider
         SurgeryRecord::class, HospitalizationRecord::class, Medication::class, VitalSign::class,
         LabResult::class, Vaccination::class, VaccinationCertificate::class, Consent::class,
         DataSharingRequest::class, Document::class, Invoice::class, Payment::class, InventoryMovement::class,
+        LabSample::class, HerdAnimal::class, HerdHealthEvent::class,
+        ReproductiveEvent::class, Farm::class, WithdrawalConfirmation::class,
     ];
 
     /** Models whose reads (patient file access) are audited, aggregated per request. */
     public const READ_AUDITED = [
         Owner::class, Animal::class, Encounter::class, ClinicalRecord::class, AnesthesiaRecord::class,
         SurgeryRecord::class, HospitalizationRecord::class, Medication::class, VitalSign::class,
-        LabResult::class, Vaccination::class, Document::class,
+        LabResult::class, Vaccination::class, Document::class, LabSample::class,
     ];
 
     public function register(): void

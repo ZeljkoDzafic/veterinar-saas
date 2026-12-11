@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Domain\Scheduling\WaitlistService;
 use App\Models\Appointment;
 use App\Support\Calendar\IcsBuilder;
+use App\Support\Privacy\OrganizationRunner;
 use App\Support\Tenancy\SystemContext;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +60,7 @@ class AppointmentController extends PortalController
             ]);
             $appointment->resourceReservations()->withoutGlobalScopes()->update(['is_active' => false]);
         });
+        $this->offerFreedSlot($appointment);
         $this->audit($owner, 'portal.appointment_cancelled', ['appointment_id' => $appointment->id]);
 
         return response()->json(['message' => 'Termin je otkazan.']);
@@ -89,5 +92,15 @@ class AppointmentController extends PortalController
             'animal' => $a->animal?->name,
             'practitioner' => $a->practitioner?->getFullName(),
         ];
+    }
+
+    /** The freed slot is offered to the waiting list; the offer needs the practice context, not the owner one. */
+    private function offerFreedSlot(Appointment $appointment): void
+    {
+        try {
+            app(OrganizationRunner::class)->run((int) $appointment->organization_id, fn () => app(WaitlistService::class)->offerFreed($appointment));
+        } catch (\Throwable $e) {
+            report($e); // never fail the cancellation because of the waiting list
+        }
     }
 }

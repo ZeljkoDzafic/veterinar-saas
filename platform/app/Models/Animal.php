@@ -55,6 +55,16 @@ class Animal extends BaseModel
         return $this->belongsTo(Owner::class);
     }
 
+    public function allergies(): HasMany
+    {
+        return $this->hasMany(AnimalAllergy::class);
+    }
+
+    public function weights(): HasMany
+    {
+        return $this->hasMany(AnimalWeight::class);
+    }
+
     public function owners(): BelongsToMany
     {
         return $this->belongsToMany(Owner::class, 'owner_animal')
