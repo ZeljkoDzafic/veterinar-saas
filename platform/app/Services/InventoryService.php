@@ -26,9 +26,10 @@ class InventoryService
         ?string $invoiceRef = null,
         ?array $storageConditions = null,
         ?string $notes = null,
-        ?string $idempotencyKey = null
+        ?string $idempotencyKey = null,
+        ?string $warehouseId = null
     ): InventoryBatch {
-        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchNumber, $expiryDate, $unitCost, $supplierName, $invoiceRef, $storageConditions, $notes, $idempotencyKey) {
+        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchNumber, $expiryDate, $unitCost, $supplierName, $invoiceRef, $storageConditions, $notes, $idempotencyKey, $warehouseId) {
             $item = InventoryItem::where('organization_id', $organizationId)
                 ->where('id', $itemId)
                 ->firstOrFail();
@@ -38,6 +39,7 @@ class InventoryService
             $existing = InventoryBatch::where('organization_id', $organizationId)
                 ->where('inventory_item_id', $itemId)
                 ->where('batch_number', $batchNumber)
+                ->when($warehouseId !== null, fn ($q) => $q->where('warehouse_id', $warehouseId))
                 ->first();
 
             if ($existing) {
@@ -47,6 +49,7 @@ class InventoryService
             $batch = InventoryBatch::create([
                 'organization_id' => $organizationId,
                 'inventory_item_id' => $itemId,
+                'warehouse_id' => $warehouseId,
                 'batch_number' => $batchNumber,
                 'expiry_date' => $expiryDate,
                 'quantity_received' => $quantity,
@@ -64,6 +67,7 @@ class InventoryService
                 'inventory_item_id' => $itemId,
                 'batch_id' => $batch->id,
                 'type' => 'receipt',
+                'destination_warehouse_id' => $warehouseId,
                 'quantity' => $quantity,
                 'unit' => $item->default_unit,
                 'unit_cost' => $unitCost,
@@ -92,13 +96,14 @@ class InventoryService
         ?string $animalId = null,
         ?string $encounterId = null,
         ?string $reason = null,
-        ?string $idempotencyKey = null
+        ?string $idempotencyKey = null,
+        ?string $warehouseId = null
     ): array {
         if ($quantity <= 0) {
             throw new \InvalidArgumentException('Količina utroška mora biti pozitivna.');
         }
 
-        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchId, $animalId, $encounterId, $reason, $idempotencyKey) {
+        return DB::transaction(function () use ($organizationId, $itemId, $quantity, $batchId, $animalId, $encounterId, $reason, $idempotencyKey, $warehouseId) {
             // VS-005: retry sa istim ključem vraća već nastale pokrete — jedna posljedica.
             if ($idempotencyKey) {
                 $existing = InventoryMovement::where('organization_id', $organizationId)
@@ -120,6 +125,8 @@ class InventoryService
                 ->where('status', 'active')
                 ->where('quantity_remaining', '>', 0)
                 ->when($batchId, fn ($q) => $q->where('id', $batchId))
+                // null = bez ogranicenja na skladiste (stari tokovi); sa skladistem se trosi samo iz njega.
+                ->when($warehouseId !== null, fn ($q) => $q->where('warehouse_id', $warehouseId))
                 ->orderBy('expiry_date')
                 ->lockForUpdate()
                 ->get();
@@ -153,6 +160,7 @@ class InventoryService
                     'inventory_item_id' => $itemId,
                     'batch_id' => $batch->id,
                     'type' => 'dispense',
+                    'source_warehouse_id' => $batch->warehouse_id,
                     'quantity' => -$toDispense,
                     'unit' => $item->default_unit,
                     'unit_cost' => $batch->unit_cost,

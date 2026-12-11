@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources;
 
+use App\Domain\Scheduling\AppointmentStatuses;
 use App\Filament\Practice\Resources\AppointmentResource\Pages;
 use App\Models\Animal;
 use App\Models\Appointment;
@@ -12,6 +13,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class AppointmentResource extends Resource
 {
@@ -55,16 +57,7 @@ class AppointmentResource extends Resource
                         ->preload()
                         ->required(),
                     Forms\Components\Select::make('status')
-                        ->options([
-                            'requested' => 'Zatraženo',
-                            'held' => 'Zadržano',
-                            'confirmed' => 'Potvrđeno',
-                            'checked_in' => 'Prihvaćeno',
-                            'in_progress' => 'U toku',
-                            'completed' => 'Završeno',
-                            'cancelled' => 'Otkazano',
-                            'no_show' => 'Nije došao',
-                        ])
+                        ->options(AppointmentStatuses::labels())
                         ->default('requested'),
                     Forms\Components\Select::make('booking_mode')
                         ->label('Način rezervacije')
@@ -177,24 +170,14 @@ class AppointmentResource extends Resource
                     ->badge()
                     ->colors([
                         'gray' => 'requested',
-                        'warning' => 'held',
+                        'warning' => ['held', 'cancelled_justified', 'slot_exceeded'],
                         'primary' => 'confirmed',
                         'info' => ['checked_in', 'in_progress'],
                         'success' => 'completed',
-                        'danger' => 'cancelled',
+                        'danger' => ['cancelled', 'cancelled_by_vet'],
                         'secondary' => 'no_show',
                     ])
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'requested' => 'Zatraženo',
-                        'held' => 'Zadržano',
-                        'confirmed' => 'Potvrđeno',
-                        'checked_in' => 'Prihvaćeno',
-                        'in_progress' => 'U toku',
-                        'completed' => 'Završeno',
-                        'cancelled' => 'Otkazano',
-                        'no_show' => 'Nije došao',
-                        default => $state,
-                    }),
+                    ->formatStateUsing(fn (string $state): string => AppointmentStatuses::label($state)),
                 Tables\Columns\TextColumn::make('practitioner')
                     ->label('Veterinar')
                     ->getStateUsing(fn (Appointment $record) => $record->practitioner?->getFullName() ?? '—')
@@ -205,16 +188,7 @@ class AppointmentResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->options([
-                        'requested' => 'Zatraženo',
-                        'held' => 'Zadržano',
-                        'confirmed' => 'Potvrđeno',
-                        'checked_in' => 'Prihvaćeno',
-                        'in_progress' => 'U toku',
-                        'completed' => 'Završeno',
-                        'cancelled' => 'Otkazano',
-                        'no_show' => 'Nije došao',
-                    ]),
+                    ->options(AppointmentStatuses::labels()),
                 Tables\Filters\SelectFilter::make('booking_mode')
                     ->options([
                         'direct' => 'Direktno',
@@ -240,6 +214,21 @@ class AppointmentResource extends Resource
                     ->color('primary')
                     ->visible(fn (Appointment $record) => $record->status === 'confirmed')
                     ->action(fn (Appointment $record) => $record->checkIn()),
+                Tables\Actions\Action::make('cancel_justified')
+                    ->label(__('scheduling.actions.cancel_justified'))
+                    ->icon('heroicon-o-hand-raised')
+                    ->color('warning')
+                    ->form([Forms\Components\Textarea::make('reason')->label(__('scheduling.actions.reason'))->required()->maxLength(500)])
+                    ->visible(fn (Appointment $record) => $record->canTransitionTo(AppointmentStatuses::CANCELLED_JUSTIFIED) && Gate::allows('appointment.cancel_justified', $record))
+                    ->action(fn (Appointment $record, array $data) => $record->cancelJustified(auth()->user(), (string) $data['reason'])),
+                Tables\Actions\Action::make('cancel_by_vet')
+                    ->label(__('scheduling.actions.cancel_by_vet'))
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->form([Forms\Components\Textarea::make('reason')->label(__('scheduling.actions.reason'))->required()->maxLength(500)])
+                    ->visible(fn (Appointment $record) => $record->canTransitionTo(AppointmentStatuses::CANCELLED_BY_VET) && Gate::allows('appointment.cancel_by_vet', $record))
+                    ->action(fn (Appointment $record, array $data) => $record->cancelByVet(auth()->user(), (string) $data['reason'])),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

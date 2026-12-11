@@ -111,6 +111,9 @@ Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po po
 
 Schedule::command('outbox:dispatch')->everyMinute()->withoutOverlapping();
 
+// Termini kojima je isteklo vrijeme, a pregled nije zavrsen -> "probijen termin" (006-tender-groups-warehouses).
+Schedule::command('appointments:mark-slot-exceeded')->everyFiveMinutes()->withoutOverlapping();
+
 // Port iz dental-saas: brisanje naloga vlasnika nakon grace perioda (dnevno).
 Schedule::command('owners:process-account-requests')->dailyAt('03:30')->withoutOverlapping();
 

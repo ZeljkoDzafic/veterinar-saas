@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Scheduling\AppointmentStatuses;
 use App\Domain\Scheduling\WaitlistService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -135,7 +136,12 @@ class Appointment extends BaseModel
 
     public function isCancelled(): bool
     {
-        return in_array($this->status, ['cancelled', 'no_show']);
+        return in_array($this->status, AppointmentStatuses::FREEING, true);
+    }
+
+    public function isSlotExceeded(): bool
+    {
+        return $this->status === AppointmentStatuses::SLOT_EXCEEDED;
     }
 
     public function canBeConfirmed(): bool
@@ -150,7 +156,7 @@ class Appointment extends BaseModel
 
     public function canBeCancelled(): bool
     {
-        return ! in_array($this->status, ['completed', 'cancelled', 'no_show']);
+        return ! in_array($this->status, AppointmentStatuses::TERMINAL, true);
     }
 
     public function confirm(User $user): void
@@ -172,8 +178,50 @@ class Appointment extends BaseModel
 
     public function cancel(User $user, string $reason): void
     {
+        $this->cancelAs(AppointmentStatuses::CANCELLED, $user, $reason);
+    }
+
+    /** Opravdano otkazano: klijent je otkazao uz opravdan razlog. */
+    public function cancelJustified(User $user, string $reason): void
+    {
+        $this->cancelAs(AppointmentStatuses::CANCELLED_JUSTIFIED, $user, $reason);
+    }
+
+    /** Otkazano od strane veterinara. */
+    public function cancelByVet(User $user, string $reason): void
+    {
+        $this->cancelAs(AppointmentStatuses::CANCELLED_BY_VET, $user, $reason);
+    }
+
+    /**
+     * Probijen termin: vrijeme termina je isteklo, a pregled nije zavrsen. Poziva ga automatska
+     * komanda; ne mijenja nista osim statusa (pregled se moze zavrsiti iz ovog statusa).
+     */
+    public function markSlotExceeded(): void
+    {
+        $this->guardTransition(AppointmentStatuses::SLOT_EXCEEDED);
+        $this->update(['status' => AppointmentStatuses::SLOT_EXCEEDED]);
+
+        app(OutboxEventRecorder::class)->record(
+            $this->organization_id !== null ? (string) $this->organization_id : null,
+            'appointment.affected',
+            self::class,
+            $this->id,
+            ['action' => AppointmentStatuses::SLOT_EXCEEDED]
+        );
+    }
+
+    public function canTransitionTo(string $status): bool
+    {
+        return AppointmentStatuses::canTransition((string) $this->status, $status);
+    }
+
+    private function cancelAs(string $status, User $user, string $reason): void
+    {
+        $this->guardTransition($status);
+
         $this->update([
-            'status' => 'cancelled',
+            'status' => $status,
             'cancelled_at' => now(),
             'cancellation_reason' => $reason,
         ]);
@@ -186,13 +234,25 @@ class Appointment extends BaseModel
             'appointment.affected',
             self::class,
             $this->id,
-            ['action' => 'cancelled', 'by' => $user->id]
+            ['action' => $status, 'by' => $user->id]
         );
 
         try {
             app(WaitlistService::class)->offerFreed($this);
         } catch (\Throwable $e) {
             report($e); // never fail a cancellation because of the waiting list
+        }
+    }
+
+    private function guardTransition(string $to): void
+    {
+        // Historijski tok: status 'cancelled' se smio postaviti iz bilo kog ne-zavrsenog statusa.
+        if ($to === AppointmentStatuses::CANCELLED && $this->canBeCancelled()) {
+            return;
+        }
+
+        if (! $this->canTransitionTo($to)) {
+            throw new \DomainException("Termin u statusu '{$this->status}' se ne može prebaciti u '{$to}'.");
         }
     }
 
@@ -235,8 +295,7 @@ class Appointment extends BaseModel
         int|string|null $excludeId = null
     ): Collection {
         $query = self::where('organization_id', $organizationId)
-            ->where('status', '!=', 'cancelled')
-            ->where('status', '!=', 'no_show')
+            ->whereNotIn('status', AppointmentStatuses::FREEING)
             ->where(function ($q) use ($startsAt, $endsAt, $bufferBefore, $bufferAfter) {
                 $bufferStart = (clone $startsAt)->modify("-{$bufferBefore} minutes");
                 $bufferEnd = (clone $endsAt)->modify("+{$bufferAfter} minutes");

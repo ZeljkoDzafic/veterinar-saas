@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Groups\OrganizationGroupService;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,8 +20,19 @@ class Organization extends Model
 
     protected $table = 'organizations';
 
+    public const TYPE_STANDALONE = 'standalone';
+
+    public const TYPE_HEADQUARTERS = 'headquarters';
+
+    public const TYPE_PHARMACY = 'pharmacy';
+
+    public const TYPE_CLINIC = 'clinic';
+
+    public const TYPE_UNITS = [self::TYPE_PHARMACY, self::TYPE_CLINIC];
+
     protected $fillable = [
         'parent_id',
+        'organization_type',
         'name',
         'slug',
         'description',
@@ -59,6 +71,11 @@ class Organization extends Model
                 $model->slug = Str::slug($model->name);
             }
         });
+
+        // Grupacija (centrala/apoteka/ambulanta) se mijenja samo kroz OrganizationGroupService, koji drzi
+        // limite pod zakljucanim redom centrale. Direktan save() koji dira tip ili roditelja pada.
+        static::saving(fn (self $model) => app(OrganizationGroupService::class)->guardDirectWrite($model));
+        static::deleting(fn (self $model) => app(OrganizationGroupService::class)->guardDelete($model));
     }
 
     public function parent(): BelongsTo
@@ -69,6 +86,21 @@ class Organization extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function isHeadquarters(): bool
+    {
+        return $this->organization_type === self::TYPE_HEADQUARTERS;
+    }
+
+    public function isGroupUnit(): bool
+    {
+        return in_array($this->organization_type, self::TYPE_UNITS, true);
+    }
+
+    public function warehouses(): HasMany
+    {
+        return $this->hasMany(Warehouse::class);
     }
 
     public function users(): BelongsToMany

@@ -18,6 +18,9 @@ class InventoryMovement extends BaseModel
         'unit_cost',
         'source_location_id',
         'destination_location_id',
+        'source_warehouse_id',
+        'destination_warehouse_id',
+        'transfer_ref',
         'related_animal_id',
         'related_encounter_id',
         'related_medication_id',
@@ -47,14 +50,26 @@ class InventoryMovement extends BaseModel
         return $this->belongsTo(InventoryBatch::class);
     }
 
+    /** @deprecated Kretanja se vezuju za skladista (source_warehouse_id); rooms ostaju samo za stare redove. */
     public function sourceLocation(): BelongsTo
     {
         return $this->belongsTo(Room::class, 'source_location_id');
     }
 
+    /** @deprecated Vidi sourceLocation(). */
     public function destinationLocation(): BelongsTo
     {
         return $this->belongsTo(Room::class, 'destination_location_id');
+    }
+
+    public function sourceWarehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class, 'source_warehouse_id');
+    }
+
+    public function destinationWarehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class, 'destination_warehouse_id');
     }
 
     public function relatedAnimal(): BelongsTo

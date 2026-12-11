@@ -81,6 +81,9 @@ final class StatutoryReportBuilder
             'completed_visits' => $appointments()->where('status', 'completed')->count(),
             'no_shows' => $appointments()->where('status', 'no_show')->count(),
             'cancelled' => $appointments()->where('status', 'cancelled')->count(),
+            'cancelled_justified' => $appointments()->where('status', 'cancelled_justified')->count(),
+            'cancelled_by_vet' => $appointments()->where('status', 'cancelled_by_vet')->count(),
+            'slot_exceeded' => $appointments()->where('status', 'slot_exceeded')->count(),
             'new_animals' => Animal::query()->withoutGlobalScope(TenantScope::class)
                 ->where('organization_id', $org)->whereBetween('created_at', [$from, $to])->count(),
         ];

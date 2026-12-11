@@ -39,11 +39,20 @@ class OrganizationResource extends Resource
                         ->disabled(fn ($operation) => $operation === 'view'),
                     Forms\Components\Textarea::make('description')
                         ->columnSpanFull(),
+                    Forms\Components\Select::make('organization_type')
+                        ->label(__('groups.fields.type'))
+                        ->options(collect(['standalone', 'headquarters', 'pharmacy', 'clinic'])->mapWithKeys(fn (string $t) => [$t => __("groups.types.{$t}")])->all())
+                        ->default('standalone')
+                        ->required()
+                        ->live()
+                        ->helperText(__('groups.fields.type_help', ['pharmacies' => config('groups.limits.pharmacy'), 'clinics' => config('groups.limits.clinic')])),
                     Forms\Components\Select::make('parent_id')
-                        ->label('Nadređena organizacija')
-                        ->options(Organization::query()->pluck('name', 'id'))
+                        ->label(__('groups.fields.parent'))
+                        ->options(fn () => Organization::query()->where('organization_type', 'headquarters')->pluck('name', 'id'))
                         ->searchable()
-                        ->preload(),
+                        ->preload()
+                        ->required(fn (Forms\Get $get) => in_array($get('organization_type'), ['pharmacy', 'clinic'], true))
+                        ->visible(fn (Forms\Get $get) => in_array($get('organization_type'), ['pharmacy', 'clinic'], true)),
                     Forms\Components\Select::make('status')
                         ->options([
                             'pending' => 'Na čekanju',
@@ -125,6 +134,14 @@ class OrganizationResource extends Resource
                     ->searchable()
                     ->badge()
                     ->color('gray'),
+                Tables\Columns\TextColumn::make('organization_type')
+                    ->label(__('groups.fields.type'))
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => __("groups.types.{$state}")),
+                Tables\Columns\TextColumn::make('parent.name')
+                    ->label(__('groups.fields.parent'))
+                    ->placeholder('—')
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('city')
                     ->searchable()
                     ->toggleable(),

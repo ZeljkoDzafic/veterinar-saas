@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Scheduling\AppointmentStatuses;
 use App\Domain\Scheduling\Exceptions\BookingConflictException;
 use App\Domain\Scheduling\Exceptions\MissingRequiredResourceException;
 use App\Models\Appointment;
@@ -217,7 +218,7 @@ class SchedulingService
         return DB::transaction(function () use ($appointment, $data) {
             $locked = Appointment::whereKey($appointment->id)->lockForUpdate()->firstOrFail();
 
-            if (in_array($locked->status, ['in_progress', 'checked_in', 'completed', 'cancelled', 'no_show'], true)) {
+            if (in_array($locked->status, [...AppointmentStatuses::TERMINAL, 'in_progress', 'checked_in', AppointmentStatuses::SLOT_EXCEEDED], true)) {
                 throw new \RuntimeException("Termin u statusu '{$locked->status}' se ne može pomjeriti.");
             }
 

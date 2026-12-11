@@ -2,6 +2,7 @@
 
 namespace App\Support\Authorization;
 
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
@@ -109,6 +110,10 @@ class PermissionRegistrar
             return $user->hasRoleInOrganization(['org_admin', 'manager', 'vet'], $encounter->organization);
         });
 
+        Gate::define('encounter.export', function (User $user, $encounter) {
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'vet', 'vet_technician', 'specialist', 'surgeon'], $encounter->organization);
+        });
+
         Gate::define('clinical_record.view', function (User $user, $record) {
             return $user->belongsToOrganization($record->organization);
         });
@@ -170,6 +175,16 @@ class PermissionRegistrar
             return $user->hasRoleInOrganization(['org_admin', 'manager', 'reception'], $appointment->organization);
         });
 
+        // Statusi otkazivanja: opravdano otkazivanje biljezi recepcija/uprava, otkazivanje od strane
+        // veterinara moze i veterinar (npr. bolest, hitni slucaj).
+        Gate::define('appointment.cancel_justified', function (User $user, $appointment) {
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'reception'], $appointment->organization);
+        });
+
+        Gate::define('appointment.cancel_by_vet', function (User $user, $appointment) {
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'vet'], $appointment->organization);
+        });
+
         Gate::define('appointment.check_in', function (User $user, $organization) {
             return $user->hasRoleInOrganization(['org_admin', 'manager', 'reception', 'vet', 'vet_technician'], $organization);
         });
@@ -193,11 +208,27 @@ class PermissionRegistrar
 
         // Inventory permissions
         Gate::define('inventory.view', function (User $user, $organization) {
-            return $user->hasRoleInOrganization(['org_admin', 'manager', 'vet', 'vet_technician'], $organization);
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'vet', 'vet_technician', 'central_warehouse'], $organization);
         });
 
         Gate::define('inventory.manage', function (User $user, $organization) {
-            return $user->hasRoleInOrganization(['org_admin', 'manager'], $organization);
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'central_warehouse'], $organization);
+        });
+
+        // Skladista i prenos zalihe izmedju skladista (006-tender-groups-warehouses)
+        Gate::define('warehouse.manage', function (User $user, $organization) {
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'central_warehouse'], $organization);
+        });
+
+        Gate::define('warehouse.transfer', function (User $user, $organization) {
+            return $user->hasRoleInOrganization(['org_admin', 'manager', 'central_warehouse'], $organization);
+        });
+
+        // Pregled grupacije: samo centrala (headquarters), samo agregati po jedinicama
+        Gate::define('group.overview', function (User $user, $organization) {
+            return $organization instanceof Organization
+                && $organization->isHeadquarters()
+                && $user->hasRoleInOrganization(['org_admin', 'group_admin'], $organization);
         });
 
         Gate::define('inventory.controlled.manage', function (User $user, $organization) {
