@@ -1,14 +1,12 @@
 <?php
 
 /**
- * Push obavijesti za vlasnički portal / mobilnu aplikaciju (FCM HTTP v1). ISKLJUČENO zadano.
+ * Push obavijesti vlasničkoj aplikaciji (FCM HTTP v1). ISKLJUČENO zadano. Tokeni uređaja se čuvaju u
+ * `owner_devices` (registracija: `POST /portal/devices`, 404 dok je isključeno); slanje ide kroz
+ * `PushSender` (Null dok nije uključeno i podešeno, FcmPushSender inače).
  *
  * Uključivanje traži (nije kod): Firebase projekat i servisni nalog, potpisan DPA sa Google-om,
- * unos u DPIA i pregled teksta. Bez `PUSH_ENABLED=true` i kredencijala nema nijednog mrežnog poziva,
- * a rute za registraciju uređaja odgovaraju 404.
- *
- * PRIVATNOST: tekst je NEUTRALAN (bez imena, usluge, ambulante i vremena) jer se prikazuje na
- * zaključanom ekranu; sadržaj vlasnik vidi tek u aplikaciji.
+ * unos u DPIA i pregled teksta. PRIVATNOST: tekst je NEUTRALAN (zaključan ekran).
  */
 return [
     'enabled' => (bool) env('PUSH_ENABLED', false),

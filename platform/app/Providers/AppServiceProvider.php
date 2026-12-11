@@ -3,9 +3,9 @@
 namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
-use App\Domain\Push\FcmPushGateway;
-use App\Domain\Push\NullPushGateway;
-use App\Domain\Push\PushGateway;
+use App\Domain\Push\FcmPushSender;
+use App\Domain\Push\NullPushSender;
+use App\Domain\Push\PushSender;
 use App\Models\PersonalAccessToken;
 use App\Support\Sms\InfobipSmsGateway;
 use App\Support\Sms\NullSmsGateway;
@@ -21,16 +21,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(PushGateway::class, function () {
+        $this->app->bind(PushSender::class, function () {
             $fcm = (array) config('push.fcm');
-            $gateway = new FcmPushGateway(
+            $sender = new FcmPushSender(
                 (string) ($fcm['project_id'] ?? ''), (string) ($fcm['client_email'] ?? ''), (string) ($fcm['private_key'] ?? ''), (int) ($fcm['timeout_seconds'] ?? 10),
             );
 
             // Fail-closed: disabled flag or missing credentials means no network call at all.
-            return config('push.enabled') === true && $gateway->isConfigured() ? $gateway : new NullPushGateway;
+            return config('push.enabled') === true && $sender->isConfigured() ? $sender : new NullPushSender;
         });
-
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {
                 'infobip' => new InfobipSmsGateway(

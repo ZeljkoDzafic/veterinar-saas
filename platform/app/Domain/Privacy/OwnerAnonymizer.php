@@ -7,7 +7,7 @@ use App\Models\Consent;
 use App\Models\DataSharingRequest;
 use App\Models\MarketingConsent;
 use App\Models\Owner;
-use App\Models\OwnerDeviceToken;
+use App\Models\OwnerDevice;
 use App\Models\User;
 use App\Support\Privacy\OrganizationRunner;
 use App\Support\Privacy\PrivacyAudit;
@@ -127,7 +127,7 @@ class OwnerAnonymizer
 
             // Portal tokens belong to the owner row: an anonymized owner must not stay logged in.
             $owner->tokens()->delete();
-            OwnerDeviceToken::query()->withoutGlobalScope(TenantScope::class)->where('owner_id', $owner->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            OwnerDevice::query()->withoutGlobalScope(TenantScope::class)->where('owner_id', $owner->id)->delete();
 
             $owner->forceFill([
                 'user_id' => null,

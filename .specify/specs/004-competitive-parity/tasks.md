@@ -47,7 +47,7 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 - [x] D-06 Brisanje naloga, izvoz, retention dry-run (grana `feature/port-from-dental`: PD-01, PD-05)
 - [~] D-07 Android/PWA hardening; Flutter `flutter create`, analyze, test: GOTOVO (analyze --fatal-infos čist, 7 testova, CI job `mobile`); `apiBaseUrl` poravnat sa rutama samo za koordinate i saglasnosti (mobilni klijent još poziva rute kojih nema, P7); PWA hardening i Android build NISU rađeni
 ### PK-E
-- [ ] E-01 Farme i terenske posjete
+- [~] E-01 Farme i terenske posjete (grla, zdravstveni/reproduktivni događaji, karenca u portalu: spec 005; terenske posjete kao poseban tok nisu)
 - [ ] E-02 Depoziti i paketi
 - [x] E-03 (faza 5: RLS politika "primalac vidi saglasnosti upućene sebi" u migraciji 0043, `sharedWith()` je jedan upit, Filament stranica `Podijeljeni kartoni` sa politikom za org_admin/veterinarian i čitanjem kroz `SharedRecordReader`, `SharedRecordsPageTest`) ranije: (servis, čitač, istek, opoziv i audit u PD-03; portal endpoint za davanje/opoziv GOTOV u fazi 3; Policy primaoca, RLS politika "primalac vidi saglasnosti upućene sebi" i UI još ne)
 - [ ] E-04 AI nacrt (nikad dijagnoza)
@@ -84,4 +84,4 @@ Preostalo, razvrstano:
 ## FAZA 5 (grana `feat/remaining-code-2`)
 - [x] R-05 ICS feed kalendara osoblja: `GET /api/calendar/{token}.ics`, token 48 znakova, SHA-256 u `practitioners.calendar_feed_token_hash` (migracija 0041, nova kolona, nema nove tabele pa RLS inventar nepromijenjen), rotacija opoziva, bez podataka vlasnika, Filament akcija "Kalendar (ICS link)", izuzetak u `SystemContextUsageTest`, `CalendarFeedTest`.
 - [x] R-06 XLSX izvoz statutornih izvještaja (OpenSpout, samo StringCell, bez formula) i Filament stranica `obrasci` (CSV/XLSX, audit izvoza); paket je već u lock-u (maatwebsite/excel → openspout).
-- [x] R-07 Push iza flaga `PUSH_ENABLED` (zadano isključeno): `app/Domain/Push` (FCM HTTP v1 gateway po uzoru na dental, Null gateway fail-closed), `owner_device_tokens` (migracija 0042, RLS + owner politike, token šifrovan, pretraga po SHA-256), `POST/DELETE /portal/devices` (404 dok je isključeno), neutralan tekst, kanal `push` u kaskadi podsjetnika uz izričit pristanak i aktivan uređaj. Firebase projekat, DPA i DPIA su treća strana/odluka; Flutter strana (registracija tokena) nije građena.
+- [x] R-07 Push iza flaga `PUSH_ENABLED` (zadano isključeno), JEDAN sistem sa vlasničkim portalom: tabela `owner_devices` i `POST/DELETE /portal/devices` iz main-a (404 dok je isključeno); dodano `FcmPushSender` (FCM HTTP v1, implementira `PushSender`; Null dok nije uključeno i podešeno), `PushNotifier` (neutralan tekst, neispravan token se briše) i kanal `push` u kaskadi podsjetnika uz izričit pristanak i registrovan uređaj. Firebase projekat, DPA i DPIA su treća strana/odluka; Flutter registracija tokena je u main-u (`push_registration.dart`).

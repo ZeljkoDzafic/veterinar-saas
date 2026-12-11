@@ -35,6 +35,21 @@ class Farm extends BaseModel
         return $this->hasMany(FarmHerd::class);
     }
 
+    public function herdAnimals(): HasMany
+    {
+        return $this->hasMany(HerdAnimal::class);
+    }
+
+    public function healthEvents(): HasMany
+    {
+        return $this->hasMany(HerdHealthEvent::class);
+    }
+
+    public function reproductiveEvents(): HasMany
+    {
+        return $this->hasMany(ReproductiveEvent::class);
+    }
+
     public function withdrawalConfirmations(): HasMany
     {
         return $this->hasMany(WithdrawalConfirmation::class);

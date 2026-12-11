@@ -17,6 +17,20 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
+-- Name: public; Type: SCHEMA; Schema: -; Owner: -
+--
+
+-- *not* creating schema, since initdb creates it
+
+
+--
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON SCHEMA public IS '';
+
+
+--
 -- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
 --
 
@@ -1880,6 +1894,100 @@ ALTER SEQUENCE public.fiscalization_log_id_seq OWNED BY public.fiscalization_log
 
 
 --
+-- Name: herd_animals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.herd_animals (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    farm_id bigint NOT NULL,
+    farm_herd_id bigint,
+    species_id bigint NOT NULL,
+    ear_tag character varying(255) NOT NULL,
+    secondary_id character varying(255),
+    sex character varying(255) DEFAULT 'unknown'::character varying NOT NULL,
+    birth_date date,
+    location character varying(255),
+    status character varying(255) DEFAULT 'active'::character varying NOT NULL,
+    notes text,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT herd_animals_sex_check CHECK (((sex)::text = ANY ((ARRAY['male'::character varying, 'female'::character varying, 'unknown'::character varying])::text[]))),
+    CONSTRAINT herd_animals_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'sold'::character varying, 'deceased'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.herd_animals FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: herd_animals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.herd_animals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: herd_animals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.herd_animals_id_seq OWNED BY public.herd_animals.id;
+
+
+--
+-- Name: herd_health_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.herd_health_events (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    farm_id bigint NOT NULL,
+    farm_herd_id bigint,
+    herd_animal_id bigint,
+    event_type character varying(255) NOT NULL,
+    title character varying(255) NOT NULL,
+    product_name character varying(255),
+    performed_at timestamp(0) without time zone NOT NULL,
+    next_due_at date,
+    performed_by bigint,
+    performed_by_name character varying(255),
+    withdrawal_confirmation_id bigint,
+    notes text,
+    owner_visible boolean DEFAULT true NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT herd_health_events_event_type_check CHECK (((event_type)::text = ANY ((ARRAY['vaccination'::character varying, 'treatment'::character varying, 'deworming'::character varying, 'inspection'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.herd_health_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: herd_health_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.herd_health_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: herd_health_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.herd_health_events_id_seq OWNED BY public.herd_health_events.id;
+
+
+--
 -- Name: hospitalization_records; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2245,6 +2353,62 @@ CREATE SEQUENCE public.lab_results_id_seq
 --
 
 ALTER SEQUENCE public.lab_results_id_seq OWNED BY public.lab_results.id;
+
+
+--
+-- Name: lab_samples; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.lab_samples (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    animal_id bigint,
+    farm_id bigint,
+    farm_herd_id bigint,
+    herd_animal_id bigint,
+    sample_code character varying(255) NOT NULL,
+    sample_type character varying(255) NOT NULL,
+    collected_at timestamp(0) without time zone NOT NULL,
+    collected_by bigint,
+    collected_by_name character varying(255),
+    tests_requested json,
+    status character varying(255) DEFAULT 'received'::character varying NOT NULL,
+    external_lab_name character varying(255),
+    sent_to_lab_at timestamp(0) without time zone,
+    reported_at timestamp(0) without time zone,
+    results json,
+    result_document_id bigint,
+    veterinarian_note text,
+    released_to_owner boolean DEFAULT false NOT NULL,
+    released_at timestamp(0) without time zone,
+    owner_notified_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT lab_samples_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'in_progress'::character varying, 'sent_to_lab'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.lab_samples FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: lab_samples_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.lab_samples_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: lab_samples_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.lab_samples_id_seq OWNED BY public.lab_samples.id;
 
 
 --
@@ -2819,31 +2983,30 @@ ALTER SEQUENCE public.owner_animal_id_seq OWNED BY public.owner_animal.id;
 
 
 --
--- Name: owner_device_tokens; Type: TABLE; Schema: public; Owner: -
+-- Name: owner_devices; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.owner_device_tokens (
+CREATE TABLE public.owner_devices (
     id bigint NOT NULL,
     organization_id bigint NOT NULL,
     owner_id bigint NOT NULL,
-    token_hash character(64) NOT NULL,
-    token_enc text NOT NULL,
-    platform character varying(16) NOT NULL,
+    platform character varying(255) NOT NULL,
+    token text NOT NULL,
+    token_hash character varying(64) NOT NULL,
     last_seen_at timestamp(0) without time zone,
-    revoked_at timestamp(0) without time zone,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
-    CONSTRAINT owner_device_tokens_platform_check CHECK (((platform)::text = ANY ((ARRAY['android'::character varying, 'ios'::character varying])::text[])))
+    CONSTRAINT owner_devices_platform_check CHECK (((platform)::text = ANY ((ARRAY['android'::character varying, 'ios'::character varying, 'web'::character varying])::text[])))
 );
 
-ALTER TABLE ONLY public.owner_device_tokens FORCE ROW LEVEL SECURITY;
+ALTER TABLE ONLY public.owner_devices FORCE ROW LEVEL SECURITY;
 
 
 --
--- Name: owner_device_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: owner_devices_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-CREATE SEQUENCE public.owner_device_tokens_id_seq
+CREATE SEQUENCE public.owner_devices_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2852,10 +3015,10 @@ CREATE SEQUENCE public.owner_device_tokens_id_seq
 
 
 --
--- Name: owner_device_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: owner_devices_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
-ALTER SEQUENCE public.owner_device_tokens_id_seq OWNED BY public.owner_device_tokens.id;
+ALTER SEQUENCE public.owner_devices_id_seq OWNED BY public.owner_devices.id;
 
 
 --
@@ -3169,6 +3332,51 @@ CREATE SEQUENCE public.recurrence_rules_id_seq
 --
 
 ALTER SEQUENCE public.recurrence_rules_id_seq OWNED BY public.recurrence_rules.id;
+
+
+--
+-- Name: reproductive_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.reproductive_events (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    farm_id bigint NOT NULL,
+    herd_animal_id bigint NOT NULL,
+    event_type character varying(255) NOT NULL,
+    event_date date NOT NULL,
+    expected_calving_date date,
+    outcome character varying(255),
+    sire_info character varying(255),
+    recorded_by bigint,
+    notes text,
+    owner_visible boolean DEFAULT true NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT reproductive_events_event_type_check CHECK (((event_type)::text = ANY ((ARRAY['insemination'::character varying, 'pregnancy_check'::character varying, 'calving'::character varying, 'abortion'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.reproductive_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: reproductive_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.reproductive_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: reproductive_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.reproductive_events_id_seq OWNED BY public.reproductive_events.id;
 
 
 --
@@ -4365,6 +4573,20 @@ ALTER TABLE ONLY public.fiscalization_log ALTER COLUMN id SET DEFAULT nextval('p
 
 
 --
+-- Name: herd_animals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals ALTER COLUMN id SET DEFAULT nextval('public.herd_animals_id_seq'::regclass);
+
+
+--
+-- Name: herd_health_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events ALTER COLUMN id SET DEFAULT nextval('public.herd_health_events_id_seq'::regclass);
+
+
+--
 -- Name: hospitalization_records id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4411,6 +4633,13 @@ ALTER TABLE ONLY public.invoices ALTER COLUMN id SET DEFAULT nextval('public.inv
 --
 
 ALTER TABLE ONLY public.lab_results ALTER COLUMN id SET DEFAULT nextval('public.lab_results_id_seq'::regclass);
+
+
+--
+-- Name: lab_samples id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples ALTER COLUMN id SET DEFAULT nextval('public.lab_samples_id_seq'::regclass);
 
 
 --
@@ -4505,10 +4734,10 @@ ALTER TABLE ONLY public.owner_animal ALTER COLUMN id SET DEFAULT nextval('public
 
 
 --
--- Name: owner_device_tokens id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: owner_devices id; Type: DEFAULT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.owner_device_tokens ALTER COLUMN id SET DEFAULT nextval('public.owner_device_tokens_id_seq'::regclass);
+ALTER TABLE ONLY public.owner_devices ALTER COLUMN id SET DEFAULT nextval('public.owner_devices_id_seq'::regclass);
 
 
 --
@@ -4558,6 +4787,13 @@ ALTER TABLE ONLY public.practitioners ALTER COLUMN id SET DEFAULT nextval('publi
 --
 
 ALTER TABLE ONLY public.recurrence_rules ALTER COLUMN id SET DEFAULT nextval('public.recurrence_rules_id_seq'::regclass);
+
+
+--
+-- Name: reproductive_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reproductive_events ALTER COLUMN id SET DEFAULT nextval('public.reproductive_events_id_seq'::regclass);
 
 
 --
@@ -5050,6 +5286,30 @@ ALTER TABLE ONLY public.fiscalization_log
 
 
 --
+-- Name: herd_animals herd_animals_organization_id_ear_tag_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals
+    ADD CONSTRAINT herd_animals_organization_id_ear_tag_unique UNIQUE (organization_id, ear_tag);
+
+
+--
+-- Name: herd_animals herd_animals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals
+    ADD CONSTRAINT herd_animals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: herd_health_events herd_health_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: hospitalization_records hospitalization_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5135,6 +5395,22 @@ ALTER TABLE ONLY public.invoices
 
 ALTER TABLE ONLY public.lab_results
     ADD CONSTRAINT lab_results_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: lab_samples lab_samples_organization_id_sample_code_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_organization_id_sample_code_unique UNIQUE (organization_id, sample_code);
+
+
+--
+-- Name: lab_samples lab_samples_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_pkey PRIMARY KEY (id);
 
 
 --
@@ -5290,11 +5566,19 @@ ALTER TABLE ONLY public.owner_animal
 
 
 --
--- Name: owner_device_tokens owner_device_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: owner_devices owner_devices_owner_id_token_hash_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.owner_device_tokens
-    ADD CONSTRAINT owner_device_tokens_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.owner_devices
+    ADD CONSTRAINT owner_devices_owner_id_token_hash_unique UNIQUE (owner_id, token_hash);
+
+
+--
+-- Name: owner_devices owner_devices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_devices
+    ADD CONSTRAINT owner_devices_pkey PRIMARY KEY (id);
 
 
 --
@@ -5391,6 +5675,14 @@ ALTER TABLE ONLY public.practitioners
 
 ALTER TABLE ONLY public.recurrence_rules
     ADD CONSTRAINT recurrence_rules_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: reproductive_events reproductive_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reproductive_events
+    ADD CONSTRAINT reproductive_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -6215,6 +6507,27 @@ CREATE INDEX fiscalization_log_organization_id_requested_at_index ON public.fisc
 
 
 --
+-- Name: herd_animals_organization_id_farm_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX herd_animals_organization_id_farm_id_status_index ON public.herd_animals USING btree (organization_id, farm_id, status);
+
+
+--
+-- Name: herd_health_events_organization_id_farm_id_performed_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX herd_health_events_organization_id_farm_id_performed_at_index ON public.herd_health_events USING btree (organization_id, farm_id, performed_at);
+
+
+--
+-- Name: herd_health_events_organization_id_next_due_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX herd_health_events_organization_id_next_due_at_index ON public.herd_health_events USING btree (organization_id, next_due_at);
+
+
+--
 -- Name: hospitalization_records_attending_vet_id_admitted_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6446,6 +6759,20 @@ CREATE INDEX lab_results_test_code_reported_at_index ON public.lab_results USING
 
 
 --
+-- Name: lab_samples_organization_id_collected_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX lab_samples_organization_id_collected_at_index ON public.lab_samples USING btree (organization_id, collected_at);
+
+
+--
+-- Name: lab_samples_organization_id_owner_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX lab_samples_organization_id_owner_id_status_index ON public.lab_samples USING btree (organization_id, owner_id, status);
+
+
+--
 -- Name: marketing_consents_active_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6600,13 +6927,6 @@ CREATE INDEX owner_account_requests_status_scheduled_for_index ON public.owner_a
 
 
 --
--- Name: owner_device_tokens_active_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX owner_device_tokens_active_idx ON public.owner_device_tokens USING btree (owner_id, token_hash) WHERE (revoked_at IS NULL);
-
-
---
 -- Name: owners_organization_id_email_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6709,6 +7029,20 @@ CREATE INDEX practitioners_organization_id_provider_role_index ON public.practit
 --
 
 CREATE INDEX recurrence_rules_organization_id_start_date_index ON public.recurrence_rules USING btree (organization_id, start_date);
+
+
+--
+-- Name: reproductive_events_organization_id_expected_calving_date_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX reproductive_events_organization_id_expected_calving_date_index ON public.reproductive_events USING btree (organization_id, expected_calving_date);
+
+
+--
+-- Name: reproductive_events_organization_id_farm_id_event_date_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX reproductive_events_organization_id_farm_id_event_date_index ON public.reproductive_events USING btree (organization_id, farm_id, event_date);
 
 
 --
@@ -7839,6 +8173,86 @@ ALTER TABLE ONLY public.fiscalization_log
 
 
 --
+-- Name: herd_animals herd_animals_farm_herd_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals
+    ADD CONSTRAINT herd_animals_farm_herd_id_foreign FOREIGN KEY (farm_herd_id) REFERENCES public.farm_herds(id) ON DELETE SET NULL;
+
+
+--
+-- Name: herd_animals herd_animals_farm_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals
+    ADD CONSTRAINT herd_animals_farm_id_foreign FOREIGN KEY (farm_id) REFERENCES public.farms(id) ON DELETE CASCADE;
+
+
+--
+-- Name: herd_animals herd_animals_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals
+    ADD CONSTRAINT herd_animals_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: herd_animals herd_animals_species_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_animals
+    ADD CONSTRAINT herd_animals_species_id_foreign FOREIGN KEY (species_id) REFERENCES public.species(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: herd_health_events herd_health_events_farm_herd_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_farm_herd_id_foreign FOREIGN KEY (farm_herd_id) REFERENCES public.farm_herds(id) ON DELETE SET NULL;
+
+
+--
+-- Name: herd_health_events herd_health_events_farm_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_farm_id_foreign FOREIGN KEY (farm_id) REFERENCES public.farms(id) ON DELETE CASCADE;
+
+
+--
+-- Name: herd_health_events herd_health_events_herd_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_herd_animal_id_foreign FOREIGN KEY (herd_animal_id) REFERENCES public.herd_animals(id) ON DELETE SET NULL;
+
+
+--
+-- Name: herd_health_events herd_health_events_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: herd_health_events herd_health_events_performed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_performed_by_foreign FOREIGN KEY (performed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: herd_health_events herd_health_events_withdrawal_confirmation_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.herd_health_events
+    ADD CONSTRAINT herd_health_events_withdrawal_confirmation_id_foreign FOREIGN KEY (withdrawal_confirmation_id) REFERENCES public.withdrawal_confirmations(id) ON DELETE SET NULL;
+
+
+--
 -- Name: hospitalization_records hospitalization_records_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8087,6 +8501,70 @@ ALTER TABLE ONLY public.lab_results
 
 
 --
+-- Name: lab_samples lab_samples_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE SET NULL;
+
+
+--
+-- Name: lab_samples lab_samples_collected_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_collected_by_foreign FOREIGN KEY (collected_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: lab_samples lab_samples_farm_herd_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_farm_herd_id_foreign FOREIGN KEY (farm_herd_id) REFERENCES public.farm_herds(id) ON DELETE SET NULL;
+
+
+--
+-- Name: lab_samples lab_samples_farm_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_farm_id_foreign FOREIGN KEY (farm_id) REFERENCES public.farms(id) ON DELETE SET NULL;
+
+
+--
+-- Name: lab_samples lab_samples_herd_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_herd_animal_id_foreign FOREIGN KEY (herd_animal_id) REFERENCES public.herd_animals(id) ON DELETE SET NULL;
+
+
+--
+-- Name: lab_samples lab_samples_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: lab_samples lab_samples_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: lab_samples lab_samples_result_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lab_samples
+    ADD CONSTRAINT lab_samples_result_document_id_foreign FOREIGN KEY (result_document_id) REFERENCES public.documents(id) ON DELETE SET NULL;
+
+
+--
 -- Name: marketing_consents marketing_consents_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8263,19 +8741,19 @@ ALTER TABLE ONLY public.owner_animal
 
 
 --
--- Name: owner_device_tokens owner_device_tokens_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: owner_devices owner_devices_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.owner_device_tokens
-    ADD CONSTRAINT owner_device_tokens_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.owner_devices
+    ADD CONSTRAINT owner_devices_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
--- Name: owner_device_tokens owner_device_tokens_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: owner_devices owner_devices_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.owner_device_tokens
-    ADD CONSTRAINT owner_device_tokens_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.owner_devices
+    ADD CONSTRAINT owner_devices_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
 
 
 --
@@ -8364,6 +8842,38 @@ ALTER TABLE ONLY public.practitioners
 
 ALTER TABLE ONLY public.recurrence_rules
     ADD CONSTRAINT recurrence_rules_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: reproductive_events reproductive_events_farm_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reproductive_events
+    ADD CONSTRAINT reproductive_events_farm_id_foreign FOREIGN KEY (farm_id) REFERENCES public.farms(id) ON DELETE CASCADE;
+
+
+--
+-- Name: reproductive_events reproductive_events_herd_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reproductive_events
+    ADD CONSTRAINT reproductive_events_herd_animal_id_foreign FOREIGN KEY (herd_animal_id) REFERENCES public.herd_animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: reproductive_events reproductive_events_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reproductive_events
+    ADD CONSTRAINT reproductive_events_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: reproductive_events reproductive_events_recorded_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reproductive_events
+    ADD CONSTRAINT reproductive_events_recorded_by_foreign FOREIGN KEY (recorded_by) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --
@@ -9198,6 +9708,13 @@ CREATE POLICY deworming_org_isolation ON public.deworming USING ((organization_i
 
 
 --
+-- Name: deworming deworming_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY deworming_owner_select ON public.deworming FOR SELECT USING (((deleted_at IS NULL) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
 -- Name: directory_listing_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -9255,6 +9772,13 @@ ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY documents_org_isolation ON public.documents USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: documents documents_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY documents_owner_select ON public.documents FOR SELECT USING (((deleted_at IS NULL) AND ((visibility)::text = 'owner'::text) AND ((status)::text = 'ready'::text) AND (owner_id = public.app_current_owner_id())));
 
 
 --
@@ -9330,6 +9854,15 @@ CREATE POLICY farm_herds_org_isolation ON public.farm_herds USING ((organization
 
 
 --
+-- Name: farm_herds farm_herds_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY farm_herds_owner_select ON public.farm_herds FOR SELECT USING (((deleted_at IS NULL) AND (farm_id IN ( SELECT f.id
+   FROM public.farms f
+  WHERE ((f.owner_id = public.app_current_owner_id()) AND (f.deleted_at IS NULL))))));
+
+
+--
 -- Name: farms; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -9343,6 +9876,13 @@ CREATE POLICY farms_org_isolation ON public.farms USING ((organization_id = (NUL
 
 
 --
+-- Name: farms farms_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY farms_owner_select ON public.farms FOR SELECT USING (((owner_id = public.app_current_owner_id()) AND (deleted_at IS NULL)));
+
+
+--
 -- Name: fiscalization_log; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -9353,6 +9893,50 @@ ALTER TABLE public.fiscalization_log ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY fiscalization_log_org_isolation ON public.fiscalization_log USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: herd_animals; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.herd_animals ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: herd_animals herd_animals_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY herd_animals_org_isolation ON public.herd_animals USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: herd_animals herd_animals_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY herd_animals_owner_select ON public.herd_animals FOR SELECT USING (((deleted_at IS NULL) AND (farm_id IN ( SELECT f.id
+   FROM public.farms f
+  WHERE ((f.owner_id = public.app_current_owner_id()) AND (f.deleted_at IS NULL))))));
+
+
+--
+-- Name: herd_health_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.herd_health_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: herd_health_events herd_health_events_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY herd_health_events_org_isolation ON public.herd_health_events USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: herd_health_events herd_health_events_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY herd_health_events_owner_select ON public.herd_health_events FOR SELECT USING (((deleted_at IS NULL) AND owner_visible AND (farm_id IN ( SELECT f.id
+   FROM public.farms f
+  WHERE ((f.owner_id = public.app_current_owner_id()) AND (f.deleted_at IS NULL))))));
 
 
 --
@@ -9451,6 +10035,26 @@ CREATE POLICY lab_results_org_isolation ON public.lab_results USING ((organizati
 --
 
 CREATE POLICY lab_results_owner_select ON public.lab_results FOR SELECT USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids)));
+
+
+--
+-- Name: lab_samples; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.lab_samples ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: lab_samples lab_samples_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lab_samples_org_isolation ON public.lab_samples USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: lab_samples lab_samples_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lab_samples_owner_select ON public.lab_samples FOR SELECT USING (((deleted_at IS NULL) AND released_to_owner AND (owner_id = public.app_current_owner_id())));
 
 
 --
@@ -9584,6 +10188,20 @@ CREATE POLICY notifications_org_isolation ON public.notifications USING ((organi
 
 
 --
+-- Name: notifications notifications_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY notifications_owner_select ON public.notifications FOR SELECT USING ((((notifiable_type)::text = 'App\Models\Owner'::text) AND (notifiable_id = public.app_current_owner_id())));
+
+
+--
+-- Name: notifications notifications_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY notifications_owner_update ON public.notifications FOR UPDATE USING ((((notifiable_type)::text = 'App\Models\Owner'::text) AND (notifiable_id = public.app_current_owner_id()))) WITH CHECK ((((notifiable_type)::text = 'App\Models\Owner'::text) AND (notifiable_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
 -- Name: organization_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -9665,37 +10283,44 @@ CREATE POLICY owner_animal_owner_select ON public.owner_animal FOR SELECT USING 
 
 
 --
--- Name: owner_device_tokens; Type: ROW SECURITY; Schema: public; Owner: -
+-- Name: owner_devices; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
-ALTER TABLE public.owner_device_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.owner_devices ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: owner_device_tokens owner_device_tokens_org_isolation; Type: POLICY; Schema: public; Owner: -
+-- Name: owner_devices owner_devices_org_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY owner_device_tokens_org_isolation ON public.owner_device_tokens USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
-
-
---
--- Name: owner_device_tokens owner_device_tokens_owner_insert; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY owner_device_tokens_owner_insert ON public.owner_device_tokens FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+CREATE POLICY owner_devices_org_isolation ON public.owner_devices USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --
--- Name: owner_device_tokens owner_device_tokens_owner_select; Type: POLICY; Schema: public; Owner: -
+-- Name: owner_devices owner_devices_owner_delete; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY owner_device_tokens_owner_select ON public.owner_device_tokens FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+CREATE POLICY owner_devices_owner_delete ON public.owner_devices FOR DELETE USING ((owner_id = public.app_current_owner_id()));
 
 
 --
--- Name: owner_device_tokens owner_device_tokens_owner_update; Type: POLICY; Schema: public; Owner: -
+-- Name: owner_devices owner_devices_owner_insert; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY owner_device_tokens_owner_update ON public.owner_device_tokens FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+CREATE POLICY owner_devices_owner_insert ON public.owner_devices FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
+-- Name: owner_devices owner_devices_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_devices_owner_select ON public.owner_devices FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_devices owner_devices_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_devices_owner_update ON public.owner_devices FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
 
 
 --
@@ -9802,6 +10427,28 @@ ALTER TABLE public.recurrence_rules ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY recurrence_rules_org_isolation ON public.recurrence_rules USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: reproductive_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.reproductive_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: reproductive_events reproductive_events_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY reproductive_events_org_isolation ON public.reproductive_events USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: reproductive_events reproductive_events_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY reproductive_events_owner_select ON public.reproductive_events FOR SELECT USING (((deleted_at IS NULL) AND owner_visible AND (farm_id IN ( SELECT f.id
+   FROM public.farms f
+  WHERE ((f.owner_id = public.app_current_owner_id()) AND (f.deleted_at IS NULL))))));
 
 
 --
@@ -10145,6 +10792,13 @@ CREATE POLICY vital_signs_org_isolation ON public.vital_signs USING ((organizati
 
 
 --
+-- Name: vital_signs vital_signs_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY vital_signs_owner_select ON public.vital_signs FOR SELECT USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids)));
+
+
+--
 -- Name: waitlist; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -10168,6 +10822,15 @@ ALTER TABLE public.withdrawal_confirmations ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY withdrawal_confirmations_org_isolation ON public.withdrawal_confirmations USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: withdrawal_confirmations withdrawal_confirmations_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY withdrawal_confirmations_owner_select ON public.withdrawal_confirmations FOR SELECT USING ((farm_id IN ( SELECT f.id
+   FROM public.farms f
+  WHERE ((f.owner_id = public.app_current_owner_id()) AND (f.deleted_at IS NULL)))));
 
 
 --
