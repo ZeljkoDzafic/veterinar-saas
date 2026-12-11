@@ -20,3 +20,10 @@ Portal (`/api/portal/*`) nije mogao raditi: guard `portal` je imao provider `own
 - OTP prijava je sada dozvoljena svakom aktivnom vlasniku sa telefonom (ranije se tražio `owners.user_id`, koji nijedan tok ne postavlja). Troškovi SMS-a su ograničeni throttleom (5/min po IP, 3 po telefonu u 10 min); preporučiti dodatnu kontrolu prije produkcije.
 - Zakazivanje za POSTOJEĆE klijente kroz portal nije izgrađeno (anonimni tok uvijek pravi novu, nepotvrđenu evidenciju, A-11); to traži organizacijski kontekst samo za provjeru dostupnosti.
 - Pravna ocjena (GDPR/ZZPL pristup vlastitim podacima, retencija) je NEPOTVRĐENA.
+
+## Dopuna: zaštite iza zastavice (grana `feat/remaining-code-tasks`)
+Preporučena varijanta iz ovog ADR-a implementirana je uz konfiguraciju (`config/portal.php`), zadano isključena tamo gdje mijenja ponašanje:
+- `PORTAL_OTP_REQUIRE_PRACTICE` (zadano `false`): kad je `true`, `practice` (slug) je obavezan pri slanju i provjeri koda; nema nagađanja "najstariji zapis". Preporuka za ljudski pregled: uključiti u produkciji čim mobilni klijent doda izbor ambulante.
+- `PORTAL_OTP_DAILY_LIMIT` (zadano 10 kodova po telefonu na 24 h, 0 = isključeno): kontrola troška SMS-a uz postojeći throttle.
+
+Ostaje ODLUKA: jedinstven vlasnički identitet kroz ambulante (nova šema + novi ADR) i pravna ocjena pristupa vlastitim podacima.

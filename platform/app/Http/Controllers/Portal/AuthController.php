@@ -26,11 +26,24 @@ class AuthController extends Controller
         $phone = $this->normalize($validated['phone']);
         $practice = $validated['practice'] ?? null;
 
+        if (config('portal.otp.require_practice') && ($practice === null || $practice === '')) {
+            return response()->json(['message' => 'Navedite ambulantu.', 'errors' => ['practice' => ['Navedite ambulantu.']]], 422);
+        }
+
         $key = 'portal_otp:'.hash('sha256', $phone);
         if (RateLimiter::tooManyAttempts($key, 3)) {
             return response()->json(['message' => 'Previše pokušaja. Pokušajte kasnije.'], 429);
         }
         RateLimiter::hit($key, 600);
+
+        $daily = (int) config('portal.otp.daily_limit_per_phone');
+        $dailyKey = 'portal_otp_day:'.hash('sha256', $phone);
+        if ($daily > 0) {
+            if (RateLimiter::tooManyAttempts($dailyKey, $daily)) {
+                return response()->json(['message' => 'Previše pokušaja. Pokušajte kasnije.'], 429);
+            }
+            RateLimiter::hit($dailyKey, 86400);
+        }
 
         // Unknown phones, owners without a portal account and inactive owners all answer identically.
         $owner = $this->findPortalOwner($phone, $practice);
@@ -51,6 +64,10 @@ class AuthController extends Controller
         ]);
         $phone = $this->normalize($validated['phone']);
         $practice = $validated['practice'] ?? null;
+
+        if (config('portal.otp.require_practice') && ($practice === null || $practice === '')) {
+            return response()->json(['message' => 'Navedite ambulantu.', 'errors' => ['practice' => ['Navedite ambulantu.']]], 422);
+        }
 
         $owner = $this->findPortalOwner($phone, $practice);
         // Verify even for unknown phones so timing and message do not reveal account existence.
