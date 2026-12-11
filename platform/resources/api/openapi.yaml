@@ -633,6 +633,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /portal/appointments:
+    get:
+      summary: Termini vlasnika (samo vlastiti)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/appointments/{id}/cancel:
+    post:
+      summary: Samootkazivanje termina (najkasnije PORTAL_CANCEL_MIN_HOURS prije početka)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Otkazano
+        '404':
+          description: Ne postoji ili nije vlastiti termin
+        '422':
+          description: Termin se više ne može otkazati putem portala
+
+  /portal/appointments/{id}/ics:
+    get:
+      summary: ICS kalendarski zapis termina
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: text/calendar
+        '404':
+          description: Ne postoji
+
   /portal/vaccinations:
     get:
       summary: Vakcinacije životinja vlasnika

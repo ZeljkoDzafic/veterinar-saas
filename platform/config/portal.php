@@ -14,4 +14,9 @@ return [
         // SMS cost control: maximum codes per phone per 24 h (0 = off). Same generic answer when hit.
         'daily_limit_per_phone' => (int) env('PORTAL_OTP_DAILY_LIMIT', 10),
     ],
+
+    'appointments' => [
+        // Owner self-cancel is refused closer than this to the start (the practice then has to be called).
+        'cancel_min_hours' => (int) env('PORTAL_CANCEL_MIN_HOURS', 2),
+    ],
 ];

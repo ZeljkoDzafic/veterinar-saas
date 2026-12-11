@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\RecordsController;
@@ -59,6 +60,11 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/vaccinations', [RecordsController::class, 'vaccinations']);
     Route::get('/medications', [RecordsController::class, 'medications']);
     Route::get('/lab-results', [RecordsController::class, 'labResults']);
+
+    // Appointments (own): list, self-cancel, ICS
+    Route::get('/appointments', [AppointmentController::class, 'index']);
+    Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'cancel']);
+    Route::get('/appointments/{id}/ics', [AppointmentController::class, 'ics']);
 
     // Consent: sharing the record with another practice, marketing messages
     Route::get('/consents', [ConsentController::class, 'index']);
