@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Mobile owner app (grana `feat/mobile-owner-screens`)
+- Prijava jednokratnim kodom, token u sigurnom skladištu; portal tabovi po tipu vlasnika (ljubimci / stočar / oba): ID kartica ljubimca, vakcinacije, dehelmintizacije, težine, termini (otkazivanje, ICS), dokumenti, gazdinstva, grla, događaji stada, reprodukcija, karence (dani do isteka, "pomoć, ne pravni savjet"), uzorci sa rezultatima, referencama, zastavicama i PDF nalazom, podsjetnici, obavještenja.
+- Push registracija uređaja iza `PUSH_ENABLED` bez Firebase-a i ključeva. Dizajn: Quicksand + Figtree, šumsko zelena + pješčana, line-art siluete. ARB: bs, en. Testovi: modeli, klijent, sesija, push, ključni ekrani.
+
 ### Owner portal: livestock, samples, reminders, push (grana `feat/owner-portal-livestock-samples`, spec 005)
 - Migracija `0033`: `herd_animals`, `herd_health_events`, `reproductive_events`, `lab_samples`, `owner_devices` (FORCE RLS po ordinaciji) i vlasničke SELECT politike (stado/grla/karence/uzorci/dokumenti/obavještenja samo vlastiti redovi; uzorak tek kad ga veterinar oslobodi).
 - Portal API: `/portal/farms`, grla, događaji stada, reprodukcija, `/withdrawals` (karenca sa datumom isteka, aktivno upozorenje, disclaimer), `/samples`, `/reminders`, `/documents`, težina, dehelmintizacije, obavještenja, push uređaji (iza `PUSH_ENABLED`, bez provajdera). OpenAPI ažuriran.

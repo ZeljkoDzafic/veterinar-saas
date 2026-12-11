@@ -9,6 +9,7 @@ import 'locale_resolution.dart';
 import 'screens/directory_screen.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/portal_screen.dart';
+import 'session/portal_session.dart';
 import 'theme/app_theme.dart';
 import 'widgets/vet_widgets.dart';
 
@@ -63,6 +64,19 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  final PortalSession _session = PortalSession(store: SecureTokenStore());
+
+  @override
+  void initState() {
+    super.initState();
+    _session.restore();
+  }
+
+  @override
+  void dispose() {
+    _session.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +87,7 @@ class _HomeShellState extends State<HomeShell> {
       extendBody: true,
       body: IndexedStack(
         index: _index,
-        children: const <Widget>[DirectoryScreen(), PortalScreen(), EmergencyScreen()],
+        children: <Widget>[const DirectoryScreen(), PortalScreen(session: _session), const EmergencyScreen()],
       ),
       bottomNavigationBar: VetGlassBar(
         child: NavigationBar(
