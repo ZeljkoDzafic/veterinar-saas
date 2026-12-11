@@ -47,7 +47,7 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 - [x] D-06 Brisanje naloga, izvoz, retention dry-run (grana `feature/port-from-dental`: PD-01, PD-05)
 - [~] D-07 Android/PWA hardening; Flutter `flutter create`, analyze, test: GOTOVO (analyze --fatal-infos čist, 7 testova, CI job `mobile`); `apiBaseUrl` poravnat sa rutama samo za koordinate i saglasnosti (mobilni klijent još poziva rute kojih nema, P7); PWA hardening i Android build NISU rađeni
 ### PK-E
-- [ ] E-01 Farme i terenske posjete
+- [~] E-01 Farme i terenske posjete (grla, zdravstveni/reproduktivni događaji, karenca u portalu: spec 005; terenske posjete kao poseban tok nisu)
 - [ ] E-02 Depoziti i paketi
 - [~] E-03 Cross-clinic dijeljenje UX (servis, čitač, istek, opoziv i audit u PD-03; portal endpoint za davanje/opoziv GOTOV u fazi 3; Policy primaoca, RLS politika "primalac vidi saglasnosti upućene sebi" i UI još ne)
 - [ ] E-04 AI nacrt (nikad dijagnoza)
