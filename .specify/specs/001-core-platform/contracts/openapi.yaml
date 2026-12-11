@@ -397,6 +397,42 @@ paths:
         '200':
           description: OK
 
+  /calendar/{token}.ics:
+    get:
+      summary: ICS feed kalendara veterinara (token u URL-u je vjerodajnica; hash u bazi, rotacija opoziva)
+      tags:
+        - calendar
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: text/calendar (termini, usluga i ime životinje; bez podataka vlasnika)
+        '404':
+          description: Nepoznat ili opozvan token
+
+  /public/{slug}/booking/waitlist:
+    post:
+      summary: Upis na listu čekanja (nema slobodnog termina); ponuda se šalje kad se termin oslobodi
+      tags:
+        - booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Upisan
+        '422':
+          description: Nevažeći zahtjev, hitna usluga ili lista puna
+        '429':
+          description: Previše zahtjeva
+
   /public/{slug}/booking/slots:
     get:
       summary: Slobodni termini ordinacije (booking)

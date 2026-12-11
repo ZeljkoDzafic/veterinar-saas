@@ -186,29 +186,25 @@ class ConsentSharingService
      */
     public function sharedWith(int $recipientOrganizationId): array
     {
+        // One query: the recipient policy on `consents` (migration 0043) exposes only active,
+        // unexpired cross-clinic shares addressed to the practice in the current context.
+        $rows = $this->runner->run($recipientOrganizationId, fn () => Consent::query()->withoutGlobalScope(TenantScope::class)
+            ->where('organization_id', '!=', $recipientOrganizationId)
+            ->where('status', 'active')
+            ->where('metadata->kind', 'cross_clinic_share')
+            ->whereRaw("(granted_to->0->>'organization_id')::bigint = ?", [$recipientOrganizationId])
+            ->where('expires_at', '>', now())
+            ->get(['organization_id', 'animal_id', 'purpose', 'expires_at']));
+
         $out = [];
-
-        foreach ($this->runner->organizationIds() as $sourceId) {
-            if ($sourceId === $recipientOrganizationId) {
-                continue;
-            }
-
-            $rows = $this->runner->run($sourceId, fn () => Consent::query()->withoutGlobalScope(TenantScope::class)
-                ->where('organization_id', $sourceId)
-                ->where('status', 'active')
-                ->where('metadata->kind', 'cross_clinic_share')
-                ->whereRaw("(granted_to->0->>'organization_id')::bigint = ?", [$recipientOrganizationId])
-                ->where('expires_at', '>', now())
-                ->get(['animal_id', 'purpose', 'expires_at']));
-
-            foreach ($rows->groupBy('animal_id') as $animalId => $group) {
-                $out[] = [
-                    'source_organization_id' => $sourceId,
-                    'animal_id' => (int) $animalId,
-                    'categories' => $group->pluck('purpose')->sort()->values()->all(),
-                    'expires_at' => (string) $group->min('expires_at'),
-                ];
-            }
+        foreach ($rows->groupBy(fn ($r) => $r->organization_id.':'.$r->animal_id) as $group) {
+            $first = $group->first();
+            $out[] = [
+                'source_organization_id' => (int) $first->organization_id,
+                'animal_id' => (int) $first->animal_id,
+                'categories' => $group->pluck('purpose')->sort()->values()->all(),
+                'expires_at' => (string) $group->min('expires_at'),
+            ];
         }
 
         return $out;

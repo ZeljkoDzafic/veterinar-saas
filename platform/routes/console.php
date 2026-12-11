@@ -134,3 +134,9 @@ Schedule::command('audit:partitions')->dailyAt('02:10')->withoutOverlapping();
 Schedule::command('inventory:check-stock')->dailyAt('06:30')->withoutOverlapping();
 Schedule::command('emergency:cleanup')->dailyAt('02:40')->withoutOverlapping();
 Schedule::command('fiscalization:retry-failed')->everyFifteenMinutes()->withoutOverlapping();
+
+// D-02: appointment reminder cascade (idempotent per appointment and window).
+Schedule::command('appointments:send-reminders')->everyFifteenMinutes()->withoutOverlapping();
+
+// D-03: unanswered waitlist offers expire and pass on.
+Schedule::command('waitlist:process')->everyTenMinutes()->withoutOverlapping();
