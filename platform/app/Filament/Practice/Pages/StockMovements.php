@@ -61,8 +61,8 @@ class StockMovements extends Page
     private function filters(): array
     {
         return [
-            'from' => $this->from ? CarbonImmutable::parse($this->from)->startOfDay() : null,
-            'to' => $this->to ? CarbonImmutable::parse($this->to)->endOfDay() : null,
+            'from' => filled($this->from) ? CarbonImmutable::parse($this->from)->startOfDay() : null,
+            'to' => filled($this->to) ? CarbonImmutable::parse($this->to)->endOfDay() : null,
             'warehouse_id' => $this->warehouseId ?: null,
             'item_id' => $this->itemId ?: null,
             'type' => $this->type ?: null,

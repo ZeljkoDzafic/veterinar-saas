@@ -34,7 +34,7 @@ class StockMovementReport
             ->orderByDesc('id')
             ->limit(self::MAX_ROWS)
             ->get()
-            ->map(fn (InventoryMovement $m) => [
+            ->map(fn ($m) => [
                 'occurred_at' => $m->occurred_at?->format('d.m.Y H:i'),
                 'type' => (string) $m->type,
                 'item' => (string) $m->inventoryItem?->name,

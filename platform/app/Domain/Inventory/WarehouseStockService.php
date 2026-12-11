@@ -8,7 +8,7 @@ use App\Models\InventoryBatch;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
 use App\Models\Warehouse;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -87,6 +87,7 @@ class WarehouseStockService
                 ->lockForUpdate()
                 ->get();
 
+            /** @var Collection<int, InventoryBatch> $batches */
             $available = (float) $batches->sum('quantity_remaining');
             if ($batches->isEmpty() || $available < $quantity) {
                 throw new InsufficientStockException((string) __('inventory.errors.insufficient_at_source', ['missing' => max(0, $quantity - $available), 'unit' => $item->default_unit]));
@@ -107,7 +108,7 @@ class WarehouseStockService
                     $batch->warehouse_id = $source->id;
                 }
                 $batch->quantity_remaining = (float) $batch->quantity_remaining - $take;
-                if ((float) $batch->quantity_remaining <= 0) {
+                if ($batch->quantity_remaining <= 0) {
                     $batch->status = 'depleted';
                 }
                 $batch->save();
@@ -154,8 +155,6 @@ class WarehouseStockService
     /**
      * Serije artikla koje se mogu prenijeti iz skladista: aktivne, sa zalihom, nisu istekle (stari
      * redovi bez skladista pripadaju zadanom skladistu).
-     *
-     * @return Builder<InventoryBatch>
      */
     public function transferableBatches(int|string $organizationId, int|string $itemId, Warehouse $source)
     {

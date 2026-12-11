@@ -63,7 +63,7 @@ class StaffCalendar
             ->when(! $includeFreed, fn ($q) => $q->whereNotIn('status', AppointmentStatuses::FREEING))
             ->orderBy('starts_at')
             ->get()
-            ->map(fn (Appointment $a) => [
+            ->map(fn ($a) => [
                 'id' => $a->id,
                 'date' => $a->starts_at->format('Y-m-d'),
                 'start' => $a->starts_at->format('H:i'),

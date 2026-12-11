@@ -79,7 +79,7 @@ class EncounterReport
             ],
             'practitioner' => $encounter->practitioner?->getFullName(),
             'services' => $services,
-            'records' => $records->map(fn (ClinicalRecord $r) => [
+            'records' => $records->map(fn ($r) => [
                 'type' => (string) $r->record_type,
                 'version' => $r->version,
                 'signed_at' => $r->signed_at?->format('d.m.Y H:i'),

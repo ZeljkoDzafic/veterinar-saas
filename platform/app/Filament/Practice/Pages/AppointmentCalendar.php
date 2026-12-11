@@ -95,8 +95,14 @@ class AppointmentCalendar extends Page
     /** @return array<int|string, string> */
     public function practitioners(): array
     {
-        return Practitioner::query()->where('is_active', true)->orderBy('last_name')->get()
-            ->mapWithKeys(fn (Practitioner $p) => [$p->id => $p->getFullName()])->all();
+        $options = [];
+        /** @var iterable<Practitioner> $practitioners */
+        $practitioners = Practitioner::query()->where('is_active', true)->orderBy('last_name')->get();
+        foreach ($practitioners as $practitioner) {
+            $options[$practitioner->id] = $practitioner->getFullName();
+        }
+
+        return $options;
     }
 
     public function appointmentUrl(int|string $id): string

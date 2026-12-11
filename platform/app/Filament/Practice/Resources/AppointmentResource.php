@@ -170,12 +170,11 @@ class AppointmentResource extends Resource
                     ->badge()
                     ->colors([
                         'gray' => 'requested',
-                        'warning' => 'held',
+                        'warning' => ['held', 'cancelled_justified', 'slot_exceeded'],
                         'primary' => 'confirmed',
                         'info' => ['checked_in', 'in_progress'],
                         'success' => 'completed',
                         'danger' => ['cancelled', 'cancelled_by_vet'],
-                        'warning' => ['cancelled_justified', 'slot_exceeded'],
                         'secondary' => 'no_show',
                     ])
                     ->formatStateUsing(fn (string $state): string => AppointmentStatuses::label($state)),

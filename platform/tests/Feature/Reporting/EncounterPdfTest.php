@@ -9,17 +9,17 @@ use App\Models\Encounter;
 use App\Models\Medication;
 use App\Models\Organization;
 use App\Services\InventoryService;
-use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\UsesRlsRole;
 use Tests\Support\TenderFixtures;
 use Tests\TestCase;
 
 class EncounterPdfTest extends TestCase
 {
-    use TenderFixtures;
+    use TenderFixtures, UsesRlsRole;
 
     private Organization $org;
 
@@ -119,8 +119,15 @@ class EncounterPdfTest extends TestCase
         $other = $this->makeOrg('Druga');
         $this->actAsMember($this->memberOf($other, 'vet'), $other);
 
-        $found = Encounter::query()->find($this->encounter->id);
-        $this->assertNull($found, 'tenant scope hides the encounter of the other organization');
-        $this->assertFalse(Gate::forUser($this->vet)->allows('encounter.export', $this->encounter) && app(TenantContext::class)->getTenantId() === (string) $this->org->id);
+        $this->assertNull(Encounter::query()->find($this->encounter->id), 'tenant scope hides the other organization encounter');
+
+        // the export gate needs a role in the encounter's own organization: a vet of the OTHER one is refused
+        $outsiderVet = $this->memberOf($other, 'vet');
+        $this->assertFalse(Gate::forUser($outsiderVet)->allows('encounter.export', $this->encounter));
+
+        // and RLS hides the row from the runtime role in the other tenant's context
+        $this->actAsAppRole();
+        $this->setDbContext($other->id);
+        $this->assertSame(0, DB::table('encounters')->where('id', $this->encounter->id)->count());
     }
 }
