@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Scheduling\BookingLimits;
+use App\Domain\Scheduling\WaitlistService;
 use App\Http\Controllers\Controller;
 use App\Models\Animal;
 use App\Models\Appointment;
@@ -129,7 +131,7 @@ class BookingController extends Controller
         RateLimiter::hit($limiterKey, 3600);
 
         $startsAt = Carbon::parse($validated['starts_at']);
-        $limit = app(\App\Domain\Scheduling\BookingLimits::class)->violation($org, $startsAt, $phone);
+        $limit = app(BookingLimits::class)->violation($org, $startsAt, $phone);
         if ($limit !== null) {
             return response()->json(['message' => $limit, 'phone' => $org->phone], 422);
         }
@@ -231,7 +233,7 @@ class BookingController extends Controller
         RateLimiter::hit($key, 3600);
 
         try {
-            app(\App\Domain\Scheduling\WaitlistService::class)->join(
+            app(WaitlistService::class)->join(
                 $org, $service, $v['owner'], $v['animal'], Carbon::parse($v['date_from']),
                 isset($v['date_to']) ? Carbon::parse($v['date_to']) : null, $v['urgency'] ?? 'routine',
             );

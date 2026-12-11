@@ -3,6 +3,7 @@
 namespace Tests\Feature\Notifications;
 
 use App\Domain\Notifications\AppointmentReminderService;
+use App\Models\Appointment;
 use App\Models\Notification;
 use App\Models\Organization;
 use App\Models\Owner;
@@ -30,7 +31,7 @@ class AppointmentReminderTest extends TestCase
         $this->owner->forceFill(['phone' => '+38761000111'])->save();
     }
 
-    private function appointment(int $hoursAhead, string $status = 'confirmed', ?int $bookedHoursAgo = 100): \App\Models\Appointment
+    private function appointment(int $hoursAhead, string $status = 'confirmed', ?int $bookedHoursAgo = 100): Appointment
     {
         $animal = $this->makeAnimal($this->org, $this->owner, 'Reks');
         $a = $this->makeAppointment($this->org, $this->owner, $animal, $status, now()->addHours($hoursAhead));

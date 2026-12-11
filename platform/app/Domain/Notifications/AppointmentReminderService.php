@@ -8,7 +8,7 @@ use App\Models\Appointment;
 use App\Models\Notification;
 use App\Models\Owner;
 use App\Support\Sms\SmsGateway;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -30,6 +30,7 @@ class AppointmentReminderService
         $sent = 0;
         foreach ((array) config('notifications.reminders.windows_hours', [24, 2]) as $hours) {
             $hours = (int) $hours;
+            /** @var Collection<int, Appointment> $due */
             $due = Appointment::query()->with(['animal', 'owner', 'service', 'organization'])
                 ->where('status', 'confirmed')
                 ->where('starts_at', '>', now())

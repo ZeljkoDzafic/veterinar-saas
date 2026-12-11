@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources;
 
+use App\Domain\Clinical\AnimalChartService;
 use App\Filament\Practice\Resources\AnimalResource\Pages;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
@@ -81,11 +82,11 @@ class AnimalResource extends Resource
                         ->label('Mikročip (15 cifara)')
                         ->maxLength(50)
                         ->rules([fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                            if (filled($value) && \App\Domain\Clinical\AnimalChartService::normalizeMicrochip((string) $value) === null) {
+                            if (filled($value) && AnimalChartService::normalizeMicrochip((string) $value) === null) {
                                 $fail('Mikročip mora imati tačno 15 cifara (ISO 11784).');
                             }
                         }])
-                        ->dehydrateStateUsing(fn ($state) => filled($state) ? (\App\Domain\Clinical\AnimalChartService::normalizeMicrochip((string) $state) ?? $state) : null),
+                        ->dehydrateStateUsing(fn ($state) => filled($state) ? (AnimalChartService::normalizeMicrochip((string) $state) ?? $state) : null),
                     Forms\Components\TextInput::make('passport_number')
                         ->label('Broj pasoša'),
                     Forms\Components\Select::make('status')

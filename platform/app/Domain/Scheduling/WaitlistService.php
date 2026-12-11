@@ -2,6 +2,8 @@
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Notifications\AppointmentReminderService;
+use App\Mail\VaccinationReminderMail;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Organization;
@@ -10,6 +12,7 @@ use App\Models\Service;
 use App\Models\Species;
 use App\Models\Waitlist;
 use App\Support\Sms\SmsGateway;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -46,7 +49,7 @@ class WaitlistService
                 'email' => $owner['email'] ?? null,
                 'is_active' => true,
                 'marketing_opt_in' => false,
-                'preferences' => ['source' => 'waitlist', 'unverified' => true, 'consent_channels' => ['sms' => (bool) ($owner['sms'] ?? false)]],
+                'preferences' => ['source' => 'waitlist', 'unverified' => true, 'consent_channels' => ['sms' => ($owner['sms'] ?? false)]],
             ]);
             $animalRow = Animal::create([
                 'organization_id' => $org->id,
@@ -115,7 +118,7 @@ class WaitlistService
             $expired++;
 
             $offer = (array) $entry->preferred_time_windows;
-            $starts = isset($offer['offered_starts_at']) ? \Carbon\Carbon::parse($offer['offered_starts_at']) : null;
+            $starts = isset($offer['offered_starts_at']) ? Carbon::parse($offer['offered_starts_at']) : null;
             if ($starts === null || $starts->isPast()) {
                 continue;
             }
@@ -147,13 +150,13 @@ class WaitlistService
         ];
         $locale = $owner->preferred_language ?: config('app.locale');
 
-        foreach (app(\App\Domain\Notifications\AppointmentReminderService::class)->channelsFor($owner) as $channel) {
+        foreach (app(AppointmentReminderService::class)->channelsFor($owner) as $channel) {
             if (! in_array($channel, ['mail', 'sms'], true)) {
                 continue; // an offer is text with a time; push stays neutral
             }
             try {
                 if ($channel === 'mail') {
-                    Mail::to($owner->email)->send(new \App\Mail\VaccinationReminderMail([
+                    Mail::to($owner->email)->send(new VaccinationReminderMail([
                         'title' => __('reminders.waitlist_subject', $params, $locale),
                         'body' => __('reminders.waitlist_body', $params, $locale),
                     ]));

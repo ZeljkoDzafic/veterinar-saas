@@ -9151,6 +9151,13 @@ CREATE POLICY consents_owner_update ON public.consents FOR UPDATE USING ((owner_
 
 
 --
+-- Name: consents consents_recipient_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY consents_recipient_select ON public.consents FOR SELECT USING ((((status)::text = 'active'::text) AND (expires_at > now()) AND ((metadata ->> 'kind'::text) = 'cross_clinic_share'::text) AND ((((granted_to -> 0) ->> 'organization_id'::text))::bigint = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+
+
+--
 -- Name: data_sharing_requests; Type: ROW SECURITY; Schema: public; Owner: -
 --
 

@@ -5,7 +5,6 @@ namespace Tests\Feature\Reporting;
 use App\Domain\Reporting\Statutory\StatutoryReportBuilder;
 use App\Domain\Reporting\Statutory\StatutoryTemplateRegistry;
 use App\Filament\Practice\Pages\StatutoryReports;
-use App\Models\Organization;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;

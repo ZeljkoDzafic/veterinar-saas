@@ -7,6 +7,7 @@ use App\Models\Practitioner;
 use App\Support\Calendar\IcsBuilder;
 use App\Support\Privacy\OrganizationRunner;
 use App\Support\Tenancy\SystemContext;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -50,6 +51,7 @@ class CalendarFeed
         }
 
         return $this->runner->run((int) $row->organization_id, function () use ($row): string {
+            /** @var Collection<int, Appointment> $appointments */
             $appointments = Appointment::query()->with(['service', 'animal'])
                 ->where('practitioner_id', $row->id)->whereIn('status', ['requested', 'confirmed', 'checked_in'])
                 ->whereBetween('starts_at', [now()->subDays(7), now()->addDays(90)])

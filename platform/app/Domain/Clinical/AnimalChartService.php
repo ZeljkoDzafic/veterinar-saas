@@ -8,6 +8,7 @@ use App\Models\AnimalWeight;
 use App\Models\Owner;
 use App\Support\Audit\AuditLogger;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -52,10 +53,13 @@ class AnimalChartService
         return $row;
     }
 
-    /** @return \Illuminate\Support\Collection<int, AnimalWeight> oldest first, for a chart */
-    public function weightHistory(Animal $animal): \Illuminate\Support\Collection
+    /** @return Collection<int, AnimalWeight> oldest first, for a chart */
+    public function weightHistory(Animal $animal): Collection
     {
-        return AnimalWeight::query()->where('animal_id', $animal->id)->orderBy('measured_at')->orderBy('id')->get();
+        /** @var Collection<int, AnimalWeight> $rows */
+        $rows = AnimalWeight::query()->where('animal_id', $animal->id)->orderBy('measured_at')->orderBy('id')->get();
+
+        return $rows;
     }
 
     public function addAllergy(Animal $animal, string $allergen, ?string $reaction = null, string $severity = 'moderate', ?int $userId = null): AnimalAllergy
@@ -76,11 +80,14 @@ class AnimalChartService
         $allergy->forceFill(['resolved_at' => now()])->save();
     }
 
-    /** @return \Illuminate\Support\Collection<int, AnimalAllergy> */
-    public function activeAllergies(Animal $animal): \Illuminate\Support\Collection
+    /** @return Collection<int, AnimalAllergy> */
+    public function activeAllergies(Animal $animal): Collection
     {
-        return AnimalAllergy::query()->where('animal_id', $animal->id)->whereNull('resolved_at')
+        /** @var Collection<int, AnimalAllergy> $rows */
+        $rows = AnimalAllergy::query()->where('animal_id', $animal->id)->whereNull('resolved_at')
             ->orderByRaw("case severity when 'severe' then 0 when 'moderate' then 1 else 2 end")->get();
+
+        return $rows;
     }
 
     /**

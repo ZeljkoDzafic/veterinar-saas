@@ -2,8 +2,11 @@
 
 namespace App\Filament\Practice\Resources;
 
+use App\Domain\Inventory\Exceptions\InsufficientStockException;
+use App\Domain\Inventory\InvoiceMedicationService;
 use App\Filament\Practice\Resources\InvoiceResource\Pages;
 use App\Jobs\FiscalizeInvoice;
+use App\Models\InventoryItem;
 use App\Models\Invoice;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -255,20 +258,20 @@ class InvoiceResource extends Resource
                     ->visible(fn (Invoice $record) => $record->status === 'draft')
                     ->form([
                         Forms\Components\Select::make('inventory_item_id')->label('Artikal')->required()->searchable()
-                            ->options(fn () => \App\Models\InventoryItem::query()->where('is_active', true)->where('is_controlled', false)
+                            ->options(fn () => InventoryItem::query()->where('is_active', true)->where('is_controlled', false)
                                 ->whereIn('type', ['medication', 'vaccine', 'consumable', 'diet', 'other'])->orderBy('name')->pluck('name', 'id')),
                         Forms\Components\TextInput::make('quantity')->label('Količina')->numeric()->minValue(0.01)->required(),
                     ])
                     ->action(function (Invoice $record, array $data): void {
                         try {
-                            app(\App\Domain\Inventory\InvoiceMedicationService::class)->addLine(
-                                $record, \App\Models\InventoryItem::findOrFail($data['inventory_item_id']), (float) $data['quantity'],
+                            app(InvoiceMedicationService::class)->addLine(
+                                $record, InventoryItem::findOrFail($data['inventory_item_id']), (float) $data['quantity'],
                             );
-                            \Filament\Notifications\Notification::make()->title('Stavka dodata, zaliha umanjena')->success()->send();
-                        } catch (\App\Domain\Inventory\Exceptions\InsufficientStockException $e) {
-                            \Filament\Notifications\Notification::make()->title('Nedovoljno zaliha')->body($e->getMessage())->danger()->send();
+                            Notification::make()->title('Stavka dodata, zaliha umanjena')->success()->send();
+                        } catch (InsufficientStockException $e) {
+                            Notification::make()->title('Nedovoljno zaliha')->body($e->getMessage())->danger()->send();
                         } catch (\DomainException $e) {
-                            \Filament\Notifications\Notification::make()->title('Stavka nije dodata')->body($e->getMessage() === 'price_missing' ? 'Artikal nema prodajnu cijenu.' : 'Artikal se ne može fakturisati ovdje.')->danger()->send();
+                            Notification::make()->title('Stavka nije dodata')->body($e->getMessage() === 'price_missing' ? 'Artikal nema prodajnu cijenu.' : 'Artikal se ne može fakturisati ovdje.')->danger()->send();
                         }
                     }),
                 Tables\Actions\Action::make('issue')

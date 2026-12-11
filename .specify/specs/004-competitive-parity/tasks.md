@@ -49,7 +49,7 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 ### PK-E
 - [ ] E-01 Farme i terenske posjete
 - [ ] E-02 Depoziti i paketi
-- [~] E-03 Cross-clinic dijeljenje UX (servis, čitač, istek, opoziv i audit u PD-03; portal endpoint za davanje/opoziv GOTOV u fazi 3; Policy primaoca, RLS politika "primalac vidi saglasnosti upućene sebi" i UI još ne)
+- [x] E-03 (faza 5: RLS politika "primalac vidi saglasnosti upućene sebi" u migraciji 0043, `sharedWith()` je jedan upit, Filament stranica `Podijeljeni kartoni` sa politikom za org_admin/veterinarian i čitanjem kroz `SharedRecordReader`, `SharedRecordsPageTest`) ranije: (servis, čitač, istek, opoziv i audit u PD-03; portal endpoint za davanje/opoziv GOTOV u fazi 3; Policy primaoca, RLS politika "primalac vidi saglasnosti upućene sebi" i UI još ne)
 - [ ] E-04 AI nacrt (nikad dijagnoza)
 - [ ] E-05 BUDUĆE: registar/čipovi
 

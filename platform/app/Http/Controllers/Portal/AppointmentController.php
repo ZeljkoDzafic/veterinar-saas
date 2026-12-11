@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Domain\Scheduling\WaitlistService;
 use App\Models\Appointment;
 use App\Support\Calendar\IcsBuilder;
+use App\Support\Privacy\OrganizationRunner;
 use App\Support\Tenancy\SystemContext;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -96,7 +98,7 @@ class AppointmentController extends PortalController
     private function offerFreedSlot(Appointment $appointment): void
     {
         try {
-            app(\App\Support\Privacy\OrganizationRunner::class)->run((int) $appointment->organization_id, fn () => app(\App\Domain\Scheduling\WaitlistService::class)->offerFreed($appointment));
+            app(OrganizationRunner::class)->run((int) $appointment->organization_id, fn () => app(WaitlistService::class)->offerFreed($appointment));
         } catch (\Throwable $e) {
             report($e); // never fail the cancellation because of the waiting list
         }

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Clinical;
 
 use App\Domain\Clinical\AnimalChartService;
+use App\Models\Animal;
 use App\Models\Organization;
 use App\Models\Owner;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +55,7 @@ class AnimalChartTest extends TestCase
     public function weightHistoryKeepsTheLatestOnTheAnimalAndBackdatedEntriesDoNotOverwriteIt(): void
     {
         $svc = app(AnimalChartService::class);
-        $animal = \App\Models\Animal::findOrFail($this->animalId);
+        $animal = Animal::findOrFail($this->animalId);
 
         $svc->recordWeight($animal, 10.5, now()->subDays(10));
         $svc->recordWeight($animal, 11.2, now()->subDays(2));
@@ -68,7 +69,7 @@ class AnimalChartTest extends TestCase
     public function allergiesAreListedBySeverityUntilResolved(): void
     {
         $svc = app(AnimalChartService::class);
-        $animal = \App\Models\Animal::findOrFail($this->animalId);
+        $animal = Animal::findOrFail($this->animalId);
         $svc->addAllergy($animal, 'Penicilin', 'Osip', 'mild');
         $severe = $svc->addAllergy($animal, 'Piletina', 'Anafilaksija', 'severe');
 
@@ -81,7 +82,7 @@ class AnimalChartTest extends TestCase
     public function ownershipMovesWithinThePracticeKeepsAnAuditTrailAndRefusesOtherPractices(): void
     {
         $svc = app(AnimalChartService::class);
-        $animal = \App\Models\Animal::findOrFail($this->animalId);
+        $animal = Animal::findOrFail($this->animalId);
 
         $svc->transferOwnership($animal, $this->newOwner, null, keepPreviousAsSecondary: true);
 
@@ -100,7 +101,7 @@ class AnimalChartTest extends TestCase
     public function otherPracticesCannotSeeTheseRows(): void
     {
         $svc = app(AnimalChartService::class);
-        $svc->addAllergy(\App\Models\Animal::findOrFail($this->animalId), 'Pelud');
+        $svc->addAllergy(Animal::findOrFail($this->animalId), 'Pelud');
 
         $this->setDbContext($this->other->id);
         $this->assertSame(0, DB::table('animal_allergies')->count());

@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
+use App\Domain\Push\FcmPushGateway;
+use App\Domain\Push\NullPushGateway;
+use App\Domain\Push\PushGateway;
 use App\Models\PersonalAccessToken;
 use App\Support\Sms\InfobipSmsGateway;
 use App\Support\Sms\NullSmsGateway;
@@ -18,14 +21,14 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(\App\Domain\Push\PushGateway::class, function () {
+        $this->app->bind(PushGateway::class, function () {
             $fcm = (array) config('push.fcm');
-            $gateway = new \App\Domain\Push\FcmPushGateway(
+            $gateway = new FcmPushGateway(
                 (string) ($fcm['project_id'] ?? ''), (string) ($fcm['client_email'] ?? ''), (string) ($fcm['private_key'] ?? ''), (int) ($fcm['timeout_seconds'] ?? 10),
             );
 
             // Fail-closed: disabled flag or missing credentials means no network call at all.
-            return config('push.enabled') === true && $gateway->isConfigured() ? $gateway : new \App\Domain\Push\NullPushGateway;
+            return config('push.enabled') === true && $gateway->isConfigured() ? $gateway : new NullPushGateway;
         });
 
         $this->app->bind(SmsGateway::class, function () {

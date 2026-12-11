@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Inventory;
 
-use App\Domain\Inventory\InvoiceMedicationService;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
+use App\Domain\Inventory\InvoiceMedicationService;
 use App\Models\InventoryBatch;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
