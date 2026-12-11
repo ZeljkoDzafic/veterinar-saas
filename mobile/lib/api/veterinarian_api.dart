@@ -70,29 +70,25 @@ class VeterinarianApi {
     return _getJson('/public/practices/${Uri.encodeComponent(slug)}', const <String, String>{});
   }
 
-  /// `GET /public/slots` — slobodni termini za JEDNU uslugu na JEDNOJ lokaciji.
-  ///
-  /// Oba parametra su po ugovoru obavezna, zato ovaj poziv ne moze posluziti kao "pretraga
-  /// termina po gradu" — vlasnik prvo bira ordinaciju pa uslugu.
+  /// `GET /public/{slug}/booking/slots` — slobodni termini jedne usluge u jednoj ordinaciji.
   /// Odgovor nosi ISKLJUCIVO agregiranu slobodu; nikad tudje rezervacije ni identitete.
   Future<List<DateTimeRange>> slots({
-    required String locationId,
+    required String practiceSlug,
     required String serviceId,
-    DateTime? from,
+    required DateTime from,
     DateTime? to,
   }) async {
-    final Map<String, dynamic> json = await _getJson('/public/slots', <String, String>{
-      'location_id': locationId,
+    final Map<String, dynamic> json = await _getJson('/public/${Uri.encodeComponent(practiceSlug)}/booking/slots', <String, String>{
       'service_id': serviceId,
-      if (from != null) 'from': _date(from),
-      if (to != null) 'to': _date(to),
+      'date_from': _date(from),
+      if (to != null) 'date_to': _date(to),
     });
 
     return (json['data'] as List<dynamic>? ?? const <dynamic>[])
         .map((dynamic e) => e as Map<String, dynamic>)
         .map((Map<String, dynamic> row) {
-          final DateTime? start = DateTime.tryParse(row['starts_at'] as String? ?? '');
-          final DateTime? end = DateTime.tryParse(row['ends_at'] as String? ?? '');
+          final DateTime? start = DateTime.tryParse(row['starts_at'] as String? ?? row['start'] as String? ?? '');
+          final DateTime? end = DateTime.tryParse(row['ends_at'] as String? ?? row['end'] as String? ?? '');
 
           return start == null || end == null ? null : DateTimeRange(start: start, end: end);
         })
@@ -143,11 +139,6 @@ class VeterinarianApi {
     }
 
     throw const VeterinarianApiException(502);
-  }
-
-  /// `GET /public/certificates/{token}` — verifikacija vakcinalnog certifikata (javno, bez prijave).
-  Future<Map<String, dynamic>> verifyCertificate(String token) {
-    return _getJson('/public/certificates/${Uri.encodeComponent(token)}', const <String, String>{});
   }
 
   /// `GET /public/triage/red-flags` — lista crvenih zastavica (informativno).
@@ -243,22 +234,13 @@ class PortalApi {
     return (json['data'] as List).map((e) => Vaccination.fromJson(e)).toList();
   }
 
-  /// `GET /portal/vaccinations/{id}/certificate` — certifikat (PDF/JSON).
-  Future<Map<String, dynamic>> getCertificate(String vaccinationId) async {
-    final json = await _getJson('/portal/vaccinations/$vaccinationId/certificate');
-    return json['data'];
-  }
-
   /// `GET /portal/medications` — aktivni lijekovi.
   Future<List<Medication>> getMedications() async {
     final json = await _getJson('/portal/medications');
     return (json['data'] as List).map((e) => Medication.fromJson(e)).toList();
   }
 
-  /// `POST /portal/medications/{id}/refill` — zahtjev za refill.
-  Future<void> requestRefill(String medicationId) async {
-    await _postJson('/portal/medications/$medicationId/refill', {});
-  }
+  // Refill i certifikat po vakcinaciji: rute NE postoje (zavise od D-05 receptura i odluke o certifikatima), klijent ih ne zove.
 
   /// `GET /portal/consents` — saglasnosti.
   Future<List<Map<String, dynamic>>> getConsents() async {

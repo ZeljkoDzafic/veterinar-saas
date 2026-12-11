@@ -449,6 +449,45 @@ class PortalUnderRlsTest extends TestCase
     }
 
     #[Test]
+    public function portalAppointmentsListCancelAndIcsAreOwnerScoped(): void
+    {
+        $when = now()->addDays(3);
+        [$mine, $foreign, $soon] = $this->asOwner(function () use ($when) {
+            return [
+                $this->makeAppointment($this->orgA, $this->ownerA1, Owner::find($this->ownerA1->id)->animals()->first(), 'confirmed', $when)->id,
+                $this->makeAppointment($this->orgA, $this->ownerA2, Owner::find($this->ownerA2->id)->animals()->first(), 'confirmed', $when->copy()->addHour())->id,
+                $this->makeAppointment($this->orgA, $this->ownerA1, Owner::find($this->ownerA1->id)->animals()->first(), 'confirmed', now()->addMinutes(30))->id,
+            ];
+        });
+        $h = $this->bearer($this->ownerA1);
+
+        $this->assertCount(2, $this->getJson('/api/portal/appointments', $h)->assertOk()->json('data'));
+        $this->getJson('/api/portal/appointments/'.$mine.'/ics', $h)->assertOk()
+            ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
+            ->assertSee('BEGIN:VEVENT', false);
+        $this->getJson('/api/portal/appointments/'.$foreign.'/ics', $h)->assertNotFound();
+        $this->postJson('/api/portal/appointments/'.$foreign.'/cancel', [], $h)->assertNotFound();
+        $this->postJson('/api/portal/appointments/'.$soon.'/cancel', [], $h)->assertStatus(422);
+
+        $this->postJson('/api/portal/appointments/'.$mine.'/cancel', ['reason' => 'ne mogu doći'], $h)->assertOk();
+        $this->assertSame('cancelled', $this->asOwner(fn () => DB::table('appointments')->where('id', $mine)->value('status')));
+        $this->assertSame('confirmed', $this->asOwner(fn () => DB::table('appointments')->where('id', $foreign)->value('status')));
+        $this->postJson('/api/portal/appointments/'.$mine.'/cancel', [], $h)->assertStatus(422);
+    }
+
+    #[Test]
+    public function portalExportContainsOnlyTheOwnersOwnData(): void
+    {
+        $h = $this->bearer($this->ownerA1);
+        $json = $this->getJson('/api/portal/export', $h)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $names = collect($json->json('data.animals'))->pluck('name')->all();
+
+        $this->assertEqualsCanonicalizing(['Reks', 'Maca'], $names);
+        $this->assertSame($this->ownerA1->id, $json->json('data.owner.id'));
+        $this->getJson('/api/portal/export')->assertUnauthorized();
+    }
+
+    #[Test]
     public function anonymizingAnOwnerRevokesTheirTokens(): void
     {
         $this->bearer($this->ownerA1);

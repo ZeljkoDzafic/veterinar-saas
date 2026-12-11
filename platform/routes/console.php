@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Events\OutboxDispatcher;
+use App\Jobs\FiscalizeInvoice;
 use App\Models\Animal;
 use App\Models\EmergencyCase;
 use App\Models\FiscalizationLog;
@@ -11,8 +12,8 @@ use App\Support\Tenancy\TenantRunner;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-// Only commands that exist are scheduled. Others (appointment reminders, duty-shift
-// checks, fiscalization queue) are tracked in .specify/specs/004-competitive-parity/tasks.md.
+// Every scheduled command below exists (SchedulerTest checks this). Open items: appointment
+// reminder cascade (D-02) and duty-shift checks, see .specify/specs/004-competitive-parity/tasks.md.
 Schedule::command('vaccination:reminders')->dailyAt('06:00')->withoutOverlapping();
 
 // Every command below runs per organization under that organization's RLS context (A-02):
@@ -79,21 +80,27 @@ Artisan::command('emergency:cleanup {--days=30 : Days to keep}', function () {
 })->describe('Clean up old emergency cases');
 
 Artisan::command('fiscalization:retry-failed', function (TenantRunner $runner) {
-    $retried = 0;
-    $runner->eachOrganization(function () use (&$retried) {
+    $queued = 0;
+    $skipped = 0;
+    $runner->eachOrganization(function (int $orgId) use (&$queued, &$skipped) {
         $logs = FiscalizationLog::where('status', 'failed')
             ->where('requested_at', '>', now()->subDays(7))
             ->get();
 
-        foreach ($logs as $log) {
-            // Retry logic here
-            $this->line("Retrying {$log->request_type} for invoice {$log->invoice_id}");
-            $retried++;
+        foreach ($logs->unique('invoice_id') as $log) {
+            // Fail-closed: a disabled jurisdiction is never retried, and nothing is invented.
+            if (! FiscalizeInvoice::isEnabled()) {
+                $skipped++;
+
+                continue;
+            }
+            FiscalizeInvoice::dispatch($log->invoice_id, $orgId);
+            $queued++;
         }
     });
 
-    $this->info("Retried {$retried} failed fiscalizations");
-})->describe('Retry failed fiscalizations');
+    $this->info("Queued {$queued} fiscalization retries, skipped {$skipped} (jurisdiction disabled)");
+})->describe('Retry failed fiscalizations (fail-closed: only for enabled jurisdictions)');
 
 Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po pokretanju}', function (OutboxDispatcher $dispatcher) {
     // The outbox is a cross-tenant queue by design (events carry their own organization_id).
@@ -119,3 +126,8 @@ Schedule::command('documents:retention-review'.(config('retention.apply') ? ' --
 
 // audit_logs partitions: create upcoming months daily (no DDL rights needed, SECURITY DEFINER function).
 Schedule::command('audit:partitions')->dailyAt('02:10')->withoutOverlapping();
+
+// B-02: cross-tenant and per-organization housekeeping that existed but was never scheduled.
+Schedule::command('inventory:check-stock')->dailyAt('06:30')->withoutOverlapping();
+Schedule::command('emergency:cleanup')->dailyAt('02:40')->withoutOverlapping();
+Schedule::command('fiscalization:retry-failed')->everyFifteenMinutes()->withoutOverlapping();
