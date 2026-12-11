@@ -2819,6 +2819,46 @@ ALTER SEQUENCE public.owner_animal_id_seq OWNED BY public.owner_animal.id;
 
 
 --
+-- Name: owner_device_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_device_tokens (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    token_hash character(64) NOT NULL,
+    token_enc text NOT NULL,
+    platform character varying(16) NOT NULL,
+    last_seen_at timestamp(0) without time zone,
+    revoked_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT owner_device_tokens_platform_check CHECK (((platform)::text = ANY ((ARRAY['android'::character varying, 'ios'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.owner_device_tokens FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_device_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_device_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_device_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_device_tokens_id_seq OWNED BY public.owner_device_tokens.id;
+
+
+--
 -- Name: owner_locales; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4465,6 +4505,13 @@ ALTER TABLE ONLY public.owner_animal ALTER COLUMN id SET DEFAULT nextval('public
 
 
 --
+-- Name: owner_device_tokens id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_device_tokens ALTER COLUMN id SET DEFAULT nextval('public.owner_device_tokens_id_seq'::regclass);
+
+
+--
 -- Name: owner_locales id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5240,6 +5287,14 @@ ALTER TABLE ONLY public.owner_animal
 
 ALTER TABLE ONLY public.owner_animal
     ADD CONSTRAINT owner_animal_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_device_tokens owner_device_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_device_tokens
+    ADD CONSTRAINT owner_device_tokens_pkey PRIMARY KEY (id);
 
 
 --
@@ -6542,6 +6597,13 @@ CREATE INDEX owner_account_requests_email_hash_kind_status_index ON public.owner
 --
 
 CREATE INDEX owner_account_requests_status_scheduled_for_index ON public.owner_account_requests USING btree (status, scheduled_for);
+
+
+--
+-- Name: owner_device_tokens_active_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX owner_device_tokens_active_idx ON public.owner_device_tokens USING btree (owner_id, token_hash) WHERE (revoked_at IS NULL);
 
 
 --
@@ -8201,6 +8263,22 @@ ALTER TABLE ONLY public.owner_animal
 
 
 --
+-- Name: owner_device_tokens owner_device_tokens_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_device_tokens
+    ADD CONSTRAINT owner_device_tokens_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_device_tokens owner_device_tokens_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_device_tokens
+    ADD CONSTRAINT owner_device_tokens_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
 -- Name: owner_locales owner_locales_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9577,6 +9655,40 @@ CREATE POLICY owner_animal_isolation ON public.owner_animal USING ((owner_id IN 
 --
 
 CREATE POLICY owner_animal_owner_select ON public.owner_animal FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_device_tokens; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_device_tokens ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_device_tokens owner_device_tokens_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_device_tokens_org_isolation ON public.owner_device_tokens USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owner_device_tokens owner_device_tokens_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_device_tokens_owner_insert ON public.owner_device_tokens FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
+-- Name: owner_device_tokens owner_device_tokens_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_device_tokens_owner_select ON public.owner_device_tokens FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_device_tokens owner_device_tokens_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_device_tokens_owner_update ON public.owner_device_tokens FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
 
 
 --
