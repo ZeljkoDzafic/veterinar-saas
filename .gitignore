@@ -112,3 +112,8 @@ platform/public/css/filament/
 platform/public/js/filament/
 platform/public/fonts/filament/
 !db/*.sql
+
+# marketing: video binarni fajlovi se ne verzionišu
+marketing/**/*.mp4
+marketing/**/*.mov
+marketing/**/*.webm
