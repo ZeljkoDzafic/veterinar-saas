@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'brand' => 'Moj Veterinar',
+    'skip' => 'Skip to content',
+    'back' => 'Back to the directory',
+    'nav' => ['label' => 'Directory', 'pets' => 'Pets', 'farmers' => 'Farmers', 'all' => 'All vets'],
+    'footer' => ['data' => 'The directory lists publicly available business details. Facilities that have not claimed their profile have not confirmed this data. Found a mistake or want a profile removed? Every profile has a correction link.'],
+    'kind' => ['ambulance' => 'Veterinary clinic (ambulatory)', 'station' => 'Veterinary station', 'pharmacy' => 'Veterinary pharmacy', 'clinic' => 'Veterinary facility'],
+    'tag' => ['emergency' => 'Emergency service', 'pets' => 'Pets', 'livestock' => 'Livestock and large animals', 'weekend' => 'Open weekends'],
+    'unclaimed' => [
+        'badge' => 'Unverified',
+        'banner' => 'This profile was built from publicly available data and has not been confirmed by the facility.',
+        'cta' => 'Is this your practice? Claim this profile',
+    ],
+    'claimed' => ['badge' => 'Verified', 'banner' => 'This profile was claimed and confirmed by the facility itself.'],
+    'filter' => [
+        'q' => 'Name', 'city' => 'City', 'kind' => 'Type', 'animals' => 'Animals', 'any' => 'Any',
+        'emergency' => 'Emergency service', 'weekend' => 'Open weekends', 'search' => 'Search',
+    ],
+    'index' => ['title' => 'Vets, clinics and pharmacies in Bosnia and Herzegovina', 'intro' => 'A directory of veterinary clinics, stations and pharmacies. Search by city, type of facility and animals treated.'],
+    'pets' => ['title' => 'A vet for your pet', 'intro' => 'Clinics for dogs, cats and other pets. Emergency services are listed first.'],
+    'farmers' => [
+        'title' => 'A vet for farmers',
+        'intro' => 'Veterinary stations and facilities for livestock, large animals and farm visits.',
+        'note' => 'Not every profile states the animals it treats. Call the facility and confirm farm visits before you book an appointment.',
+    ],
+    'city' => ['title' => 'Vets in :city', 'intro' => 'Veterinary facilities in :city: :count in the directory.'],
+    'cities' => ['title' => 'Cities'],
+    'nearest' => ['button' => 'Nearest city', 'fail' => 'Location unavailable', 'privacy' => 'Your position is computed in your browser only and is never sent to us.'],
+    'count' => '{0} No results|{1} :count facility|[2,*] :count facilities',
+    'empty' => ['title' => 'No facilities match these filters', 'text' => 'Try another city or remove a filter.'],
+    'add' => ['link' => 'Your practice is not listed?', 'title' => 'Add your practice', 'text' => 'Register your practice with Moj Veterinar and your profile comes with an appointment calendar, an owner portal and emergency contacts.', 'cta' => 'Register your practice'],
+    'profile' => [
+        'emergency' => 'Emergency service:', 'address' => 'Address', 'map' => '(map)', 'phone' => 'Phone', 'email' => 'Email', 'web' => 'Web',
+        'hours' => 'Opening hours', 'animals' => 'Animals', 'incomplete' => 'We only have part of the details for this facility.',
+        'meta' => ':name, :kind in :city: contact, address and details.',
+    ],
+    'correction' => [
+        'link' => 'Report a mistake or request removal', 'title' => 'Correct or remove data',
+        'intro' => 'Report an incorrect detail for ":name" or request removal of the profile. No account needed.',
+        'kind' => 'What do you need', 'kind_correction' => 'Correct the data', 'kind_removal' => 'Remove the profile',
+        'submit' => 'Send', 'done_title' => 'Thank you, request received',
+        'done_text' => 'We will review your request and correct the data.',
+        'done_removal' => 'The profile was hidden from the public directory right away and an administrator will review your request.',
+    ],
+    'form' => ['name' => 'Full name', 'email' => 'Email', 'phone' => 'Phone (optional)', 'message' => 'Message (optional)', 'email_optional' => 'Email for a reply (optional)'],
+    'claim' => [
+        'title' => 'Claim a profile', 'intro' => 'Claim the profile ":name" to confirm and manage its details.',
+        'step1' => 'Send a request.', 'step2' => 'We send a verification code to the facility\'s public contact (if we have one), or an administrator checks you manually.',
+        'step3' => 'After approval you get an account and an organization linked to the profile.',
+        'submit' => 'Send request', 'code_sent' => 'A verification code was sent to the facility\'s public contact. Enter it here.',
+        'code' => 'Code (6 digits)', 'verify' => 'Confirm code',
+        'verified' => 'The code is confirmed. An administrator will approve the request and contact you at the email you entered.',
+        'manual' => 'Request received. An administrator will manually check that you own or represent the facility and get back to you.',
+        'code_invalid' => 'The code is not correct.', 'code_expired' => 'The code has expired. Send a new request.', 'code_locked' => 'Too many attempts. Send a new request.',
+    ],
+    'mail' => [
+        'subject' => 'Moj Veterinar: profile claim code',
+        'body' => "Someone requested to claim the profile \":name\" in the Moj Veterinar directory.\nVerification code: :code\nValid for :minutes minutes. If this was not you or the facility, ignore this message; nothing will happen.",
+    ],
+];
