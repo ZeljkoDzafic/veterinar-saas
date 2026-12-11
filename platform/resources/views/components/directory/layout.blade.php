@@ -11,14 +11,15 @@
     <meta name="theme-color" content="#1F4D3A">
     <meta name="referrer" content="no-referrer">
     <link rel="icon" href="{{ asset('brand/favicon.svg') }}" type="image/svg+xml">
-    @if(file_exists(public_path('brand/brand.css')))<link rel="stylesheet" href="{{ asset('brand/brand.css') }}">@endif
+    <link rel="preload" href="{{ asset('brand/fonts/figtree-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('brand/brand.css') }}">
     <link rel="stylesheet" href="{{ asset('brand/directory.css') }}">
     @if($jsonld)<script type="application/ld+json">{!! json_encode($jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endif
 </head>
 <body class="dir">
 <a class="dir-skip" href="#main">{{ __('directory.skip') }}</a>
 <header class="dir-top">
-    <a class="dir-brand" href="{{ route('directory.index') }}"><span class="dir-brand-moj">Moj</span><span class="dir-brand-vet">Veterinar</span></a>
+    <a href="{{ route('directory.index') }}" class="mv-wordmark" aria-label="{{ __('directory.brand') }}">@include('brand.mark', ['size' => 36])<span class="mv-wordmark-text"><span class="mv-wordmark-moj">Moj</span><span class="mv-wordmark-vet">Veterinar</span></span></a>
     <nav aria-label="{{ __('directory.nav.label') }}">
         <a href="{{ route('directory.pets') }}">{{ __('directory.nav.pets') }}</a>
         <a href="{{ route('directory.farmers') }}">{{ __('directory.nav.farmers') }}</a>

@@ -11,5 +11,5 @@
 - [ ] OP-09 Stvarni push provajder (FCM/APNs) iza `PushSender`
 - [ ] OP-10 Web portal (Blade/PWA) i Flutter ekrani za nove rute, u dizajn pravcu Moj Veterinar (topla zelena/pješčana, zaobljeno)
 - [ ] OP-11 Upload PDF nalaza direktno iz uzorka (sada postojeći dokument tipa `lab_result`)
-- [ ] OP-12 Zakazivanje termina iz portala za postojeće klijente (ADR-0016 otvoreno)
+- [x] OP-12 Zakazivanje termina iz portala za postojeće klijente (spec 006, `OwnerBookingService`)
 - [ ] OP-13 Pregled karenci i uzoraka u ordinaciji (dashboard/filteri) i podsjetnici osoblju

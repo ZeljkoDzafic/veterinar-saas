@@ -53,6 +53,8 @@ class OwnerAccountRequestTest extends TestCase
         $html = (string) preg_replace('#<!-- Livewire Styles -->.*?</style>#s', '', (string) $response->getContent());
 
         $html = (string) preg_replace('#<!-- Livewire Scripts -->\s*<script.*?</script>#s', '', $html);
+        // Auto-injected Livewire script (no marker comment) appears only after a Livewire test ran earlier in the process.
+        $html = (string) preg_replace('#<script src="[^"]*livewire[^"]*"[^>]*></script>#', '', $html);
 
         return (string) preg_replace('/\s+/', ' ', $html);
     }
