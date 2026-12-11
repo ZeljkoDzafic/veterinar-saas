@@ -40,7 +40,7 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 - [x] B-04 `tests/Feature` tenant-isolation suite (DB + HTTP/panel), schema-driven `TenantRowFactory`, test inventara tabela
 ### PK-D
 - [ ] D-01 EntitlementService i planovi
-- [ ] D-02 Kaskada podsjetnika + consent_channels
+- [x] D-02 Kaskada podsjetnika (`AppointmentReminderService`, `appointments:send-reminders` svakih 15 min, prozori 24 h i 2 h, jedan podsjetnik po prozoru, saglasnost po kanalu u `owners.preferences.consent_channels`: mail dozvoljen osim ako odbijen, SMS tek uz izričit pristanak; push/WhatsApp pošiljaoci nisu spojeni), `AppointmentReminderTest`
 - [ ] D-03 Booking limiti, samootkazivanje, waitlist, ICS
 - [ ] D-04 Kartoni: čip/pasoš, alergije, težina, prilozi, više vlasnika, prijenos
 - [ ] D-05 Receptura i lijekovi (NEPOTVRĐENO regulatorno), račun lijekova + zaliha
