@@ -991,7 +991,7 @@ CREATE TABLE public.appointments (
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
     CONSTRAINT appointments_booking_mode_check CHECK (((booking_mode)::text = ANY ((ARRAY['direct'::character varying, 'indirect'::character varying, 'staff_only'::character varying, 'emergency'::character varying, 'surgery'::character varying, 'hospitalization'::character varying])::text[]))),
-    CONSTRAINT appointments_status_check CHECK (((status)::text = ANY ((ARRAY['requested'::character varying, 'held'::character varying, 'confirmed'::character varying, 'checked_in'::character varying, 'in_progress'::character varying, 'completed'::character varying, 'cancelled'::character varying, 'no_show'::character varying])::text[])))
+    CONSTRAINT appointments_status_check CHECK (((status)::text = ANY (ARRAY['requested'::text, 'held'::text, 'confirmed'::text, 'checked_in'::text, 'in_progress'::text, 'completed'::text, 'cancelled'::text, 'no_show'::text, 'slot_exceeded'::text, 'cancelled_justified'::text, 'cancelled_by_vet'::text])))
 );
 
 ALTER TABLE ONLY public.appointments FORCE ROW LEVEL SECURITY;
@@ -2058,6 +2058,7 @@ CREATE TABLE public.inventory_batches (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
+    warehouse_id bigint,
     CONSTRAINT inventory_batches_quantity_remaining_non_negative CHECK ((quantity_remaining >= (0)::numeric)),
     CONSTRAINT inventory_batches_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'expired'::character varying, 'recalled'::character varying, 'depleted'::character varying, 'quarantine'::character varying])::text[])))
 );
@@ -2175,6 +2176,9 @@ CREATE TABLE public.inventory_movements (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     idempotency_key character varying(100),
+    source_warehouse_id bigint,
+    destination_warehouse_id bigint,
+    transfer_ref uuid,
     CONSTRAINT inventory_movements_type_check CHECK (((type)::text = ANY ((ARRAY['receipt'::character varying, 'dispense'::character varying, 'administration'::character varying, 'waste'::character varying, 'adjustment'::character varying, 'transfer'::character varying, 'return'::character varying])::text[])))
 );
 
@@ -2835,6 +2839,10 @@ CREATE TABLE public.organizations (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
+    organization_type character varying(20) DEFAULT 'standalone'::character varying NOT NULL,
+    CONSTRAINT organizations_group_shape_check CHECK (((((organization_type)::text = 'headquarters'::text) AND (parent_id IS NULL)) OR (((organization_type)::text = ANY ((ARRAY['pharmacy'::character varying, 'clinic'::character varying])::text[])) AND (parent_id IS NOT NULL)) OR ((organization_type)::text = 'standalone'::text))),
+    CONSTRAINT organizations_not_own_parent_check CHECK (((parent_id IS NULL) OR (parent_id <> id))),
+    CONSTRAINT organizations_organization_type_check CHECK (((organization_type)::text = ANY ((ARRAY['standalone'::character varying, 'headquarters'::character varying, 'pharmacy'::character varying, 'clinic'::character varying])::text[]))),
     CONSTRAINT organizations_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'active'::character varying, 'suspended'::character varying, 'closed'::character varying])::text[])))
 );
 
@@ -4286,6 +4294,48 @@ ALTER SEQUENCE public.waitlist_id_seq OWNED BY public.waitlist.id;
 
 
 --
+-- Name: warehouses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.warehouses (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    name character varying(255) NOT NULL,
+    code character varying(50) NOT NULL,
+    kind character varying(20) DEFAULT 'unit'::character varying NOT NULL,
+    is_default boolean DEFAULT false NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    address character varying(255),
+    notes text,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT warehouses_kind_check CHECK (((kind)::text = ANY ((ARRAY['central'::character varying, 'pharmacy'::character varying, 'unit'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.warehouses FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: warehouses_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.warehouses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: warehouses_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.warehouses_id_seq OWNED BY public.warehouses.id;
+
+
+--
 -- Name: withdrawal_confirmations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4944,6 +4994,13 @@ ALTER TABLE ONLY public.waitlist ALTER COLUMN id SET DEFAULT nextval('public.wai
 
 
 --
+-- Name: warehouses id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.warehouses ALTER COLUMN id SET DEFAULT nextval('public.warehouses_id_seq'::regclass);
+
+
+--
 -- Name: withdrawal_confirmations id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5315,14 +5372,6 @@ ALTER TABLE ONLY public.herd_health_events
 
 ALTER TABLE ONLY public.hospitalization_records
     ADD CONSTRAINT hospitalization_records_pkey PRIMARY KEY (id);
-
-
---
--- Name: inventory_batches inventory_batches_organization_id_inventory_item_id_batch_numbe; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.inventory_batches
-    ADD CONSTRAINT inventory_batches_organization_id_inventory_item_id_batch_numbe UNIQUE (organization_id, inventory_item_id, batch_number);
 
 
 --
@@ -5955,6 +6004,22 @@ ALTER TABLE ONLY public.vital_signs
 
 ALTER TABLE ONLY public.waitlist
     ADD CONSTRAINT waitlist_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: warehouses warehouses_id_organization_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.warehouses
+    ADD CONSTRAINT warehouses_id_organization_id_unique UNIQUE (id, organization_id);
+
+
+--
+-- Name: warehouses warehouses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.warehouses
+    ADD CONSTRAINT warehouses_pkey PRIMARY KEY (id);
 
 
 --
@@ -6633,10 +6698,24 @@ CREATE INDEX inventory_batches_inventory_item_id_status_index ON public.inventor
 
 
 --
+-- Name: inventory_batches_org_item_batch_warehouse_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX inventory_batches_org_item_batch_warehouse_unique ON public.inventory_batches USING btree (organization_id, inventory_item_id, batch_number, COALESCE(warehouse_id, (0)::bigint));
+
+
+--
 -- Name: inventory_batches_organization_id_expiry_date_status_index; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX inventory_batches_organization_id_expiry_date_status_index ON public.inventory_batches USING btree (organization_id, expiry_date, status);
+
+
+--
+-- Name: inventory_batches_organization_id_warehouse_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX inventory_batches_organization_id_warehouse_id_index ON public.inventory_batches USING btree (organization_id, warehouse_id);
 
 
 --
@@ -6682,6 +6761,13 @@ CREATE INDEX inventory_movements_inventory_item_id_occurred_at_index ON public.i
 
 
 --
+-- Name: inventory_movements_organization_id_destination_warehouse_id_oc; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX inventory_movements_organization_id_destination_warehouse_id_oc ON public.inventory_movements USING btree (organization_id, destination_warehouse_id, occurred_at);
+
+
+--
 -- Name: inventory_movements_organization_id_occurred_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6689,10 +6775,24 @@ CREATE INDEX inventory_movements_organization_id_occurred_at_index ON public.inv
 
 
 --
+-- Name: inventory_movements_organization_id_source_warehouse_id_occurre; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX inventory_movements_organization_id_source_warehouse_id_occurre ON public.inventory_movements USING btree (organization_id, source_warehouse_id, occurred_at);
+
+
+--
 -- Name: inventory_movements_performed_by_occurred_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX inventory_movements_performed_by_occurred_at_index ON public.inventory_movements USING btree (performed_by, occurred_at);
+
+
+--
+-- Name: inventory_movements_transfer_ref_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX inventory_movements_transfer_ref_index ON public.inventory_movements USING btree (transfer_ref);
 
 
 --
@@ -6882,6 +6982,13 @@ CREATE INDEX notifications_notifiable_type_notifiable_id_status_index ON public.
 --
 
 CREATE INDEX notifications_organization_id_status_scheduled_at_index ON public.notifications USING btree (organization_id, status, scheduled_at);
+
+
+--
+-- Name: organizations_parent_id_organization_type_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX organizations_parent_id_organization_type_index ON public.organizations USING btree (parent_id, organization_type);
 
 
 --
@@ -7295,6 +7402,27 @@ CREATE INDEX waitlist_animal_id_status_index ON public.waitlist USING btree (ani
 --
 
 CREATE INDEX waitlist_organization_id_status_preferred_date_from_index ON public.waitlist USING btree (organization_id, status, preferred_date_from);
+
+
+--
+-- Name: warehouses_one_default_per_org; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX warehouses_one_default_per_org ON public.warehouses USING btree (organization_id) WHERE (is_default AND (deleted_at IS NULL));
+
+
+--
+-- Name: warehouses_org_code_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX warehouses_org_code_unique ON public.warehouses USING btree (organization_id, code) WHERE (deleted_at IS NULL);
+
+
+--
+-- Name: warehouses_organization_id_kind_is_active_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX warehouses_organization_id_kind_is_active_index ON public.warehouses USING btree (organization_id, kind, is_active);
 
 
 --
@@ -8309,6 +8437,14 @@ ALTER TABLE ONLY public.inventory_batches
 
 
 --
+-- Name: inventory_batches inventory_batches_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.inventory_batches
+    ADD CONSTRAINT inventory_batches_warehouse_fk FOREIGN KEY (warehouse_id, organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
+
+
+--
 -- Name: inventory_items inventory_items_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8330,6 +8466,14 @@ ALTER TABLE ONLY public.inventory_movements
 
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_destination_location_id_foreign FOREIGN KEY (destination_location_id) REFERENCES public.rooms(id) ON DELETE SET NULL;
+
+
+--
+-- Name: inventory_movements inventory_movements_destination_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.inventory_movements
+    ADD CONSTRAINT inventory_movements_destination_warehouse_fk FOREIGN KEY (destination_warehouse_id, organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
 
 
 --
@@ -8394,6 +8538,14 @@ ALTER TABLE ONLY public.inventory_movements
 
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_source_location_id_foreign FOREIGN KEY (source_location_id) REFERENCES public.rooms(id) ON DELETE SET NULL;
+
+
+--
+-- Name: inventory_movements inventory_movements_source_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.inventory_movements
+    ADD CONSTRAINT inventory_movements_source_warehouse_fk FOREIGN KEY (source_warehouse_id, organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
 
 
 --
@@ -9306,6 +9458,14 @@ ALTER TABLE ONLY public.waitlist
 
 ALTER TABLE ONLY public.waitlist
     ADD CONSTRAINT waitlist_service_id_foreign FOREIGN KEY (service_id) REFERENCES public.services(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: warehouses warehouses_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.warehouses
+    ADD CONSTRAINT warehouses_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -10809,6 +10969,19 @@ ALTER TABLE public.waitlist ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY waitlist_org_isolation ON public.waitlist USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: warehouses; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.warehouses ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: warehouses warehouses_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY warehouses_org_isolation ON public.warehouses USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --

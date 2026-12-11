@@ -5,6 +5,7 @@ namespace Tests\Feature\TenantIsolation;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\CreateOrganization;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\Tenancy\TenantContext;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -117,7 +118,7 @@ class GroupWarehousePanelUnderRlsTest extends TestCase
         $this->setDbContext(null);
         $this->actingAs($admin);
         Filament::setCurrentPanel(Filament::getPanel('platform'));
-        app(\App\Support\Tenancy\TenantContext::class)->markPlatformAdmin();
+        app(TenantContext::class)->markPlatformAdmin();
 
         Livewire::test(CreateOrganization::class)
             ->fillForm(['name' => 'Apoteka 6', 'slug' => 'apoteka-6', 'organization_type' => 'pharmacy', 'parent_id' => $this->hq->id, 'status' => 'active'])
