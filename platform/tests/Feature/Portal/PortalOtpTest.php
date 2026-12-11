@@ -170,4 +170,30 @@ class PortalOtpTest extends TestCase
 
         Http::assertSent(fn ($request) => str_contains($request->url(), '/sms/2/text/advanced') && str_contains(json_encode($request->data()), '654321'));
     }
+
+    #[Test]
+    public function practiceIsMandatoryWhenTheFlagIsOn(): void
+    {
+        config(['portal.otp.require_practice' => true]);
+        Queue::fake();
+
+        $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertStatus(422);
+        $this->postJson('/api/portal/auth/otp/verify', ['phone' => self::PHONE, 'otp' => '123456'])->assertStatus(422);
+        Queue::assertNothingPushed();
+    }
+
+    #[Test]
+    public function dailySmsCapPerPhoneAnswers429(): void
+    {
+        config(['portal.otp.daily_limit_per_phone' => 2]);
+        Queue::fake();
+
+        foreach ([1, 2] as $i) {
+            RateLimiter::clear('portal_otp:'.hash('sha256', self::PHONE));
+            $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertOk();
+        }
+        RateLimiter::clear('portal_otp:'.hash('sha256', self::PHONE));
+        $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertStatus(429);
+        Queue::assertPushed(SendOtpSms::class, 2);
+    }
 }

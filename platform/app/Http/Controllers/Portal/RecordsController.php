@@ -181,6 +181,24 @@ class RecordsController extends PortalController
         ]);
     }
 
+    /** Copy of the owner's own data (GDPR access / portability); same allow-listed shapes as the reads above. */
+    public function export(Request $request): JsonResponse
+    {
+        $owner = $this->owner($request);
+        $part = fn (JsonResponse $r): mixed => $r->getData(true)['data'] ?? [];
+
+        $this->audit($owner, 'portal.export');
+
+        return response()->json(['data' => [
+            'exported_at' => now()->toIso8601String(),
+            'owner' => ['id' => $owner->id, 'name' => $owner->getFullName(), 'preferred_language' => $owner->preferred_language],
+            'animals' => $part($this->animals($request)),
+            'vaccinations' => $part($this->vaccinations($request)),
+            'medications' => $part($this->medications($request)),
+            'lab_results' => $part($this->labResults($request)),
+        ]])->header('Cache-Control', 'no-store');
+    }
+
     /** @return array<string, mixed> */
     private function animalSummary(Animal $a): array
     {

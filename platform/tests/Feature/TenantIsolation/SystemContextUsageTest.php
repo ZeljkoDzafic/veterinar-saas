@@ -27,6 +27,7 @@ class SystemContextUsageTest extends TestCase
         'app/Http/Middleware/RunsInSystemContext.php' => 'public directory/emergency/OTP routes; controllers answer with allow-listed fields only',
         'app/Http/Middleware/EnsureTokenOrganization.php' => 'loads the token claim organization after membership was verified',
         'app/Http/Middleware/ResolvePublicTenant.php' => 'resolves the practice by its public slug, then runs as an ordinary tenant request',
+        'app/Http/Controllers/Portal/AppointmentController.php' => 'owner self-cancel: ownership proven by the owner-scoped read first, then a minimal status update (owner policies grant no UPDATE)',
         'app/Http/Controllers/Portal/ConsentController.php' => 'is the recipient practice published in the public directory (boolean only)',
         'app/Http/Controllers/Webhooks/PaymentWebhookController.php' => 'after the provider signature was verified',
         'app/Http/Controllers/Webhooks/MessagingWebhookController.php' => 'after the provider signature was verified',

@@ -344,7 +344,6 @@ paths:
 
   /public/triage/red-flags:
     get:
-      x-status: planned
       summary: Lista crvenih zastavica za trijažu (informativno)
       description: |
         Vraži listu prepoznatih crvenih zastavica i njihovih simptoma.
@@ -632,6 +631,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/appointments:
+    get:
+      summary: Termini vlasnika (samo vlastiti)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/appointments/{id}/cancel:
+    post:
+      summary: Samootkazivanje termina (najkasnije PORTAL_CANCEL_MIN_HOURS prije početka)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Otkazano
+        '404':
+          description: Ne postoji ili nije vlastiti termin
+        '422':
+          description: Termin se više ne može otkazati putem portala
+
+  /portal/appointments/{id}/ics:
+    get:
+      summary: ICS kalendarski zapis termina
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: text/calendar
+        '404':
+          description: Ne postoji
+
+  /portal/export:
+    get:
+      summary: Izvoz vlastitih podataka vlasnika (životinje, vakcinacije, lijekovi, nalazi)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
 
   /portal/vaccinations:
     get:

@@ -7,8 +7,8 @@ const String apiBaseUrl = String.fromEnvironment(
 );
 
 // Backend rute su /api/public/* i /api/portal/* (nema /v1); klijent dodaje /public/... i /portal/...
-// na ovu bazu. `/public/slots`, `/public/certificates/*` i `/public/triage/red-flags` iz klijenta
-// još nemaju rutu (u ugovoru su x-status: planned). NIJE verifikovano (nema Flutter SDK-a).
+// na ovu bazu. Termini, otkazivanje, ICS, izvoz i `/public/triage/red-flags` postoje; certifikati i refill
+// nemaju rute (odluka, vidi tasks.md D-07).
 const String publicApiBaseUrl = String.fromEnvironment(
   'PUBLIC_API_BASE_URL',
   defaultValue: 'http://localhost:8000/api',
