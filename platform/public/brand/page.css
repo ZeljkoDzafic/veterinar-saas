@@ -1,0 +1,25 @@
+/* Moj Veterinar narrow public pages (owner request, unsubscribe, MFA). Requires brand.css. */
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; background:var(--mv-bg); color:var(--mv-ink); font:400 1.0625rem/1.65 var(--mv-font-body); -webkit-font-smoothing:antialiased; }
+.wrap { max-width:36rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+.brand { display:inline-flex; margin-bottom:1.75rem; }
+.card { position:relative; background:var(--mv-surface); border-radius:var(--mv-r-lg); padding:1.75rem; box-shadow:var(--mv-shadow-md); }
+.card::before { content:""; position:absolute; left:1.75rem; top:0; width:3.5rem; height:.3rem; border-radius:0 0 .4rem .4rem; background:var(--mv-orange-soft); }
+h1 { font:900 1.8rem/1.15 var(--mv-font-display); letter-spacing:-.02em; margin:.4rem 0 .75rem; color:var(--mv-forest); }
+p { color:var(--mv-muted); margin:0 0 1rem; }
+label { display:block; font-weight:600; margin:1.1rem 0 .4rem; color:var(--mv-ink); }
+input[type=email], input[type=text], input[inputmode] { width:100%; min-height:2.9rem; padding:.7rem .9rem; border:1.5px solid var(--mv-line); border-radius:var(--mv-r-sm); font:inherit; background:var(--mv-bg); color:var(--mv-ink); }
+input:focus { border-color:var(--mv-forest); outline:3px solid var(--mv-orange-soft); outline-offset:2px; }
+.choice { display:flex; align-items:center; gap:.6rem; font-weight:400; margin:.5rem 0; }
+.choice input { width:1.15rem; height:1.15rem; accent-color:var(--mv-forest-fill); }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:2.75rem; margin-top:1.25rem; padding:.7rem 1.4rem; border:2px solid transparent; border-radius:999px; background:var(--mv-orange); color:var(--mv-on-orange); font:600 1rem var(--mv-font-body); cursor:pointer; text-decoration:none; }
+.btn-ghost { background:transparent; color:var(--mv-forest); border-color:currentColor; }
+.op { padding:.75rem 0; border-top:1px solid var(--mv-line); } .op code { font-size:.9rem; color:var(--mv-ink); }
+.badge { display:inline-block; margin-left:.5rem; padding:.1rem .6rem; border-radius:999px; background:var(--mv-sand); color:var(--mv-forest); font-size:.75rem; font-weight:700; }
+.error, .err { color:#B3261E; font-size:.92rem; } .ok { color:var(--mv-forest); }
+.dark-err, [data-theme="dark"] .error { color:#FFB4AB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .error, :root:not([data-theme="light"]) .err { color:#FFB4AB; } }
+button.link { background:none; border:0; color:var(--mv-forest); text-decoration:underline; padding:0; font:inherit; cursor:pointer; }
+.muted { color:var(--mv-muted); word-break:break-all; font-size:.85rem; }
+.mv-id-photo-lg { width:4.5rem; color:var(--mv-forest); margin-bottom:.25rem; }
+button[type=submit]:not(.link) { display:inline-flex; align-items:center; justify-content:center; min-height:2.75rem; margin-top:1.25rem; padding:.7rem 1.4rem; border:0; border-radius:999px; background:var(--mv-orange); color:var(--mv-on-orange); font:600 1rem var(--mv-font-body); cursor:pointer; }
