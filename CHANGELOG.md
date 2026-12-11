@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Tender P0: AI nacrt bilješke, zakazivanje kroz portal, mobilni backend (grana `feat/tender-ai-portal-booking`, spec 006)
+- AI (ADR-0017): `app/Domain/Clinical/Ai/*` (gateway, `NullAiGateway`, `AnthropicAiGateway` bez ključa, `OutputGuard`, `NoteDraftService`) + `PiiRedactor`; ISKLJUČENO (`AI_NOTE_DRAFT_ENABLED=false`); nacrt van kartona do izričite potvrde veterinara; audit bez sadržaja; sekcija u kartonu samo uz uključen flag. Preduslovi (DPA, regija, DPIA, klinički pregled) su odluke u `tasks.md`.
+- Portal: zakazivanje termina za prijavljenog vlasnika (`GET /portal/booking/services|practitioners|slots`, `POST /portal/appointments`) kroz `OwnerBookingService`; vlasnik i dalje nema RLS pravo upisa u `appointments`.
+- Mobilni backend (migracija `0050_01_01_000060`): favoriti, prijava izgubljenog ljubimca (javna lista bez podataka vlasnika i koordinata), javni QR profil ljubimca (opt-in, rotacija/opoziv, `/pet/{token}`), promo baneri (Practice `PromoBannerResource`, `GET /public/{slug}/banners`, `GET /portal/banners`). FORCE RLS, `tenant-tables.php`, `db/schema.sql`, audit, OpenAPI (obje kopije), lang (sr, en, bs, hr, sr-Cyrl).
+- Fixed: `Schedule` model je imao nevažeći `'time'` cast, pa je izračun slobodnih termina padao čim postoji raspored.
+
 ### Mobile owner app (grana `feat/mobile-owner-screens`)
 - Prijava jednokratnim kodom, token u sigurnom skladištu; portal tabovi po tipu vlasnika (ljubimci / stočar / oba): ID kartica ljubimca, vakcinacije, dehelmintizacije, težine, termini (otkazivanje, ICS), dokumenti, gazdinstva, grla, događaji stada, reprodukcija, karence (dani do isteka, "pomoć, ne pravni savjet"), uzorci sa rezultatima, referencama, zastavicama i PDF nalazom, podsjetnici, obavještenja.
 - Push registracija uređaja iza `PUSH_ENABLED` bez Firebase-a i ključeva. Dizajn: Quicksand + Figtree, šumsko zelena + pješčana, line-art siluete. ARB: bs, en. Testovi: modeli, klijent, sesija, push, ključni ekrani.
