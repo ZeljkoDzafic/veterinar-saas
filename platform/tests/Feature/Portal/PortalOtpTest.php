@@ -172,7 +172,7 @@ class PortalOtpTest extends TestCase
     }
 
     #[Test]
-    public function practice_is_mandatory_when_the_flag_is_on(): void
+    public function practiceIsMandatoryWhenTheFlagIsOn(): void
     {
         config(['portal.otp.require_practice' => true]);
         Queue::fake();
@@ -183,7 +183,7 @@ class PortalOtpTest extends TestCase
     }
 
     #[Test]
-    public function daily_sms_cap_per_phone_answers_429(): void
+    public function dailySmsCapPerPhoneAnswers429(): void
     {
         config(['portal.otp.daily_limit_per_phone' => 2]);
         Queue::fake();

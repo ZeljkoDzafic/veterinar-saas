@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Models\Appointment;
 use App\Support\Calendar\IcsBuilder;
 use App\Support\Tenancy\SystemContext;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,6 +32,7 @@ class AppointmentController extends PortalController
         if ($request->filled('to')) {
             $query->where('starts_at', '<=', $request->date('to'));
         }
+        /** @var Collection<int, Appointment> $rows */
         $rows = $query->orderByDesc('starts_at')->limit(200)->get();
 
         return response()->json(['data' => $rows->map(fn (Appointment $a) => $this->summary($a))->values()]);

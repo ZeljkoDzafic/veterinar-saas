@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 class SchedulerTest extends TestCase
 {
-    public function test_every_scheduled_command_exists(): void
+    public function testEveryScheduledCommandExists(): void
     {
         $registered = array_keys(Artisan::all());
 
@@ -20,7 +20,7 @@ class SchedulerTest extends TestCase
         }
     }
 
-    public function test_housekeeping_commands_are_scheduled(): void
+    public function testHousekeepingCommandsAreScheduled(): void
     {
         $commands = collect(app(Schedule::class)->events())->map(fn ($e) => (string) $e->command)->implode("\n");
 
@@ -29,7 +29,7 @@ class SchedulerTest extends TestCase
         }
     }
 
-    public function test_fiscalization_retry_never_dispatches_when_disabled(): void
+    public function testFiscalizationRetryNeverDispatchesWhenDisabled(): void
     {
         config(['fiscalization.jurisdictions' => []]);
         Queue::fake();

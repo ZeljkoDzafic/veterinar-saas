@@ -26,7 +26,7 @@ class AuthController extends Controller
         $phone = $this->normalize($validated['phone']);
         $practice = $validated['practice'] ?? null;
 
-        if (config('portal.otp.require_practice') && ($practice === null || $practice === '')) {
+        if ((bool) config('portal.otp.require_practice') && ($practice === null || $practice === '')) {
             return response()->json(['message' => 'Navedite ambulantu.', 'errors' => ['practice' => ['Navedite ambulantu.']]], 422);
         }
 
@@ -65,7 +65,7 @@ class AuthController extends Controller
         $phone = $this->normalize($validated['phone']);
         $practice = $validated['practice'] ?? null;
 
-        if (config('portal.otp.require_practice') && ($practice === null || $practice === '')) {
+        if ((bool) config('portal.otp.require_practice') && ($practice === null || $practice === '')) {
             return response()->json(['message' => 'Navedite ambulantu.', 'errors' => ['practice' => ['Navedite ambulantu.']]], 422);
         }
 

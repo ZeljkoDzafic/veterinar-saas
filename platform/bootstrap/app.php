@@ -9,6 +9,7 @@ use App\Http\Middleware\RejectCoordinatesInQuery;
 use App\Http\Middleware\RequireStaffMfa;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Http\Middleware\RunsInSystemContext;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetUiLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,8 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
-        $middleware->web(append: [SetUiLocale::class]);
-        $middleware->api(append: [SetUiLocale::class]);
+        $middleware->web(append: [SetUiLocale::class, SecurityHeaders::class]);
+        $middleware->api(append: [SetUiLocale::class, SecurityHeaders::class]);
         $middleware->redirectGuestsTo(fn () => url('/practice/login'));
         $middleware->alias([
             'tenant' => EnsureTenantContext::class,

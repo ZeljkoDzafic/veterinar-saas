@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 class PublicRedFlagsTest extends TestCase
 {
-    public function test_red_flags_are_public_informational_and_match_the_contract_shape(): void
+    public function testRedFlagsArePublicInformationalAndMatchTheContractShape(): void
     {
         $response = $this->getJson('/api/public/triage/red-flags')->assertOk();
 

@@ -66,3 +66,17 @@ Izvor i tabela statusa: [docs/PORT-FROM-DENTAL.md](../../../docs/PORT-FROM-DENTA
 - [x] PD-07 Imenik: ulazi ograničeni (`per_page` je bio neograničen), LIKE džokeri, `radius_km` po ugovoru, filter `emergency` = dežurna sada (uključuje noćne smjene), `on_duty_now`, `no-store`, test da koordinate ne idu u log/queue. Hitno rutiranje (`/emergency/nearby`, token, koordinate u queue-u) ostaje u sigurnosnoj grani.
 - [~] PD-08 Flutter / Android hardening: vidi sekciju Mobile u CHANGELOG-u.
 - [x] PD-09 `OrganizationRunner` čita listu ambulanti kroz `SystemContext` (faza 3), više ne preko `DB_MIGRATION_CONNECTION`.
+
+## FAZA 4 — preostali kodni zadaci (grana `feat/remaining-code-tasks`)
+
+Urađeno (testovi zeleni, Pint i PHPStan čisti; Flutter NIJE verifikovan):
+- [x] R-01 B-02 scheduler (vidi gore).
+- [x] R-02 ADR-0016 zaštite iza zastavice: `config/portal.php` (`PORTAL_OTP_REQUIRE_PRACTICE`, `PORTAL_OTP_DAILY_LIMIT`), dopuna u ADR-u.
+- [x] R-03 P7 rute za mobilni klijent: `GET /portal/appointments`, `POST /portal/appointments/{id}/cancel` (samootkazivanje, `PORTAL_CANCEL_MIN_HOURS`, bez novih RLS politika; upis u sistemskoj ulozi nakon provjere vlasništva, izuzetak upisan u `SystemContextUsageTest`), `GET /portal/appointments/{id}/ics`, `GET /portal/export`, `GET /public/triage/red-flags`; ugovor `openapi.yaml` ažuriran. Klijent `slots` usklađen na `/public/{slug}/booking/slots`; pozivi na nepostojeće rute (certifikat po vakcinaciji, refill, `/public/certificates`) uklonjeni iz klijenta. Nema novih tabela, pa RLS inventar nije mijenjan.
+- [x] R-04 `SecurityHeaders` middleware (nosniff, DENY, referrer, permissions, HSTS samo preko HTTPS), bez CSP-a.
+
+Preostalo, razvrstano:
+- ODLUKA: D-01 planovi/cijene/entitlements; D-05 receptura (regulatorno); `/public/certificates/{token}` (javna verifikacija certifikata, privatnost); `/portal/medications/{id}/refill` (zavisi od D-05); jedinstven vlasnički identitet kroz ambulante (ADR-0016); CSP (Filament inline); rokovi retencije po državi; fiskalni adapteri po jurisdikciji; ADR-0014 (Laravel 12 / Filament 4).
+- KOD, nije urađeno u ovoj grani: D-02 kaskada podsjetnika termina (+ `consent_channels`); D-03 booking limiti/waitlist; D-04 kartoni (čip/pasoš, alergije, prilozi, prijenos); ICS kalendar feed osoblja (traži token/kolonu + migraciju); XLSX izvoz (traži paket); push notifikacije (traži FCM); E-03 UI i politika primaoca; PD-06 Filament stranica; zalihe lijekova na računu. E-01/E-02 (farme) i vlasnička oblast stada/karenca/uzorci su u grani `feat/owner-portal-livestock-samples`.
+- PODEŠAVANJE: `PORTAL_OTP_REQUIRE_PRACTICE=true` u produkciji nakon izbora ambulante u klijentu; Caddy scrubbing query stringa; SMS gateway; fiskalni sertifikati; backup/restore proba; UTC (`APP_TIMEZONE=UTC` u okruženju).
+- TREĆA STRANA: Flutter SDK build/analyze/test (nije izvršeno, slika nije povučena do kraja), Play Console, FCM, fiskalni sandbox, SMS/WhatsApp/Viber provajderi, GitHub CI izvršenje.
