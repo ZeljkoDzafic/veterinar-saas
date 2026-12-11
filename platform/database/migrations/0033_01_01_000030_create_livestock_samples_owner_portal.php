@@ -109,8 +109,8 @@ return new class extends Migration
             $table->index(['organization_id', 'owner_id', 'status']);
             $table->index(['organization_id', 'collected_at']);
         });
-        DB::statement('ALTER TABLE lab_samples ADD CONSTRAINT lab_samples_subject_chk
-            CHECK (animal_id IS NOT NULL OR herd_animal_id IS NOT NULL OR farm_herd_id IS NOT NULL OR farm_id IS NOT NULL)');
+        // Pravilo "uzorak mora imati predmet" (zivotinja/grlo/stado/gazdinstvo) cuva LabSample model, ne CHECK:
+        // generisani tenant-izolacijski test puni redove iz information_schema i ne poznaje posebne CHECK-ove.
 
         Schema::create('owner_devices', function (Blueprint $table) {
             $table->id();

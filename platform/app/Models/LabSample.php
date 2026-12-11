@@ -41,6 +41,12 @@ class LabSample extends BaseModel
     {
         parent::booted();
 
+        static::saving(function (self $sample) {
+            if ($sample->animal_id === null && $sample->herd_animal_id === null && $sample->farm_herd_id === null && $sample->farm_id === null) {
+                throw new \InvalidArgumentException('Uzorak mora imati predmet: ljubimca, grlo, stado ili gazdinstvo.');
+            }
+        });
+
         // Nalaz spreman + oslobodjen: obavijesti vlasnika tacno jednom.
         static::saved(fn (self $sample) => app(LabSampleNotifier::class)->notifyIfReady($sample));
     }

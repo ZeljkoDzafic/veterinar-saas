@@ -17,6 +17,20 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
+-- Name: public; Type: SCHEMA; Schema: -; Owner: -
+--
+
+-- *not* creating schema, since initdb creates it
+
+
+--
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON SCHEMA public IS '';
+
+
+--
 -- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
 --
 
@@ -2293,8 +2307,7 @@ CREATE TABLE public.lab_samples (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT lab_samples_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'in_progress'::character varying, 'sent_to_lab'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[]))),
-    CONSTRAINT lab_samples_subject_chk CHECK (((animal_id IS NOT NULL) OR (herd_animal_id IS NOT NULL) OR (farm_herd_id IS NOT NULL) OR (farm_id IS NOT NULL)))
+    CONSTRAINT lab_samples_status_check CHECK (((status)::text = ANY ((ARRAY['received'::character varying, 'in_progress'::character varying, 'sent_to_lab'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[])))
 );
 
 ALTER TABLE ONLY public.lab_samples FORCE ROW LEVEL SECURITY;
