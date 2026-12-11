@@ -5,6 +5,7 @@ namespace App\Filament\Practice\Resources\OwnerResource\Pages;
 use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Filament\Practice\Resources\AnimalResource;
 use App\Filament\Practice\Resources\OwnerResource;
+use App\Filament\Practice\Resources\OwnerResource\Widgets\OwnerPetsWidget;
 use App\Models\MarketingConsent;
 use Filament\Actions;
 use Filament\Forms;
@@ -14,6 +15,11 @@ use Filament\Resources\Pages\ViewRecord;
 class ViewOwner extends ViewRecord
 {
     protected static string $resource = OwnerResource::class;
+
+    protected function getHeaderWidgets(): array
+    {
+        return [OwnerPetsWidget::class];
+    }
 
     protected function getHeaderActions(): array
     {

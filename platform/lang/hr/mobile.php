@@ -1,0 +1,50 @@
+<?php
+
+return [
+    'booking' => [
+        'service_unavailable' => 'Usluga nije dostupna za zakazivanje putem aplikacije. Nazovite ambulantu.',
+        'practitioner_unavailable' => 'Odabrani veterinar nije dostupan.',
+        'animal_not_found' => 'Ljubimac nije pronađen.',
+        'species_not_allowed' => 'Usluga nije dostupna za vrstu vašeg ljubimca.',
+        'slot_unavailable' => 'Termin više nije slobodan. Odaberite drugo vrijeme.',
+        'resource_missing' => 'Termin trenutno nije moguće zakazati. Nazovite ambulantu.',
+        'too_many_active' => 'Imate previše zakazanih termina. Otkažite neki ili pozovite ambulantu.',
+        'range_invalid' => 'Neispravan period za pretragu termina (najviše 14 dana, ne u prošlosti).',
+    ],
+    'favorites' => [
+        'not_found' => 'Ambulanta ili veterinar nisu pronađeni.',
+        'removed' => 'Uklonjeno iz omiljenih.',
+    ],
+    'lost' => [
+        'animal_not_found' => 'Ljubimac nije pronađen.',
+        'already_active' => 'Za ovog ljubimca već postoji aktivna prijava.',
+        'not_active' => 'Prijava više nije aktivna.',
+    ],
+    'qr' => [
+        'not_enabled' => 'Javni profil nije uključen.',
+        'page_title' => 'Profil ljubimca',
+        'page_intro' => 'Vlasnik je odlučio da podijeli ove podatke. Ako ste pronašli ovog ljubimca, javite se ambulanti.',
+        'name' => 'Ime',
+        'species' => 'Vrsta',
+        'breed' => 'Pasmina',
+        'color' => 'Boja',
+        'microchip' => 'Mikročip',
+        'contact_title' => 'Kontakt',
+        'contact_help' => 'Lični podaci vlasnika se ne prikazuju. Ambulanta će se povezati sa vlasnikom.',
+    ],
+    'banners' => [
+        'nav' => 'Promo baneri',
+        'singular' => 'Baner',
+        'plural' => 'Baneri',
+        'group' => 'Mobilna aplikacija',
+        'title' => 'Naslov',
+        'body' => 'Tekst',
+        'image_url' => 'Adresa slike (https)',
+        'link_url' => 'Adresa linka (https)',
+        'service' => 'Usluga',
+        'starts_at' => 'Prikazuje se od',
+        'ends_at' => 'Prikazuje se do',
+        'is_active' => 'Aktivan',
+        'sort_order' => 'Redoslijed',
+    ],
+];

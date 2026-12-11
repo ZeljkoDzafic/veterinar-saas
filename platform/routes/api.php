@@ -2,15 +2,23 @@
 
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\AuthController;
+use App\Http\Controllers\Portal\BannersController;
+use App\Http\Controllers\Portal\BookingController as PortalBookingController;
 use App\Http\Controllers\Portal\ConsentController;
+use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LivestockController;
+use App\Http\Controllers\Portal\LostPetController as PortalLostPetController;
 use App\Http\Controllers\Portal\OwnerExtrasController;
+use App\Http\Controllers\Portal\PetProfileController as PortalPetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Portal\SamplesController;
+use App\Http\Controllers\Public\BannerController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\CalendarFeedController;
 use App\Http\Controllers\Public\DirectoryController;
 use App\Http\Controllers\Public\EmergencyController;
+use App\Http\Controllers\Public\LostPetController;
+use App\Http\Controllers\Public\PetProfileController;
 use App\Http\Controllers\Public\RedFlagsController;
 use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
@@ -36,7 +44,17 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
         Route::get('/emergency/{token}', [EmergencyController::class, 'status'])
             ->where('token', '[A-Za-z0-9]{48}')
             ->middleware('throttle:20,1');
+
+        // Izgubljeni ljubimci i QR profil (spec 006): allow-lista bez podataka vlasnika, bez koordinata.
+        Route::get('/lost-pets', [LostPetController::class, 'index'])->middleware('throttle:30,1');
+        Route::get('/lost-pets/{publicId}', [LostPetController::class, 'show'])->middleware('throttle:30,1');
+        Route::get('/pet-profiles/{token}', [PetProfileController::class, 'json'])
+            ->where('token', '[0-9a-f]{48}')
+            ->middleware('throttle:20,1');
     });
+
+    // Promo baneri: kontekst ambulante iz slug-a (spec 006).
+    Route::get('/{slug}/banners', [BannerController::class, 'index'])->middleware('public.tenant');
 
     // Booking: tenant context comes from the practice slug, RLS confines it to that organization.
     Route::prefix('{slug}/booking')->middleware('public.tenant')->group(function () {
@@ -77,6 +95,11 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     // Appointments (own): list, self-cancel, ICS
     Route::get('/appointments', [AppointmentController::class, 'index']);
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'cancel']);
+    // Zakazivanje prijavljenog vlasnika (spec 006): slobodni termini po usluzi/veterinaru + rezervacija.
+    Route::get('/booking/services', [PortalBookingController::class, 'services']);
+    Route::get('/booking/practitioners', [PortalBookingController::class, 'practitioners']);
+    Route::get('/booking/slots', [PortalBookingController::class, 'slots']);
+    Route::post('/appointments', [PortalBookingController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/appointments/{id}/ics', [AppointmentController::class, 'ics']);
 
     // Pet owner extras: weight, deworming, documents, reminders, notifications, push devices
@@ -102,6 +125,19 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/samples/{id}', [SamplesController::class, 'show']);
 
     // Consent: sharing the record with another practice, marketing messages
+    // Mobilne stavke (spec 006): omiljeno, izgubljeni ljubimac, QR profil, baneri.
+    Route::get('/favorites', [FavoritesController::class, 'index']);
+    Route::post('/favorites', [FavoritesController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('/favorites/{id}', [FavoritesController::class, 'destroy']);
+    Route::get('/lost-pets', [PortalLostPetController::class, 'index']);
+    Route::post('/lost-pets', [PortalLostPetController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/lost-pets/{id}/resolve', [PortalLostPetController::class, 'resolve']);
+    Route::get('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'show']);
+    Route::put('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'update']);
+    Route::post('/animals/{animalId}/public-profile/rotate', [PortalPetProfileController::class, 'rotate'])->middleware('throttle:10,1');
+    Route::delete('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'destroy']);
+    Route::get('/banners', [BannersController::class, 'index']);
+
     Route::get('/consents', [ConsentController::class, 'index']);
     Route::post('/animals/{animalId}/shares', [ConsentController::class, 'shareRecord']);
     Route::post('/consents/{id}/revoke', [ConsentController::class, 'revoke']);

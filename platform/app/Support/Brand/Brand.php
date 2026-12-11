@@ -2,6 +2,7 @@
 
 namespace App\Support\Brand;
 
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
@@ -44,6 +45,30 @@ class Brand
         ];
     }
 
+    /** Warm, green-tinted neutral ramp so surfaces, borders and text sit in the brand palette in both modes. @return array<int, string> */
+    public static function neutral(): array
+    {
+        return [
+            50 => '#FAF7F1', 100 => '#F3EEE4', 200 => '#E4DDCE', 300 => '#CFC7B5', 400 => '#98A39A',
+            500 => '#6B7A70', 600 => '#53625A', 700 => '#3C4A41', 800 => '#1D3A2D', 900 => '#122E23', 950 => '#0B1D16',
+        ];
+    }
+
+    /** Line-art silhouette type for a species code (falls back to the dog). */
+    public static function silhouette(?string $speciesCode): string
+    {
+        $code = strtolower((string) $speciesCode);
+
+        return match (true) {
+            str_contains($code, 'cat'), str_contains($code, 'feline') => 'cat',
+            str_contains($code, 'cow'), str_contains($code, 'cattle'), str_contains($code, 'bovine') => 'cow',
+            str_contains($code, 'horse'), str_contains($code, 'equine') => 'horse',
+            str_contains($code, 'sheep'), str_contains($code, 'goat'), str_contains($code, 'ovine') => 'sheep',
+            str_contains($code, 'hen'), str_contains($code, 'chicken'), str_contains($code, 'poultry'), str_contains($code, 'avian') => 'hen',
+            default => 'dog',
+        };
+    }
+
     public static function apply(Panel $panel, string $name): Panel
     {
         return $panel
@@ -51,12 +76,12 @@ class Brand
             ->brandLogo(fn () => view('brand.logo'))
             ->brandLogoHeight('2rem')
             ->favicon(asset('brand/favicon.svg'))
-            ->font('Figtree')
+            ->font('Figtree', url: asset('brand/brand.css'), provider: LocalFontProvider::class)
             ->darkMode()
             ->colors([
                 'primary' => self::forest(),
                 'warning' => self::orange(),
-                'gray' => Color::Stone,
+                'gray' => self::neutral(),
                 'danger' => Color::Rose,
                 'success' => Color::Emerald,
                 'info' => Color::Sky,

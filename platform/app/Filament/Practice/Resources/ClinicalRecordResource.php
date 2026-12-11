@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\ClinicalRecordResource\Pages;
+use App\Filament\Practice\Support\AiNoteDraftSection;
 use App\Models\ClinicalRecord;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -71,6 +72,8 @@ class ClinicalRecordResource extends Resource
                         ->required()
                         ->default(auth()->id()),
                 ])->columns(2),
+
+            AiNoteDraftSection::make(),
 
             Forms\Components\Section::make('SOAP sadržaj')
                 ->schema([

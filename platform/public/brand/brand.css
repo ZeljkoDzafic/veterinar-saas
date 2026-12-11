@@ -1,0 +1,104 @@
+/* Moj Veterinar brand layer: fonts, tokens, shared components (public site + admin panels).
+   Self-hosted Nunito (headings, variable 600-900) and Figtree (body, variable 400-700), both SIL OFL. */
+@font-face { font-family:'Nunito'; font-style:normal; font-weight:600 900; font-display:swap; src:url(fonts/nunito-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:'Nunito'; font-style:normal; font-weight:600 900; font-display:swap; src:url(fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family:'Nunito'; font-style:normal; font-weight:600 900; font-display:swap; src:url(fonts/nunito-cyrillic.woff2) format('woff2'); unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family:'Figtree'; font-style:normal; font-weight:400 700; font-display:swap; src:url(fonts/figtree-latin.woff2) format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:'Figtree'; font-style:normal; font-weight:400 700; font-display:swap; src:url(fonts/figtree-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+:root {
+    --mv-font-display: 'Nunito', ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Segoe UI', system-ui, sans-serif;
+    --mv-font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color-scheme: light;
+    --mv-bg: #FBF7F0;
+    --mv-surface: #FFFFFF;
+    --mv-sand: #F3E9D7;
+    --mv-sand-2: #E9DBC0;
+    --mv-forest: #1F4D3A;       /* text/accents on light */
+    --mv-forest-fill: #1F4D3A;  /* solid fills */
+    --mv-deep: #122E23;
+    --mv-ink: #1C2A23;
+    --mv-muted: #4A5A51;
+    --mv-line: rgb(31 77 58 / .16);
+    --mv-orange: #B84E12;       /* buttons, text accents (AA with white) */
+    --mv-orange-soft: #E8873F;  /* decorative only */
+    --mv-on-orange: #FFFFFF;
+    --mv-shadow-sm: 0 1px 2px rgb(28 42 35 / .06);
+    --mv-shadow-md: 0 2px 4px rgb(28 42 35 / .05), 0 12px 28px -14px rgb(28 42 35 / .28);
+    --mv-shadow-lg: 0 4px 8px rgb(28 42 35 / .06), 0 32px 64px -28px rgb(28 42 35 / .45);
+    --mv-r-sm: .75rem; --mv-r-md: 1.25rem; --mv-r-lg: 1.75rem; --mv-r-xl: 2.25rem;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --mv-bg: #0B1D16; --mv-surface: #122E23; --mv-sand: #183D2E; --mv-sand-2: #20503D;
+        --mv-forest: #8FC7A8; --mv-forest-fill: #2F7A58; --mv-deep: #07130E; --mv-ink: #F3E9D7; --mv-muted: #B9C7BE;
+        --mv-line: rgb(243 233 215 / .16); --mv-orange: #F29A57; --mv-on-orange: #2A1203;
+        --mv-shadow-md: 0 2px 4px rgb(0 0 0 / .25), 0 12px 28px -14px rgb(0 0 0 / .6);
+        --mv-shadow-lg: 0 4px 8px rgb(0 0 0 / .3), 0 32px 64px -28px rgb(0 0 0 / .8);
+    }
+}
+.dark, [data-theme="dark"] {
+    color-scheme: dark;
+    --mv-bg: #0B1D16; --mv-surface: #122E23; --mv-sand: #183D2E; --mv-sand-2: #20503D;
+    --mv-forest: #8FC7A8; --mv-forest-fill: #2F7A58; --mv-deep: #07130E; --mv-ink: #F3E9D7; --mv-muted: #B9C7BE;
+    --mv-line: rgb(243 233 215 / .16); --mv-orange: #F29A57; --mv-on-orange: #2A1203;
+    --mv-shadow-md: 0 2px 4px rgb(0 0 0 / .25), 0 12px 28px -14px rgb(0 0 0 / .6);
+    --mv-shadow-lg: 0 4px 8px rgb(0 0 0 / .3), 0 32px 64px -28px rgb(0 0 0 / .8);
+}
+
+/* Wordmark: "Moj" is the light orange hand-off, "Veterinar" carries the weight. */
+.mv-wordmark { display:inline-flex; align-items:center; gap:.6rem; font-family:var(--mv-font-display); line-height:1; text-decoration:none; color:var(--mv-forest); }
+.mv-wordmark svg { flex:none; }
+.mv-wordmark-text { display:inline-flex; flex-direction:column; gap:.12rem; }
+.mv-wordmark-moj { font-weight:700; font-size:.72em; letter-spacing:.14em; text-transform:uppercase; color:var(--mv-orange); }
+.mv-wordmark-vet { font-weight:900; font-size:1.3em; letter-spacing:-.025em; }
+
+/* Silhouettes */
+.mv-animal { display:block; width:100%; height:auto; }
+
+/* Buttons */
+.mv-btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:2.75rem; padding:.7rem 1.35rem; border-radius:999px; font:600 1rem/1.2 var(--mv-font-body); text-decoration:none; border:2px solid transparent; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.mv-btn:hover { transform:translateY(-1px); }
+.mv-btn:active { transform:translateY(0); }
+.mv-btn-primary { background:var(--mv-orange); color:var(--mv-on-orange); box-shadow:0 8px 18px -10px var(--mv-orange); }
+.mv-btn-ghost { color:var(--mv-forest); border-color:currentColor; background:transparent; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline:3px solid var(--mv-orange-soft); outline-offset:3px; border-radius:.5rem; }
+
+/* ID card: pet identity as a physical card. */
+.mv-id { position:relative; display:grid; gap:1rem; padding:1.25rem 1.25rem 1.1rem; border-radius:var(--mv-r-lg); background:var(--mv-sand); color:var(--mv-ink); box-shadow:var(--mv-shadow-lg); overflow:hidden; font-family:var(--mv-font-body); }
+.mv-id::before { content:""; position:absolute; inset:.5rem; border:1.5px dashed var(--mv-line); border-radius:calc(var(--mv-r-lg) - .5rem); pointer-events:none; }
+.mv-id-top { display:flex; align-items:center; justify-content:space-between; gap:.75rem; font:700 .72rem/1 var(--mv-font-display); letter-spacing:.14em; text-transform:uppercase; color:var(--mv-forest); }
+.mv-id-hole { width:2.2rem; height:.55rem; border-radius:999px; background:var(--mv-bg); box-shadow:inset 0 1px 2px rgb(0 0 0 / .18); }
+.mv-id-body { display:grid; grid-template-columns:auto 1fr; gap:1rem; align-items:center; }
+.mv-id-photo { width:5.75rem; height:5.75rem; border-radius:50%; background:var(--mv-surface); color:var(--mv-forest); display:grid; place-items:center; padding:.3rem; box-shadow:inset 0 0 0 3px var(--mv-forest-fill); overflow:hidden; }
+.mv-id-photo img { width:100%; height:100%; object-fit:cover; border-radius:50%; margin:-.6rem; width:calc(100% + 1.2rem); height:calc(100% + 1.2rem); max-width:none; }
+.mv-id-name { font:900 1.65rem/1.05 var(--mv-font-display); letter-spacing:-.02em; color:var(--mv-ink); margin:0 0 .15rem; overflow-wrap:anywhere; }
+.mv-id-sub { margin:0; color:var(--mv-muted); font-size:.95rem; }
+.mv-id-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem 1rem; margin:0; }
+.mv-id-fields dt { font:700 .68rem/1 var(--mv-font-display); letter-spacing:.12em; text-transform:uppercase; color:var(--mv-muted); margin-bottom:.2rem; }
+.mv-id-fields dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+.mv-id-fields .mono { font-variant-numeric:tabular-nums; letter-spacing:0; font-size:.9rem; }
+
+/* Vaccination calendar strip: twelve month cells; done / due soon / planned. */
+.mv-strip { padding-inline:4px !important; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:3px; margin:0; padding:0; list-style:none; }
+.mv-strip li { position:relative; display:grid; place-items:center; height:2rem; border-radius:.5rem; background:var(--mv-line); color:var(--mv-muted); font:700 .62rem/1 var(--mv-font-display); letter-spacing:.04em; text-transform:uppercase; }
+.mv-strip li:first-child { border-radius:999px .5rem .5rem 999px; } .mv-strip li:last-child { border-radius:.5rem 999px 999px .5rem; }
+.mv-strip .done { background:var(--mv-forest-fill); color:#fff; }
+.mv-strip .due { background:var(--mv-orange); color:var(--mv-on-orange); box-shadow:0 0 0 2px var(--mv-bg), 0 0 0 4px var(--mv-orange); z-index:1; }
+.mv-strip .plan { background:transparent; box-shadow:inset 0 0 0 1.5px var(--mv-forest); color:var(--mv-forest); }
+.mv-strip-label { flex-wrap:wrap; display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; margin:0 0 .45rem; font:700 .95rem/1.2 var(--mv-font-display); color:var(--mv-ink); }
+.mv-strip-label small { font:500 .8rem var(--mv-font-body); color:var(--mv-muted); }
+.mv-legend { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; margin:.9rem 0 0; padding:0; list-style:none; font-size:.85rem; color:var(--mv-muted); }
+.mv-legend li { display:inline-flex; align-items:center; gap:.4rem; }
+.mv-legend i { width:.85rem; height:.85rem; border-radius:50%; display:inline-block; background:var(--mv-forest-fill); }
+.mv-legend i.due { background:var(--mv-orange); } .mv-legend i.plan { background:transparent; box-shadow:inset 0 0 0 1.5px var(--mv-forest); }
+@media (max-width: 30rem) { .mv-strip li { height:1.9rem; font-size:.56rem; letter-spacing:0; } }
+
+/* Empty / loading states */
+.mv-empty { display:grid; justify-items:center; gap:.6rem; padding:2rem 1rem; text-align:center; color:var(--mv-muted); }
+.mv-empty .mv-animal { width:9rem; color:var(--mv-forest); opacity:.9; }
+.mv-empty strong { font:800 1.1rem var(--mv-font-display); color:var(--mv-ink); }
+.mv-skeleton { border-radius:var(--mv-r-sm); background:linear-gradient(90deg,var(--mv-sand) 0%,var(--mv-sand-2) 50%,var(--mv-sand) 100%); background-size:200% 100%; animation:mv-shimmer 1.4s ease-in-out infinite; }
+@keyframes mv-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+@media (prefers-reduced-motion: reduce) { .mv-skeleton { animation:none; } .mv-btn { transition:none; } .mv-btn:hover { transform:none; } }

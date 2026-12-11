@@ -6,6 +6,7 @@ use App\Http\Middleware\RequireStaffMfa;
 use App\Models\AnesthesiaRecord;
 use App\Models\Animal;
 use App\Models\Appointment;
+use App\Models\AnimalPublicProfile;
 use App\Models\ClinicalRecord;
 use App\Models\Consent;
 use App\Models\DataSharingRequest;
@@ -19,9 +20,11 @@ use App\Models\InventoryMovement;
 use App\Models\Invoice;
 use App\Models\LabResult;
 use App\Models\LabSample;
+use App\Models\LostPetReport;
 use App\Models\Medication;
 use App\Models\Owner;
 use App\Models\Payment;
+use App\Models\PromoBanner;
 use App\Models\ReproductiveEvent;
 use App\Models\SurgeryRecord;
 use App\Models\Vaccination;
@@ -49,6 +52,7 @@ class AuditServiceProvider extends ServiceProvider
         LabSample::class, HerdAnimal::class, HerdHealthEvent::class,
         ReproductiveEvent::class, Farm::class, WithdrawalConfirmation::class,
         Warehouse::class, Appointment::class,
+        LostPetReport::class, AnimalPublicProfile::class, PromoBanner::class,
     ];
 
     /** Models whose reads (patient file access) are audited, aggregated per request. */

@@ -26,8 +26,7 @@ class Schedule extends BaseModel
     ];
 
     protected $casts = [
-        'start_time' => 'time',
-        'end_time' => 'time',
+        // start_time/end_time su PostgreSQL `time` kolone i ostaju stringovi 'HH:MM:SS' ('time' nije valjan Eloquent cast).
         'booking_modes' => 'array',
         'service_types' => 'array',
         'exceptions' => 'array',
