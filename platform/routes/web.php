@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\Public\ApiDocsController;
+use App\Http\Controllers\Public\DirectoryPageController;
 use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
 use Illuminate\Support\Facades\Route;
@@ -43,3 +44,21 @@ Route::prefix('odjava')->name('marketing.unsubscribe.')->group(function () {
 // Javna API dokumentacija generisana iz OpenAPI ugovora.
 Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');
 Route::get('/api-docs/openapi.yaml', [ApiDocsController::class, 'contract'])->name('public.api-docs.contract');
+
+// Javni imenik veterinarskih ustanova u BiH (nepreuzeti profili, preuzimanje, ispravke).
+Route::get('/robots.txt', [DirectoryPageController::class, 'robots'])->name('robots');
+Route::prefix('imenik')->name('directory.')->group(function () {
+    Route::get('/', [DirectoryPageController::class, 'index'])->name('index');
+    Route::get('/kucni-ljubimci', [DirectoryPageController::class, 'pets'])->name('pets');
+    Route::get('/poljoprivrednici', [DirectoryPageController::class, 'farmers'])->name('farmers');
+    Route::get('/dodaj', [DirectoryPageController::class, 'add'])->name('add');
+    Route::get('/sitemap.xml', [DirectoryPageController::class, 'sitemap'])->name('sitemap');
+    Route::get('/grad/{city}', [DirectoryPageController::class, 'city'])->where('city', '[a-z0-9-]+')->name('city');
+    Route::get('/preuzimanje/{claim}', [DirectoryPageController::class, 'claimStatus'])->middleware(['signed', 'throttle:30,1'])->whereNumber('claim')->name('claim.status');
+    Route::post('/preuzimanje/{claim}', [DirectoryPageController::class, 'claimVerify'])->middleware(['signed', 'throttle:10,1'])->whereNumber('claim')->name('claim.verify');
+    Route::get('/{slug}', [DirectoryPageController::class, 'show'])->name('show');
+    Route::get('/{slug}/preuzmi', [DirectoryPageController::class, 'claimForm'])->name('claim');
+    Route::post('/{slug}/preuzmi', [DirectoryPageController::class, 'claimSubmit'])->middleware('throttle:5,10')->name('claim.submit');
+    Route::get('/{slug}/ispravka', [DirectoryPageController::class, 'correctionForm'])->name('correction');
+    Route::post('/{slug}/ispravka', [DirectoryPageController::class, 'correctionSubmit'])->middleware('throttle:5,10')->name('correction.submit');
+});

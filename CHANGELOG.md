@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Imenik veterinara u BiH (grana `feat/vet-directory-bih`, spec 006)
+- Migracija `0060`: `directory_profiles` (nepreuzeti/preuzeti profili), `directory_claim_requests`, `directory_correction_requests` (globalne tabele, FORCE RLS: javnost čita samo active/claimed).
+- Javni HTML imenik `/imenik` (filteri grad/vrsta/životinje/hitna/vikend, strane gradova, profil sa JSON-LD, sitemap, robots, ulazi za vlasnike ljubimaca i poljoprivrednike, najbliži grad u pregledniku bez slanja položaja).
+- Preuzimanje profila (kod na javni kontakt ili ručna verifikacija, odobrenje kreira organizaciju i nalog), javna ispravka/uklanjanje; Filament platform resursi; seed CSV i `directory:import`; lang sr/en/bs/hr/sr-Cyrl.
+
 ### Mobile owner app (grana `feat/mobile-owner-screens`)
 - Prijava jednokratnim kodom, token u sigurnom skladištu; portal tabovi po tipu vlasnika (ljubimci / stočar / oba): ID kartica ljubimca, vakcinacije, dehelmintizacije, težine, termini (otkazivanje, ICS), dokumenti, gazdinstva, grla, događaji stada, reprodukcija, karence (dani do isteka, "pomoć, ne pravni savjet"), uzorci sa rezultatima, referencama, zastavicama i PDF nalazom, podsjetnici, obavještenja.
 - Push registracija uređaja iza `PUSH_ENABLED` bez Firebase-a i ključeva. Dizajn: Quicksand + Figtree, šumsko zelena + pješčana, line-art siluete. ARB: bs, en. Testovi: modeli, klijent, sesija, push, ključni ekrani.

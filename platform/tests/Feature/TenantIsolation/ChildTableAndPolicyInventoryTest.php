@@ -42,6 +42,9 @@ class ChildTableAndPolicyInventoryTest extends TestCase
     /** Global read-only catalogs: SELECT for all, writes only in platform scope. */
     private const CATALOGS = ['species', 'breeds', 'vaccines', 'roles'];
 
+    /** Global public-directory tables (no organization_id): public SELECT of active/claimed profiles only, all else platform scope (spec 006). */
+    private const DIRECTORY_GLOBAL = ['directory_profiles', 'directory_claim_requests', 'directory_correction_requests'];
+
     /** No tenant data by construction (reference data, framework/auth infrastructure). */
     private const NO_TENANT_DATA = ['countries', 'withdrawal_rule_catalogues', 'migrations', 'personal_access_tokens', 'password_reset_tokens', 'owner_account_requests'];
 
@@ -55,7 +58,7 @@ class ChildTableAndPolicyInventoryTest extends TestCase
     public function everyTableIsClassified(): void
     {
         $tenant = require __DIR__.'/tenant-tables.php';
-        $known = array_merge($tenant, array_keys(self::CHILDREN), self::IDENTITY, self::CATALOGS, self::NO_TENANT_DATA);
+        $known = array_merge($tenant, array_keys(self::CHILDREN), self::IDENTITY, self::CATALOGS, self::DIRECTORY_GLOBAL, self::NO_TENANT_DATA);
 
         $unclassified = array_values(array_diff(TenantRowFactory::tables(), $known));
 
@@ -67,7 +70,7 @@ class ChildTableAndPolicyInventoryTest extends TestCase
     public function noTableIsClassifiedTwiceOrStale(): void
     {
         $tenant = require __DIR__.'/tenant-tables.php';
-        $all = array_merge($tenant, array_keys(self::CHILDREN), self::IDENTITY, self::CATALOGS, self::NO_TENANT_DATA);
+        $all = array_merge($tenant, array_keys(self::CHILDREN), self::IDENTITY, self::CATALOGS, self::DIRECTORY_GLOBAL, self::NO_TENANT_DATA);
 
         $this->assertSame([], array_values(array_diff_assoc($all, array_unique($all))), 'table listed in two buckets');
         $this->assertSame([], array_values(array_diff($all, TenantRowFactory::tables())), 'classified table no longer exists');
@@ -77,7 +80,7 @@ class ChildTableAndPolicyInventoryTest extends TestCase
     public function everyNonExemptTableHasForcedRlsAndAPolicy(): void
     {
         $tenant = require __DIR__.'/tenant-tables.php';
-        $protected = array_merge($tenant, array_keys(self::CHILDREN), self::IDENTITY, self::CATALOGS);
+        $protected = array_merge($tenant, array_keys(self::CHILDREN), self::IDENTITY, self::CATALOGS, self::DIRECTORY_GLOBAL);
 
         foreach ($protected as $table) {
             $row = DB::selectOne('select relrowsecurity as rls, relforcerowsecurity as forced, (select count(*) from pg_policies p where p.tablename = c.relname) as policies from pg_class c where oid = ?::regclass', ['public.'.$table]);

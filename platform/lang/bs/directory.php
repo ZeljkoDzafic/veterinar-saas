@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'brand' => 'Moj Veterinar',
+    'skip' => 'Preskoči na sadržaj',
+    'back' => 'Nazad na imenik',
+    'nav' => ['label' => 'Imenik', 'pets' => 'Kućni ljubimci', 'farmers' => 'Poljoprivrednici', 'all' => 'Svi veterinari'],
+    'footer' => ['data' => 'Imenik sadrži javno dostupne poslovne podatke ustanova. Ustanove koje nisu preuzele profil nisu potvrdile ove podatke. Primijetili ste grešku ili želite uklanjanje? Svaki profil ima vezu za ispravku.'],
+    'kind' => ['ambulance' => 'Veterinarska ambulanta', 'station' => 'Veterinarska stanica', 'pharmacy' => 'Veterinarska apoteka', 'clinic' => 'Veterinarska ustanova'],
+    'tag' => ['emergency' => 'Hitna služba', 'pets' => 'Kućni ljubimci', 'livestock' => 'Stoka i velike životinje', 'weekend' => 'Radi vikendom'],
+    'unclaimed' => [
+        'badge' => 'Nije potvrđeno',
+        'banner' => 'Ovaj profil je napravljen od javno dostupnih podataka i nije ga potvrdila ustanova.',
+        'cta' => 'Ovo je vaša ambulanta? Preuzmi profil',
+    ],
+    'claimed' => ['badge' => 'Potvrđeno', 'banner' => 'Profil je preuzela i potvrdila sama ustanova.'],
+    'filter' => [
+        'q' => 'Naziv', 'city' => 'Grad', 'kind' => 'Vrsta', 'animals' => 'Vrsta životinja', 'any' => 'Sve',
+        'emergency' => 'Hitna služba', 'weekend' => 'Radi vikendom', 'search' => 'Traži',
+    ],
+    'index' => ['title' => 'Veterinari, ambulante i apoteke u Bosni i Hercegovini', 'intro' => 'Imenik veterinarskih ambulanti, stanica, klinika i apoteka. Pretražite po gradu, vrsti ustanove i vrsti životinja.'],
+    'pets' => ['title' => 'Veterinar za kućne ljubimce', 'intro' => 'Ambulante i klinike za pse, mačke i druge kućne ljubimce. Hitne službe su prve na listi.'],
+    'farmers' => [
+        'title' => 'Veterinar za poljoprivrednike',
+        'intro' => 'Veterinarske stanice i ustanove za stoku, velike životinje i terenske posjete gazdinstvima.',
+        'note' => 'Vrstu životinja nije naveo svaki profil. Nazovite ustanovu i provjerite izlazak na teren prije nego što zakažete termin.',
+    ],
+    'city' => ['title' => 'Veterinari u gradu :city', 'intro' => 'Veterinarske ustanove u gradu :city: :count u imeniku.'],
+    'cities' => ['title' => 'Gradovi'],
+    'nearest' => ['button' => 'Najbliži grad', 'fail' => 'Položaj nije dostupan', 'privacy' => 'Položaj se računa samo u vašem pregledniku i ne šalje se nama.'],
+    'count' => '{0} Nema rezultata|{1} :count ustanova|[2,*] :count ustanova',
+    'empty' => ['title' => 'Nema ustanova za ove filtere', 'text' => 'Probajte drugi grad ili uklonite neki filter.'],
+    'add' => ['link' => 'Vaša ustanova nije u imeniku?', 'title' => 'Dodajte svoju ustanovu', 'text' => 'Registrujte ordinaciju u Mom Veterinaru i profil će biti napravljen uz vaš kalendar termina, vlasnički portal i hitne kontakte.', 'cta' => 'Prijava ordinacije'],
+    'profile' => [
+        'emergency' => 'Hitna služba:', 'address' => 'Adresa', 'map' => '(mapa)', 'phone' => 'Telefon', 'email' => 'E-pošta', 'web' => 'Web',
+        'hours' => 'Radno vrijeme', 'animals' => 'Životinje', 'incomplete' => 'Za ovu ustanovu imamo samo dio podataka.',
+        'meta' => ':name, :kind u mjestu :city: kontakt, adresa i informacije.',
+    ],
+    'correction' => [
+        'link' => 'Prijavi grešku ili zatraži uklanjanje profila', 'title' => 'Ispravka ili uklanjanje podataka',
+        'intro' => 'Prijavite netačan podatak za ":name" ili zatražite uklanjanje profila. Nije potreban nalog.',
+        'kind' => 'Šta tražite', 'kind_correction' => 'Ispravka podataka', 'kind_removal' => 'Uklanjanje profila',
+        'submit' => 'Pošalji', 'done_title' => 'Hvala, zahtjev je primljen',
+        'done_text' => 'Pregledaćemo vaš zahtjev i ispraviti podatke.',
+        'done_removal' => 'Profil je odmah sakriven iz javnog imenika, a zahtjev će pregledati administrator.',
+    ],
+    'form' => ['name' => 'Ime i prezime', 'email' => 'E-pošta', 'phone' => 'Telefon (nije obavezno)', 'message' => 'Poruka (nije obavezno)', 'email_optional' => 'E-pošta za odgovor (nije obavezno)'],
+    'claim' => [
+        'title' => 'Preuzimanje profila', 'intro' => 'Preuzmite profil ":name" da biste potvrdili podatke i upravljali njima.',
+        'step1' => 'Pošaljite zahtjev.', 'step2' => 'Kod za provjeru šaljemo na javni kontakt ustanove (ako ga imamo), ili vas provjerava administrator.',
+        'step3' => 'Nakon odobrenja dobijate nalog i organizaciju vezanu za profil.',
+        'submit' => 'Pošalji zahtjev', 'code_sent' => 'Kod za provjeru je poslat na javni kontakt ustanove. Unesite ga ovdje.',
+        'code' => 'Kod (6 cifara)', 'verify' => 'Potvrdi kod',
+        'verified' => 'Kod je potvrđen. Administrator će odobriti zahtjev i javićemo vam se na e-poštu koju ste unijeli.',
+        'manual' => 'Zahtjev je primljen. Administrator će ručno provjeriti da ste vlasnik ili ovlašćeni predstavnik ustanove i javiti vam se.',
+        'code_invalid' => 'Kod nije ispravan.', 'code_expired' => 'Kod je istekao. Pošaljite novi zahtjev.', 'code_locked' => 'Previše pokušaja. Pošaljite novi zahtjev.',
+    ],
+    'mail' => [
+        'subject' => 'Moj Veterinar: kod za preuzimanje profila',
+        'body' => "Neko je zatražio preuzimanje profila \":name\" u imeniku Moj Veterinar.\nKod za provjeru: :code\nVaži :minutes minuta. Ako to niste vi ili ustanova, ignorišite ovu poruku; ništa se neće desiti.",
+    ],
+];

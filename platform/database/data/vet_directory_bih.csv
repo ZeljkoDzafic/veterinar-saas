@@ -1,0 +1,59 @@
+name,kind,city,entity,canton,address,phone,email,website,hours,species,emergency
+Veterinarska stanica VETLIFE,station,Sarajevo,FBiH,Sarajevski kanton,Hajrudina Šabanije 2,033/235-333,,vetlife.ba,,,0
+Veterinarska stanica Požegić,station,Sarajevo,FBiH,Sarajevski kanton,Igmanska 10,061/819-370,,,,,0
+Veterinarska stanica Ketti,station,Sarajevo,FBiH,Sarajevski kanton,Kolodvorska 12,033/654-700,,,Dežurstvo 24 h (telefon 063/384-753),,1
+Veterinarska stanica Akova Impex,station,Hadžići,FBiH,Sarajevski kanton,Mostarsko raskršće bb,033/771-900,,,,,0
+Saraj Vet,station,Sarajevo,FBiH,Sarajevski kanton,Grbavička 8c,,,,,pets,0
+Veterinarska apoteka Linea Alba,pharmacy,Sarajevo,FBiH,Sarajevski kanton,Koturova 4,061/917-372,,,,,0
+Veterinarska ambulanta Stup,ambulance,Sarajevo,FBiH,Sarajevski kanton,Nikole Šopa 41,033/470-240,,,,,0
+Veterinarska ambulanta Slatina,ambulance,Sarajevo,FBiH,Sarajevski kanton,Slatina bb,033/216-848,,,,,0
+Urgentni centar za male životinje,clinic,Sarajevo,FBiH,Sarajevski kanton,Azize Šaćirbegović 16,033/770-360,,,Svaki dan 08-22 h; nakon 22 h dežurni doktori na posebnim brojevima,pets,1
+DI-VET,clinic,Ilijaš,FBiH,Sarajevski kanton,Stari Ilijaš bb,033/400-011,,,,,0
+City Vet,clinic,Sarajevo,FBiH,Sarajevski kanton,Hasiba Brankovića bb,033/830-857,,,,,0
+ProVet,clinic,Vogošća,FBiH,Sarajevski kanton,Blagovac I br. 2,061/850-968,,,,,0
+Mr. Pet,clinic,Sarajevo,FBiH,Sarajevski kanton,Stupska do 19,061/397-178,,,,,0
+Vet Centar Sarajevo,clinic,Sarajevo,FBiH,Sarajevski kanton,Husrefa Redžića 7,033/201-783,,,,,0
+Veterinarska stanica Tataragić,station,Sarajevo,FBiH,Sarajevski kanton,Hasana Sušića 21,033/202-324,,,,,0
+Dodo,clinic,Sarajevo,FBiH,Sarajevski kanton,Orahov brijeg bb,063/201-109,,,,,0
+Urban Pets,clinic,Sarajevo,FBiH,Sarajevski kanton,Humska 14,033/843-542,,,,pets,0
+Veterinarska ambulanta Veterinar,ambulance,Istočno Sarajevo,RS,,Stefana Nemanje 21,066/336-333,,,Radno vrijeme 9-19 h; hitni telefoni 24 h,pets,1
+Veterinarska stanica Tuzla (ambulanta Bukinje),station,Tuzla,FBiH,Tuzlanski kanton,21. decembra 4,035/207-211,info@vstuzla.ba,vstuzla.ba,,,0
+Veterinarska stanica Tuzla (ambulanta Slavinovići),ambulance,Tuzla,FBiH,Tuzlanski kanton,,035/225-737,,vstuzla.ba,,,0
+Veterinarska stanica Tuzla (ambulanta Dragunja),ambulance,Tuzla,FBiH,Tuzlanski kanton,,035/651-642,,vstuzla.ba,,,0
+Veterinarska stanica Lopare,station,Lopare,RS,,Mačkovac bb,065/628-053,,,,,0
+Veterinarska stanica Zevet,station,Zenica,FBiH,Zeničko-dobojski kanton,Patriotske lige 75,032/972-124,,,,,0
+Veterinarska stanica Poli-Vet,station,Zenica,FBiH,Zeničko-dobojski kanton,Pišće bb,032/241-640,,,,,0
+Veterinarska stanica Weta,station,Zenica,FBiH,Zeničko-dobojski kanton,Štrosmajerova 60,032/405-027,,,,,0
+Zenivet,clinic,Zenica,FBiH,Zeničko-dobojski kanton,,032/242-400,,,,,0
+JP Veterinarska stanica Breza,station,Breza,FBiH,Zeničko-dobojski kanton,Založje bb,032/785-381,,,,,0
+Veterinarska stanica Mak-Vet,station,Breza,FBiH,Zeničko-dobojski kanton,Kahve bb,061/409-714,,,,,0
+JP Veterinarska stanica Visoko,station,Visoko,FBiH,Zeničko-dobojski kanton,Musala 25,032/738-230,,,,,0
+Veterinarska stanica Za-Se Vet,station,Visoko,FBiH,Zeničko-dobojski kanton,Šareni Hanovi 48,061/773-521,,,,,0
+MoVet,station,Mostar,FBiH,Hercegovačko-neretvanski kanton,Blajburških žrtava 8a,036/347-141,,,,,0
+MD Veterina,clinic,Mostar,FBiH,Hercegovačko-neretvanski kanton,Bišće polje 106B,036/576-993,,,,,0
+Vet-Pet,clinic,Široki Brijeg,FBiH,Zapadnohercegovački kanton,TC Plaza - Zaobilaznica,036/555-111,,,,,0
+JP Veterinarska stanica Bihać,station,Bihać,FBiH,Unsko-sanski kanton,S. Sadikovića 3,037/333-268,,,,,0
+Dogtor,clinic,Bihać,FBiH,Unsko-sanski kanton,Saliha Mušanovića 29,061/097-397,,,,,0
+PetVet,clinic,Bihać,FBiH,Unsko-sanski kanton,Bužimska bb,037/222-660,,,,,0
+Veterinarska stanica Bešić,station,Bosanska Krupa,FBiH,Unsko-sanski kanton,511. slavne brdske brigade 53,061/418-908,,,,,0
+Veterinarska stanica Imširević,station,Ključ,FBiH,Unsko-sanski kanton,Hanlovska mahala bb,061/420-927,,,,,0
+Veterinarska stanica dr Salkić,station,Travnik,FBiH,Srednjobosanski kanton,Bašbunar 32C,030/512-157,,,,,0
+JP Veterinarska stanica Livno,station,Livno,FBiH,Kanton 10,Splitska bb,034/202-007,,,,,0
+Veterinarska stanica Li Vet,station,Livno,FBiH,Kanton 10,Guber bb,034/204-469,,,,,0
+Slaven,clinic,Banja Luka,RS,,Ada 19A,051/450-110,,,,,0
+Mim Coop,clinic,Banja Luka,RS,,Jovana Dučića 44a,051/308-400,,,,,0
+Veterinarska ambulanta BL Vet,ambulance,Banja Luka,RS,,Bulevar vojvode Stepe Stepanovića 173,051/235-590,ambulanta@blvet.rs.ba,,,pets,0
+Ljubimac,clinic,Banja Luka,RS,,Ilije Garašanina 14,066/650-447,,,,,0
+Vet Medik,clinic,Banja Luka,RS,,Meše Selimovića 12,051/921-771,,,,,0
+Vet Centar Banja Luka,clinic,Banja Luka,RS,,Karađorđeva 79b,065/981-786,,,,,0
+Vlajić,clinic,Banja Luka,RS,,Stričići bb,066/613-888,,,,,0
+Trgovet,clinic,Gradiška,RS,,Dubrave 79,065/870-537,,,,,0
+Vukvet,clinic,Gradiška,RS,,Majora Milana Tepića 3,065/905-607,,,,,0
+Rudić,clinic,Mrkonjić Grad,RS,,Podbrdo bb,065/614-792,,,,,0
+AnimaVet,clinic,Trebinje,RS,,Hercegnovska bb,065/444-085,,,,,0
+Sve Pet,ambulance,Teslić,RS,,Kralja Petra I bb,065/648-052,ambulanta@sve.pet,sve.pet,,pets,0
+Veterinarska ambulanta Šapa vet,ambulance,Bijeljina,RS,,Beogradska 13,065/044-144,,sapavet.com,,,0
+Veterinarska stanica Bijeljina,station,Bijeljina,RS,,Račanska 56,065/842-085,,,,,0
+Veterinarska ambulanta VMA,ambulance,Doboj,RS,,,053/921-833,,,Hitni telefon 065/724-444,,1
+JP Veterinarska stanica Doboj,station,Doboj,RS,,,053/224-651,,,,,0
+Veterinarska stanica Crkvina,station,Brčko,BD,,,,,,,,0
