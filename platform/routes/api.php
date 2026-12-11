@@ -3,6 +3,7 @@
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\ConsentController;
+use App\Http\Controllers\Portal\DeviceController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\CalendarFeedController;
@@ -70,6 +71,10 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/medications', [RecordsController::class, 'medications']);
     Route::get('/lab-results', [RecordsController::class, 'labResults']);
     Route::get('/export', [RecordsController::class, 'export'])->middleware('throttle:6,1');
+
+    // Push devices (404 while PUSH_ENABLED is off)
+    Route::post('/devices', [DeviceController::class, 'register'])->middleware('throttle:20,1');
+    Route::delete('/devices', [DeviceController::class, 'unregister'])->middleware('throttle:20,1');
 
     // Appointments (own): list, self-cancel, ICS
     Route::get('/appointments', [AppointmentController::class, 'index']);

@@ -126,6 +126,7 @@ class OwnerAnonymizer
 
             // Portal tokens belong to the owner row: an anonymized owner must not stay logged in.
             $owner->tokens()->delete();
+            \App\Models\OwnerDeviceToken::query()->withoutGlobalScope(TenantScope::class)->where('owner_id', $owner->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
 
             $owner->forceFill([
                 'user_id' => null,

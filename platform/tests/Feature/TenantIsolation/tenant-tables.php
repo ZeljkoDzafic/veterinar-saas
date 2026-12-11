@@ -41,6 +41,7 @@ return [
     'notifications',
     'organization_locales',
     'outbox_events',
+    'owner_device_tokens',
     'owners',
     'payments',
     'practitioners',

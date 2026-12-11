@@ -18,6 +18,16 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(\App\Domain\Push\PushGateway::class, function () {
+            $fcm = (array) config('push.fcm');
+            $gateway = new \App\Domain\Push\FcmPushGateway(
+                (string) ($fcm['project_id'] ?? ''), (string) ($fcm['client_email'] ?? ''), (string) ($fcm['private_key'] ?? ''), (int) ($fcm['timeout_seconds'] ?? 10),
+            );
+
+            // Fail-closed: disabled flag or missing credentials means no network call at all.
+            return config('push.enabled') === true && $gateway->isConfigured() ? $gateway : new \App\Domain\Push\NullPushGateway;
+        });
+
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {
                 'infobip' => new InfobipSmsGateway(

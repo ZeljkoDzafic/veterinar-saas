@@ -2,6 +2,7 @@
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Push\PushNotifier;
 use App\Mail\VaccinationReminderMail;
 use App\Models\Appointment;
 use App\Models\Notification;
@@ -21,7 +22,7 @@ use Throwable;
  */
 class AppointmentReminderService
 {
-    public function __construct(private readonly SmsGateway $sms) {}
+    public function __construct(private readonly SmsGateway $sms, private readonly PushNotifier $push) {}
 
     /** @return int number of reminders sent */
     public function sendDue(): int
@@ -81,7 +82,8 @@ class AppointmentReminderService
             $allowed = match ($channel) {
                 'mail' => ($consent['mail'] ?? true) !== false && filled($owner->email),
                 'sms' => ($consent['sms'] ?? false) === true && filled($owner->phone),
-                default => false, // push/whatsapp: no sender wired here (push is behind its own flag)
+                'push' => ($consent['push'] ?? false) === true && $this->push->canReach($owner),
+                default => false, // whatsapp: no sender wired here
             };
             if ($allowed) {
                 $out[] = $channel;
@@ -105,6 +107,13 @@ class AppointmentReminderService
                 'title' => __('reminders.subject', $params, $locale),
                 'body' => __('reminders.body', $params, $locale),
             ]));
+
+            return;
+        }
+        if ($channel === 'push') {
+            if ($this->push->notifyOwner($owner) < 1) {
+                throw new \RuntimeException('push_not_delivered');
+            }
 
             return;
         }

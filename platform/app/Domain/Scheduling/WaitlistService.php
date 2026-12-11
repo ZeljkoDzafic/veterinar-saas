@@ -148,6 +148,9 @@ class WaitlistService
         $locale = $owner->preferred_language ?: config('app.locale');
 
         foreach (app(\App\Domain\Notifications\AppointmentReminderService::class)->channelsFor($owner) as $channel) {
+            if (! in_array($channel, ['mail', 'sms'], true)) {
+                continue; // an offer is text with a time; push stays neutral
+            }
             try {
                 if ($channel === 'mail') {
                     Mail::to($owner->email)->send(new \App\Mail\VaccinationReminderMail([

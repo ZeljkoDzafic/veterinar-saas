@@ -707,6 +707,32 @@ paths:
         '404':
           description: Ne postoji
 
+  /portal/devices:
+    post:
+      summary: Registracija push tokena uređaja (404 dok je PUSH_ENABLED isključen)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Registrovan
+        '404':
+          description: Push nije uključen
+        '422':
+          description: Neispravan token ili platforma
+    delete:
+      summary: Opoziv push tokena uređaja (odjava)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Opozvan
+        '404':
+          description: Push nije uključen
+
   /portal/export:
     get:
       summary: Izvoz vlastitih podataka vlasnika (životinje, vakcinacije, lijekovi, nalazi)
