@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
+use App\Domain\Clinical\Ai\AiGateway;
+use App\Domain\Clinical\Ai\AnthropicAiGateway;
+use App\Domain\Clinical\Ai\NullAiGateway;
 use App\Domain\Push\NullPushSender;
 use App\Domain\Push\PushSender;
 use App\Models\PersonalAccessToken;
@@ -21,6 +24,16 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bindIf(PushSender::class, NullPushSender::class);
+        // ADR-0017: AI nacrt bilješke. Bez flaga ili bez ključa je NullAiGateway (nikad mrežni poziv).
+        $this->app->bind(AiGateway::class, function (): AiGateway {
+            $key = config('services.anthropic.key');
+            if (! config('ai.note_draft.enabled') || ! is_string($key) || $key === '') {
+                return new NullAiGateway;
+            }
+            $model = config('ai.note_draft.model');
+
+            return new AnthropicAiGateway($key, is_string($model) && $model !== '' ? $model : 'claude-sonnet-5-5');
+        });
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {
                 'infobip' => new InfobipSmsGateway(

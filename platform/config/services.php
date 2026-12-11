@@ -3,6 +3,11 @@
 // Third-party credentials. Everything comes from the environment (secrets manager in production);
 // webhook endpoints REFUSE requests while their secret is unset (A-08, fail-closed).
 return [
+    'anthropic' => [
+        // AI nacrt bilješke (ADR-0017). Prazno = isključeno (NullAiGateway). Ključ samo iz okruženja.
+        'key' => env('ANTHROPIC_API_KEY'),
+    ],
+
     'stripe' => [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],

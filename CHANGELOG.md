@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Tender P0: AI nacrt bilješke, zakazivanje kroz portal, mobilni backend (grana `feat/tender-ai-portal-booking`, spec 006)
+- AI (ADR-0017): `app/Domain/Clinical/Ai/*` (gateway, `NullAiGateway`, `AnthropicAiGateway` bez ključa, `OutputGuard`, `NoteDraftService`) + `PiiRedactor`; ISKLJUČENO (`AI_NOTE_DRAFT_ENABLED=false`); nacrt van kartona do izričite potvrde veterinara; audit bez sadržaja; sekcija u kartonu samo uz uključen flag. Preduslovi (DPA, regija, DPIA, klinički pregled) su odluke u `tasks.md`.
+- Portal: zakazivanje termina za prijavljenog vlasnika (`GET /portal/booking/services|practitioners|slots`, `POST /portal/appointments`) kroz `OwnerBookingService`; vlasnik i dalje nema RLS pravo upisa u `appointments`.
+- Mobilni backend (migracija `0050_01_01_000060`): favoriti, prijava izgubljenog ljubimca (javna lista bez podataka vlasnika i koordinata), javni QR profil ljubimca (opt-in, rotacija/opoziv, `/pet/{token}`), promo baneri (Practice `PromoBannerResource`, `GET /public/{slug}/banners`, `GET /portal/banners`). FORCE RLS, `tenant-tables.php`, `db/schema.sql`, audit, OpenAPI (obje kopije), lang (sr, en, bs, hr, sr-Cyrl).
+- Fixed: `Schedule` model je imao nevažeći `'time'` cast, pa je izračun slobodnih termina padao čim postoji raspored.
+
 ### Owner portal: livestock, samples, reminders, push (grana `feat/owner-portal-livestock-samples`, spec 005)
 - Migracija `0033`: `herd_animals`, `herd_health_events`, `reproductive_events`, `lab_samples`, `owner_devices` (FORCE RLS po ordinaciji) i vlasničke SELECT politike (stado/grla/karence/uzorci/dokumenti/obavještenja samo vlastiti redovi; uzorak tek kad ga veterinar oslobodi).
 - Portal API: `/portal/farms`, grla, događaji stada, reprodukcija, `/withdrawals` (karenca sa datumom isteka, aktivno upozorenje, disclaimer), `/samples`, `/reminders`, `/documents`, težina, dehelmintizacije, obavještenja, push uređaji (iza `PUSH_ENABLED`, bez provajdera). OpenAPI ažuriran.

@@ -397,6 +397,73 @@ paths:
         '200':
           description: OK
 
+  /public/lost-pets:
+    get:
+      summary: Aktivne prijave izgubljenih ljubimaca (allow-lista, bez podataka vlasnika i koordinata)
+      description: |
+        Prikazuje samo aktivne prijave mlađe od PORTAL_LOST_PET_PUBLIC_DAYS. Kontakt je telefon ambulante.
+        Ime ljubimca se prikazuje samo ako je vlasnik to dozvolio.
+      tags:
+        - practices
+      responses:
+        '200':
+          description: OK
+
+  /public/lost-pets/{publicId}:
+    get:
+      summary: Jedna aktivna prijava izgubljenog ljubimca
+      tags:
+        - practices
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ne postoji ili nije aktivna
+
+  /public/pet-profiles/{token}:
+    get:
+      summary: Javni QR profil ljubimca (minimum podataka, opt-in vlasnika)
+      description: |
+        Token je nasumičan i opoziv (isključenje/rotacija) ga čini nevažećim. Odgovor je bez keša i bez
+        podataka vlasnika; ime i mikročip samo uz dozvolu vlasnika. Ista stranica za čovjeka: `GET /pet/{token}`.
+      tags:
+        - practices
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Nepoznat, isključen ili rotiran token
+
+  /public/{slug}/banners:
+    get:
+      summary: Aktivni promo baneri ambulante za mobilnu aplikaciju
+      tags:
+        - practices
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ambulanta ne postoji
+
   /public/{slug}/booking/slots:
     get:
       summary: Slobodni termini ordinacije (booking)
@@ -642,6 +709,28 @@ paths:
       responses:
         '200':
           description: OK
+    post:
+      summary: Zakazivanje termina za prijavljenog vlasnika (samo termin koji sistem nudi)
+      description: |
+        Ambulanta dolazi iz tokena vlasnika, nikad iz zahtjeva. Termin se ponovo provjerava prema
+        slobodnim terminima (raspored, odsustva, resursi, konflikti); soba se bira na serveru.
+        Usluga `direct` se potvrđuje odmah samo uz rezervisan resurs, ostalo ostaje `requested`.
+        Hitne, hirurške i hospitalizacijske usluge se ne zakazuju kroz portal.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Termin kreiran
+        '404':
+          description: Ljubimac nije vlastiti
+        '409':
+          description: Termin više nije slobodan
+        '422':
+          description: Usluga/veterinar/vrsta nisu dostupni ili neispravan zahtjev
+        '429':
+          description: Previše aktivnih termina ili previše zahtjeva
 
   /portal/appointments/{id}/cancel:
     post:
@@ -881,6 +970,177 @@ paths:
   /portal/samples/{id}:
     get:
       summary: Uzorak: status, vanjski lab, rezultati, referentne vrijednosti, napomena
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/booking/services:
+    get:
+      summary: Usluge koje se mogu zakazati online u ambulanti vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/booking/practitioners:
+    get:
+      summary: Veterinari ambulante vlasnika dostupni za zakazivanje
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/booking/slots:
+    get:
+      summary: Slobodni termini po usluzi i (opciono) veterinaru, najviše 14 dana
+      description: |
+        Parametri: service_id, date_from, date_to, practitioner_id. Soba i interni resursi se ne izlažu.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Neispravan period ili usluga
+
+  /portal/favorites:
+    get:
+      summary: Omiljene ambulante i veterinari vlasnika
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Dodaj omiljenu ambulantu (po slug-u objavljene ambulante) ili veterinara vlastite ambulante
+      description: |
+        Idempotentno: ponovljen poziv vraća postojeći zapis.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Dodano
+        '200':
+          description: Već postoji
+        '404':
+          description: Ambulanta/veterinar nisu pronađeni
+
+  /portal/favorites/{id}:
+    delete:
+      summary: Ukloni iz omiljenih (samo vlastiti zapis)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Uklonjeno
+        '404':
+          description: Ne postoji
+
+  /portal/lost-pets:
+    get:
+      summary: Vlastite prijave izgubljenih ljubimaca
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Prijavi izgubljenog ljubimca (samo vlastitog; bez koordinata)
+      description: |
+        Opis i područje su slobodan tekst; telefon, e-mail i duge šifre se uklanjaju pri upisu.
+        Javno se prikazuje samo ono što dozvoljava allow-lista (bez podataka vlasnika).
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Prijava kreirana
+        '404':
+          description: Ljubimac nije vlastiti
+        '409':
+          description: Već postoji aktivna prijava
+
+  /portal/lost-pets/{id}/resolve:
+    post:
+      summary: Zatvori prijavu (found | closed)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Prijava nije aktivna
+
+  /portal/animals/{animalId}/public-profile:
+    get:
+      summary: Postavke javnog QR profila ljubimca (isključen dok ga vlasnik ne uključi)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    put:
+      summary: Uključi/izmijeni javni QR profil (opt-in za ime i mikročip)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    delete:
+      summary: Isključi javni QR profil (opoziv)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Nije uključen
+
+  /portal/animals/{animalId}/public-profile/rotate:
+    post:
+      summary: Rotiraj token javnog profila (stari QR prestaje važiti)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Nije uključen
+
+  /portal/banners:
+    get:
+      summary: Aktivni promo baneri ambulante vlasnika
       tags:
         - portal
       security:

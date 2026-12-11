@@ -740,6 +740,48 @@ ALTER SEQUENCE public.animal_locales_id_seq OWNED BY public.animal_locales.id;
 
 
 --
+-- Name: animal_public_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.animal_public_profiles (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    animal_id bigint NOT NULL,
+    token_hash character varying(64) NOT NULL,
+    token text NOT NULL,
+    is_enabled boolean DEFAULT true NOT NULL,
+    show_name boolean DEFAULT false NOT NULL,
+    show_microchip boolean DEFAULT false NOT NULL,
+    rotated_at timestamp(0) without time zone,
+    disabled_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+ALTER TABLE ONLY public.animal_public_profiles FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: animal_public_profiles_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.animal_public_profiles_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: animal_public_profiles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.animal_public_profiles_id_seq OWNED BY public.animal_public_profiles.id;
+
+
+--
 -- Name: animals; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2333,6 +2375,49 @@ ALTER SEQUENCE public.lab_samples_id_seq OWNED BY public.lab_samples.id;
 
 
 --
+-- Name: lost_pet_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.lost_pet_reports (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    animal_id bigint NOT NULL,
+    public_id uuid NOT NULL,
+    status character varying(255) DEFAULT 'active'::character varying NOT NULL,
+    last_seen_area character varying(160),
+    last_seen_at timestamp(0) without time zone,
+    description text,
+    show_animal_name boolean DEFAULT false NOT NULL,
+    resolved_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT lost_pet_reports_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'found'::character varying, 'closed'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.lost_pet_reports FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: lost_pet_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.lost_pet_reports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: lost_pet_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.lost_pet_reports_id_seq OWNED BY public.lost_pet_reports.id;
+
+
+--
 -- Name: marketing_consents; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2943,6 +3028,42 @@ ALTER SEQUENCE public.owner_devices_id_seq OWNED BY public.owner_devices.id;
 
 
 --
+-- Name: owner_favorites; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_favorites (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    target_organization_id bigint NOT NULL,
+    practitioner_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+ALTER TABLE ONLY public.owner_favorites FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_favorites_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_favorites_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_favorites_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_favorites_id_seq OWNED BY public.owner_favorites.id;
+
+
+--
 -- Name: owner_locales; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3211,6 +3332,48 @@ CREATE SEQUENCE public.practitioners_id_seq
 --
 
 ALTER SEQUENCE public.practitioners_id_seq OWNED BY public.practitioners.id;
+
+
+--
+-- Name: promo_banners; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.promo_banners (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    title character varying(160) NOT NULL,
+    body text,
+    image_url character varying(500),
+    link_url character varying(500),
+    service_id bigint,
+    starts_at timestamp(0) without time zone,
+    ends_at timestamp(0) without time zone,
+    is_active boolean DEFAULT true NOT NULL,
+    sort_order integer DEFAULT 0 NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+ALTER TABLE ONLY public.promo_banners FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: promo_banners_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.promo_banners_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: promo_banners_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.promo_banners_id_seq OWNED BY public.promo_banners.id;
 
 
 --
@@ -4324,6 +4487,13 @@ ALTER TABLE ONLY public.animal_locales ALTER COLUMN id SET DEFAULT nextval('publ
 
 
 --
+-- Name: animal_public_profiles id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles ALTER COLUMN id SET DEFAULT nextval('public.animal_public_profiles_id_seq'::regclass);
+
+
+--
 -- Name: animals id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4548,6 +4718,13 @@ ALTER TABLE ONLY public.lab_samples ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: lost_pet_reports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lost_pet_reports ALTER COLUMN id SET DEFAULT nextval('public.lost_pet_reports_id_seq'::regclass);
+
+
+--
 -- Name: marketing_consents id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4646,6 +4823,13 @@ ALTER TABLE ONLY public.owner_devices ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
+-- Name: owner_favorites id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_favorites ALTER COLUMN id SET DEFAULT nextval('public.owner_favorites_id_seq'::regclass);
+
+
+--
 -- Name: owner_locales id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4685,6 +4869,13 @@ ALTER TABLE ONLY public.practitioner_locales ALTER COLUMN id SET DEFAULT nextval
 --
 
 ALTER TABLE ONLY public.practitioners ALTER COLUMN id SET DEFAULT nextval('public.practitioners_id_seq'::regclass);
+
+
+--
+-- Name: promo_banners id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_banners ALTER COLUMN id SET DEFAULT nextval('public.promo_banners_id_seq'::regclass);
 
 
 --
@@ -4908,6 +5099,30 @@ ALTER TABLE ONLY public.animal_locales
 
 ALTER TABLE ONLY public.animal_locales
     ADD CONSTRAINT animal_locales_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_animal_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles
+    ADD CONSTRAINT animal_public_profiles_animal_id_unique UNIQUE (animal_id);
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles
+    ADD CONSTRAINT animal_public_profiles_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_token_hash_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles
+    ADD CONSTRAINT animal_public_profiles_token_hash_unique UNIQUE (token_hash);
 
 
 --
@@ -5303,6 +5518,22 @@ ALTER TABLE ONLY public.lab_samples
 
 
 --
+-- Name: lost_pet_reports lost_pet_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lost_pet_reports
+    ADD CONSTRAINT lost_pet_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: lost_pet_reports lost_pet_reports_public_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lost_pet_reports
+    ADD CONSTRAINT lost_pet_reports_public_id_unique UNIQUE (public_id);
+
+
+--
 -- Name: marketing_consents marketing_consents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5471,6 +5702,14 @@ ALTER TABLE ONLY public.owner_devices
 
 
 --
+-- Name: owner_favorites owner_favorites_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_favorites
+    ADD CONSTRAINT owner_favorites_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: owner_locales owner_locales_owner_id_locale_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5556,6 +5795,14 @@ ALTER TABLE ONLY public.practitioner_locales
 
 ALTER TABLE ONLY public.practitioners
     ADD CONSTRAINT practitioners_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: promo_banners promo_banners_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_banners
+    ADD CONSTRAINT promo_banners_pkey PRIMARY KEY (id);
 
 
 --
@@ -5910,6 +6157,13 @@ CREATE INDEX anesthesia_records_organization_id_animal_id_started_at_index ON pu
 --
 
 CREATE INDEX animal_identities_animal_id_identity_type_index ON public.animal_identities USING btree (animal_id, identity_type);
+
+
+--
+-- Name: animal_public_profiles_organization_id_owner_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX animal_public_profiles_organization_id_owner_id_index ON public.animal_public_profiles USING btree (organization_id, owner_id);
 
 
 --
@@ -6648,6 +6902,27 @@ CREATE INDEX lab_samples_organization_id_owner_id_status_index ON public.lab_sam
 
 
 --
+-- Name: lost_pet_reports_one_active_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX lost_pet_reports_one_active_unique ON public.lost_pet_reports USING btree (animal_id) WHERE ((status)::text = 'active'::text);
+
+
+--
+-- Name: lost_pet_reports_organization_id_owner_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX lost_pet_reports_organization_id_owner_id_status_index ON public.lost_pet_reports USING btree (organization_id, owner_id, status);
+
+
+--
+-- Name: lost_pet_reports_status_created_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX lost_pet_reports_status_created_at_index ON public.lost_pet_reports USING btree (status, created_at);
+
+
+--
 -- Name: marketing_consents_active_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6802,6 +7077,27 @@ CREATE INDEX owner_account_requests_status_scheduled_for_index ON public.owner_a
 
 
 --
+-- Name: owner_favorites_organization_id_owner_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_favorites_organization_id_owner_id_index ON public.owner_favorites USING btree (organization_id, owner_id);
+
+
+--
+-- Name: owner_favorites_practice_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX owner_favorites_practice_unique ON public.owner_favorites USING btree (owner_id, target_organization_id) WHERE (practitioner_id IS NULL);
+
+
+--
+-- Name: owner_favorites_practitioner_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX owner_favorites_practitioner_unique ON public.owner_favorites USING btree (owner_id, practitioner_id) WHERE (practitioner_id IS NOT NULL);
+
+
+--
 -- Name: owners_organization_id_email_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6890,6 +7186,13 @@ CREATE INDEX practitioners_organization_id_is_active_index ON public.practitione
 --
 
 CREATE INDEX practitioners_organization_id_provider_role_index ON public.practitioners USING btree (organization_id, provider_role);
+
+
+--
+-- Name: promo_banners_organization_id_is_active_sort_order_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX promo_banners_organization_id_is_active_sort_order_index ON public.promo_banners USING btree (organization_id, is_active, sort_order);
 
 
 --
@@ -7342,6 +7645,30 @@ ALTER TABLE ONLY public.animal_identities
 
 ALTER TABLE ONLY public.animal_locales
     ADD CONSTRAINT animal_locales_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles
+    ADD CONSTRAINT animal_public_profiles_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles
+    ADD CONSTRAINT animal_public_profiles_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_public_profiles
+    ADD CONSTRAINT animal_public_profiles_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
 
 
 --
@@ -8385,6 +8712,30 @@ ALTER TABLE ONLY public.lab_samples
 
 
 --
+-- Name: lost_pet_reports lost_pet_reports_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lost_pet_reports
+    ADD CONSTRAINT lost_pet_reports_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: lost_pet_reports lost_pet_reports_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lost_pet_reports
+    ADD CONSTRAINT lost_pet_reports_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: lost_pet_reports lost_pet_reports_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.lost_pet_reports
+    ADD CONSTRAINT lost_pet_reports_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
 -- Name: marketing_consents marketing_consents_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8577,6 +8928,38 @@ ALTER TABLE ONLY public.owner_devices
 
 
 --
+-- Name: owner_favorites owner_favorites_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_favorites
+    ADD CONSTRAINT owner_favorites_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_favorites owner_favorites_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_favorites
+    ADD CONSTRAINT owner_favorites_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_favorites owner_favorites_practitioner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_favorites
+    ADD CONSTRAINT owner_favorites_practitioner_id_foreign FOREIGN KEY (practitioner_id) REFERENCES public.practitioners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_favorites owner_favorites_target_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_favorites
+    ADD CONSTRAINT owner_favorites_target_organization_id_foreign FOREIGN KEY (target_organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
 -- Name: owner_locales owner_locales_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8654,6 +9037,22 @@ ALTER TABLE ONLY public.practitioners
 
 ALTER TABLE ONLY public.practitioners
     ADD CONSTRAINT practitioners_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: promo_banners promo_banners_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_banners
+    ADD CONSTRAINT promo_banners_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: promo_banners promo_banners_service_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.promo_banners
+    ADD CONSTRAINT promo_banners_service_id_foreign FOREIGN KEY (service_id) REFERENCES public.services(id) ON DELETE SET NULL;
 
 
 --
@@ -9234,6 +9633,40 @@ CREATE POLICY animal_locales_parent_isolation ON public.animal_locales USING ((E
   WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM public.animals p
   WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
+-- Name: animal_public_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.animal_public_profiles ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: animal_public_profiles animal_public_profiles_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_public_profiles_org_isolation ON public.animal_public_profiles USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_public_profiles_owner_insert ON public.animal_public_profiles FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id()) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_public_profiles_owner_select ON public.animal_public_profiles FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: animal_public_profiles animal_public_profiles_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_public_profiles_owner_update ON public.animal_public_profiles FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id()) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
 
 
 --
@@ -9831,6 +10264,40 @@ CREATE POLICY lab_samples_owner_select ON public.lab_samples FOR SELECT USING ((
 
 
 --
+-- Name: lost_pet_reports; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.lost_pet_reports ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: lost_pet_reports lost_pet_reports_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lost_pet_reports_org_isolation ON public.lost_pet_reports USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: lost_pet_reports lost_pet_reports_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lost_pet_reports_owner_insert ON public.lost_pet_reports FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id()) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
+-- Name: lost_pet_reports lost_pet_reports_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lost_pet_reports_owner_select ON public.lost_pet_reports FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: lost_pet_reports lost_pet_reports_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY lost_pet_reports_owner_update ON public.lost_pet_reports FOR UPDATE USING ((owner_id = public.app_current_owner_id())) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id()) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
 -- Name: marketing_consents; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -10097,6 +10564,40 @@ CREATE POLICY owner_devices_owner_update ON public.owner_devices FOR UPDATE USIN
 
 
 --
+-- Name: owner_favorites; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_favorites ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_favorites owner_favorites_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_favorites_org_isolation ON public.owner_favorites USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owner_favorites owner_favorites_owner_delete; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_favorites_owner_delete ON public.owner_favorites FOR DELETE USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_favorites owner_favorites_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_favorites_owner_insert ON public.owner_favorites FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id())));
+
+
+--
+-- Name: owner_favorites owner_favorites_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_favorites_owner_select ON public.owner_favorites FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
 -- Name: owner_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -10187,6 +10688,26 @@ UNION
  SELECT ap.practitioner_id
    FROM public.appointments ap
   WHERE ((ap.owner_id = public.app_current_owner_id()) AND (ap.practitioner_id IS NOT NULL)))));
+
+
+--
+-- Name: promo_banners; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.promo_banners ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: promo_banners promo_banners_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY promo_banners_org_isolation ON public.promo_banners USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: promo_banners promo_banners_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY promo_banners_owner_select ON public.promo_banners FOR SELECT USING (((organization_id = public.app_current_owner_org_id()) AND is_active AND ((starts_at IS NULL) OR (starts_at <= now())) AND ((ends_at IS NULL) OR (ends_at > now()))));
 
 
 --
