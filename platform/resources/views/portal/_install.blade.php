@@ -1,5 +1,5 @@
 <div class="pw-card pw-install" data-install hidden>
-    <h3>{{ __('portal_web.install.title') }}</h3>
+    <h2>{{ __('portal_web.install.title') }}</h2>
     <p class="pw-muted">{{ __('portal_web.install.text') }}</p>
     <button type="button" class="mv-btn mv-btn-ghost mv-btn-sm" data-install-button>{{ __('portal_web.install.button') }}</button>
 </div>

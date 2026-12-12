@@ -29,7 +29,7 @@
             @endforeach
         </div>
     @endif
-    @if(! empty($sample['veterinarian_note']))<div class="pw-card"><h3>{{ __('portal_web.samples.vet_note') }}</h3><p>{{ $sample['veterinarian_note'] }}</p></div>@endif
+    @if(! empty($sample['veterinarian_note']))<div class="pw-card"><h2>{{ __('portal_web.samples.vet_note') }}</h2><p>{{ $sample['veterinarian_note'] }}</p></div>@endif
     @if(! empty($sample['document_id']))<p><a class="mv-btn mv-btn-primary" href="{{ route('portal.documents.download', $sample['document_id']) }}">{{ __('portal_web.samples.pdf') }}</a></p>@endif
     <p class="pw-disclaimer">{{ $sample['disclaimer'] ?? __('owner_portal.results_disclaimer') }}</p>
 </x-portal.layout>

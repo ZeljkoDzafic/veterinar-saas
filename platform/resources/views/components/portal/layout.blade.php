@@ -28,7 +28,7 @@
 <body class="pw">
 <a class="pw-skip" href="#main">{{ __('portal_web.skip') }}</a>
 <header class="pw-top">
-    <a href="{{ route('portal.home') }}" class="mv-wordmark" aria-label="Moj Veterinar">@include('brand.mark', ['size' => 30])<span class="mv-wordmark-text"><span class="mv-wordmark-moj">Moj</span><span class="mv-wordmark-vet">Veterinar</span></span></a>
+    <a href="{{ route('portal.home') }}" class="mv-wordmark" aria-label="Moj Veterinar">@include('brand.mark', ['size' => 30])<span class="mv-wordmark-text"><span class="mv-wordmark-moj">Moj </span><span class="mv-wordmark-vet">Veterinar</span></span></a>
     @if(isset($portalOwner))
     <nav class="pw-tabs" aria-label="{{ __('portal_web.nav.label') }}">
         <a href="{{ route('portal.home') }}" @if($active === 'home') aria-current="page" @endif>@include('portal._icon', ['n' => 'home'])<span>{{ __('portal_web.nav.home') }}</span></a>

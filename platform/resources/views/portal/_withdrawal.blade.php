@@ -1,6 +1,6 @@
 <article class="pw-card pw-wd @if($w['active']) active @endif">
     <div class="pw-item-head">
-        <h3>{{ $w['product_name'] }}@if(isset($farms[$w['farm_id'] ?? null])) <span class="pw-muted">· {{ $farms[$w['farm_id']] }}</span>@endif</h3>
+        <h2>{{ $w['product_name'] }}@if(isset($farms[$w['farm_id'] ?? null])) <span class="pw-muted">· {{ $farms[$w['farm_id']] }}</span>@endif</h2>
         <span class="pw-chip {{ $w['active'] ? 'warn' : 'ok' }}">{{ $w['active'] ? __('portal_web.withdrawals.active') : __('portal_web.withdrawals.expired') }}</span>
     </div>
     <p class="pw-muted pw-small">{{ __('portal_web.withdrawals.administered') }}: {{ \App\Support\Portal\Fmt::date($w['administered_at']) }}</p>
