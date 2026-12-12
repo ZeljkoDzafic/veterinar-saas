@@ -121,6 +121,7 @@ class RecordsController extends PortalController
         return response()->json([
             'data' => $rows->map(fn (Vaccination $v) => [
                 'id' => $v->id,
+                'animal_id' => $v->animal_id,
                 'animal' => $v->animal?->name,
                 'vaccine' => $v->vaccine?->getLocalizedName(),
                 'administered_at' => $v->administered_at,
@@ -144,6 +145,7 @@ class RecordsController extends PortalController
         return response()->json([
             'data' => $rows->map(fn (Medication $m) => [
                 'id' => $m->id,
+                'animal_id' => $m->animal_id,
                 'animal' => $m->animal?->name,
                 'name' => $m->name,
                 'active_ingredient' => $m->active_ingredient,
@@ -209,6 +211,7 @@ class RecordsController extends PortalController
             'id' => $a->id,
             'name' => $a->name,
             'species' => $a->species?->getLocalizedName(),
+            'species_code' => $a->species?->code,
             'breed' => $a->breed?->getLocalizedName(),
             'sex' => $a->sex,
             'age' => $a->getAge(),

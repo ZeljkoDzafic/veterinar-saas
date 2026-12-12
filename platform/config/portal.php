@@ -32,4 +32,11 @@ return [
         'public_days' => (int) env('PORTAL_LOST_PET_PUBLIC_DAYS', 60),
     ],
 
+    // Web portal for owners (spec 007, ADR-0018): session login after the same SMS code, same RLS context.
+    'web' => [
+        // Idle timeout of the owner session in minutes (health data: shorter than a "remember me").
+        'idle_minutes' => (int) env('PORTAL_WEB_IDLE_MINUTES', 120),
+        // Hard cap since the code was entered; after that a new SMS code is required.
+        'absolute_minutes' => (int) env('PORTAL_WEB_ABSOLUTE_MINUTES', 60 * 24 * 7),
+    ],
 ];
