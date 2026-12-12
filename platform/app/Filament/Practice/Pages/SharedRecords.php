@@ -18,13 +18,13 @@ class SharedRecords extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static ?string $navigationIcon = 'heroicon-o-share';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-share';
 
-    protected static ?string $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string | \UnitEnum | null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 92;
 
-    protected static string $view = 'filament.practice.pages.shared-records';
+    protected string $view = 'filament.practice.pages.shared-records';
 
     protected static ?string $slug = 'podijeljeni-kartoni';
 

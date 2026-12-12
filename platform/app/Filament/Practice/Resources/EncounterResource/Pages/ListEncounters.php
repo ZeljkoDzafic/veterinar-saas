@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources\EncounterResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Practice\Resources\EncounterResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -13,7 +14,7 @@ class ListEncounters extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Novi pregled'),
         ];
     }

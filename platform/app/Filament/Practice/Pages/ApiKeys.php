@@ -21,13 +21,13 @@ class ApiKeys extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static ?string $navigationIcon = 'heroicon-o-key';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-key';
 
-    protected static ?string $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string | \UnitEnum | null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 90;
 
-    protected static string $view = 'filament.practice.pages.api-keys';
+    protected string $view = 'filament.practice.pages.api-keys';
 
     protected static ?string $slug = 'api-pristup';
 

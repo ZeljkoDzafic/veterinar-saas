@@ -2,9 +2,19 @@
 
 namespace App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use App\Models\Invoice;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -15,20 +25,20 @@ class ViewInvoices extends RelationManager
 
     protected static ?string $title = 'Računi';
 
-    protected static ?string $icon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $icon = 'heroicon-o-document-text';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('animal_id')
+        return $schema->components([
+            Select::make('animal_id')
                 ->label('Životinja')
                 ->relationship('animal', 'name')
                 ->searchable()
                 ->preload(),
-            Forms\Components\TextInput::make('invoice_number')
+            TextInput::make('invoice_number')
                 ->label('Broj računa')
                 ->required(),
-            Forms\Components\Select::make('type')
+            Select::make('type')
                 ->options([
                     'standard' => 'Standardni',
                     'proforma' => 'Proforma',
@@ -36,7 +46,7 @@ class ViewInvoices extends RelationManager
                     'debit_note' => 'Dugovni račun',
                 ])
                 ->default('standard'),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->options([
                     'draft' => 'Nacrt',
                     'issued' => 'Izdat',
@@ -47,13 +57,13 @@ class ViewInvoices extends RelationManager
                     'refunded' => 'Povraćen',
                 ])
                 ->default('draft'),
-            Forms\Components\DatePicker::make('issue_date')
+            DatePicker::make('issue_date')
                 ->label('Datum izdavanja')
                 ->required(),
-            Forms\Components\DatePicker::make('due_date')
+            DatePicker::make('due_date')
                 ->label('Dospeće')
                 ->required(),
-            Forms\Components\TextInput::make('total')
+            TextInput::make('total')
                 ->label('Ukupno')
                 ->numeric()
                 ->prefix('BAM')
@@ -66,16 +76,16 @@ class ViewInvoices extends RelationManager
         return $table
             ->recordTitleAttribute('invoice_number')
             ->columns([
-                Tables\Columns\TextColumn::make('invoice_number')
+                TextColumn::make('invoice_number')
                     ->label('Broj računa')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('type')
+                BadgeColumn::make('type')
                     ->label('Tip')
                     ->colors([
                         'primary' => 'standard',
@@ -90,7 +100,7 @@ class ViewInvoices extends RelationManager
                         'debit_note' => 'Dugovni',
                         default => $state,
                     }),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'gray' => 'draft',
                         'primary' => 'issued',
@@ -110,27 +120,27 @@ class ViewInvoices extends RelationManager
                         'refunded' => 'Povraćen',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('issue_date')
+                TextColumn::make('issue_date')
                     ->label('Izdat')
                     ->date()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('due_date')
+                TextColumn::make('due_date')
                     ->label('Dospeće')
                     ->date()
                     ->sortable()
                     ->color(fn (Invoice $record) => $record->isOverdue() ? 'danger' : 'primary'),
-                Tables\Columns\TextColumn::make('total')
+                TextColumn::make('total')
                     ->label('Ukupno')
                     ->money('BAM')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('balance')
+                TextColumn::make('balance')
                     ->label('Duguje')
                     ->getStateUsing(fn (Invoice $record) => $record->getBalance())
                     ->money('BAM')
                     ->color(fn (Invoice $record) => $record->getBalance() > 0 ? 'danger' : 'success'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'draft' => 'Nacrt',
                         'issued' => 'Izdat',
@@ -142,14 +152,14 @@ class ViewInvoices extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ])
             ->defaultSort('issue_date', 'desc');
     }

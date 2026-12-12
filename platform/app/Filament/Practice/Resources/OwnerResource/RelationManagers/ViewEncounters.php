@@ -2,8 +2,17 @@
 
 namespace App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -14,18 +23,18 @@ class ViewEncounters extends RelationManager
 
     protected static ?string $title = 'Pregledi';
 
-    protected static ?string $icon = 'heroicon-o-heart';
+    protected static string | \BackedEnum | null $icon = 'heroicon-o-heart';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('animal_id')
+        return $schema->components([
+            Select::make('animal_id')
                 ->label('Životinja')
                 ->relationship('animal', 'name')
                 ->searchable()
                 ->preload()
                 ->required(),
-            Forms\Components\Select::make('type')
+            Select::make('type')
                 ->options([
                     'consultation' => 'Konsultacija',
                     'vaccination' => 'Vakcinacija',
@@ -37,9 +46,9 @@ class ViewEncounters extends RelationManager
                     'euthanasia' => 'Eutanazija',
                 ])
                 ->required(),
-            Forms\Components\DateTimePicker::make('started_at')
+            DateTimePicker::make('started_at')
                 ->label('Početo'),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->options([
                     'planned' => 'Planirano',
                     'in_progress' => 'U toku',
@@ -55,11 +64,11 @@ class ViewEncounters extends RelationManager
         return $table
             ->recordTitleAttribute('id')
             ->columns([
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\BadgeColumn::make('type')
+                BadgeColumn::make('type')
                     ->label('Tip')
                     ->colors([
                         'primary' => 'consultation',
@@ -82,14 +91,14 @@ class ViewEncounters extends RelationManager
                         'euthanasia' => 'Eutanazija',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('started_at')
+                TextColumn::make('started_at')
                     ->label('Početo')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('practitioner.getFullName')
+                TextColumn::make('practitioner.getFullName')
                     ->label('Veterinar')
                     ->placeholder('—'),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'gray' => 'planned',
                         'primary' => 'in_progress',
@@ -105,7 +114,7 @@ class ViewEncounters extends RelationManager
                     }),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->options([
                         'consultation' => 'Konsultacija',
                         'vaccination' => 'Vakcinacija',
@@ -113,7 +122,7 @@ class ViewEncounters extends RelationManager
                         'emergency' => 'Hitni',
                         'hospitalization' => 'Hospitalizacija',
                     ]),
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'planned' => 'Planirano',
                         'in_progress' => 'U toku',
@@ -122,14 +131,14 @@ class ViewEncounters extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ])
             ->defaultSort('started_at', 'desc');
     }

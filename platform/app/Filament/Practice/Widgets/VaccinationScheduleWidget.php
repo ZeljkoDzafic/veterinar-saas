@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 /** Dashboard centrepiece: vaccination calendar strips, one per animal due in the next 60 days (or overdue). */
 class VaccinationScheduleWidget extends Widget
 {
-    protected static string $view = 'filament.practice.widgets.vaccination-schedule';
+    protected string $view = 'filament.practice.widgets.vaccination-schedule';
 
     protected static bool $isLazy = false;
 

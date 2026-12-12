@@ -2,6 +2,12 @@
 
 namespace App\Filament\Practice\Resources\FarmResource\Pages;
 
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Textarea;
 use App\Domain\Inventory\Exceptions\WithdrawalRuleNotVerifiedException;
 use App\Domain\Inventory\WithdrawalService;
 use App\Filament\Practice\Resources\FarmResource;
@@ -17,46 +23,46 @@ class ViewFarm extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
+            EditAction::make(),
 
             // VS-008: potvrdu karence radi ovlašteni veterinar; nepoznata verzija
             // pravila traži eksplicitnu provjeru (potvrđuje se svjesno, uz zapis).
-            Actions\Action::make('confirm_withdrawal')
+            Action::make('confirm_withdrawal')
                 ->label('Potvrdi karencu')
                 ->icon('heroicon-o-shield-check')
                 ->color('warning')
-                ->form([
-                    Forms\Components\TextInput::make('product_key')
+                ->schema([
+                    TextInput::make('product_key')
                         ->label('Ključ proizvoda (lijek)')
                         ->helperText('Ključ iz kataloga pravila, npr. amoxicillin-15.')
                         ->required(),
-                    Forms\Components\TextInput::make('product_name')
+                    TextInput::make('product_name')
                         ->label('Naziv proizvoda'),
-                    Forms\Components\TextInput::make('rule_version')
+                    TextInput::make('rule_version')
                         ->label('Verzija pravila')
                         ->helperText('Verzija kataloga po kojoj se računa karenca.')
                         ->required(),
-                    Forms\Components\DateTimePicker::make('administered_at')
+                    DateTimePicker::make('administered_at')
                         ->label('Primijenjeno')
                         ->default(now())
                         ->required(),
-                    Forms\Components\TextInput::make('meat_days')
+                    TextInput::make('meat_days')
                         ->label('Dani karence — meso')
                         ->helperText('Obavezno samo ako verzija pravila nije u aktivnom katalogu.')
                         ->numeric()
                         ->minValue(0),
-                    Forms\Components\TextInput::make('milk_days')
+                    TextInput::make('milk_days')
                         ->label('Dani karence — mlijeko')
                         ->numeric()
                         ->minValue(0),
-                    Forms\Components\TextInput::make('eggs_days')
+                    TextInput::make('eggs_days')
                         ->label('Dani karence — jaja')
                         ->numeric()
                         ->minValue(0),
-                    Forms\Components\Toggle::make('rule_version_verified')
+                    Toggle::make('rule_version_verified')
                         ->label('Provjerio sam pravilo (ako verzija nije u katalogu)')
                         ->default(false),
-                    Forms\Components\Textarea::make('notes')
+                    Textarea::make('notes')
                         ->label('Napomene')
                         ->rows(2),
                 ])

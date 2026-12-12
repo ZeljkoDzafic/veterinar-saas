@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources\AppointmentResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Practice\Resources\AppointmentResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -12,6 +13,6 @@ class ListAppointments extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()->label('Novi termin')];
+        return [CreateAction::make()->label('Novi termin')];
     }
 }

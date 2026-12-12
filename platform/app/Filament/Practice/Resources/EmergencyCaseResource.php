@@ -2,11 +2,29 @@
 
 namespace App\Filament\Practice\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Practice\Resources\EmergencyCaseResource\Pages\ListEmergencyCases;
+use App\Filament\Practice\Resources\EmergencyCaseResource\Pages\CreateEmergencyCase;
+use App\Filament\Practice\Resources\EmergencyCaseResource\Pages\ViewEmergencyCase;
+use App\Filament\Practice\Resources\EmergencyCaseResource\Pages\EditEmergencyCase;
 use App\Filament\Practice\Resources\EmergencyCaseResource\Pages;
 use App\Filament\Support\TranslatedResource;
 use App\Models\EmergencyCase;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,47 +35,47 @@ class EmergencyCaseResource extends Resource
 
     protected static ?string $model = EmergencyCase::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-exclamation-triangle';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-exclamation-triangle';
 
-    protected static ?string $navigationGroup = 'Raspored i hitna pomoć';
+    protected static string | \UnitEnum | null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 2;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Poziv')
+        return $schema->components([
+            Section::make('Poziv')
                 ->schema([
-                    Forms\Components\Select::make('animal_id')
+                    Select::make('animal_id')
                         ->label('Životinja (ako poznata)')
                         ->relationship('animal', 'name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->name} ({$record->owner?->getFullName()})"),
-                    Forms\Components\Select::make('owner_id')
+                    Select::make('owner_id')
                         ->label('Vlasnik (ako poznat)')
                         ->relationship('owner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\TextInput::make('caller_name')
+                    TextInput::make('caller_name')
                         ->label('Ime zovućeg'),
-                    Forms\Components\TextInput::make('caller_phone')
+                    TextInput::make('caller_phone')
                         ->label('Telefon zovućeg')
                         ->tel(),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Opis i trijaža')
+            Section::make('Opis i trijaža')
                 ->schema([
-                    Forms\Components\Textarea::make('description')
+                    Textarea::make('description')
                         ->label('Opis situacije')
                         ->rows(4)
                         ->required(),
-                    Forms\Components\KeyValue::make('triage_result')
+                    KeyValue::make('triage_result')
                         ->label('Rezultat trijaže (AI)')
                         ->keyLabel('Polje')
                         ->valueLabel('Vrijednost'),
-                    Forms\Components\Select::make('triage_urgency')
+                    Select::make('triage_urgency')
                         ->label('Hitnost')
                         ->options([
                             'emergency' => 'Hitno (emergency)',
@@ -65,24 +83,24 @@ class EmergencyCaseResource extends Resource
                             'soon' => 'Uskoro (soon)',
                             'routine' => 'Rutinsko (routine)',
                         ]),
-                    Forms\Components\TextInput::make('recommended_specialty')
+                    TextInput::make('recommended_specialty')
                         ->label('Preporučena specijalnost'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Rutiranje')
+            Section::make('Rutiranje')
                 ->schema([
-                    Forms\Components\Select::make('routed_to_organization_id')
+                    Select::make('routed_to_organization_id')
                         ->label('Preusmjereno u ordinaciju')
                         ->relationship('routedToOrganization', 'name')
                         ->searchable()
                         ->preload(),
-                    Forms\Components\Select::make('routed_to_practitioner_id')
+                    Select::make('routed_to_practitioner_id')
                         ->label('Preusmjereno veterinaru')
                         ->relationship('routedToPractitioner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\Select::make('accepted_by')
+                    Select::make('accepted_by')
                         ->label('Prihvatio/la')
                         ->relationship('acceptor', 'first_name')
                         ->searchable()
@@ -90,21 +108,21 @@ class EmergencyCaseResource extends Resource
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
                 ])->columns(3),
 
-            Forms\Components\Section::make('Vremenska oznake i status')
+            Section::make('Vremenska oznake i status')
                 ->schema([
-                    Forms\Components\DateTimePicker::make('received_at')
+                    DateTimePicker::make('received_at')
                         ->label('Primljeno')
                         ->required()
                         ->default(now()),
-                    Forms\Components\DateTimePicker::make('triaged_at')
+                    DateTimePicker::make('triaged_at')
                         ->label('Trižirano'),
-                    Forms\Components\DateTimePicker::make('routed_at')
+                    DateTimePicker::make('routed_at')
                         ->label('Preusmjereno'),
-                    Forms\Components\DateTimePicker::make('accepted_at')
+                    DateTimePicker::make('accepted_at')
                         ->label('Prihvaćeno'),
-                    Forms\Components\DateTimePicker::make('arrived_at')
+                    DateTimePicker::make('arrived_at')
                         ->label('Stiglo'),
-                    Forms\Components\Select::make('status')
+                    Select::make('status')
                         ->options([
                             'received' => 'Primljeno',
                             'triaged' => 'Trižirano',
@@ -119,12 +137,12 @@ class EmergencyCaseResource extends Resource
                         ->default('received'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Ishod')
+            Section::make('Ishod')
                 ->schema([
-                    Forms\Components\Textarea::make('outcome')
+                    Textarea::make('outcome')
                         ->label('Ishod')
                         ->rows(4),
-                    Forms\Components\KeyValue::make('metadata')
+                    KeyValue::make('metadata')
                         ->label('Metapodaci')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
@@ -136,21 +154,21 @@ class EmergencyCaseResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('received_at')
+                TextColumn::make('received_at')
                     ->label('Primljeno')
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->placeholder('Nepoznata')
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('caller_name')
+                TextColumn::make('caller_name')
                     ->label('Zovući')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('triage_urgency')
+                BadgeColumn::make('triage_urgency')
                     ->label('Hitnost')
                     ->colors([
                         'danger' => 'emergency',
@@ -165,7 +183,7 @@ class EmergencyCaseResource extends Resource
                         'routine' => 'ROUTINE',
                         default => $state,
                     }),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'gray' => 'received',
                         'info' => 'triaged',
@@ -189,19 +207,19 @@ class EmergencyCaseResource extends Resource
                         'cancelled' => 'Otkazano',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('routedToOrganization.name')
+                TextColumn::make('routedToOrganization.name')
                     ->label('Preusmjereno u')
                     ->placeholder('—'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('triage_urgency')
+                SelectFilter::make('triage_urgency')
                     ->options([
                         'emergency' => 'Emergency',
                         'urgent' => 'Urgent',
                         'soon' => 'Soon',
                         'routine' => 'Routine',
                     ]),
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'received' => 'Primljeno',
                         'triaged' => 'Trižirano',
@@ -214,37 +232,37 @@ class EmergencyCaseResource extends Resource
                         'cancelled' => 'Otkazano',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('accept')
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                Action::make('accept')
                     ->label('Prihvati')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (EmergencyCase $record) => in_array($record->status, ['received', 'triaged', 'routed']))
                     ->action(fn (EmergencyCase $record) => $record->accept(auth()->user())),
-                Tables\Actions\Action::make('arrived')
+                Action::make('arrived')
                     ->label('Stiglo')
                     ->icon('heroicon-o-arrow-right-on-rectangle')
                     ->color('primary')
                     ->visible(fn (EmergencyCase $record) => $record->status === 'accepted')
                     ->action(fn (EmergencyCase $record) => $record->markArrived()),
-                Tables\Actions\Action::make('complete')
+                Action::make('complete')
                     ->label('Završi')
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->visible(fn (EmergencyCase $record) => in_array($record->status, ['arrived', 'in_treatment']))
-                    ->form([
-                        Forms\Components\Textarea::make('outcome')
+                    ->schema([
+                        Textarea::make('outcome')
                             ->label('Ishod')
                             ->required()
                             ->rows(4),
                     ])
                     ->action(fn (EmergencyCase $record, array $data) => $record->complete($data['outcome'])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('received_at', 'desc');
@@ -253,10 +271,10 @@ class EmergencyCaseResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListEmergencyCases::route('/'),
-            'create' => Pages\CreateEmergencyCase::route('/create'),
-            'view' => Pages\ViewEmergencyCase::route('/{record}'),
-            'edit' => Pages\EditEmergencyCase::route('/{record}/edit'),
+            'index' => ListEmergencyCases::route('/'),
+            'create' => CreateEmergencyCase::route('/create'),
+            'view' => ViewEmergencyCase::route('/{record}'),
+            'edit' => EditEmergencyCase::route('/{record}/edit'),
         ];
     }
 }

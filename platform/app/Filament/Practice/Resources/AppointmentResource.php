@@ -2,6 +2,27 @@
 
 namespace App\Filament\Practice\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Forms\Components\DateTimePicker;
+use Throwable;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\KeyValue;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\ListAppointments;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\CreateAppointment;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\ViewAppointment;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\EditAppointment;
 use App\Domain\Scheduling\AppointmentStatuses;
 use App\Filament\Practice\Resources\AppointmentResource\Pages;
 use App\Filament\Support\TranslatedResource;
@@ -10,7 +31,6 @@ use App\Models\Appointment;
 use App\Models\Practitioner;
 use Carbon\Carbon;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -22,18 +42,18 @@ class AppointmentResource extends Resource
 
     protected static ?string $model = Appointment::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $navigationGroup = 'Raspored i hitna pomoć';
+    protected static string | \UnitEnum | null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('owner_id')
+                    Select::make('owner_id')
                         ->label('Vlasnik')
                         ->relationship('owner', 'first_name')
                         ->searchable()
@@ -41,10 +61,10 @@ class AppointmentResource extends Resource
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->first_name} {$record->last_name}")
                         ->required()
                         ->live()
-                        ->afterStateUpdated(fn (Forms\Set $set) => $set('animal_id', null)),
-                    Forms\Components\Select::make('animal_id')
+                        ->afterStateUpdated(fn (Set $set) => $set('animal_id', null)),
+                    Select::make('animal_id')
                         ->label('Životinja')
-                        ->options(fn (Forms\Get $get) => Animal::query()
+                        ->options(fn (Get $get) => Animal::query()
                             ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
                             ->orderBy('name')
                             ->get()
@@ -53,16 +73,16 @@ class AppointmentResource extends Resource
                         ->searchable()
                         ->preload()
                         ->required(),
-                    Forms\Components\Select::make('service_id')
+                    Select::make('service_id')
                         ->label('Usluga')
                         ->relationship('service', 'name')
                         ->searchable()
                         ->preload()
                         ->required(),
-                    Forms\Components\Select::make('status')
+                    Select::make('status')
                         ->options(AppointmentStatuses::labels())
                         ->default('requested'),
-                    Forms\Components\Select::make('booking_mode')
+                    Select::make('booking_mode')
                         ->label('Način rezervacije')
                         ->options([
                             'direct' => 'Direktno',
@@ -75,47 +95,47 @@ class AppointmentResource extends Resource
                         ->default('indirect'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Vrijeme i resursi')
+            Section::make('Vrijeme i resursi')
                 ->schema([
-                    Forms\Components\DateTimePicker::make('starts_at')
+                    DateTimePicker::make('starts_at')
                         ->label('Početak')
                         ->required()
                         ->live()
-                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
+                        ->afterStateUpdated(function (Set $set, Get $get, $state) {
                             $duration = (int) ($get('duration_minutes') ?: 30);
                             if ($state) {
                                 try {
                                     $set('ends_at', Carbon::parse($state)->addMinutes($duration)->format('Y-m-d H:i:s'));
-                                } catch (\Throwable $e) {
+                                } catch (Throwable $e) {
                                 }
                             }
                         }),
-                    Forms\Components\TextInput::make('duration_minutes')
+                    TextInput::make('duration_minutes')
                         ->label('Trajanje (min)')
                         ->numeric()
                         ->default(30)
                         ->minValue(5)
                         ->required()
                         ->live()
-                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
+                        ->afterStateUpdated(function (Set $set, Get $get, $state) {
                             $start = $get('starts_at');
                             if ($start && $state) {
                                 try {
                                     $set('ends_at', Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s'));
-                                } catch (\Throwable $e) {
+                                } catch (Throwable $e) {
                                 }
                             }
                         }),
-                    Forms\Components\DateTimePicker::make('ends_at')
+                    DateTimePicker::make('ends_at')
                         ->label('Kraj')
                         ->required(),
-                    Forms\Components\Select::make('practitioner_id')
+                    Select::make('practitioner_id')
                         ->label('Veterinar')
                         ->relationship('practitioner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\Select::make('anesthesiologist_id')
+                    Select::make('anesthesiologist_id')
                         ->label('Anesteziolog')
                         ->options(fn () => Practitioner::where('provider_role', 'anesthesiologist')
                             ->where('is_active', true)
@@ -123,23 +143,23 @@ class AppointmentResource extends Resource
                             ->mapWithKeys(fn (Practitioner $p) => [$p->id => $p->getFullName()]))
                         ->searchable()
                         ->helperText('Obavezan za kirurške usluge; mora biti druga osoba od kirurga.'),
-                    Forms\Components\Select::make('room_id')
+                    Select::make('room_id')
                         ->label('Prostorija')
                         ->relationship('room', 'name')
                         ->searchable()
                         ->preload(),
                 ])->columns(3),
 
-            Forms\Components\Section::make('Detalji')
+            Section::make('Detalji')
                 ->schema([
-                    Forms\Components\Textarea::make('reason')
+                    Textarea::make('reason')
                         ->label('Razlog')
                         ->rows(3),
-                    Forms\Components\KeyValue::make('triage')
+                    KeyValue::make('triage')
                         ->label('Trijaža')
                         ->keyLabel('Polje')
                         ->valueLabel('Vrijednost'),
-                    Forms\Components\KeyValue::make('metadata')
+                    KeyValue::make('metadata')
                         ->label('Metapodaci')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
@@ -151,25 +171,25 @@ class AppointmentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('starts_at')
+                TextColumn::make('starts_at')
                     ->label('Početak')
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('animal.owner.full_name')
+                TextColumn::make('animal.owner.full_name')
                     ->label('Vlasnik')
                     ->getStateUsing(fn (Appointment $record) => $record->animal?->owner?->getFullName() ?? '—')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('service.name')
+                TextColumn::make('service.name')
                     ->label('Usluga')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->colors([
                         'gray' => 'requested',
@@ -181,18 +201,18 @@ class AppointmentResource extends Resource
                         'secondary' => 'no_show',
                     ])
                     ->formatStateUsing(fn (string $state): string => AppointmentStatuses::label($state)),
-                Tables\Columns\TextColumn::make('practitioner')
+                TextColumn::make('practitioner')
                     ->label('Veterinar')
                     ->getStateUsing(fn (Appointment $record) => $record->practitioner?->getFullName() ?? '—')
                     ->placeholder('—'),
-                Tables\Columns\TextColumn::make('room.name')
+                TextColumn::make('room.name')
                     ->label('Prostorija')
                     ->placeholder('—'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options(AppointmentStatuses::labels()),
-                Tables\Filters\SelectFilter::make('booking_mode')
+                SelectFilter::make('booking_mode')
                     ->options([
                         'direct' => 'Direktno',
                         'indirect' => 'Preko recepcije',
@@ -202,40 +222,40 @@ class AppointmentResource extends Resource
                         'hospitalization' => 'Hospitalizacija',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('confirm')
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                Action::make('confirm')
                     ->label('Potvrdi')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (Appointment $record) => $record->status === 'requested')
                     ->action(fn (Appointment $record) => $record->confirm(auth()->user())),
-                Tables\Actions\Action::make('check_in')
+                Action::make('check_in')
                     ->label('Check-in')
                     ->icon('heroicon-o-arrow-right-on-rectangle')
                     ->color('primary')
                     ->visible(fn (Appointment $record) => $record->status === 'confirmed')
                     ->action(fn (Appointment $record) => $record->checkIn()),
-                Tables\Actions\Action::make('cancel_justified')
+                Action::make('cancel_justified')
                     ->label(__('scheduling.actions.cancel_justified'))
                     ->icon('heroicon-o-hand-raised')
                     ->color('warning')
-                    ->form([Forms\Components\Textarea::make('reason')->label(__('scheduling.actions.reason'))->required()->maxLength(500)])
+                    ->schema([Textarea::make('reason')->label(__('scheduling.actions.reason'))->required()->maxLength(500)])
                     ->visible(fn (Appointment $record) => $record->canTransitionTo(AppointmentStatuses::CANCELLED_JUSTIFIED) && Gate::allows('appointment.cancel_justified', $record))
                     ->action(fn (Appointment $record, array $data) => $record->cancelJustified(auth()->user(), (string) $data['reason'])),
-                Tables\Actions\Action::make('cancel_by_vet')
+                Action::make('cancel_by_vet')
                     ->label(__('scheduling.actions.cancel_by_vet'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->form([Forms\Components\Textarea::make('reason')->label(__('scheduling.actions.reason'))->required()->maxLength(500)])
+                    ->schema([Textarea::make('reason')->label(__('scheduling.actions.reason'))->required()->maxLength(500)])
                     ->visible(fn (Appointment $record) => $record->canTransitionTo(AppointmentStatuses::CANCELLED_BY_VET) && Gate::allows('appointment.cancel_by_vet', $record))
                     ->action(fn (Appointment $record, array $data) => $record->cancelByVet(auth()->user(), (string) $data['reason'])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('starts_at', 'desc');
@@ -244,10 +264,10 @@ class AppointmentResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListAppointments::route('/'),
-            'create' => Pages\CreateAppointment::route('/create'),
-            'view' => Pages\ViewAppointment::route('/{record}'),
-            'edit' => Pages\EditAppointment::route('/{record}/edit'),
+            'index' => ListAppointments::route('/'),
+            'create' => CreateAppointment::route('/create'),
+            'view' => ViewAppointment::route('/{record}'),
+            'edit' => EditAppointment::route('/{record}/edit'),
         ];
     }
 }

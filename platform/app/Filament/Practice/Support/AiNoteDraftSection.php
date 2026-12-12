@@ -2,6 +2,13 @@
 
 namespace App\Filament\Practice\Support;
 
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Hidden;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Actions\Action;
+use Filament\Schemas\Components\Utilities\Set;
 use App\Domain\Clinical\Ai\AiDisabledException;
 use App\Domain\Clinical\Ai\AiGatewayException;
 use App\Domain\Clinical\Ai\NoteDraft;
@@ -23,49 +30,49 @@ use InvalidArgumentException;
  */
 final class AiNoteDraftSection
 {
-    public static function make(): Forms\Components\Section
+    public static function make(): Section
     {
         $t = fn (string $k) => __('ai.draft.'.$k);
 
-        return Forms\Components\Section::make($t('title'))
+        return Section::make($t('title'))
             ->key('aiNoteDraft')
             ->description($t('warning'))
             ->icon('heroicon-o-sparkles')
             ->collapsed()
             ->visible(fn () => app(NoteDraftService::class)->enabled())
             ->schema([
-                Forms\Components\Textarea::make('ai_dictation')->label($t('dictation'))->helperText($t('dictation_help'))
+                Textarea::make('ai_dictation')->label($t('dictation'))->helperText($t('dictation_help'))
                     ->rows(4)->maxLength(4000)->dehydrated(false),
-                Forms\Components\Select::make('ai_target')->label($t('target'))->options([
+                Select::make('ai_target')->label($t('target'))->options([
                     'subjective' => $t('target_subjective'),
                     'objective' => $t('target_objective'),
                     'plan' => $t('target_plan'),
                 ])->default('subjective')->native(false)->dehydrated(false),
-                Forms\Components\Hidden::make('ai_draft_meta')->dehydrated(false),
-                Forms\Components\Textarea::make('ai_draft')->label($t('draft'))->helperText($t('draft_help'))
+                Hidden::make('ai_draft_meta')->dehydrated(false),
+                Textarea::make('ai_draft')->label($t('draft'))->helperText($t('draft_help'))
                     ->rows(6)->dehydrated(false)
-                    ->visible(fn (Forms\Get $get) => filled($get('ai_draft_meta'))),
+                    ->visible(fn (Get $get) => filled($get('ai_draft_meta'))),
             ])
             ->footerActions([
-                Forms\Components\Actions\Action::make('aiGenerate')->label($t('generate'))->icon('heroicon-o-sparkles')
-                    ->action(function (Forms\Get $get, Forms\Set $set) {
+                Action::make('aiGenerate')->label($t('generate'))->icon('heroicon-o-sparkles')
+                    ->action(function (Get $get, Set $set) {
                         self::generate($get, $set);
                     }),
-                Forms\Components\Actions\Action::make('aiAccept')->label($t('accept'))->color('success')
-                    ->visible(fn (Forms\Get $get) => filled($get('ai_draft_meta')))
+                Action::make('aiAccept')->label($t('accept'))->color('success')
+                    ->visible(fn (Get $get) => filled($get('ai_draft_meta')))
                     ->requiresConfirmation()->modalDescription($t('accept_confirm'))
-                    ->action(function (Forms\Get $get, Forms\Set $set) {
+                    ->action(function (Get $get, Set $set) {
                         self::accept($get, $set);
                     }),
-                Forms\Components\Actions\Action::make('aiDiscard')->label($t('discard'))->color('gray')
-                    ->visible(fn (Forms\Get $get) => filled($get('ai_draft_meta')))
-                    ->action(function (Forms\Get $get, Forms\Set $set) {
+                Action::make('aiDiscard')->label($t('discard'))->color('gray')
+                    ->visible(fn (Get $get) => filled($get('ai_draft_meta')))
+                    ->action(function (Get $get, Set $set) {
                         self::discard($get, $set);
                     }),
             ]);
     }
 
-    private static function generate(Forms\Get $get, Forms\Set $set): void
+    private static function generate(Get $get, Set $set): void
     {
         $service = app(NoteDraftService::class);
         $animalId = $get('animal_id');
@@ -102,7 +109,7 @@ final class AiNoteDraftSection
         ]);
     }
 
-    private static function accept(Forms\Get $get, Forms\Set $set): void
+    private static function accept(Get $get, Set $set): void
     {
         $meta = $get('ai_draft_meta');
         $target = $get('ai_target');
@@ -130,7 +137,7 @@ final class AiNoteDraftSection
         $set('ai_dictation', null);
     }
 
-    private static function discard(Forms\Get $get, Forms\Set $set): void
+    private static function discard(Get $get, Set $set): void
     {
         $meta = $get('ai_draft_meta');
         if (is_array($meta)) {
@@ -143,7 +150,7 @@ final class AiNoteDraftSection
         $set('ai_draft_meta', null);
     }
 
-    private static function animalId(Forms\Get $get): ?string
+    private static function animalId(Get $get): ?string
     {
         $id = $get('animal_id');
 

@@ -2,11 +2,33 @@
 
 namespace App\Filament\Practice\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Practice\Resources\VaccinationResource\Pages\ListVaccinations;
+use App\Filament\Practice\Resources\VaccinationResource\Pages\CreateVaccination;
+use App\Filament\Practice\Resources\VaccinationResource\Pages\ViewVaccination;
+use App\Filament\Practice\Resources\VaccinationResource\Pages\EditVaccination;
 use App\Filament\Practice\Resources\VaccinationResource\Pages;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Vaccination;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,52 +39,52 @@ class VaccinationResource extends Resource
 
     protected static ?string $model = Vaccination::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-shield-check';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-shield-check';
 
-    protected static ?string $navigationGroup = 'Preventivna zaštita';
+    protected static string | \UnitEnum | null $navigationGroup = 'Preventivna zaštita';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('animal_id')
+                    Select::make('animal_id')
                         ->label('Životinja')
                         ->relationship('animal', 'name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->name} ({$record->owner?->getFullName()})")
                         ->required(),
-                    Forms\Components\Select::make('vaccine_id')
+                    Select::make('vaccine_id')
                         ->label('Vakcina')
                         ->relationship('vaccine', 'name')
                         ->searchable()
                         ->preload()
                         ->required(),
-                    Forms\Components\Select::make('batch_id')
+                    Select::make('batch_id')
                         ->label('Batch')
                         ->relationship('batch', 'batch_number')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->batch_number} (istek: {$record->expiry_date?->format('d.m.Y')})"),
-                    Forms\Components\Select::make('administered_by')
+                    Select::make('administered_by')
                         ->label('Primijenio/la')
                         ->relationship('administrator', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName())
                         ->required(),
-                    Forms\Components\DateTimePicker::make('administered_at')
+                    DateTimePicker::make('administered_at')
                         ->label('Vrijeme primjene')
                         ->required()
                         ->default(now()),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Detalji primjene')
+            Section::make('Detalji primjene')
                 ->schema([
-                    Forms\Components\Select::make('route')
+                    Select::make('route')
                         ->options([
                             'SC' => 'SC (subkutano)',
                             'IM' => 'IM (intramuskularno)',
@@ -70,44 +92,44 @@ class VaccinationResource extends Resource
                             'ORAL' => 'ORAL (oralno)',
                         ])
                         ->required(),
-                    Forms\Components\TextInput::make('site')
+                    TextInput::make('site')
                         ->label('Mjesto injekcije')
                         ->placeholder('npr. levo rame, desno rame...'),
-                    Forms\Components\TextInput::make('dose_given')
+                    TextInput::make('dose_given')
                         ->label('Primijenjena doza')
                         ->numeric()
                         ->step(0.001),
-                    Forms\Components\TextInput::make('dose_unit')
+                    TextInput::make('dose_unit')
                         ->label('Jedinica')
                         ->placeholder('ml, mg...'),
-                    Forms\Components\Toggle::make('is_booster')
+                    Toggle::make('is_booster')
                         ->label('Ponovni doza (booster)')
                         ->default(false),
                 ])->columns(3),
 
-            Forms\Components\Section::make('Certifikat i sljedeća vakcinacija')
+            Section::make('Certifikat i sljedeća vakcinacija')
                 ->schema([
-                    Forms\Components\TextInput::make('certificate_number')
+                    TextInput::make('certificate_number')
                         ->label('Broj certifikata')
                         ->placeholder('Generira se automatski'),
-                    Forms\Components\DatePicker::make('next_due_at')
+                    DatePicker::make('next_due_at')
                         ->label('Sljedeća vakcinacija')
                         ->placeholder('Izračunava se automatski'),
-                    Forms\Components\KeyValue::make('certificate_data')
+                    KeyValue::make('certificate_data')
                         ->label('Podaci certifikata')
                         ->keyLabel('Polje')
                         ->valueLabel('Vrijednost'),
-                    Forms\Components\TextInput::make('certificate_qr_hash')
+                    TextInput::make('certificate_qr_hash')
                         ->label('QR hash')
                         ->placeholder('Generira se automatski'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Napomene')
+            Section::make('Napomene')
                 ->schema([
-                    Forms\Components\Textarea::make('adverse_reaction')
+                    Textarea::make('adverse_reaction')
                         ->label('Nepočeljna reakcija')
                         ->rows(3),
-                    Forms\Components\Textarea::make('notes')
+                    Textarea::make('notes')
                         ->label('Napomene')
                         ->rows(3),
                 ])->columns(2),
@@ -118,58 +140,58 @@ class VaccinationResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.owner.full_name')
+                TextColumn::make('animal.owner.full_name')
                     ->label('Vlasnik')
                     ->getStateUsing(fn (Vaccination $record) => $record->animal?->owner?->getFullName() ?? '—')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('vaccine.name')
+                TextColumn::make('vaccine.name')
                     ->label('Vakcina')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('batch.batch_number')
+                TextColumn::make('batch.batch_number')
                     ->label('Batch')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('route')
+                BadgeColumn::make('route')
                     ->colors([
                         'primary' => 'SC',
                         'info' => 'IM',
                         'success' => 'IN',
                         'warning' => 'ORAL',
                     ]),
-                Tables\Columns\TextColumn::make('administered_at')
+                TextColumn::make('administered_at')
                     ->label('Primijenjeno')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('next_due_at')
+                TextColumn::make('next_due_at')
                     ->label('Sljedeća')
                     ->date()
                     ->sortable()
                     ->color(fn (Vaccination $record) => $record->isDue() ? 'danger' : ($record->getDaysUntilDue() !== null && $record->getDaysUntilDue() <= 7 ? 'warning' : 'success')),
-                Tables\Columns\IconColumn::make('is_booster')
+                IconColumn::make('is_booster')
                     ->label('Booster')
                     ->boolean(),
-                Tables\Columns\TextColumn::make('certificate_number')
+                TextColumn::make('certificate_number')
                     ->label('Certifikat')
                     ->searchable()
                     ->placeholder('—'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('vaccine_id')
+                SelectFilter::make('vaccine_id')
                     ->relationship('vaccine', 'name'),
-                Tables\Filters\TernaryFilter::make('is_booster')
+                TernaryFilter::make('is_booster')
                     ->label('Booster'),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('generate_certificate')
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                Action::make('generate_certificate')
                     ->label('Generiraj certifikat')
                     ->icon('heroicon-o-document-text')
                     ->color('success')
@@ -180,9 +202,9 @@ class VaccinationResource extends Resource
                         'certificate_qr_hash' => hash('sha256', $record->generateCertificateNumber()),
                     ])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('administered_at', 'desc');
@@ -191,10 +213,10 @@ class VaccinationResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListVaccinations::route('/'),
-            'create' => Pages\CreateVaccination::route('/create'),
-            'view' => Pages\ViewVaccination::route('/{record}'),
-            'edit' => Pages\EditVaccination::route('/{record}/edit'),
+            'index' => ListVaccinations::route('/'),
+            'create' => CreateVaccination::route('/create'),
+            'view' => ViewVaccination::route('/{record}'),
+            'edit' => EditVaccination::route('/{record}/edit'),
         ];
     }
 }

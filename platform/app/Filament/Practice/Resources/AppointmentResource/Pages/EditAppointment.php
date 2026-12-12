@@ -2,6 +2,8 @@
 
 namespace App\Filament\Practice\Resources\AppointmentResource\Pages;
 
+use Filament\Actions\DeleteAction;
+use RuntimeException;
 use App\Domain\Scheduling\Exceptions\BookingConflictException;
 use App\Domain\Scheduling\Exceptions\MissingRequiredResourceException;
 use App\Filament\Practice\Resources\AppointmentResource;
@@ -17,7 +19,7 @@ class EditAppointment extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\DeleteAction::make()];
+        return [DeleteAction::make()];
     }
 
     // VS-003: pomjeranje (vrijeme/resursi) ide kroz transakcioni servis — direktan
@@ -33,7 +35,7 @@ class EditAppointment extends EditRecord
                 'anesthesiologist_id' => $data['anesthesiologist_id'] ?? null,
                 'room_id' => $data['room_id'] ?? null,
             ]);
-        } catch (BookingConflictException|MissingRequiredResourceException|\RuntimeException $e) {
+        } catch (BookingConflictException|MissingRequiredResourceException|RuntimeException $e) {
             throw ValidationException::withMessages([
                 'starts_at' => $e->getMessage(),
             ]);

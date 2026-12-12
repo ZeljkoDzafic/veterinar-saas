@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources\VaccinationResource\Pages;
 
+use Filament\Actions\EditAction;
 use App\Filament\Practice\Resources\VaccinationResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
@@ -12,6 +13,6 @@ class ViewVaccination extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\EditAction::make()];
+        return [EditAction::make()];
     }
 }

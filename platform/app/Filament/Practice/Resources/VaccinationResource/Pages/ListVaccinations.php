@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources\VaccinationResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Practice\Resources\VaccinationResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -12,6 +13,6 @@ class ListVaccinations extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [CreateAction::make()];
     }
 }

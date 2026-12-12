@@ -2,13 +2,34 @@
 
 namespace App\Filament\Practice\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Practice\Resources\OwnerResource\RelationManagers\ViewAnimals;
+use App\Filament\Practice\Resources\OwnerResource\RelationManagers\ViewEncounters;
+use App\Filament\Practice\Resources\OwnerResource\RelationManagers\ViewInvoices;
+use App\Filament\Practice\Resources\OwnerResource\Pages\ListOwners;
+use App\Filament\Practice\Resources\OwnerResource\Pages\CreateOwner;
+use App\Filament\Practice\Resources\OwnerResource\Pages\ViewOwner;
+use App\Filament\Practice\Resources\OwnerResource\Pages\EditOwner;
 use App\Filament\Practice\Resources\OwnerResource\Pages;
 use App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Country;
 use App\Models\Owner;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -19,28 +40,28 @@ class OwnerResource extends Resource
 
     protected static ?string $model = Owner::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-user';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-user';
 
-    protected static ?string $navigationGroup = 'Vlasnici i pacijenti';
+    protected static string | \UnitEnum | null $navigationGroup = 'Vlasnici i pacijenti';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osobne informacije')
+        return $schema->components([
+            Section::make('Osobne informacije')
                 ->schema([
-                    Forms\Components\TextInput::make('first_name')
+                    TextInput::make('first_name')
                         ->label('Ime')
                         ->required(),
-                    Forms\Components\TextInput::make('last_name')
+                    TextInput::make('last_name')
                         ->label('Prezime')
                         ->required(),
-                    Forms\Components\TextInput::make('email')
+                    TextInput::make('email')
                         ->email(),
-                    Forms\Components\TextInput::make('phone')
+                    TextInput::make('phone')
                         ->tel(),
-                    Forms\Components\Select::make('preferred_language')
+                    Select::make('preferred_language')
                         ->label('Preferirani jezik')
                         ->options([
                             'bs' => 'Bosanski',
@@ -54,36 +75,36 @@ class OwnerResource extends Resource
                         ->default('bs'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Adresa')
+            Section::make('Adresa')
                 ->schema([
-                    Forms\Components\TextInput::make('address'),
-                    Forms\Components\TextInput::make('city'),
-                    Forms\Components\Select::make('country_code')
+                    TextInput::make('address'),
+                    TextInput::make('city'),
+                    Select::make('country_code')
                         ->label('Država')
                         ->options(Country::query()->pluck('name_bs', 'code'))
                         ->searchable()
                         ->preload(),
-                    Forms\Components\TextInput::make('postal_code')
+                    TextInput::make('postal_code')
                         ->label('Poštanski broj'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Identifikacija')
+            Section::make('Identifikacija')
                 ->schema([
-                    Forms\Components\TextInput::make('tax_id')
+                    TextInput::make('tax_id')
                         ->label('JMBG/OIB/PIB')
                         ->placeholder('Za fizička/na pravna lica'),
                 ])->columns(1),
 
-            Forms\Components\Section::make('Postavke')
+            Section::make('Postavke')
                 ->schema([
-                    Forms\Components\KeyValue::make('preferences')
+                    KeyValue::make('preferences')
                         ->label('Preferencije')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
-                    Forms\Components\Toggle::make('marketing_opt_in')
+                    Toggle::make('marketing_opt_in')
                         ->label('Marketing pristanka')
                         ->default(false),
-                    Forms\Components\Toggle::make('is_active')
+                    Toggle::make('is_active')
                         ->label('Aktivan')
                         ->default(true),
                 ])->columns(2),
@@ -94,23 +115,23 @@ class OwnerResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('full_name')
+                TextColumn::make('full_name')
                     ->label('Ime i prezime')
                     ->getStateUsing(fn (Owner $record) => $record->getFullName())
                     ->searchable(['first_name', 'last_name'])
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->label('Telefon')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('city')
+                TextColumn::make('city')
                     ->label('Grad')
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('preferred_language')
+                BadgeColumn::make('preferred_language')
                     ->label('Jezik')
                     ->colors([
                         'primary' => 'bs',
@@ -131,16 +152,16 @@ class OwnerResource extends Resource
                         'en' => 'Engleski',
                         default => $state,
                     }),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label('Aktivan')
                     ->boolean(),
-                Tables\Columns\TextColumn::make('animals_count')
+                TextColumn::make('animals_count')
                     ->label('Broj životinja')
                     ->counts('animals')
                     ->sortable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('preferred_language')
+                SelectFilter::make('preferred_language')
                     ->options([
                         'bs' => 'Bosanski',
                         'sr' => 'Srpski',
@@ -150,16 +171,16 @@ class OwnerResource extends Resource
                         'mk' => 'Makedonski',
                         'en' => 'Engleski',
                     ]),
-                Tables\Filters\TernaryFilter::make('is_active')
+                TernaryFilter::make('is_active')
                     ->label('Aktivan'),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('last_name');
@@ -168,19 +189,19 @@ class OwnerResource extends Resource
     public static function getRelations(): array
     {
         return [
-            RelationManagers\ViewAnimals::class,
-            RelationManagers\ViewEncounters::class,
-            RelationManagers\ViewInvoices::class,
+            ViewAnimals::class,
+            ViewEncounters::class,
+            ViewInvoices::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListOwners::route('/'),
-            'create' => Pages\CreateOwner::route('/create'),
-            'view' => Pages\ViewOwner::route('/{record}'),
-            'edit' => Pages\EditOwner::route('/{record}/edit'),
+            'index' => ListOwners::route('/'),
+            'create' => CreateOwner::route('/create'),
+            'view' => ViewOwner::route('/{record}'),
+            'edit' => EditOwner::route('/{record}/edit'),
         ];
     }
 }

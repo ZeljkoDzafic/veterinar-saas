@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 /** Owner card: every pet of this owner as an ID card with its next vaccination. */
 class OwnerPetsWidget extends Widget
 {
-    protected static string $view = 'filament.practice.widgets.owner-pets';
+    protected string $view = 'filament.practice.widgets.owner-pets';
 
     protected int|string|array $columnSpan = 'full';
 

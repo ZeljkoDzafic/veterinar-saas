@@ -2,6 +2,7 @@
 
 namespace App\Filament\Practice\Resources\InvoiceResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Practice\Resources\InvoiceResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -12,6 +13,6 @@ class ListInvoices extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [CreateAction::make()];
     }
 }

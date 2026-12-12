@@ -2,6 +2,8 @@
 
 namespace App\Filament\Practice\Resources\EncounterResource\Pages;
 
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
 use App\Domain\Reporting\Pdf\EncounterReport;
 use App\Filament\Practice\Resources\ClinicalRecordResource;
 use App\Filament\Practice\Resources\EncounterResource;
@@ -18,20 +20,20 @@ class ViewEncounter extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
-            Actions\Action::make('start')
+            EditAction::make(),
+            Action::make('start')
                 ->label('Započni')
                 ->icon('heroicon-o-play-circle')
                 ->color('success')
                 ->visible(fn (Encounter $record) => $record->status === 'planned')
                 ->action(fn (Encounter $record) => $record->update(['status' => 'in_progress', 'started_at' => now()])),
-            Actions\Action::make('complete')
+            Action::make('complete')
                 ->label('Završi')
                 ->icon('heroicon-o-check-circle')
                 ->color('primary')
                 ->visible(fn (Encounter $record) => $record->status === 'in_progress')
                 ->action(fn (Encounter $record) => $record->update(['status' => 'completed', 'ended_at' => now()])),
-            Actions\Action::make('pdf')
+            Action::make('pdf')
                 ->label(__('reports.encounter.download'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->visible(fn (Encounter $record) => Gate::allows('encounter.export', $record))
@@ -44,14 +46,14 @@ class ViewEncounter extends ViewRecord
 
                     return response()->streamDownload(fn () => print ($content), $report->filename($record), ['Content-Type' => 'application/pdf']);
                 }),
-            Actions\Action::make('new_soap')
+            Action::make('new_soap')
                 ->label('SOAP zapis')
                 ->icon('heroicon-o-document-text')
                 ->url(fn () => ClinicalRecordResource::getUrl('create', [
                     'encounter' => $this->record->id,
                     'type' => 'soap',
                 ])),
-            Actions\Action::make('new_anesthesia')
+            Action::make('new_anesthesia')
                 ->label('Anestezija')
                 ->icon('heroicon-o-beaker')
                 ->url(fn () => ClinicalRecordResource::getUrl('create', [
@@ -59,7 +61,7 @@ class ViewEncounter extends ViewRecord
                     'type' => 'anesthesia',
                 ]))
                 ->visible(fn (Encounter $record) => in_array($record->type, ['surgery', 'emergency'])),
-            Actions\Action::make('new_surgery')
+            Action::make('new_surgery')
                 ->label('Kirurgija')
                 ->icon('heroicon-o-scissors')
                 ->url(fn () => ClinicalRecordResource::getUrl('create', [

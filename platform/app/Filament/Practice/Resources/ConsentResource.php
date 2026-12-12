@@ -2,11 +2,29 @@
 
 namespace App\Filament\Practice\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Practice\Resources\ConsentResource\Pages\ListConsents;
+use App\Filament\Practice\Resources\ConsentResource\Pages\CreateConsent;
+use App\Filament\Practice\Resources\ConsentResource\Pages\ViewConsent;
+use App\Filament\Practice\Resources\ConsentResource\Pages\EditConsent;
 use App\Filament\Practice\Resources\ConsentResource\Pages;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Consent;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,31 +35,31 @@ class ConsentResource extends Resource
 
     protected static ?string $model = Consent::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-check';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-check';
 
-    protected static ?string $navigationGroup = 'Klinika';
+    protected static string | \UnitEnum | null $navigationGroup = 'Klinika';
 
     protected static ?int $navigationSort = 7;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('owner_id')
+                    Select::make('owner_id')
                         ->label('Vlasnik')
                         ->relationship('owner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName())
                         ->required(),
-                    Forms\Components\Select::make('animal_id')
+                    Select::make('animal_id')
                         ->label('Životinja (opcionalno)')
                         ->relationship('animal', 'name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->name} ({$record->owner?->getFullName()})"),
-                    Forms\Components\Select::make('purpose')
+                    Select::make('purpose')
                         ->label('Namjena')
                         ->options([
                             'clinical_record' => 'Klinički zapis',
@@ -52,44 +70,44 @@ class ConsentResource extends Resource
                             'marketing' => 'Marketing',
                         ])
                         ->required(),
-                    Forms\Components\Select::make('status')
+                    Select::make('status')
                         ->options([
                             'active' => 'Aktivan',
                             'revoked' => 'Povučen',
                             'expired' => 'Istekao',
                         ])
                         ->default('active'),
-                    Forms\Components\DateTimePicker::make('granted_at')
+                    DateTimePicker::make('granted_at')
                         ->label('Datum davanja')
                         ->required()
                         ->default(now()),
-                    Forms\Components\DateTimePicker::make('expires_at')
+                    DateTimePicker::make('expires_at')
                         ->label('Ističe'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Opseg i primaoci')
+            Section::make('Opseg i primaoci')
                 ->schema([
-                    Forms\Components\KeyValue::make('scope')
+                    KeyValue::make('scope')
                         ->label('Opseg')
                         ->keyLabel('Tip zapisa')
                         ->valueLabel('Raspon datuma / Sve'),
-                    Forms\Components\KeyValue::make('granted_to')
+                    KeyValue::make('granted_to')
                         ->label('Dozvoljeno organizacijama/osoblju')
                         ->keyLabel('Organizacija/Osoba')
                         ->valueLabel('Uloga'),
-                    Forms\Components\TextInput::make('consent_form_version')
+                    TextInput::make('consent_form_version')
                         ->label('Verzija obrasca pristanka'),
-                    Forms\Components\TextInput::make('signature_hash')
+                    TextInput::make('signature_hash')
                         ->label('Hash potpisa')
                         ->placeholder('Generira se automatski'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Napomene')
+            Section::make('Napomene')
                 ->schema([
-                    Forms\Components\Textarea::make('revocation_reason')
+                    Textarea::make('revocation_reason')
                         ->label('Razlog povlačenja')
                         ->rows(3),
-                    Forms\Components\KeyValue::make('metadata')
+                    KeyValue::make('metadata')
                         ->label('Metapodaci')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
@@ -101,17 +119,17 @@ class ConsentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('owner.full_name')
+                TextColumn::make('owner.full_name')
                     ->label('Vlasnik')
                     ->getStateUsing(fn (Consent $record) => $record->owner?->getFullName() ?? '—')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->placeholder('Sve životinje')
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('purpose')
+                BadgeColumn::make('purpose')
                     ->label('Namjena')
                     ->colors([
                         'primary' => 'clinical_record',
@@ -130,7 +148,7 @@ class ConsentResource extends Resource
                         'marketing' => 'Marketing',
                         default => $state,
                     }),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'success' => 'active',
                         'danger' => 'revoked',
@@ -142,11 +160,11 @@ class ConsentResource extends Resource
                         'expired' => 'Istekao',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('granted_at')
+                TextColumn::make('granted_at')
                     ->label('Dato')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('expires_at')
+                TextColumn::make('expires_at')
                     ->label('Ističe')
                     ->dateTime()
                     ->sortable()
@@ -154,7 +172,7 @@ class ConsentResource extends Resource
                     ->color(fn (Consent $record) => $record->expires_at && $record->expires_at->isPast() ? 'danger' : 'primary'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('purpose')
+                SelectFilter::make('purpose')
                     ->options([
                         'clinical_record' => 'Klinički zapis',
                         'vaccinations' => 'Vakcinacije',
@@ -163,32 +181,32 @@ class ConsentResource extends Resource
                         'billing' => 'Naplata',
                         'marketing' => 'Marketing',
                     ]),
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'active' => 'Aktivan',
                         'revoked' => 'Povučen',
                         'expired' => 'Istekao',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('revoke')
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                Action::make('revoke')
                     ->label('Povuci')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->visible(fn (Consent $record) => $record->status === 'active')
-                    ->form([
-                        Forms\Components\Textarea::make('revocation_reason')
+                    ->schema([
+                        Textarea::make('revocation_reason')
                             ->label('Razlog povlačenja')
                             ->required()
                             ->rows(3),
                     ])
                     ->action(fn (Consent $record, array $data) => $record->revoke(auth()->user(), $data['revocation_reason'])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('granted_at', 'desc');
@@ -197,10 +215,10 @@ class ConsentResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListConsents::route('/'),
-            'create' => Pages\CreateConsent::route('/create'),
-            'view' => Pages\ViewConsent::route('/{record}'),
-            'edit' => Pages\EditConsent::route('/{record}/edit'),
+            'index' => ListConsents::route('/'),
+            'create' => CreateConsent::route('/create'),
+            'view' => ViewConsent::route('/{record}'),
+            'edit' => EditConsent::route('/{record}/edit'),
         ];
     }
 }

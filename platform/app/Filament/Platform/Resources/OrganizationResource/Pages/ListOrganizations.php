@@ -2,6 +2,7 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Platform\Resources\OrganizationResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -13,7 +14,7 @@ class ListOrganizations extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Nova organizacija'),
         ];
     }

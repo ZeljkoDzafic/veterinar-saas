@@ -2,9 +2,20 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use App\Models\Practitioner;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -15,17 +26,17 @@ class ViewPractitioners extends RelationManager
 
     protected static ?string $title = 'Zaposlenici';
 
-    protected static ?string $icon = 'heroicon-o-user-group';
+    protected static string | \BackedEnum | null $icon = 'heroicon-o-user-group';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('first_name')
+        return $schema->components([
+            TextInput::make('first_name')
                 ->required(),
-            Forms\Components\TextInput::make('last_name')
+            TextInput::make('last_name')
                 ->required(),
-            Forms\Components\TextInput::make('title'),
-            Forms\Components\Select::make('provider_role')
+            TextInput::make('title'),
+            Select::make('provider_role')
                 ->options([
                     'vet' => 'Veterinar',
                     'vet_technician' => 'Veterinarski tehničar',
@@ -36,9 +47,9 @@ class ViewPractitioners extends RelationManager
                     'manager' => 'Menadžer',
                 ])
                 ->required(),
-            Forms\Components\TextInput::make('license_number')
+            TextInput::make('license_number')
                 ->label('Broj licence'),
-            Forms\Components\Select::make('license_status')
+            Select::make('license_status')
                 ->options([
                     'pending' => 'Na čekanju',
                     'verified' => 'Verificirana',
@@ -47,10 +58,10 @@ class ViewPractitioners extends RelationManager
                     'suspended' => 'Suspendovana',
                 ])
                 ->default('pending'),
-            Forms\Components\Toggle::make('is_active')
+            Toggle::make('is_active')
                 ->label('Aktivan')
                 ->default(true),
-            Forms\Components\Toggle::make('accepts_emergency')
+            Toggle::make('accepts_emergency')
                 ->label('Prihvata hitne slučajeve'),
         ]);
     }
@@ -60,12 +71,12 @@ class ViewPractitioners extends RelationManager
         return $table
             ->recordTitleAttribute('first_name')
             ->columns([
-                Tables\Columns\TextColumn::make('full_name')
+                TextColumn::make('full_name')
                     ->label('Ime i prezime')
                     ->getStateUsing(fn (Practitioner $record) => $record->getFullName())
                     ->searchable(['first_name', 'last_name'])
                     ->sortable(),
-                Tables\Columns\BadgeColumn::make('provider_role')
+                BadgeColumn::make('provider_role')
                     ->label('Uloga')
                     ->colors([
                         'primary' => 'vet',
@@ -86,11 +97,11 @@ class ViewPractitioners extends RelationManager
                         'manager' => 'Menadžer',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('license_number')
+                TextColumn::make('license_number')
                     ->label('Licenca')
                     ->searchable()
                     ->placeholder('—'),
-                Tables\Columns\BadgeColumn::make('license_status')
+                BadgeColumn::make('license_status')
                     ->label('Status licence')
                     ->colors([
                         'warning' => 'pending',
@@ -107,17 +118,17 @@ class ViewPractitioners extends RelationManager
                         'suspended' => 'Suspendovana',
                         default => $state,
                     }),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label('Aktivan')
                     ->boolean(),
-                Tables\Columns\IconColumn::make('accepts_emergency')
+                IconColumn::make('accepts_emergency')
                     ->label('Hitne')
                     ->boolean()
                     ->trueIcon('heroicon-o-exclamation-triangle')
                     ->trueColor('danger'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('provider_role')
+                SelectFilter::make('provider_role')
                     ->options([
                         'vet' => 'Veterinar',
                         'vet_technician' => 'Vet. tehničar',
@@ -127,7 +138,7 @@ class ViewPractitioners extends RelationManager
                         'reception' => 'Recepcija',
                         'manager' => 'Menadžer',
                     ]),
-                Tables\Filters\SelectFilter::make('license_status')
+                SelectFilter::make('license_status')
                     ->options([
                         'pending' => 'Na čekanju',
                         'verified' => 'Verificirana',
@@ -137,14 +148,14 @@ class ViewPractitioners extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ]);
     }
 }
