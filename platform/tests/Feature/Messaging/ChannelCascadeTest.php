@@ -4,8 +4,11 @@ namespace Tests\Feature\Messaging;
 
 use App\Domain\Messaging\ChannelConsent;
 use App\Domain\Messaging\ChannelDispatcher;
+use App\Domain\Messaging\ChannelNotConfigured;
 use App\Domain\Messaging\ChannelRegistry;
+use App\Domain\Messaging\Channels\SmsChannel;
 use App\Domain\Messaging\ChannelSettings;
+use App\Domain\Messaging\DeliveryResult;
 use App\Domain\Messaging\OutboundMessage;
 use App\Domain\Messaging\Purpose;
 use App\Models\Owner;
@@ -37,7 +40,7 @@ class ChannelCascadeTest extends TestCase
         config(['messaging.order.otp' => ['telegram', 'viber', 'whatsapp', 'sms', 'mail']]);
     }
 
-    private function deliver(Purpose $purpose = Purpose::Otp): \App\Domain\Messaging\DeliveryResult
+    private function deliver(Purpose $purpose = Purpose::Otp): DeliveryResult
     {
         return app(ChannelDispatcher::class)->deliver(
             [$this->owner->refresh()],
@@ -156,7 +159,7 @@ class ChannelCascadeTest extends TestCase
     public function smsIsOptionalAndOffByDefaultEvenWithAGatewayAndOtherChannelsDown(): void
     {
         // Real SmsChannel, real flag: default OFF means nothing is sent, however the rest of the chain behaves.
-        app(ChannelRegistry::class)->use('sms', new \App\Domain\Messaging\Channels\SmsChannel);
+        app(ChannelRegistry::class)->use('sms', new SmsChannel);
         $gateway = new class implements SmsGateway
         {
             public int $calls = 0;
@@ -183,7 +186,7 @@ class ChannelCascadeTest extends TestCase
     #[Test]
     public function smsStaysOffWithoutAGatewayEvenWhenTheFlagIsOn(): void
     {
-        app(ChannelRegistry::class)->use('sms', new \App\Domain\Messaging\Channels\SmsChannel);
+        app(ChannelRegistry::class)->use('sms', new SmsChannel);
         config(['messaging.channels.sms.enabled' => true, 'services.sms.driver' => null]);
         foreach (['telegram', 'viber', 'whatsapp', 'mail'] as $key) {
             $this->fakes[$key]->available = false;
@@ -215,7 +218,7 @@ class ChannelCascadeTest extends TestCase
         foreach (['telegram', 'viber', 'whatsapp', 'sms'] as $key) {
             $this->assertFalse($registry->get($key)->available(Purpose::Otp), $key);
         }
-        $this->expectException(\App\Domain\Messaging\ChannelNotConfigured::class);
+        $this->expectException(ChannelNotConfigured::class);
         $registry->get('nonsense')->send('x', new OutboundMessage(Purpose::Otp, 't', 's', 'sr'), $this->owner);
     }
 }

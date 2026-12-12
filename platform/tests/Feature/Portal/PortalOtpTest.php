@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Portal;
 
+use App\Domain\Messaging\OtpDeliveryChain;
 use App\Jobs\DeliverPortalOtp;
 use App\Models\Organization;
 use App\Models\User;
@@ -142,32 +143,34 @@ class PortalOtpTest extends TestCase
     }
 
     #[Test]
-    public function smsJobFailsClosedWithoutAProviderAndNeverLogsTheCode(): void
+    public function otpJobFailsClosedWithoutAnyChannelAndNeverLogsTheCode(): void
     {
         Log::spy();
         $this->assertInstanceOf(NullSmsGateway::class, app(SmsGateway::class));
 
-        $job = new DeliverPortalOtp('+38761000000', '654321');
-        try {
-            $job->handle(app(SmsGateway::class));
-            $this->fail('job must not succeed without a provider');
-        } catch (SmsNotConfiguredException $e) {
-            $job->failed($e);
-        }
+        // No channel is switched on: the job ends quietly (audited as undeliverable), it never pretends to have sent.
+        $job = new DeliverPortalOtp(self::PHONE, '654321', [$this->ownerId]);
+        $this->asOwner(fn () => $job->handle(app(OtpDeliveryChain::class)));
+        $job->failed(new SmsNotConfiguredException);
 
         Log::shouldHaveReceived('warning')->withArgs(function ($message, $context) {
             return ! str_contains(json_encode([$message, $context]), '654321') && ! str_contains(json_encode($context), '38761');
         });
+        $this->assertSame(1, $this->asOwner(fn () => DB::table('audit_logs')->where('event_type', 'portal.otp_undeliverable')->count()));
     }
 
     #[Test]
-    public function smsJobSendsThroughTheConfiguredProvider(): void
+    public function otpJobSendsThroughTheSmsGatewayOnlyWhenSmsIsSwitchedOn(): void
     {
         config(['services.sms.driver' => 'infobip', 'services.sms.infobip' => ['base_url' => 'https://sms.example.test', 'api_key' => 'k', 'sender' => 'MojVeterinar']]);
         Http::fake(['sms.example.test/*' => Http::response(['ok' => true], 200)]);
+        $chain = app(OtpDeliveryChain::class);
 
-        (new DeliverPortalOtp('+38761000000', '654321'))->handle(app(SmsGateway::class));
+        $this->asOwner(fn () => (new DeliverPortalOtp(self::PHONE, '654321', [$this->ownerId]))->handle($chain));
+        Http::assertNothingSent(); // SMS_ENABLED defaults to off
 
+        config(['messaging.channels.sms.enabled' => true]);
+        $this->asOwner(fn () => (new DeliverPortalOtp(self::PHONE, '654321', [$this->ownerId]))->handle($chain));
         Http::assertSent(fn ($request) => str_contains($request->url(), '/sms/2/text/advanced') && str_contains(json_encode($request->data()), '654321'));
     }
 
