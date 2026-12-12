@@ -42,12 +42,4 @@ final class Fmt
 
         return Lang::has($key) ? (string) __($key) : $value;
     }
-
-    /** Whole days from today to a date (negative = overdue). */
-    public static function daysTo(mixed $value): ?int
-    {
-        $c = self::parse($value);
-
-        return $c === null ? null : (int) now()->startOfDay()->diffInDays($c->startOfDay(), false);
-    }
 }

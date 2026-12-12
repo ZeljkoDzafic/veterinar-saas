@@ -29,7 +29,9 @@ class PortalApiBridge
         $request->headers->set('Accept', 'application/json');
 
         try {
-            $response = app($controller)->{$method}($request, ...$args);
+            /** @var callable $action */
+            $action = [app($controller), $method];
+            $response = $action($request, ...$args);
         } catch (ValidationException $e) {
             return new PortalResult(422, [], null, $e->errors(), null);
         }
