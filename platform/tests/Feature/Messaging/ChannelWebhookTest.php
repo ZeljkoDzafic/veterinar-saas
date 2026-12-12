@@ -4,6 +4,7 @@ namespace Tests\Feature\Messaging;
 
 use App\Domain\Messaging\ChannelConsent;
 use App\Domain\Messaging\Linking\ChannelLinkService;
+use App\Domain\Privacy\OwnerAnonymizer;
 use App\Models\Owner;
 use App\Models\OwnerChannelLink;
 use Illuminate\Support\Facades\DB;
@@ -236,7 +237,7 @@ class ChannelWebhookTest extends TestCase
         $this->token('viber');
         $this->owner->forceFill(['email' => 'w@example.test'])->save();
 
-        app(\App\Domain\Privacy\OwnerAnonymizer::class)->anonymizeByEmail('w@example.test');
+        app(OwnerAnonymizer::class)->anonymizeByEmail('w@example.test');
 
         $this->assertSame(0, OwnerChannelLink::query()->withoutGlobalScopes()->count());
         $this->assertSame(0, DB::table('owner_channel_link_tokens')->count());

@@ -105,7 +105,7 @@ final class WhatsAppChannel extends LinkedChannel
         // Meta "authentication" templates carry the code in a copy-code button as well. NEPOTVRDJENO: confirm
         // against the approved template; switch off with WHATSAPP_OTP_CODE_BUTTON=false for a plain utility template.
         if ($message->purpose === Purpose::Otp && ($c['otp_code_button'] ?? true) === true) {
-            $components[] = ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => (string) ($message->variables[0] ?? '')]]];
+            $components[] = ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => $message->variables[0] ?? '']]];
         }
 
         $response = $this->post([
