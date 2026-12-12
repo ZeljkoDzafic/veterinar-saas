@@ -22,7 +22,11 @@ class LostPetsScreen extends StatefulWidget {
 class _LostPetsScreenState extends State<LostPetsScreen> {
   int _version = 0;
 
-  void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _snack(String text) {
+    final ScaffoldMessengerState m = ScaffoldMessenger.of(context);
+    m.hideCurrentSnackBar(); // novija poruka zamjenjuje staru umjesto da čeka u redu
+    m.showSnackBar(SnackBar(content: Text(text)));
+  }
 
   Future<void> _newReport() async {
     final bool? created = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(

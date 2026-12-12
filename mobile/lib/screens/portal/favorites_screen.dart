@@ -20,7 +20,11 @@ class FavoritesScreen extends StatefulWidget {
 class _FavoritesScreenState extends State<FavoritesScreen> {
   int _version = 0;
 
-  void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _snack(String text) {
+    final ScaffoldMessengerState m = ScaffoldMessenger.of(context);
+    m.hideCurrentSnackBar(); // novija poruka zamjenjuje staru umjesto da čeka u redu
+    m.showSnackBar(SnackBar(content: Text(text)));
+  }
 
   Future<void> _guard(Future<void> Function() action, String okText, {String? notFoundText}) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
