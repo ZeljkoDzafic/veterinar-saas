@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Vlasnički web portal i PWA (grana `feat/owner-web-portal-pwa`, spec 007, ADR-0018)
+- `/moj-portal`: prijava telefon + SMS kod (serverska sesija, limiti dijeljeni sa API-jem, bez enumeracije), izbor ambulante, početna sa ID karticama, ljubimci, gazdinstva/stada/grla, zdravlje, karence (istaknuto, "pomoć, ne pravni savjet"), uzorci sa nalazima i PDF, termini (zakazivanje kroz `OwnerBookingService`, otkazivanje, ICS), dokumenti, podsjetnici, obavještenja, saglasnosti, omiljeno, izgubljeni ljubimac, QR, izvoz podataka.
+- Web zove API kontrolere u procesu (`PortalApiBridge`): isti oblici, pravila, audit i owner-scoped RLS kontekst; nova polja u API odgovorima: `species_code`, `animal_id`. Bez nove tabele.
+- PWA: manifest, scoped service worker (samo statička ljuska, nikakvi lični podaci), offline stranica, install prompt; CSP bez inline koda, `no-store`; lang sr, bs, hr, en, sr-Cyrl.
 ### Imenik veterinara u BiH (grana `feat/vet-directory-bih`, spec 006)
 - Migracija `0060`: `directory_profiles` (nepreuzeti/preuzeti profili), `directory_claim_requests`, `directory_correction_requests` (globalne tabele, FORCE RLS: javnost čita samo active/claimed).
 - Javni HTML imenik `/imenik` (filteri grad/vrsta/životinje/hitna/vikend, strane gradova, profil sa JSON-LD, sitemap, robots, ulazi za vlasnike ljubimaca i poljoprivrednike, najbliži grad u pregledniku bez slanja položaja).
