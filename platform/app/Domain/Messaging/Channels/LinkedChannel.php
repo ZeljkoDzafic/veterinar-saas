@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  * Shared behaviour of the chat channels. Fail-closed: `available()` needs the flag AND every credential
  * the provider requires; the address is the chat id the OWNER linked themselves. The providers are
  * third-party processors of the fact that a code/appointment exists: terms and DPA (Viber, WhatsApp:
- * also provider approval) are prerequisites before enabling in production, see docs/operations/CHANNELS.md.
+ * also provider approval) are prerequisites before enabling in production, see docs/CHANNELS.md.
  */
 abstract class LinkedChannel implements LinkableChannel
 {

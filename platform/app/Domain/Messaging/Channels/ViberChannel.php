@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Http;
  * (X-Viber-Content-Signature = HMAC-SHA256 of the raw body with the account auth token).
  *
  * Messages to users outside the conversation window need Viber Business approval and a contract:
- * a commercial/operational matter, not verified here (docs/operations/CHANNELS.md).
+ * a commercial/operational matter, not verified here (docs/CHANNELS.md).
  */
 final class ViberChannel extends LinkedChannel
 {
