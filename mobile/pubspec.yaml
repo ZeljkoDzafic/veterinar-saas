@@ -29,6 +29,9 @@ dependencies:
   path_provider: ^2.1.3
   open_filex: ^4.5.0
 
+  # QR kod profila ljubimca (crta se iz javne adrese koju vrati server; bez mrežnih poziva).
+  qr_flutter: ^4.1.0
+
   # Ostale zavisnosti iz ranije liste (Riverpod, go_router, Hive, secure storage, Firebase, ICS, PDF,
   # geolokacija, grafikoni...) nisu uvezene nigdje u lib/ i uklonjene su: jedna od njih (`ics: ^0.3.0`)
   # ni ne postoji pa `flutter pub get` nije prolazio. Vraćaju se uz kôd koji ih koristi.
