@@ -6,6 +6,7 @@ use App\Auth\SystemScopedUserProvider;
 use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\AnthropicAiGateway;
 use App\Domain\Clinical\Ai\NullAiGateway;
+use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Push\FcmPushSender;
 use App\Domain\Push\NullPushSender;
 use App\Domain\Push\PushSender;
@@ -44,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
             // Fail-closed: disabled flag or missing credentials means no network call at all.
             return config('push.enabled') === true && $sender->isConfigured() ? $sender : new NullPushSender;
         });
+        $this->app->singleton(ChannelRegistry::class);
         $this->app->bind(SmsGateway::class, function () {
             return match (config('services.sms.driver')) {
                 'infobip' => new InfobipSmsGateway(

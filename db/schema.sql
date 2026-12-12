@@ -1218,6 +1218,39 @@ ALTER SEQUENCE public.breeds_id_seq OWNED BY public.breeds.id;
 
 
 --
+-- Name: channel_webhook_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.channel_webhook_events (
+    id bigint NOT NULL,
+    channel character varying(20) NOT NULL,
+    event_id character varying(120) NOT NULL,
+    created_at timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE ONLY public.channel_webhook_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: channel_webhook_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.channel_webhook_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: channel_webhook_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.channel_webhook_events_id_seq OWNED BY public.channel_webhook_events.id;
+
+
+--
 -- Name: clinical_records; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3028,7 +3061,7 @@ CREATE TABLE public.notifications (
     metadata json,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
-    CONSTRAINT notifications_channel_check CHECK (((channel)::text = ANY ((ARRAY['database'::character varying, 'mail'::character varying, 'sms'::character varying, 'whatsapp'::character varying, 'push'::character varying])::text[]))),
+    CONSTRAINT notifications_channel_check CHECK (((channel)::text = ANY ((ARRAY['database'::character varying, 'mail'::character varying, 'sms'::character varying, 'whatsapp'::character varying, 'push'::character varying, 'telegram'::character varying, 'viber'::character varying])::text[]))),
     CONSTRAINT notifications_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'sent'::character varying, 'delivered'::character varying, 'failed'::character varying, 'read'::character varying])::text[])))
 );
 
@@ -3052,6 +3085,43 @@ CREATE SEQUENCE public.notifications_id_seq
 --
 
 ALTER SEQUENCE public.notifications_id_seq OWNED BY public.notifications.id;
+
+
+--
+-- Name: organization_channel_settings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.organization_channel_settings (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    channel character varying(20) NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    updated_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT organization_channel_settings_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying, 'whatsapp'::character varying, 'sms'::character varying, 'mail'::character varying, 'push'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.organization_channel_settings FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: organization_channel_settings_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.organization_channel_settings_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: organization_channel_settings_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.organization_channel_settings_id_seq OWNED BY public.organization_channel_settings.id;
 
 
 --
@@ -3269,6 +3339,88 @@ CREATE SEQUENCE public.owner_animal_id_seq
 --
 
 ALTER SEQUENCE public.owner_animal_id_seq OWNED BY public.owner_animal.id;
+
+
+--
+-- Name: owner_channel_link_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_channel_link_tokens (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    created_by_user_id bigint,
+    channel character varying(20) NOT NULL,
+    token_hash character(64) NOT NULL,
+    expires_at timestamp(0) with time zone NOT NULL,
+    used_at timestamp(0) with time zone,
+    created_at timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT owner_channel_link_tokens_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying, 'whatsapp'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.owner_channel_link_tokens FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_channel_link_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_channel_link_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_channel_link_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_channel_link_tokens_id_seq OWNED BY public.owner_channel_link_tokens.id;
+
+
+--
+-- Name: owner_channel_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_channel_links (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    channel character varying(20) NOT NULL,
+    external_id text NOT NULL,
+    external_hash character(64) NOT NULL,
+    status character varying(12) DEFAULT 'active'::character varying NOT NULL,
+    stopped_reason character varying(30),
+    linked_at timestamp(0) with time zone NOT NULL,
+    stopped_at timestamp(0) with time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT owner_channel_links_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying, 'whatsapp'::character varying])::text[]))),
+    CONSTRAINT owner_channel_links_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'stopped'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.owner_channel_links FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_channel_links_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_channel_links_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_channel_links_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_channel_links_id_seq OWNED BY public.owner_channel_links.id;
 
 
 --
@@ -4928,6 +5080,13 @@ ALTER TABLE ONLY public.breeds ALTER COLUMN id SET DEFAULT nextval('public.breed
 
 
 --
+-- Name: channel_webhook_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channel_webhook_events ALTER COLUMN id SET DEFAULT nextval('public.channel_webhook_events_id_seq'::regclass);
+
+
+--
 -- Name: clinical_records id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5194,6 +5353,13 @@ ALTER TABLE ONLY public.notifications ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
+-- Name: organization_channel_settings id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings ALTER COLUMN id SET DEFAULT nextval('public.organization_channel_settings_id_seq'::regclass);
+
+
+--
 -- Name: organization_locales id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5226,6 +5392,20 @@ ALTER TABLE ONLY public.owner_account_requests ALTER COLUMN id SET DEFAULT nextv
 --
 
 ALTER TABLE ONLY public.owner_animal ALTER COLUMN id SET DEFAULT nextval('public.owner_animal_id_seq'::regclass);
+
+
+--
+-- Name: owner_channel_link_tokens id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens ALTER COLUMN id SET DEFAULT nextval('public.owner_channel_link_tokens_id_seq'::regclass);
+
+
+--
+-- Name: owner_channel_links id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links ALTER COLUMN id SET DEFAULT nextval('public.owner_channel_links_id_seq'::regclass);
 
 
 --
@@ -5646,6 +5826,22 @@ ALTER TABLE ONLY public.breeds
 
 ALTER TABLE ONLY public.breeds
     ADD CONSTRAINT breeds_species_id_code_unique UNIQUE (species_id, code);
+
+
+--
+-- Name: channel_webhook_events channel_webhook_events_channel_event_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channel_webhook_events
+    ADD CONSTRAINT channel_webhook_events_channel_event_id_unique UNIQUE (channel, event_id);
+
+
+--
+-- Name: channel_webhook_events channel_webhook_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channel_webhook_events
+    ADD CONSTRAINT channel_webhook_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -6081,6 +6277,22 @@ ALTER TABLE ONLY public.notifications
 
 
 --
+-- Name: organization_channel_settings organization_channel_settings_organization_id_channel_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_organization_id_channel_unique UNIQUE (organization_id, channel);
+
+
+--
+-- Name: organization_channel_settings organization_channel_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: organization_locales organization_locales_organization_id_locale_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6150,6 +6362,38 @@ ALTER TABLE ONLY public.owner_animal
 
 ALTER TABLE ONLY public.owner_animal
     ADD CONSTRAINT owner_animal_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_token_hash_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_token_hash_unique UNIQUE (token_hash);
+
+
+--
+-- Name: owner_channel_links owner_channel_links_owner_id_channel_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_owner_id_channel_unique UNIQUE (owner_id, channel);
+
+
+--
+-- Name: owner_channel_links owner_channel_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_pkey PRIMARY KEY (id);
 
 
 --
@@ -7679,6 +7923,27 @@ CREATE INDEX owner_account_requests_email_hash_kind_status_index ON public.owner
 --
 
 CREATE INDEX owner_account_requests_status_scheduled_for_index ON public.owner_account_requests USING btree (status, scheduled_for);
+
+
+--
+-- Name: owner_channel_link_tokens_owner_id_channel_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_channel_link_tokens_owner_id_channel_index ON public.owner_channel_link_tokens USING btree (owner_id, channel);
+
+
+--
+-- Name: owner_channel_links_channel_external_hash_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_channel_links_channel_external_hash_index ON public.owner_channel_links USING btree (channel, external_hash);
+
+
+--
+-- Name: owner_channel_links_organization_id_owner_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_channel_links_organization_id_owner_id_index ON public.owner_channel_links USING btree (organization_id, owner_id);
 
 
 --
@@ -9638,6 +9903,22 @@ ALTER TABLE ONLY public.notifications
 
 
 --
+-- Name: organization_channel_settings organization_channel_settings_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: organization_channel_settings organization_channel_settings_updated_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_updated_by_user_id_foreign FOREIGN KEY (updated_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: organization_locales organization_locales_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9683,6 +9964,46 @@ ALTER TABLE ONLY public.owner_animal
 
 ALTER TABLE ONLY public.owner_animal
     ADD CONSTRAINT owner_animal_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_created_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_created_by_user_id_foreign FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_links owner_channel_links_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_links owner_channel_links_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
 
 
 --
@@ -10663,6 +10984,19 @@ CREATE POLICY breeds_platform_write ON public.breeds USING ((COALESCE(current_se
 
 
 --
+-- Name: channel_webhook_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.channel_webhook_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: channel_webhook_events channel_webhook_events_system_only; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY channel_webhook_events_system_only ON public.channel_webhook_events USING (false) WITH CHECK (false);
+
+
+--
 -- Name: clinical_records; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -11373,6 +11707,19 @@ CREATE POLICY notifications_owner_update ON public.notifications FOR UPDATE USIN
 
 
 --
+-- Name: organization_channel_settings; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.organization_channel_settings ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: organization_channel_settings organization_channel_settings_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY organization_channel_settings_org_isolation ON public.organization_channel_settings USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
 -- Name: organization_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -11451,6 +11798,32 @@ CREATE POLICY owner_animal_isolation ON public.owner_animal USING ((owner_id IN 
 --
 
 CREATE POLICY owner_animal_owner_select ON public.owner_animal FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_channel_link_tokens; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_channel_link_tokens ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_channel_link_tokens_org_isolation ON public.owner_channel_link_tokens USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owner_channel_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_channel_links ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_channel_links owner_channel_links_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_channel_links_org_isolation ON public.owner_channel_links USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --

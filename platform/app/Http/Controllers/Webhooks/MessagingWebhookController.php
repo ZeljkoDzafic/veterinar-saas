@@ -142,6 +142,8 @@ class MessagingWebhookController extends Controller
             $prefs = $owner->preferences ?? [];
             $prefs["{$channel}_opt_in"] = $in;
             $prefs[$in ? "{$channel}_opt_in_at" : "{$channel}_opt_out_at"] = now()->toIso8601String();
+            // Same per-channel consent the cascade reads (spec 008): a STOP here withdraws it everywhere.
+            $prefs['consent_channels'] = array_merge((array) ($prefs['consent_channels'] ?? []), [$channel => $in]);
             $owner->update(['preferences' => $prefs]);
 
             // Owner id only: phone numbers do not belong in application logs.

@@ -21,6 +21,7 @@ use App\Http\Controllers\Public\EmergencyController;
 use App\Http\Controllers\Public\LostPetController;
 use App\Http\Controllers\Public\PetProfileController;
 use App\Http\Controllers\Public\RedFlagsController;
+use App\Http\Controllers\Webhooks\ChannelWebhookController;
 use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -159,6 +160,8 @@ Route::prefix('webhooks')->middleware('throttle:300,1')->group(function () {
     Route::match(['get', 'post'], '/messaging/whatsapp', [MessagingWebhookController::class, 'whatsapp']);
     Route::post('/messaging/viber', [MessagingWebhookController::class, 'viber']);
     Route::post('/messaging/sms', [MessagingWebhookController::class, 'sms']);
+    // Chat channels (spec 008): Telegram / Viber / WhatsApp link + STOP. Signature verified, idempotent.
+    Route::match(['get', 'post'], '/channels/{channel}', [ChannelWebhookController::class, 'receive'])->whereIn('channel', ['telegram', 'viber', 'whatsapp']);
 });
 
 // Integracioni API ambulante (API ključ). Samostalan fajl da ne smeta izmjenama auth ruta.

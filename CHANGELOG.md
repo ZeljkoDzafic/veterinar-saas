@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Kaskada kanala za kod i podsjetnike (grana `feat/otp-channel-cascade`, spec 008, ADR-0019)
+- SMS je opcioni i zadnji. Kod za prijavu vlasnika (API i web) i podsjetnici termina idu istom kaskadom: Telegram, Viber, WhatsApp, SMS, e-pošta (+ push za podsjetnike), redoslijed iz `OTP_CHANNEL_ORDER` / `REMINDER_CHANNEL_ORDER`, zaseban flag po kanalu (sve zadano isključeno), fallback pri neuspjehu, saglasnost po kanalu u `owners.preferences.consent_channels`.
+- Povezivanje na prijemu (jednokratan link/QR iz kartona vlasnika), webhook-ovi `/api/webhooks/channels/{telegram|viber|whatsapp}` (potpis, replay, STOP), Filament "Kanali poruka" (bez tajni). Migracija `0100`: `owner_channel_links`, `owner_channel_link_tokens`, `organization_channel_settings`, `channel_webhook_events` (FORCE RLS). `SendOtpSms` zamijenjen sa `DeliverPortalOtp` (isprazniti red pri deployu). Bez ključeva u repou; `docs/CHANNELS.md` navodi šta mora čovjek.
+
 ### Vlasnički web portal i PWA (grana `feat/owner-web-portal-pwa`, spec 007, ADR-0018)
 - `/moj-portal`: prijava telefon + SMS kod (serverska sesija, limiti dijeljeni sa API-jem, bez enumeracije), izbor ambulante, početna sa ID karticama, ljubimci, gazdinstva/stada/grla, zdravlje, karence (istaknuto, "pomoć, ne pravni savjet"), uzorci sa nalazima i PDF, termini (zakazivanje kroz `OwnerBookingService`, otkazivanje, ICS), dokumenti, podsjetnici, obavještenja, saglasnosti, omiljeno, izgubljeni ljubimac, QR, izvoz podataka.
 - Web zove API kontrolere u procesu (`PortalApiBridge`): isti oblici, pravila, audit i owner-scoped RLS kontekst; nova polja u API odgovorima: `species_code`, `animal_id`. Bez nove tabele.

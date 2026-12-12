@@ -4,7 +4,7 @@ namespace App\Http\Controllers\PortalWeb;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetUiLocale;
-use App\Jobs\SendOtpSms;
+use App\Jobs\DeliverPortalOtp;
 use App\Models\Owner;
 use App\Support\Audit\AuditLogger;
 use App\Support\Auth\OtpStore;
@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Owner web login (spec 007, ADR-0018): phone number + SMS code, then a server-side session.
+ * Owner web login (spec 007, ADR-0018): phone number + one-time code (delivered over the channel cascade, spec 008), then a server-side session.
  * Same protections as the API login (ADR-0016): the answer to "send code" is identical for known
  * and unknown phones, per-phone and per-day send caps are SHARED with the API, the code is a hashed,
  * expiring, attempt-limited one-time value, failures are audited without the phone number.
@@ -64,8 +64,9 @@ class LoginController extends Controller
         }
 
         // Unknown phones, owners without a portal account and inactive owners all answer identically.
-        if ($this->portal->ownersByPhone($phone) !== []) {
-            SendOtpSms::dispatch($phone, $this->otp->issue('portal_web', $phone));
+        $owners = $this->portal->ownersByPhone($phone);
+        if ($owners !== []) {
+            DeliverPortalOtp::dispatch($phone, $this->otp->issue('portal_web', $phone), array_map(fn (Owner $o) => (int) $o->getKey(), $owners));
         }
         $request->session()->put(PortalSession::PENDING_PHONE, $phone);
 

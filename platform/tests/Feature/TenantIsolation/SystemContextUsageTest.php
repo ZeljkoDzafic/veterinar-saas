@@ -41,6 +41,8 @@ class SystemContextUsageTest extends TestCase
         'app/Support/Portal/PortalSession.php' => 'owner web session: phone lookup across practices after nothing is known, re-reading the session owner row, practice names and counts for the practice picker (allow-listed columns)',
         'app/Http/Controllers/Webhooks/PaymentWebhookController.php' => 'after the provider signature was verified',
         'app/Http/Controllers/Webhooks/MessagingWebhookController.php' => 'after the provider signature was verified',
+        'app/Http/Controllers/Webhooks/ChannelWebhookController.php' => 'chat channel link/STOP after the provider signature was verified: the webhook knows only a one-time token or a chat id, so the owner link is found across practices (ids and consent flag written, no content)',
+        'app/Domain/Messaging/OtpDeliveryChain.php' => 'login code delivery from the queue: the code was issued for owner ids found by the login lookup; reads the linked chat / phone / e-mail of exactly those rows, writes the audit row without a phone number',
         'app/Jobs/Middleware/InSystemContext.php' => 'public emergency triage job (unrouted case has no organization)',
         'routes/console.php' => 'emergency cleanup and outbox dispatch (cross-tenant queues by design)',
     ];
