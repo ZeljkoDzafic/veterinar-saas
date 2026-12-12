@@ -563,6 +563,57 @@ CREATE FUNCTION public.prevent_audit_logs_mutation() RETURNS trigger
         $$;
 
 
+--
+-- Name: stock_transfers_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.stock_transfers_guard() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    cur bigint := NULLIF(current_setting('app.current_organization_id', true), '')::bigint;
+BEGIN
+    IF NEW IS NOT DISTINCT FROM OLD THEN
+        RETURN NEW;
+    END IF;
+
+    -- sadržaj otpreme se nikad ne mijenja
+    IF NEW.organization_id IS DISTINCT FROM OLD.organization_id
+        OR NEW.receiver_organization_id IS DISTINCT FROM OLD.receiver_organization_id
+        OR NEW.reference IS DISTINCT FROM OLD.reference
+        OR NEW.source_warehouse_id IS DISTINCT FROM OLD.source_warehouse_id
+        OR NEW.lines IS DISTINCT FROM OLD.lines
+        OR NEW.note IS DISTINCT FROM OLD.note
+        OR NEW.shipped_by IS DISTINCT FROM OLD.shipped_by
+        OR NEW.shipped_at IS DISTINCT FROM OLD.shipped_at THEN
+        RAISE EXCEPTION 'stock_transfers: shipment content is immutable' USING ERRCODE = '42501';
+    END IF;
+
+    IF cur IS NOT NULL AND cur = OLD.receiver_organization_id THEN
+        -- primalac: samo potvrda ili odbijanje otpreme koja je u toku; ne dira polja pošiljaoca
+        IF OLD.status <> 'shipped' OR NEW.status NOT IN ('received', 'rejected')
+            OR NEW.closed_by IS DISTINCT FROM OLD.closed_by OR NEW.closed_at IS DISTINCT FROM OLD.closed_at THEN
+            RAISE EXCEPTION 'stock_transfers: receiver may only receive or reject a shipped transfer' USING ERRCODE = '42501';
+        END IF;
+    ELSIF cur IS NOT NULL AND cur = OLD.organization_id THEN
+        -- pošiljalac: otkazivanje otpreme u toku ili povrat odbijene; ne dira potvrdu prijema
+        IF NOT ((OLD.status = 'shipped' AND NEW.status = 'cancelled') OR (OLD.status = 'rejected' AND NEW.status = 'returned'))
+            OR NEW.destination_warehouse_id IS DISTINCT FROM OLD.destination_warehouse_id
+            OR NEW.received_by IS DISTINCT FROM OLD.received_by
+            OR NEW.received_at IS DISTINCT FROM OLD.received_at
+            OR NEW.receipt IS DISTINCT FROM OLD.receipt
+            OR NEW.receipt_note IS DISTINCT FROM OLD.receipt_note THEN
+            RAISE EXCEPTION 'stock_transfers: sender may only cancel a shipped transfer or take back a rejected one' USING ERRCODE = '42501';
+        END IF;
+    ELSE
+        RAISE EXCEPTION 'stock_transfers: update outside a party context' USING ERRCODE = '42501';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -4298,6 +4349,57 @@ ALTER SEQUENCE public.species_id_seq OWNED BY public.species.id;
 
 
 --
+-- Name: stock_transfers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.stock_transfers (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    receiver_organization_id bigint NOT NULL,
+    reference uuid NOT NULL,
+    source_warehouse_id bigint NOT NULL,
+    status character varying(20) DEFAULT 'shipped'::character varying NOT NULL,
+    lines jsonb DEFAULT '[]'::jsonb NOT NULL,
+    note text,
+    shipped_by bigint NOT NULL,
+    shipped_at timestamp(0) with time zone NOT NULL,
+    destination_warehouse_id bigint,
+    received_by bigint,
+    received_at timestamp(0) with time zone,
+    receipt jsonb,
+    receipt_note text,
+    closed_by bigint,
+    closed_at timestamp(0) with time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT stock_transfers_lines_check CHECK ((jsonb_typeof(lines) = 'array'::text)),
+    CONSTRAINT stock_transfers_parties_differ CHECK ((organization_id <> receiver_organization_id)),
+    CONSTRAINT stock_transfers_status_check CHECK (((status)::text = ANY ((ARRAY['shipped'::character varying, 'received'::character varying, 'rejected'::character varying, 'cancelled'::character varying, 'returned'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.stock_transfers FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: stock_transfers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.stock_transfers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: stock_transfers_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.stock_transfers_id_seq OWNED BY public.stock_transfers.id;
+
+
+--
 -- Name: surgery_records; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5461,6 +5563,13 @@ ALTER TABLE ONLY public.species ALTER COLUMN id SET DEFAULT nextval('public.spec
 
 
 --
+-- Name: stock_transfers id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers ALTER COLUMN id SET DEFAULT nextval('public.stock_transfers_id_seq'::regclass);
+
+
+--
 -- Name: surgery_records id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -6565,6 +6674,30 @@ ALTER TABLE ONLY public.species
 
 ALTER TABLE ONLY public.species
     ADD CONSTRAINT species_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: stock_transfers stock_transfers_id_organization_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_id_organization_id_unique UNIQUE (id, organization_id);
+
+
+--
+-- Name: stock_transfers stock_transfers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: stock_transfers stock_transfers_reference_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_reference_unique UNIQUE (reference);
 
 
 --
@@ -8066,6 +8199,20 @@ CREATE INDEX species_category_is_active_index ON public.species USING btree (cat
 
 
 --
+-- Name: stock_transfers_organization_id_status_shipped_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX stock_transfers_organization_id_status_shipped_at_index ON public.stock_transfers USING btree (organization_id, status, shipped_at);
+
+
+--
+-- Name: stock_transfers_receiver_organization_id_status_shipped_at_inde; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX stock_transfers_receiver_organization_id_status_shipped_at_inde ON public.stock_transfers USING btree (receiver_organization_id, status, shipped_at);
+
+
+--
 -- Name: surgery_records_organization_id_animal_id_started_at_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8322,6 +8469,13 @@ CREATE TRIGGER consent_audit_log_append_only BEFORE DELETE OR UPDATE ON public.c
 --
 
 CREATE TRIGGER consent_audit_log_no_truncate BEFORE TRUNCATE ON public.consent_audit_log FOR EACH STATEMENT EXECUTE FUNCTION public.prevent_append_only_mutation();
+
+
+--
+-- Name: stock_transfers stock_transfers_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER stock_transfers_guard BEFORE UPDATE ON public.stock_transfers FOR EACH ROW EXECUTE FUNCTION public.stock_transfers_guard();
 
 
 --
@@ -10181,6 +10335,62 @@ ALTER TABLE ONLY public.services
 
 
 --
+-- Name: stock_transfers stock_transfers_closed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_closed_by_foreign FOREIGN KEY (closed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: stock_transfers stock_transfers_destination_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_destination_warehouse_fk FOREIGN KEY (destination_warehouse_id, receiver_organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: stock_transfers stock_transfers_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: stock_transfers stock_transfers_received_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_received_by_foreign FOREIGN KEY (received_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: stock_transfers stock_transfers_receiver_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_receiver_fk FOREIGN KEY (receiver_organization_id) REFERENCES public.organizations(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: stock_transfers stock_transfers_shipped_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_shipped_by_foreign FOREIGN KEY (shipped_by) REFERENCES public.users(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: stock_transfers stock_transfers_source_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_source_warehouse_fk FOREIGN KEY (source_warehouse_id, organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
+
+
+--
 -- Name: surgery_records surgery_records_anesthetist_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12019,6 +12229,33 @@ CREATE POLICY species_global_read ON public.species FOR SELECT USING (true);
 --
 
 CREATE POLICY species_platform_write ON public.species USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
+-- Name: stock_transfers; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.stock_transfers ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: stock_transfers stock_transfers_party_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY stock_transfers_party_select ON public.stock_transfers FOR SELECT USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (receiver_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+
+
+--
+-- Name: stock_transfers stock_transfers_party_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY stock_transfers_party_update ON public.stock_transfers FOR UPDATE USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (receiver_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (receiver_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+
+
+--
+-- Name: stock_transfers stock_transfers_sender_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY stock_transfers_sender_insert ON public.stock_transfers FOR INSERT WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --

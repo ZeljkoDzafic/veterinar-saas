@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\EmergencyCaseResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\EmergencyCase;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class EmergencyCaseResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = EmergencyCase::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-exclamation-triangle';

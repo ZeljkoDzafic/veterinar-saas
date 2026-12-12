@@ -5,6 +5,7 @@ namespace App\Filament\Practice\Pages;
 use App\Domain\Reporting\Statutory\StatutoryReportBuilder;
 use App\Domain\Reporting\Statutory\StatutoryTemplate;
 use App\Domain\Reporting\Statutory\StatutoryTemplateRegistry;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\User;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantContext;
@@ -22,6 +23,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class StatutoryReports extends Page
 {
+    use HidesWarehouseNavigation;
+
     protected static ?string $navigationIcon = 'heroicon-o-document-chart-bar';
 
     protected static ?string $navigationGroup = 'Dokumenti i komunikacija';

@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\ConsentResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Consent;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class ConsentResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Consent::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-check';

@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\VaccinationResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Vaccination;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class VaccinationResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Vaccination::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-shield-check';

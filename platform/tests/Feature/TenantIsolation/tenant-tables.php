@@ -62,6 +62,7 @@ return [
     'schedules',
     'service_pricing',
     'services',
+    'stock_transfers',
     'surgery_records',
     'user_organizations',
     'user_roles',

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'anesthesia_record' => ['one' => 'zapis o anesteziji', 'many' => 'Anestezije'],
+    'animal' => ['one' => 'pacijent', 'many' => 'Pacijenti'],
+    'appointment' => ['one' => 'termin', 'many' => 'Termini'],
+    'clinical_record' => ['one' => 'klinički zapis', 'many' => 'Klinički zapisi'],
+    'consent' => ['one' => 'saglasnost', 'many' => 'Saglasnosti'],
+    'document' => ['one' => 'dokument', 'many' => 'Dokumenti'],
+    'emergency_case' => ['one' => 'hitan slučaj', 'many' => 'Hitni slučajevi'],
+    'encounter' => ['one' => 'pregled', 'many' => 'Pregledi'],
+    'farm' => ['one' => 'gazdinstvo', 'many' => 'Gazdinstva'],
+    'hospitalization_record' => ['one' => 'hospitalizacija', 'many' => 'Hospitalizacije'],
+    'inventory_item' => ['one' => 'artikal', 'many' => 'Artikli'],
+    'invoice' => ['one' => 'račun', 'many' => 'Računi'],
+    'lab_sample' => ['one' => 'uzorak', 'many' => 'Uzorci'],
+    'owner' => ['one' => 'vlasnik', 'many' => 'Vlasnici'],
+    'practitioner' => ['one' => 'veterinar', 'many' => 'Veterinari'],
+    'promo_banner' => ['one' => 'baner', 'many' => 'Baneri'],
+    'room' => ['one' => 'prostorija', 'many' => 'Prostorije'],
+    'service' => ['one' => 'usluga', 'many' => 'Usluge'],
+    'surgery_record' => ['one' => 'operacija', 'many' => 'Operacije'],
+    'vaccination' => ['one' => 'vakcinacija', 'many' => 'Vakcinacije'],
+    'warehouse' => ['one' => 'skladište', 'many' => 'Skladišta'],
+    'waitlist' => ['one' => 'stavka liste čekanja', 'many' => 'Lista čekanja'],
+    'lost_pet_report' => ['one' => 'prijava izgubljenog ljubimca', 'many' => 'Izgubljeni ljubimci'],
+    'stock_transfer' => ['one' => 'prenos zalihe između organizacija', 'many' => 'Prenosi između organizacija'],
+];

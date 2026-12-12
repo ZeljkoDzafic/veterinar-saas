@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\ServiceResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Service;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class ServiceResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Service::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-cube';

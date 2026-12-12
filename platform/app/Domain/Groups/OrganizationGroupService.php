@@ -101,6 +101,36 @@ class OrganizationGroupService
         }
     }
 
+    /**
+     * Druge aktivne organizacije iste grupacije (centrala i sestrinske jedinice) kao dozvoljen skup
+     * odredišta za prenos zalihe (TG-09). Samo allow-lista kolona (id, naziv, tip, grad), nikad podaci
+     * jedinice; samostalna organizacija nema druge strane pa je lista prazna.
+     *
+     * @return list<array{id: int, name: string, type: string, city: ?string}>
+     */
+    public function peers(Organization $organization): array
+    {
+        $root = match (true) {
+            $organization->organization_type === Organization::TYPE_HEADQUARTERS => (int) $organization->getKey(),
+            in_array($organization->organization_type, Organization::TYPE_UNITS, true) && $organization->parent_id !== null => (int) $organization->parent_id,
+            default => null,
+        };
+        if ($root === null) {
+            return [];
+        }
+
+        return SystemContext::run(function () use ($root, $organization): array {
+            return DB::table('organizations')
+                ->whereNull('deleted_at')->where('status', 'active')
+                ->where('id', '!=', $organization->getKey())
+                ->where(fn ($q) => $q->where('id', $root)->orWhere('parent_id', $root))
+                ->orderBy('organization_type')->orderBy('name')
+                ->get(['id', 'name', 'organization_type', 'city'])
+                ->map(fn ($o) => ['id' => (int) $o->id, 'name' => (string) $o->name, 'type' => (string) $o->organization_type, 'city' => $o->city])
+                ->all();
+        });
+    }
+
     /** Centrala sa aktivnim jedinicama se ne brise (jedinice bi ostale bez grupe). */
     public function guardDelete(Organization $organization): void
     {

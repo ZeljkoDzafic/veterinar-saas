@@ -23,6 +23,8 @@ security:
   - []
 
 tags:
+  - name: directory
+    description: Imenik veterinarskih ustanova u BiH
   - name: practices
     description: Javni direktorijum ordinacija/bolnica
   - name: slots
@@ -378,6 +380,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
+  /public/directory:
+    get:
+      summary: Imenik veterinarskih ustanova u BiH (javni profili, VD-08)
+      description: |
+        Aktivni (nepreuzeti) i preuzeti profili. Samo javna polja; bez koordinata posjetioca i bez internih podataka.
+      tags:
+        - directory
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - {name: city, in: query, description: Slug grada, schema: {type: string}}
+        - {name: kind, in: query, schema: {type: string, enum: [ambulance, station, pharmacy, clinic]}}
+        - {name: animals, in: query, schema: {type: string, enum: [pets, livestock]}}
+        - {name: emergency, in: query, schema: {type: boolean}}
+        - {name: weekend, in: query, schema: {type: boolean}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 50}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: OK (data, meta)
+        '422':
+          description: Neispravni filteri
+
+  /public/directory/{slug}:
+    get:
+      summary: Jedan javni profil iz imenika
+      tags:
+        - directory
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Profil ne postoji ili nije javan
 
   /public/species:
     get:
