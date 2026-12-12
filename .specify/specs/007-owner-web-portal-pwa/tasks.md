@@ -1,0 +1,21 @@
+# Spec 007: zadaci
+
+- [x] W-01 Sesijska prijava telefon + SMS kod (limiti dijeljeni sa API-jem, bez enumeracije, audit)
+- [x] W-02 Izbor ambulante kad isti telefon ima više redova; promjena iz menija
+- [x] W-03 `EnsureWebPortalOwner`: RLS kontekst vlasnika, idle i apsolutni istek, neaktivan vlasnik gubi sesiju
+- [x] W-04 `PortalApiBridge`: web zove API kontrolere (isti oblici, pravila i audit)
+- [x] W-05 Početna: ID kartice ljubimaca, gazdinstva, termini, podsjetnici, uzorci, upozorenje za aktivne karence
+- [x] W-06 Ljubimci: detalj, vakcinacije, dehelmintizacije, lijekovi, težina, nalazi (potpisani), QR profil
+- [x] W-07 Gazdinstva, stada, grla, zdravstveni i reproduktivni događaji, karence
+- [x] W-08 Uzorci i nalazi: status, rezultati sa referentnim vrijednostima, napomena veterinara, PDF
+- [x] W-09 Termini: pregled, zakazivanje (`OwnerBookingService`), otkazivanje, ICS
+- [x] W-10 Dokumenti (preuzimanje), podsjetnici, obavještenja, saglasnosti (povlačenje, marketing), omiljeno, izgubljeni ljubimac, izvoz podataka, veza na brisanje naloga
+- [x] W-11 PWA: manifest, scoped service worker (samo ljuska), offline stranica, install prompt, iOS uputa, meta tagovi
+- [x] W-12 CSP bez inline koda, `no-store`, CSRF, brzinska ograničenja sa prefiksima
+- [x] W-13 Dizajn: brend, 360px, tamni mod, WCAG AA statusne boje, lang paketi (sr, bs, hr, en, sr-Cyrl)
+- [x] W-14 Testovi (izolacija, prijava, ekrani, manifest/service worker, prevodi) i ADR-0018
+- [ ] W-15 Ljudska provjera prevoda bs/hr/sr-Cyrl
+- [ ] W-16 Dijeljenje kartona sa drugom ambulantom iz weba (kreiranje saglasnosti)
+- [ ] W-17 Web push za „nalaz je spreman“ (zavisi od `PUSH_ENABLED` i provajdera)
+- [ ] W-18 Lighthouse (PWA, pristupačnost) kao CI korak; ručno: `chrome --headless` + Lighthouse na `/moj-portal/prijava`
+- [ ] W-19 Flutter: prijava sa izborom ambulante (`PORTAL_OTP_REQUIRE_PRACTICE=true` u produkciji)

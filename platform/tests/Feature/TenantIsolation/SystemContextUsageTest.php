@@ -36,6 +36,8 @@ class SystemContextUsageTest extends TestCase
         'app/Http/Controllers/Portal/AppointmentController.php' => 'owner self-cancel: ownership proven by the owner-scoped read first, then a minimal status update (owner policies grant no UPDATE)',
         'app/Http/Controllers/Portal/ConsentController.php' => 'is the recipient practice published in the public directory (boolean only)',
         'app/Http/Controllers/Portal/FavoritesController.php' => 'is the favorite practice published in the directory / is the practitioner active in the owner practice (booleans and ids), plus allow-listed public fields of the favorites',
+        'app/Http/Controllers/PortalWeb/LoginController.php' => 'owner web login: the audit row of a login/logout/failed code has no owner RLS context yet (insert only, no content)',
+        'app/Support/Portal/PortalSession.php' => 'owner web session: phone lookup across practices after nothing is known, re-reading the session owner row, practice names and counts for the practice picker (allow-listed columns)',
         'app/Http/Controllers/Webhooks/PaymentWebhookController.php' => 'after the provider signature was verified',
         'app/Http/Controllers/Webhooks/MessagingWebhookController.php' => 'after the provider signature was verified',
         'app/Jobs/Middleware/InSystemContext.php' => 'public emergency triage job (unrouted case has no organization)',
