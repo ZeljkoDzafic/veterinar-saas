@@ -24,8 +24,9 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
         Route::get('/offline', [PwaController::class, 'offline'])->name('offline');
     });
 
-    // Login: cross-practice phone lookup, so the system role (like the API OTP routes).
-    Route::middleware('public.system')->group(function () {
+    // Login and session routes: the cross-practice phone lookup and audit insert use SystemContext
+    // narrowly inside the controller; the request itself is not a system-role request.
+    Route::group([], function () {
         Route::get('/prijava', [LoginController::class, 'form'])->name('login');
         Route::post('/prijava', [LoginController::class, 'sendCode'])->middleware('throttle:5,1,pw.login.send')->name('login.send');
         Route::get('/prijava/kod', [LoginController::class, 'codeForm'])->name('code');

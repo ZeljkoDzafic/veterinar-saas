@@ -9,6 +9,7 @@ use App\Models\Owner;
 use App\Support\Audit\AuditLogger;
 use App\Support\Auth\OtpStore;
 use App\Support\Portal\PortalSession;
+use App\Support\Tenancy\SystemContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ use Illuminate\Support\Facades\RateLimiter;
  * Same protections as the API login (ADR-0016): the answer to "send code" is identical for known
  * and unknown phones, per-phone and per-day send caps are SHARED with the API, the code is a hashed,
  * expiring, attempt-limited one-time value, failures are audited without the phone number.
- * Routes run under `public.system` because an owner is looked up across practices by phone.
+ * The cross-practice phone lookup (PortalSession) and the audit insert run in SystemContext only for
+ * those calls; the request itself is an ordinary one.
  */
 class LoginController extends Controller
 {
@@ -98,7 +100,7 @@ class LoginController extends Controller
         $valid = $this->otp->verify('portal_web', $phone, $validated['code']);
 
         if ($owners === [] || ! $valid) {
-            $this->audit->record('portal.web_otp_failed', null, ['phone_hash' => hash_hmac('sha256', $phone, (string) config('app.key'))], organizationId: null, entityType: 'portal');
+            SystemContext::run(fn () => $this->audit->record('portal.web_otp_failed', null, ['phone_hash' => hash_hmac('sha256', $phone, (string) config('app.key'))], organizationId: null, entityType: 'portal'));
 
             return back()->withErrors(['code' => __('portal_web.login.invalid_code')]);
         }
@@ -148,7 +150,7 @@ class LoginController extends Controller
     {
         $owner = $this->portal->resolve($request);
         if ($owner !== null) {
-            $this->audit->record('portal.web_logout', $owner, ['owner_id' => $owner->id], organizationId: $owner->organization_id, entityType: 'owners', entityId: $owner->id);
+            SystemContext::run(fn () => $this->audit->record('portal.web_logout', $owner, ['owner_id' => $owner->id], organizationId: $owner->organization_id, entityType: 'owners', entityId: $owner->id));
         }
         $this->portal->end($request);
 
@@ -166,7 +168,7 @@ class LoginController extends Controller
 
     private function recordLogin(Owner $owner): void
     {
-        $this->audit->record('portal.web_login', $owner, ['owner_id' => $owner->id], organizationId: $owner->organization_id, entityType: 'owners', entityId: $owner->id);
+        SystemContext::run(fn () => $this->audit->record('portal.web_login', $owner, ['owner_id' => $owner->id], organizationId: $owner->organization_id, entityType: 'owners', entityId: $owner->id));
     }
 
     private function normalize(string $phone): string
