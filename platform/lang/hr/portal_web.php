@@ -37,7 +37,7 @@ return [
     ],
     'login' => [
         'title' => 'Prijava',
-        'intro' => 'Unesite broj telefona koji ste dali svojoj ambulanti. Poslat ćemo vam kod u SMS poruci.',
+        'intro' => 'Unesite broj telefona koji ste dali svojoj ambulanti. Kod ćemo poslati u aplikaciji za poruke koju ste povezali s ambulantom.',
         'phone' => 'Broj telefona',
         'phone_help' => 'Sa pozivnim brojem, npr. +387 61 123 456.',
         'send' => 'Pošalji kod',

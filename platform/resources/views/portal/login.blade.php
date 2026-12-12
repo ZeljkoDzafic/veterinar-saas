@@ -12,6 +12,7 @@
             <button class="mv-btn mv-btn-primary" type="submit">{{ __('portal_web.login.send') }}</button>
         </form>
         <p class="pw-muted pw-small">{{ __('portal_web.login.privacy') }}</p>
+        <p class="pw-muted pw-small">{{ __('messaging.login_hint') }}</p>
         @include('portal._install')
     </div>
 </x-portal.layout>

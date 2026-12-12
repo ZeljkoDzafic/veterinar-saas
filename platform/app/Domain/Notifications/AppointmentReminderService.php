@@ -2,27 +2,28 @@
 
 namespace App\Domain\Notifications;
 
-use App\Domain\Push\PushNotifier;
-use App\Mail\VaccinationReminderMail;
+use App\Domain\Messaging\ChannelDispatcher;
+use App\Domain\Messaging\OutboundMessage;
+use App\Domain\Messaging\Purpose;
 use App\Models\Appointment;
 use App\Models\Notification;
 use App\Models\Owner;
-use App\Support\Sms\SmsGateway;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * D-02: appointment reminder cascade. Per window (e.g. 24 h and 2 h before) every confirmed
- * appointment gets ONE reminder, delivered over the first channel of the cascade that the owner
- * allows (`owners.preferences.consent_channels`) and that works; a failing channel falls through
- * to the next. E-mail is a service message (allowed unless explicitly refused); SMS, WhatsApp and
- * push need an explicit opt-in. Idempotent: a window already `sent` is never repeated. The body
- * carries no clinical content. Runs inside one organization's RLS context (OrganizationRunner).
+ * D-02 / spec 008: appointment reminder cascade. Per window (e.g. 24 h and 2 h before) every confirmed
+ * appointment gets ONE reminder, delivered over the first channel of the shared channel cascade
+ * (config/messaging.php `order.reminder`: Telegram, Viber, WhatsApp, SMS, e-mail, push) that is switched on,
+ * configured, enabled for the practice, consented by the owner (`owners.preferences.consent_channels`) and
+ * reachable; a failing channel falls through to the next. Chat channels, SMS and push need an explicit
+ * opt-in; e-mail is a service message (allowed unless refused). SMS is optional and off by default.
+ * Idempotent: a window already `sent` is never repeated. The body carries no clinical content. Runs inside
+ * one organization's RLS context (OrganizationRunner).
  */
 class AppointmentReminderService
 {
-    public function __construct(private readonly SmsGateway $sms, private readonly PushNotifier $push) {}
+    public function __construct(private readonly ChannelDispatcher $dispatcher) {}
 
     /** @return int number of reminders sent */
     public function sendDue(): int
@@ -58,67 +59,40 @@ class AppointmentReminderService
             return false;
         }
 
-        foreach ($this->channelsFor($owner) as $channel) {
-            try {
-                $this->deliver($channel, $owner, $appointment);
-            } catch (Throwable $e) {
-                $this->log($appointment, $owner, $channel, $hours, 'failed', $e::class);
+        $result = $this->dispatcher->deliver(
+            [$owner],
+            Purpose::Reminder,
+            fn (Owner $o) => $this->message($o, $appointment),
+            fn (string $channel, Owner $o, ?Throwable $e) => $e === null
+                ? $this->log($appointment, $o, $channel, $hours, 'sent')
+                : $this->log($appointment, $o, $channel, $hours, 'failed', $e::class),
+        );
 
-                continue; // cascade: next channel
-            }
-            $this->log($appointment, $owner, $channel, $hours, 'sent');
-
-            return true;
-        }
-
-        return false;
+        return $result->delivered();
     }
 
-    /** @return list<string> the cascade for appointments, filtered by consent and available contact data */
+    /** @return list<string> the channel keys that would carry a reminder for this owner now, in cascade order */
     public function channelsFor(Owner $owner): array
     {
-        $consent = (array) (($owner->preferences ?? [])['consent_channels'] ?? []);
-        $out = [];
-        foreach ((array) config('notifications.cascade.appointment', ['mail', 'sms']) as $channel) {
-            $allowed = match ($channel) {
-                'mail' => ($consent['mail'] ?? true) !== false && filled($owner->email),
-                'sms' => ($consent['sms'] ?? false) === true && filled($owner->phone),
-                'push' => ($consent['push'] ?? false) === true && $this->push->canReach($owner),
-                default => false, // whatsapp: no sender wired here
-            };
-            if ($allowed) {
-                $out[] = $channel;
-            }
-        }
-
-        return $out;
+        return array_map(fn (array $c) => $c['channel']->key(), $this->dispatcher->candidates([$owner], Purpose::Reminder));
     }
 
-    private function deliver(string $channel, Owner $owner, Appointment $a): void
+    private function message(Owner $owner, Appointment $a): OutboundMessage
     {
         $params = [
             'animal' => (string) $a->animal?->name,
             'practice' => (string) $a->organization?->name,
             'when' => $a->starts_at->copy()->setTimezone((string) config('app.display_timezone'))->format('d.m.Y. H:i'),
         ];
-        $locale = $owner->preferred_language ?: config('app.locale');
+        $locale = $owner->preferred_language ?: (string) config('app.locale');
 
-        if ($channel === 'mail') {
-            Mail::to($owner->email)->send(new VaccinationReminderMail([
-                'title' => __('reminders.subject', $params, $locale),
-                'body' => __('reminders.body', $params, $locale),
-            ]));
-
-            return;
-        }
-        if ($channel === 'push') {
-            if ($this->push->notifyOwner($owner) < 1) {
-                throw new \RuntimeException('push_not_delivered');
-            }
-
-            return;
-        }
-        $this->sms->send((string) $owner->phone, __('reminders.sms', $params, $locale));
+        return new OutboundMessage(
+            Purpose::Reminder,
+            (string) __('reminders.sms', $params, $locale),
+            (string) __('reminders.subject', $params, $locale),
+            $locale,
+            [$params['animal'], $params['practice'], $params['when']],
+        );
     }
 
     private function alreadySent(Appointment $a, int $hours): bool

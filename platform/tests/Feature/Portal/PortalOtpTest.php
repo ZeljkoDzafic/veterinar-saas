@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Portal;
 
-use App\Jobs\SendOtpSms;
+use App\Jobs\DeliverPortalOtp;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\Sms\NullSmsGateway;
@@ -50,7 +50,7 @@ class PortalOtpTest extends TestCase
         Queue::fake();
         $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertOk();
         $code = null;
-        Queue::assertPushed(SendOtpSms::class, function (SendOtpSms $job) use (&$code) {
+        Queue::assertPushed(DeliverPortalOtp::class, function (DeliverPortalOtp $job) use (&$code) {
             $code = $job->code;
 
             return true;
@@ -130,7 +130,7 @@ class PortalOtpTest extends TestCase
         $unknown = $this->postJson('/api/portal/auth/otp/send', ['phone' => '+38700000000']);
 
         $this->assertSame($known->getContent(), $unknown->getContent());
-        Queue::assertPushed(SendOtpSms::class, 1);
+        Queue::assertPushed(DeliverPortalOtp::class, 1);
     }
 
     #[Test]
@@ -147,7 +147,7 @@ class PortalOtpTest extends TestCase
         Log::spy();
         $this->assertInstanceOf(NullSmsGateway::class, app(SmsGateway::class));
 
-        $job = new SendOtpSms('+38761000000', '654321');
+        $job = new DeliverPortalOtp('+38761000000', '654321');
         try {
             $job->handle(app(SmsGateway::class));
             $this->fail('job must not succeed without a provider');
@@ -166,7 +166,7 @@ class PortalOtpTest extends TestCase
         config(['services.sms.driver' => 'infobip', 'services.sms.infobip' => ['base_url' => 'https://sms.example.test', 'api_key' => 'k', 'sender' => 'MojVeterinar']]);
         Http::fake(['sms.example.test/*' => Http::response(['ok' => true], 200)]);
 
-        (new SendOtpSms('+38761000000', '654321'))->handle(app(SmsGateway::class));
+        (new DeliverPortalOtp('+38761000000', '654321'))->handle(app(SmsGateway::class));
 
         Http::assertSent(fn ($request) => str_contains($request->url(), '/sms/2/text/advanced') && str_contains(json_encode($request->data()), '654321'));
     }
@@ -194,6 +194,6 @@ class PortalOtpTest extends TestCase
         }
         RateLimiter::clear('portal_otp:'.hash('sha256', self::PHONE));
         $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertStatus(429);
-        Queue::assertPushed(SendOtpSms::class, 2);
+        Queue::assertPushed(DeliverPortalOtp::class, 2);
     }
 }

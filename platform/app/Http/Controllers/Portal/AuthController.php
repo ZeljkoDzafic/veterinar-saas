@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\SendOtpSms;
+use App\Jobs\DeliverPortalOtp;
 use App\Models\Owner;
 use App\Support\Audit\AuditLogger;
 use App\Support\Auth\OtpStore;
@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
+    // Identical for every outcome: unknown number, no account, inactive, and "no channel available" (spec 008).
     private const GENERIC_SENT = 'Ako postoji račun za ovaj broj, kod je poslan.';
 
     public function __construct(private readonly OtpStore $otp, private readonly AuditLogger $audit) {}
@@ -49,7 +50,7 @@ class AuthController extends Controller
         $owner = $this->findPortalOwner($phone, $practice);
         if ($owner !== null) {
             $code = $this->otp->issue('portal', $this->subject($phone, $practice));
-            SendOtpSms::dispatch($phone, $code);
+            DeliverPortalOtp::dispatch($phone, $code, [(int) $owner->id]);
         }
 
         return response()->json(['message' => self::GENERIC_SENT]);
