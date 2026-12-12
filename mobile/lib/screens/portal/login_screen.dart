@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/portal_api.dart';
+import '../../api/veterinarian_api.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/animal.dart';
 import '../../session/portal_session.dart';
@@ -9,9 +10,12 @@ import '../../widgets/animal_silhouette.dart';
 
 /// Prijava: broj telefona → jednokratni kod (SMS) → token. Server na `send` odgovara isto za svaki broj.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, required this.session});
+  const LoginScreen({super.key, required this.session, this.practicesApi});
 
   final PortalSession session;
+
+  /// Javni API za izbor ambulante (zamjenjiv u testovima).
+  final VeterinarianApi? practicesApi;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -25,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
   String? _info;
+  bool _practiceRequired = false;
 
   @override
   void dispose() {
@@ -46,15 +51,35 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _codeSent = true;
-        _info = l10n.codeSentInfo;
+        _info = '${l10n.codeSentInfo}\n${l10n.codeNoChannelHint}';
       });
     } on PortalApiException catch (e) {
-      if (mounted) setState(() => _error = e.statusCode == 429 ? l10n.tooManyAttempts : l10n.loginFailed);
+      if (mounted) {
+        setState(() {
+          if (e.statusCode == 422) {
+            // Server traži ambulantu (PORTAL_OTP_REQUIRE_PRACTICE): ostaje na prvom koraku.
+            _practiceRequired = true;
+            _error = l10n.practiceRequiredError;
+          } else {
+            _error = e.statusCode == 429 ? l10n.tooManyAttempts : l10n.loginFailed;
+          }
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _error = l10n.loginFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _pickPractice() async {
+    final PracticeChoice? picked = await showModalBottomSheet<PracticeChoice>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext ctx) => _PracticePicker(api: widget.practicesApi ?? VeterinarianApi()),
+    );
+    if (picked != null && mounted) setState(() => _practice.text = picked.slug);
   }
 
   Future<void> _verify() async {
@@ -114,7 +139,16 @@ class _LoginScreenState extends State<LoginScreen> {
             TextField(
               controller: _practice,
               enabled: !_codeSent && !_busy,
-              decoration: InputDecoration(labelText: l10n.practiceCodeLabel, helperText: l10n.practiceCodeHelp),
+              decoration: InputDecoration(
+                labelText: _practiceRequired ? l10n.practiceCodeRequiredLabel : l10n.practiceCodeLabel,
+                helperText: l10n.practiceCodeHelp,
+                suffixIcon: IconButton(
+                  key: const Key('pick-practice'),
+                  tooltip: l10n.choosePractice,
+                  icon: const Icon(Icons.local_hospital_outlined),
+                  onPressed: _codeSent || _busy ? null : _pickPractice,
+                ),
+              ),
             ),
             if (_codeSent) ...<Widget>[
               const SizedBox(height: VetTokens.spaceMd),
@@ -158,6 +192,75 @@ class _LoginScreenState extends State<LoginScreen> {
             Text(l10n.portalPublicNote, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant), textAlign: TextAlign.center),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Izbor ambulante po gradu (`GET /public/practices?city=`): vraća [PracticeChoice] čiji `slug` ide u prijavu.
+class _PracticePicker extends StatefulWidget {
+  const _PracticePicker({required this.api});
+
+  final VeterinarianApi api;
+
+  @override
+  State<_PracticePicker> createState() => _PracticePickerState();
+}
+
+class _PracticePickerState extends State<_PracticePicker> {
+  final TextEditingController _city = TextEditingController();
+  Future<List<PracticeChoice>>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = widget.api.practiceChoices();
+  }
+
+  @override
+  void dispose() {
+    _city.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SizedBox(
+        height: 420,
+        child: Column(children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: VetTokens.spaceMd),
+            child: TextField(
+              controller: _city,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(hintText: l10n.practicePickerCity, prefixIcon: const Icon(Icons.search)),
+              onSubmitted: (String v) => setState(() => _future = widget.api.practiceChoices(city: v)),
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<PracticeChoice>>(
+              future: _future,
+              builder: (BuildContext context, AsyncSnapshot<List<PracticeChoice>> snap) {
+                if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+                if (snap.hasError) return Center(child: Text(l10n.loadFailed));
+                final List<PracticeChoice> items = snap.requireData;
+                if (items.isEmpty) return Center(child: Text(l10n.directoryBihEmpty));
+                return ListView(children: <Widget>[
+                  for (final PracticeChoice p in items)
+                    ListTile(
+                      leading: const Icon(Icons.local_hospital_outlined),
+                      title: Text(p.name),
+                      subtitle: p.city == null ? null : Text(p.city!),
+                      onTap: () => Navigator.of(context).pop(p),
+                    ),
+                ]);
+              },
+            ),
+          ),
+        ]),
       ),
     );
   }

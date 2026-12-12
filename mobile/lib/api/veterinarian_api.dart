@@ -4,7 +4,9 @@ import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/directory_profile.dart';
 import '../models/emergency.dart';
+import '../models/json_util.dart';
 import '../models/practice_search_item.dart';
 
 /// Tanki klijent za javni Veterinar-SAAS API (`/public/*`) — neautentikovan po dizajnu
@@ -137,6 +139,34 @@ class VeterinarianApi {
     throw const VeterinarianApiException(502);
   }
 
+  /// `GET /public/directory` — imenik ustanova u BiH (bez koordinata posjetioca).
+  Future<DirectoryPage> directory({String? query, String? kind, String? animals, bool emergency = false, bool weekend = false, int page = 1}) async {
+    final Map<String, dynamic> json = await _getJson('/public/directory', <String, String>{
+      if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+      if (kind != null) 'kind': kind,
+      if (animals != null) 'animals': animals,
+      if (emergency) 'emergency': '1',
+      if (weekend) 'weekend': '1',
+      'page': page.toString(),
+    });
+    final Object? meta = json['meta'];
+    final Map<String, dynamic> m = meta is Map<String, dynamic> ? meta : const <String, dynamic>{};
+    return DirectoryPage(
+      items: dataList(json).map(DirectoryProfile.tryParse).whereType<DirectoryProfile>().toList(),
+      currentPage: asInt(m['current_page']) ?? page,
+      lastPage: asInt(m['last_page']) ?? page,
+    );
+  }
+
+  /// `GET /public/practices?city=` — ambulante na platformi (naziv, grad, `slug`) za izbor pri prijavi.
+  Future<List<PracticeChoice>> practiceChoices({String? city}) async {
+    final Map<String, dynamic> json = await _getJson('/public/practices', <String, String>{
+      if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
+      'per_page': '30',
+    });
+    return dataList(json).map(PracticeChoice.tryParse).whereType<PracticeChoice>().toList();
+  }
+
   /// `GET /public/triage/red-flags` — lista crvenih zastavica (informativno).
   Future<Map<String, dynamic>> redFlags() {
     return _getJson('/public/triage/red-flags', const <String, String>{});
@@ -184,4 +214,19 @@ class VeterinarianApiException implements Exception {
 
   @override
   String toString() => 'Veterinarian API greška (HTTP $statusCode)';
+}
+
+/// Ambulanta za izbor pri prijavi: `slug` ide u `practice` polje OTP zahtjeva.
+class PracticeChoice {
+  const PracticeChoice({required this.slug, required this.name, this.city});
+
+  final String slug;
+  final String name;
+  final String? city;
+
+  static PracticeChoice? tryParse(Map<String, dynamic> json) {
+    final String? slug = asString(json['slug']);
+    final String? name = asString(json['name']);
+    return slug == null || name == null ? null : PracticeChoice(slug: slug, name: name, city: asString(json['city']));
+  }
 }

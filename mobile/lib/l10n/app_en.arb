@@ -348,5 +348,19 @@
   "bookingBook": "Book",
   "bookingConfirmed": "Appointment booked.",
   "bookingRequested": "Appointment requested; the practice will confirm it.",
-  "bookingSlotTaken": "That slot was just taken. Please pick another."
+  "bookingSlotTaken": "That slot was just taken. Please pick another.",
+  "directoryBihTitle": "Directory",
+  "directoryBihSearch": "Search by name...",
+  "directoryBihEmpty": "No results.",
+  "directoryBihMore": "Show more",
+  "directoryPets": "Pets",
+  "directoryLivestock": "Livestock",
+  "directoryEmergency": "Emergency",
+  "directoryWeekend": "Weekends",
+  "directoryFieldVisits": "Field visits",
+  "practiceRequiredError": "Please specify your practice: pick it from the list or enter its code.",
+  "practiceCodeRequiredLabel": "Practice code (required)",
+  "choosePractice": "Choose a practice",
+  "practicePickerCity": "Search by city...",
+  "codeNoChannelHint": "Code not arriving? Your practice may not have a channel for sending codes turned on yet (SMS, Viber, WhatsApp or Telegram). Ask the practice to link a channel and try again."
 }
