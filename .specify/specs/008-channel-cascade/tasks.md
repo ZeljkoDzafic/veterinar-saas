@@ -18,7 +18,7 @@
 - [ ] D-02 Da li se uključuje kod e-poštom (`OTP_EMAIL_ENABLED`): rizik pogrešne/tuđe adrese upisane u kartonu
 - [ ] D-03 Da li SMS ostaje uopšte (trošak, `SMS_ENABLED`) i ko je gateway
 - [ ] D-04 Rok važenja linka za povezivanje (60 min) i da li QR štampati na recepciji
-- [ ] D-05 Pravni tekst pristanka na povezivanje (ko je voditelj/obrađivač, retencija chat id-a) i odluka o brisanju veza pri anonimizaciji vlasnika (trenutno: veze se ne brišu automatski, ali se `is_active=false`/anonimizirani vlasnik ne dostavlja)
+- [ ] D-05 Pravni tekst pristanka na povezivanje (ko je voditelj/obrađivač, retencija chat id-a) (veze i tokeni se brišu pri anonimizaciji vlasnika, `OwnerAnonymizer`)
 
 ## Ostaje: podešavanje (čovjek, nijedan ključ nije u repou)
 - [ ] P-01 Telegram: bot preko BotFather, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `setWebhook` sa `secret_token`, `TELEGRAM_ENABLED=true`

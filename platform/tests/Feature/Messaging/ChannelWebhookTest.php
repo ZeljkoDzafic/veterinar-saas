@@ -229,6 +229,20 @@ class ChannelWebhookTest extends TestCase
     }
 
     #[Test]
+    public function anonymisingTheOwnerDeletesLinksAndPendingTokens(): void
+    {
+        $token = $this->token('telegram');
+        $this->telegram($this->tgMessage(10, "/start {$token}"))->assertOk();
+        $this->token('viber');
+        $this->owner->forceFill(['email' => 'w@example.test'])->save();
+
+        app(\App\Domain\Privacy\OwnerAnonymizer::class)->anonymizeByEmail('w@example.test');
+
+        $this->assertSame(0, OwnerChannelLink::query()->withoutGlobalScopes()->count());
+        $this->assertSame(0, DB::table('owner_channel_link_tokens')->count());
+    }
+
+    #[Test]
     public function theLegacyPhoneBasedStopAlsoWithdrawsTheCascadeConsent(): void
     {
         config(['services.sms.webhook_secret' => 'sms-secret']);

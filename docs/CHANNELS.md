@@ -8,7 +8,7 @@ Redoslijed (konfigurabilan): `OTP_CHANNEL_ORDER=telegram,viber,whatsapp,sms,mail
 - Webhook adresa za sve: `https://<domena>/api/webhooks/channels/<telegram|viber|whatsapp>`.
 - Nakon promjene `.env`: `php artisan config:clear` (ili ponovo keširati) i restart Horizona.
 - Povezivanje vlasnika: u kartonu vlasnika "Poveži kanal poruka", izabrati kanal, vlasniku pokazati/skenirati QR ili poslati link; važi 60 min i jednom. "Kanali poruka" (Practice panel) dozvoljava ambulanti da isključi kanal.
-- Pravno (odluka, nije u kodu): tekst pristanka na povezivanje, DPA sa svakim provajderom, retencija chat id-a, brisanje veza pri brisanju naloga vlasnika.
+- Pravno (odluka, nije u kodu): tekst pristanka na povezivanje, DPA sa svakim provajderom, retencija chat id-a (veze se brišu pri anonimizaciji vlasnika).
 
 ## Telegram (najjednostavnije; bez odobrenja)
 1. U Telegramu otvoriti @BotFather, `/newbot`, dobiti **bot token**; zapamtiti korisničko ime bota (bez @).
