@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\WarehouseResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Warehouse;
 use App\Support\Authorization\PanelAccess;
 use Filament\Forms;
@@ -13,6 +14,8 @@ use Filament\Tables\Table;
 
 class WarehouseResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Warehouse::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
@@ -29,6 +32,11 @@ class WarehouseResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('inventory.warehouses');
+    }
+
+    protected static function visibleToWarehouseRole(): bool
+    {
+        return true;
     }
 
     public static function canViewAny(): bool

@@ -16,6 +16,10 @@ class OrganizationResource extends Resource
 {
     protected static ?string $model = Organization::class;
 
+    protected static ?string $modelLabel = 'organizacija';
+
+    protected static ?string $pluralModelLabel = 'Organizacije';
+
     protected static ?string $navigationIcon = 'heroicon-o-building-office';
 
     protected static ?string $navigationGroup = 'Organizacije i korisnici';

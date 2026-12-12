@@ -563,6 +563,57 @@ CREATE FUNCTION public.prevent_audit_logs_mutation() RETURNS trigger
         $$;
 
 
+--
+-- Name: stock_transfers_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.stock_transfers_guard() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    cur bigint := NULLIF(current_setting('app.current_organization_id', true), '')::bigint;
+BEGIN
+    IF NEW IS NOT DISTINCT FROM OLD THEN
+        RETURN NEW;
+    END IF;
+
+    -- sadržaj otpreme se nikad ne mijenja
+    IF NEW.organization_id IS DISTINCT FROM OLD.organization_id
+        OR NEW.receiver_organization_id IS DISTINCT FROM OLD.receiver_organization_id
+        OR NEW.reference IS DISTINCT FROM OLD.reference
+        OR NEW.source_warehouse_id IS DISTINCT FROM OLD.source_warehouse_id
+        OR NEW.lines IS DISTINCT FROM OLD.lines
+        OR NEW.note IS DISTINCT FROM OLD.note
+        OR NEW.shipped_by IS DISTINCT FROM OLD.shipped_by
+        OR NEW.shipped_at IS DISTINCT FROM OLD.shipped_at THEN
+        RAISE EXCEPTION 'stock_transfers: shipment content is immutable' USING ERRCODE = '42501';
+    END IF;
+
+    IF cur IS NOT NULL AND cur = OLD.receiver_organization_id THEN
+        -- primalac: samo potvrda ili odbijanje otpreme koja je u toku; ne dira polja pošiljaoca
+        IF OLD.status <> 'shipped' OR NEW.status NOT IN ('received', 'rejected')
+            OR NEW.closed_by IS DISTINCT FROM OLD.closed_by OR NEW.closed_at IS DISTINCT FROM OLD.closed_at THEN
+            RAISE EXCEPTION 'stock_transfers: receiver may only receive or reject a shipped transfer' USING ERRCODE = '42501';
+        END IF;
+    ELSIF cur IS NOT NULL AND cur = OLD.organization_id THEN
+        -- pošiljalac: otkazivanje otpreme u toku ili povrat odbijene; ne dira potvrdu prijema
+        IF NOT ((OLD.status = 'shipped' AND NEW.status = 'cancelled') OR (OLD.status = 'rejected' AND NEW.status = 'returned'))
+            OR NEW.destination_warehouse_id IS DISTINCT FROM OLD.destination_warehouse_id
+            OR NEW.received_by IS DISTINCT FROM OLD.received_by
+            OR NEW.received_at IS DISTINCT FROM OLD.received_at
+            OR NEW.receipt IS DISTINCT FROM OLD.receipt
+            OR NEW.receipt_note IS DISTINCT FROM OLD.receipt_note THEN
+            RAISE EXCEPTION 'stock_transfers: sender may only cancel a shipped transfer or take back a rejected one' USING ERRCODE = '42501';
+        END IF;
+    ELSE
+        RAISE EXCEPTION 'stock_transfers: update outside a party context' USING ERRCODE = '42501';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -1164,6 +1215,39 @@ CREATE SEQUENCE public.breeds_id_seq
 --
 
 ALTER SEQUENCE public.breeds_id_seq OWNED BY public.breeds.id;
+
+
+--
+-- Name: channel_webhook_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.channel_webhook_events (
+    id bigint NOT NULL,
+    channel character varying(20) NOT NULL,
+    event_id character varying(120) NOT NULL,
+    created_at timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE ONLY public.channel_webhook_events FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: channel_webhook_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.channel_webhook_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: channel_webhook_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.channel_webhook_events_id_seq OWNED BY public.channel_webhook_events.id;
 
 
 --
@@ -2977,7 +3061,7 @@ CREATE TABLE public.notifications (
     metadata json,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
-    CONSTRAINT notifications_channel_check CHECK (((channel)::text = ANY ((ARRAY['database'::character varying, 'mail'::character varying, 'sms'::character varying, 'whatsapp'::character varying, 'push'::character varying])::text[]))),
+    CONSTRAINT notifications_channel_check CHECK (((channel)::text = ANY ((ARRAY['database'::character varying, 'mail'::character varying, 'sms'::character varying, 'whatsapp'::character varying, 'push'::character varying, 'telegram'::character varying, 'viber'::character varying])::text[]))),
     CONSTRAINT notifications_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'sent'::character varying, 'delivered'::character varying, 'failed'::character varying, 'read'::character varying])::text[])))
 );
 
@@ -3001,6 +3085,43 @@ CREATE SEQUENCE public.notifications_id_seq
 --
 
 ALTER SEQUENCE public.notifications_id_seq OWNED BY public.notifications.id;
+
+
+--
+-- Name: organization_channel_settings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.organization_channel_settings (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    channel character varying(20) NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    updated_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT organization_channel_settings_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying, 'whatsapp'::character varying, 'sms'::character varying, 'mail'::character varying, 'push'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.organization_channel_settings FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: organization_channel_settings_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.organization_channel_settings_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: organization_channel_settings_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.organization_channel_settings_id_seq OWNED BY public.organization_channel_settings.id;
 
 
 --
@@ -3218,6 +3339,88 @@ CREATE SEQUENCE public.owner_animal_id_seq
 --
 
 ALTER SEQUENCE public.owner_animal_id_seq OWNED BY public.owner_animal.id;
+
+
+--
+-- Name: owner_channel_link_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_channel_link_tokens (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    created_by_user_id bigint,
+    channel character varying(20) NOT NULL,
+    token_hash character(64) NOT NULL,
+    expires_at timestamp(0) with time zone NOT NULL,
+    used_at timestamp(0) with time zone,
+    created_at timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT owner_channel_link_tokens_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying, 'whatsapp'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.owner_channel_link_tokens FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_channel_link_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_channel_link_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_channel_link_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_channel_link_tokens_id_seq OWNED BY public.owner_channel_link_tokens.id;
+
+
+--
+-- Name: owner_channel_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_channel_links (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    channel character varying(20) NOT NULL,
+    external_id text NOT NULL,
+    external_hash character(64) NOT NULL,
+    status character varying(12) DEFAULT 'active'::character varying NOT NULL,
+    stopped_reason character varying(30),
+    linked_at timestamp(0) with time zone NOT NULL,
+    stopped_at timestamp(0) with time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT owner_channel_links_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying, 'whatsapp'::character varying])::text[]))),
+    CONSTRAINT owner_channel_links_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'stopped'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.owner_channel_links FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_channel_links_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_channel_links_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_channel_links_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_channel_links_id_seq OWNED BY public.owner_channel_links.id;
 
 
 --
@@ -4146,6 +4349,57 @@ ALTER SEQUENCE public.species_id_seq OWNED BY public.species.id;
 
 
 --
+-- Name: stock_transfers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.stock_transfers (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    receiver_organization_id bigint NOT NULL,
+    reference uuid NOT NULL,
+    source_warehouse_id bigint NOT NULL,
+    status character varying(20) DEFAULT 'shipped'::character varying NOT NULL,
+    lines jsonb DEFAULT '[]'::jsonb NOT NULL,
+    note text,
+    shipped_by bigint NOT NULL,
+    shipped_at timestamp(0) with time zone NOT NULL,
+    destination_warehouse_id bigint,
+    received_by bigint,
+    received_at timestamp(0) with time zone,
+    receipt jsonb,
+    receipt_note text,
+    closed_by bigint,
+    closed_at timestamp(0) with time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT stock_transfers_lines_check CHECK ((jsonb_typeof(lines) = 'array'::text)),
+    CONSTRAINT stock_transfers_parties_differ CHECK ((organization_id <> receiver_organization_id)),
+    CONSTRAINT stock_transfers_status_check CHECK (((status)::text = ANY ((ARRAY['shipped'::character varying, 'received'::character varying, 'rejected'::character varying, 'cancelled'::character varying, 'returned'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.stock_transfers FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: stock_transfers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.stock_transfers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: stock_transfers_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.stock_transfers_id_seq OWNED BY public.stock_transfers.id;
+
+
+--
 -- Name: surgery_records; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4826,6 +5080,13 @@ ALTER TABLE ONLY public.breeds ALTER COLUMN id SET DEFAULT nextval('public.breed
 
 
 --
+-- Name: channel_webhook_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channel_webhook_events ALTER COLUMN id SET DEFAULT nextval('public.channel_webhook_events_id_seq'::regclass);
+
+
+--
 -- Name: clinical_records id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5092,6 +5353,13 @@ ALTER TABLE ONLY public.notifications ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
+-- Name: organization_channel_settings id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings ALTER COLUMN id SET DEFAULT nextval('public.organization_channel_settings_id_seq'::regclass);
+
+
+--
 -- Name: organization_locales id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5124,6 +5392,20 @@ ALTER TABLE ONLY public.owner_account_requests ALTER COLUMN id SET DEFAULT nextv
 --
 
 ALTER TABLE ONLY public.owner_animal ALTER COLUMN id SET DEFAULT nextval('public.owner_animal_id_seq'::regclass);
+
+
+--
+-- Name: owner_channel_link_tokens id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens ALTER COLUMN id SET DEFAULT nextval('public.owner_channel_link_tokens_id_seq'::regclass);
+
+
+--
+-- Name: owner_channel_links id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links ALTER COLUMN id SET DEFAULT nextval('public.owner_channel_links_id_seq'::regclass);
 
 
 --
@@ -5278,6 +5560,13 @@ ALTER TABLE ONLY public.services ALTER COLUMN id SET DEFAULT nextval('public.ser
 --
 
 ALTER TABLE ONLY public.species ALTER COLUMN id SET DEFAULT nextval('public.species_id_seq'::regclass);
+
+
+--
+-- Name: stock_transfers id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers ALTER COLUMN id SET DEFAULT nextval('public.stock_transfers_id_seq'::regclass);
 
 
 --
@@ -5537,6 +5826,22 @@ ALTER TABLE ONLY public.breeds
 
 ALTER TABLE ONLY public.breeds
     ADD CONSTRAINT breeds_species_id_code_unique UNIQUE (species_id, code);
+
+
+--
+-- Name: channel_webhook_events channel_webhook_events_channel_event_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channel_webhook_events
+    ADD CONSTRAINT channel_webhook_events_channel_event_id_unique UNIQUE (channel, event_id);
+
+
+--
+-- Name: channel_webhook_events channel_webhook_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channel_webhook_events
+    ADD CONSTRAINT channel_webhook_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -5972,6 +6277,22 @@ ALTER TABLE ONLY public.notifications
 
 
 --
+-- Name: organization_channel_settings organization_channel_settings_organization_id_channel_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_organization_id_channel_unique UNIQUE (organization_id, channel);
+
+
+--
+-- Name: organization_channel_settings organization_channel_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: organization_locales organization_locales_organization_id_locale_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6041,6 +6362,38 @@ ALTER TABLE ONLY public.owner_animal
 
 ALTER TABLE ONLY public.owner_animal
     ADD CONSTRAINT owner_animal_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_token_hash_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_token_hash_unique UNIQUE (token_hash);
+
+
+--
+-- Name: owner_channel_links owner_channel_links_owner_id_channel_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_owner_id_channel_unique UNIQUE (owner_id, channel);
+
+
+--
+-- Name: owner_channel_links owner_channel_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_pkey PRIMARY KEY (id);
 
 
 --
@@ -6321,6 +6674,30 @@ ALTER TABLE ONLY public.species
 
 ALTER TABLE ONLY public.species
     ADD CONSTRAINT species_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: stock_transfers stock_transfers_id_organization_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_id_organization_id_unique UNIQUE (id, organization_id);
+
+
+--
+-- Name: stock_transfers stock_transfers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: stock_transfers stock_transfers_reference_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_reference_unique UNIQUE (reference);
 
 
 --
@@ -7549,6 +7926,27 @@ CREATE INDEX owner_account_requests_status_scheduled_for_index ON public.owner_a
 
 
 --
+-- Name: owner_channel_link_tokens_owner_id_channel_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_channel_link_tokens_owner_id_channel_index ON public.owner_channel_link_tokens USING btree (owner_id, channel);
+
+
+--
+-- Name: owner_channel_links_channel_external_hash_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_channel_links_channel_external_hash_index ON public.owner_channel_links USING btree (channel, external_hash);
+
+
+--
+-- Name: owner_channel_links_organization_id_owner_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_channel_links_organization_id_owner_id_index ON public.owner_channel_links USING btree (organization_id, owner_id);
+
+
+--
 -- Name: owner_favorites_organization_id_owner_id_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7798,6 +8196,20 @@ CREATE INDEX services_organization_id_type_is_active_index ON public.services US
 --
 
 CREATE INDEX species_category_is_active_index ON public.species USING btree (category, is_active);
+
+
+--
+-- Name: stock_transfers_organization_id_status_shipped_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX stock_transfers_organization_id_status_shipped_at_index ON public.stock_transfers USING btree (organization_id, status, shipped_at);
+
+
+--
+-- Name: stock_transfers_receiver_organization_id_status_shipped_at_inde; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX stock_transfers_receiver_organization_id_status_shipped_at_inde ON public.stock_transfers USING btree (receiver_organization_id, status, shipped_at);
 
 
 --
@@ -8057,6 +8469,13 @@ CREATE TRIGGER consent_audit_log_append_only BEFORE DELETE OR UPDATE ON public.c
 --
 
 CREATE TRIGGER consent_audit_log_no_truncate BEFORE TRUNCATE ON public.consent_audit_log FOR EACH STATEMENT EXECUTE FUNCTION public.prevent_append_only_mutation();
+
+
+--
+-- Name: stock_transfers stock_transfers_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER stock_transfers_guard BEFORE UPDATE ON public.stock_transfers FOR EACH ROW EXECUTE FUNCTION public.stock_transfers_guard();
 
 
 --
@@ -9484,6 +9903,22 @@ ALTER TABLE ONLY public.notifications
 
 
 --
+-- Name: organization_channel_settings organization_channel_settings_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: organization_channel_settings organization_channel_settings_updated_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organization_channel_settings
+    ADD CONSTRAINT organization_channel_settings_updated_by_user_id_foreign FOREIGN KEY (updated_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: organization_locales organization_locales_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9529,6 +9964,46 @@ ALTER TABLE ONLY public.owner_animal
 
 ALTER TABLE ONLY public.owner_animal
     ADD CONSTRAINT owner_animal_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_created_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_created_by_user_id_foreign FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_link_tokens
+    ADD CONSTRAINT owner_channel_link_tokens_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_links owner_channel_links_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_channel_links owner_channel_links_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_channel_links
+    ADD CONSTRAINT owner_channel_links_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
 
 
 --
@@ -9857,6 +10332,62 @@ ALTER TABLE ONLY public.service_resources
 
 ALTER TABLE ONLY public.services
     ADD CONSTRAINT services_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: stock_transfers stock_transfers_closed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_closed_by_foreign FOREIGN KEY (closed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: stock_transfers stock_transfers_destination_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_destination_warehouse_fk FOREIGN KEY (destination_warehouse_id, receiver_organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: stock_transfers stock_transfers_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: stock_transfers stock_transfers_received_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_received_by_foreign FOREIGN KEY (received_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: stock_transfers stock_transfers_receiver_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_receiver_fk FOREIGN KEY (receiver_organization_id) REFERENCES public.organizations(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: stock_transfers stock_transfers_shipped_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_shipped_by_foreign FOREIGN KEY (shipped_by) REFERENCES public.users(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: stock_transfers stock_transfers_source_warehouse_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stock_transfers
+    ADD CONSTRAINT stock_transfers_source_warehouse_fk FOREIGN KEY (source_warehouse_id, organization_id) REFERENCES public.warehouses(id, organization_id) ON DELETE RESTRICT;
 
 
 --
@@ -10450,6 +10981,19 @@ CREATE POLICY breeds_global_read ON public.breeds FOR SELECT USING (true);
 --
 
 CREATE POLICY breeds_platform_write ON public.breeds USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
+-- Name: channel_webhook_events; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.channel_webhook_events ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: channel_webhook_events channel_webhook_events_system_only; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY channel_webhook_events_system_only ON public.channel_webhook_events USING (false) WITH CHECK (false);
 
 
 --
@@ -11163,6 +11707,19 @@ CREATE POLICY notifications_owner_update ON public.notifications FOR UPDATE USIN
 
 
 --
+-- Name: organization_channel_settings; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.organization_channel_settings ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: organization_channel_settings organization_channel_settings_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY organization_channel_settings_org_isolation ON public.organization_channel_settings USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
 -- Name: organization_locales; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -11241,6 +11798,32 @@ CREATE POLICY owner_animal_isolation ON public.owner_animal USING ((owner_id IN 
 --
 
 CREATE POLICY owner_animal_owner_select ON public.owner_animal FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
+-- Name: owner_channel_link_tokens; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_channel_link_tokens ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_channel_link_tokens owner_channel_link_tokens_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_channel_link_tokens_org_isolation ON public.owner_channel_link_tokens USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owner_channel_links; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_channel_links ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_channel_links owner_channel_links_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_channel_links_org_isolation ON public.owner_channel_links USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --
@@ -11646,6 +12229,33 @@ CREATE POLICY species_global_read ON public.species FOR SELECT USING (true);
 --
 
 CREATE POLICY species_platform_write ON public.species USING ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text)) WITH CHECK ((COALESCE(current_setting('app.is_platform_admin'::text, true), ''::text) = 'on'::text));
+
+
+--
+-- Name: stock_transfers; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.stock_transfers ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: stock_transfers stock_transfers_party_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY stock_transfers_party_select ON public.stock_transfers FOR SELECT USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (receiver_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+
+
+--
+-- Name: stock_transfers stock_transfers_party_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY stock_transfers_party_update ON public.stock_transfers FOR UPDATE USING (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (receiver_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))) WITH CHECK (((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint) OR (receiver_organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)));
+
+
+--
+-- Name: stock_transfers stock_transfers_sender_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY stock_transfers_sender_insert ON public.stock_transfers FOR INSERT WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --

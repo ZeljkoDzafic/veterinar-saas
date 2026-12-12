@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\EncounterResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Encounter;
@@ -14,6 +15,8 @@ use Filament\Tables\Table;
 
 class EncounterResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Encounter::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-heart';

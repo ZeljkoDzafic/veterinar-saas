@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\ClinicalRecordResource\Pages;
 use App\Filament\Practice\Support\AiNoteDraftSection;
+use App\Filament\Support\TranslatedResource;
 use App\Models\ClinicalRecord;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Table;
 
 class ClinicalRecordResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = ClinicalRecord::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';

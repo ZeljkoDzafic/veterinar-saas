@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\HospitalizationRecordResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\HospitalizationRecord;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class HospitalizationRecordResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = HospitalizationRecord::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';

@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Pages;
 
 use App\Domain\Integration\ApiKeyService;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\ApiKey;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
@@ -18,6 +19,8 @@ use Illuminate\Support\Collection;
  */
 class ApiKeys extends Page
 {
+    use HidesWarehouseNavigation;
+
     protected static ?string $navigationIcon = 'heroicon-o-key';
 
     protected static ?string $navigationGroup = 'Dokumenti i komunikacija';

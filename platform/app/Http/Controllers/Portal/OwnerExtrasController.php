@@ -48,6 +48,7 @@ class OwnerExtrasController extends PortalController
 
         return response()->json(['data' => $rows->map(fn (Deworming $d) => [
             'id' => $d->id,
+            'animal_id' => $d->animal_id,
             'animal' => $d->animal?->name,
             'product_name' => $d->product_name,
             'administered_at' => $d->administered_at,

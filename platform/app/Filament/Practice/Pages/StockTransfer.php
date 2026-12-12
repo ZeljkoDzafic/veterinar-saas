@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Pages;
 
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\WarehouseStockService;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\InventoryItem;
 use App\Models\Warehouse;
 use App\Support\Authorization\PanelAccess;
@@ -18,6 +19,7 @@ use Filament\Pages\Page;
 /** Prenos zalihe izmedju skladista organizacije; serija i rok trajanja se prenose sa zalihom. */
 class StockTransfer extends Page implements HasForms
 {
+    use HidesWarehouseNavigation;
     use InteractsWithForms;
 
     protected static ?string $navigationIcon = 'heroicon-o-arrows-right-left';
@@ -32,6 +34,11 @@ class StockTransfer extends Page implements HasForms
 
     /** @var array<string, mixed> */
     public ?array $data = [];
+
+    protected static function visibleToWarehouseRole(): bool
+    {
+        return true;
+    }
 
     public static function getNavigationLabel(): string
     {

@@ -9,6 +9,6 @@ return [
         'pharmacy' => 5,
         'clinic' => 20,
     ],
-    // Informativno: ukupan broj korisnika grupacije. Za sada se samo prikazuje, ne primjenjuje.
+    // Ukupan broj različitih korisnika grupacije (centrala + jedinice); primjenjuje `GroupUserLimit` (TG-10).
     'max_users' => 100,
 ];

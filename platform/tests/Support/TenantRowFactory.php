@@ -91,6 +91,13 @@ class TenantRowFactory
             return self::allowedValues($table)[$name][0];
         }
 
+        // stock_transfers (TG-09) is visible to TWO organizations: the sender (organization_id) and the receiver.
+        // The generated row's receiver is a third party, never organization A or B of the suite, so "tenant A
+        // cannot see/update/delete B's row" stays a true statement (receiver access is proven in InterOrganizationTransferTest).
+        if ($table === 'stock_transfers' && $name === 'receiver_organization_id') {
+            return 900000000 + $n;
+        }
+
         $enum = DB::select('SELECT e.enumlabel FROM pg_type t JOIN pg_enum e ON e.enumtypid = t.oid WHERE t.typname = ? ORDER BY e.enumsortorder LIMIT 1', [$column['udt_name']]);
         if ($enum !== []) {
             return $enum[0]->enumlabel;

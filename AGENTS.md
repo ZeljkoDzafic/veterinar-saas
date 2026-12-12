@@ -36,7 +36,7 @@ Repo je monorepo: **`platform/`** je Laravel aplikacija, **`mobile/`** je Flutte
 | `docs/agents/RECIPES.md` | Kopiraj-zalijepi obrasci za repetitivne poslove (migracija, policy, Filament resurs, javni endpoint, vremenski interval, audit event, schema sync). |
 | `docs/TESTING.md` | Obavezan test minimum po vrsti koda, tenant-isolation gate, property-based testovi intervala, CI gate tabela. Pročitaj prije pisanja testa. |
 | `tests/Unit/`, `tests/Feature/` | PHPUnit test suites (`phpunit.xml`); ovdje ide i obavezan tenant-isolation suite. |
-| `routes/api.php`, `routes/web.php`, `routes/portal.php`, `routes/console.php` | HTTP ulazne tačke; javni `/public/*` endpointi nemaju auth middleware po dizajnu. |
+| `routes/api.php`, `routes/web.php`, `routes/portal-web.php` (vlasnički web portal `/moj-portal`, ADR-0018), `routes/console.php` | HTTP ulazne tačke; javni `/public/*` endpointi nemaju auth middleware po dizajnu. |
 
 ## Pravila koja se ne smiju prekršiti
 

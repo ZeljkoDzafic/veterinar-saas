@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'anesthesia_record' => ['one' => 'anesthesia record', 'many' => 'Anesthesia records'],
+    'animal' => ['one' => 'patient', 'many' => 'Patients'],
+    'appointment' => ['one' => 'appointment', 'many' => 'Appointments'],
+    'clinical_record' => ['one' => 'clinical record', 'many' => 'Clinical records'],
+    'consent' => ['one' => 'consent', 'many' => 'Consents'],
+    'document' => ['one' => 'document', 'many' => 'Documents'],
+    'emergency_case' => ['one' => 'emergency case', 'many' => 'Emergency cases'],
+    'encounter' => ['one' => 'encounter', 'many' => 'Encounters'],
+    'farm' => ['one' => 'farm', 'many' => 'Farms'],
+    'hospitalization_record' => ['one' => 'hospitalization', 'many' => 'Hospitalizations'],
+    'inventory_item' => ['one' => 'item', 'many' => 'Items'],
+    'invoice' => ['one' => 'invoice', 'many' => 'Invoices'],
+    'lab_sample' => ['one' => 'sample', 'many' => 'Samples'],
+    'owner' => ['one' => 'owner', 'many' => 'Owners'],
+    'practitioner' => ['one' => 'practitioner', 'many' => 'Practitioners'],
+    'promo_banner' => ['one' => 'banner', 'many' => 'Banners'],
+    'room' => ['one' => 'room', 'many' => 'Rooms'],
+    'service' => ['one' => 'service', 'many' => 'Services'],
+    'surgery_record' => ['one' => 'surgery', 'many' => 'Surgeries'],
+    'vaccination' => ['one' => 'vaccination', 'many' => 'Vaccinations'],
+    'warehouse' => ['one' => 'warehouse', 'many' => 'Warehouses'],
+    'waitlist' => ['one' => 'waiting list entry', 'many' => 'Waiting list'],
+    'lost_pet_report' => ['one' => 'lost pet report', 'many' => 'Lost pets'],
+    'stock_transfer' => ['one' => 'inter-organization stock transfer', 'many' => 'Inter-organization transfers'],
+];

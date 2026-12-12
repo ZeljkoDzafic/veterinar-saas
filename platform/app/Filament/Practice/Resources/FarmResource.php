@@ -7,6 +7,7 @@ use App\Filament\Practice\Resources\FarmResource\RelationManagers\HealthEventsRe
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdAnimalsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\ReproductiveEventsRelationManager;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Farm;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class FarmResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Farm::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';

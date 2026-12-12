@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Pages;
 
 use App\Domain\Consent\ConsentSharingService;
 use App\Domain\Consent\SharedRecordReader;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use Filament\Pages\Page;
@@ -15,6 +16,8 @@ use Filament\Pages\Page;
  */
 class SharedRecords extends Page
 {
+    use HidesWarehouseNavigation;
+
     protected static ?string $navigationIcon = 'heroicon-o-share';
 
     protected static ?string $navigationGroup = 'Dokumenti i komunikacija';

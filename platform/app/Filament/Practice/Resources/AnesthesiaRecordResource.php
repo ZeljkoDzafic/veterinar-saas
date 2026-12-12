@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\AnesthesiaRecordResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\AnesthesiaRecord;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class AnesthesiaRecordResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = AnesthesiaRecord::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-beaker';

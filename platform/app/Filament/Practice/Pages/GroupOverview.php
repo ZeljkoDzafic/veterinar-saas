@@ -3,6 +3,8 @@
 namespace App\Filament\Practice\Pages;
 
 use App\Domain\Groups\GroupOverviewService;
+use App\Domain\Groups\GroupUserLimit;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\User;
 use App\Support\Authorization\PanelAccess;
 use App\Support\Tenancy\TenantContext;
@@ -15,6 +17,8 @@ use Filament\Pages\Page;
  */
 class GroupOverview extends Page
 {
+    use HidesWarehouseNavigation;
+
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
 
     protected static ?string $navigationGroup = 'Raspored i hitna pomoć';
@@ -48,6 +52,16 @@ class GroupOverview extends Page
     {
         $this->from = now()->startOfMonth()->toDateString();
         $this->to = now()->endOfMonth()->toDateString();
+    }
+
+    /** @return array{used: int, limit: int} broj korisnika grupacije prema ograničenju (TG-10) */
+    public function userUsage(): array
+    {
+        $headquarters = app(TenantContext::class)->getTenant();
+        abort_unless($headquarters !== null, 403);
+        $limit = app(GroupUserLimit::class);
+
+        return ['used' => $limit->usedBy($headquarters), 'limit' => $limit->limit()];
     }
 
     /** @return list<array<string, mixed>> */

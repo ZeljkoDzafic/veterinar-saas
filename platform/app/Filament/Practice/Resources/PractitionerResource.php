@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Resources;
 
 use App\Domain\Scheduling\CalendarFeed;
 use App\Filament\Practice\Resources\PractitionerResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\Practitioner;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,6 +15,8 @@ use Filament\Tables\Table;
 
 class PractitionerResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = Practitioner::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-user-group';

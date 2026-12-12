@@ -9,6 +9,9 @@
         </label>
     </div>
 
+    @php($usage = $this->userUsage())
+    <p class="text-sm" data-testid="group-users">{{ __('groups.overview.users', ['used' => $usage['used'], 'limit' => $usage['limit']]) }}</p>
+
     @php($units = $this->units())
     @if (count($units) === 0)
         <p>{{ __('groups.overview.empty') }}</p>

@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\PromoBannerResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\PromoBanner;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Table;
 /** Promo baneri ambulante za mobilnu aplikaciju: admin unosi, API vraća samo aktivne (spec 006). */
 class PromoBannerResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = PromoBanner::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-megaphone';

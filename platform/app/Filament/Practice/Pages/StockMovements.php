@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Pages;
 
 use App\Domain\Inventory\StockMovementReport;
+use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\InventoryItem;
 use App\Models\Warehouse;
 use App\Support\Audit\AuditLogger;
@@ -16,6 +17,8 @@ use Illuminate\Support\Collection;
 /** Izvještaj kretanja zalihe (po skladištu, artiklu i periodu) sa PDF izvozom. */
 class StockMovements extends Page
 {
+    use HidesWarehouseNavigation;
+
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     protected static ?string $navigationGroup = 'Naplata i inventar';
@@ -35,6 +38,11 @@ class StockMovements extends Page
     public ?string $itemId = null;
 
     public ?string $type = null;
+
+    protected static function visibleToWarehouseRole(): bool
+    {
+        return true;
+    }
 
     public static function getNavigationLabel(): string
     {

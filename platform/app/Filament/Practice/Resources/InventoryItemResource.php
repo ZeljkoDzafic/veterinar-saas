@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\InventoryItemResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\InventoryItem;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class InventoryItemResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = InventoryItem::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-cube-transparent';
@@ -20,6 +23,11 @@ class InventoryItemResource extends Resource
     protected static ?string $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 2;
+
+    protected static function visibleToWarehouseRole(): bool
+    {
+        return true;
+    }
 
     public static function form(Form $form): Form
     {

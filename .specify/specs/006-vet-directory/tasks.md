@@ -7,6 +7,6 @@
 - [x] VD-05 Javna forma za ispravku/uklanjanje; platform Filament resursi (profili, preuzimanja, ispravke)
 - [x] VD-06 Lang `directory.php` (sr, en, bs, hr, sr-Cyrl), testovi, audit događaji
 - [ ] VD-07 Proširiti seed (Prijedor, Brčko, Cazin, Goražde, Zvornik, Foča i dr.; radno vrijeme, vrste životinja) iz javnih izvora
-- [ ] VD-08 Javni JSON API za imenik profile (mobilna aplikacija) + openapi
+- [x] VD-08 Javni JSON API za imenik profile (mobilna aplikacija) + openapi
 - [ ] VD-09 Prava mapa (tile provajder) i udaljenost po tačnim koordinatama ustanova
 - [ ] VD-10 Ukloniti iz seeda sve što ustanova ospori; ručni outreach (bez automatskih poruka)

@@ -2,6 +2,10 @@
 
 namespace App\Filament\Practice\Resources\OwnerResource\Pages;
 
+use App\Domain\Messaging\ChannelConsent;
+use App\Domain\Messaging\ChannelRegistry;
+use App\Domain\Messaging\ChannelSettings;
+use App\Domain\Messaging\Linking\ChannelLinkService;
 use App\Domain\Notifications\Marketing\MarketingConsentService;
 use App\Filament\Practice\Resources\AnimalResource;
 use App\Filament\Practice\Resources\OwnerResource;
@@ -16,6 +20,29 @@ class ViewOwner extends ViewRecord
 {
     protected static string $resource = OwnerResource::class;
 
+    protected static string $view = 'filament.practice.owner.view-with-channels';
+
+    /** One-time channel link, shown once after "connect a messaging channel" (never stored). */
+    public ?string $channelLink = null;
+
+    public ?string $channelLinkChannel = null;
+
+    /** @return array<string, string> channel key => name, for the channels that can be linked right now */
+    private function linkableChannels(): array
+    {
+        $registry = app(ChannelRegistry::class);
+        $settings = app(ChannelSettings::class);
+        $out = [];
+        foreach (ChannelConsent::CHAT as $key) {
+            $channel = $registry->linkable($key);
+            if ($channel !== null && $channel->webhookReady() && $settings->enabledFor((int) $this->record->organization_id, $key)) {
+                $out[$key] = (string) __('messaging.names.'.$key);
+            }
+        }
+
+        return $out;
+    }
+
     protected function getHeaderWidgets(): array
     {
         return [OwnerPetsWidget::class];
@@ -29,6 +56,27 @@ class ViewOwner extends ViewRecord
                 ->label('Dodaj životinju')
                 ->icon('heroicon-o-plus-circle')
                 ->url(fn () => AnimalResource::getUrl('create', ['owner' => $this->record->id])),
+            Actions\Action::make('channel_link')
+                ->label(__('messaging.admin.link_action'))
+                ->icon('heroicon-o-link')
+                ->visible(fn () => $this->record->anonymized_at === null && OwnerResource::canEdit($this->record))
+                ->modalDescription(fn () => $this->linkableChannels() === [] ? __('messaging.admin.link_none') : __('messaging.admin.link_help'))
+                ->form(fn () => [
+                    Forms\Components\Select::make('channel')->label(__('messaging.admin.link_channel'))
+                        ->options($this->linkableChannels())->required(),
+                ])
+                ->action(function (array $data): void {
+                    $key = (string) ($data['channel'] ?? '');
+                    $channel = app(ChannelRegistry::class)->linkable($key);
+                    if (! array_key_exists($key, $this->linkableChannels()) || $channel === null) {
+                        Notification::make()->title(__('messaging.admin.link_unavailable'))->danger()->send();
+
+                        return;
+                    }
+                    $token = app(ChannelLinkService::class)->issueToken($this->record, $key, auth()->id());
+                    $this->channelLink = $channel->deepLink($token);
+                    $this->channelLinkChannel = $key;
+                }),
             Actions\Action::make('marketing_consent')
                 ->label(__('marketing.consent_section'))
                 ->icon('heroicon-o-envelope')

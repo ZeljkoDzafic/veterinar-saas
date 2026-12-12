@@ -141,7 +141,7 @@
                 <li><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
                     <div><h3>{{ __('app.farms_2_title') }}</h3><p>{{ __('app.farms_2_text') }}</p></div></li>
                 <li><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/></svg></span>
-                    <div><h3>{{ __('app.farms_3_title') }} <span class="soon">{{ __('app.soon') }}</span></h3><p>{{ __('app.farms_3_text') }}</p></div></li>
+                    <div><h3>{{ __('app.farms_3_title') }}</h3><p>{{ __('app.farms_3_text') }}</p></div></li>
             </ul>
         </div>
     </div>

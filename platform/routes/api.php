@@ -16,10 +16,12 @@ use App\Http\Controllers\Public\BannerController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\CalendarFeedController;
 use App\Http\Controllers\Public\DirectoryController;
+use App\Http\Controllers\Public\DirectoryProfileApiController;
 use App\Http\Controllers\Public\EmergencyController;
 use App\Http\Controllers\Public\LostPetController;
 use App\Http\Controllers\Public\PetProfileController;
 use App\Http\Controllers\Public\RedFlagsController;
+use App\Http\Controllers\Webhooks\ChannelWebhookController;
 use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +29,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->group(function () {
     // Static, informational list of triage red flags (no database, no personal data).
     Route::get('/triage/red-flags', [RedFlagsController::class, 'index']);
+
+    // VD-08: imenik ustanova u BiH (globalna tabela, RLS propušta samo active/claimed profile).
+    Route::get('/directory', [DirectoryProfileApiController::class, 'index'])->middleware('throttle:60,1');
+    Route::get('/directory/{slug}', [DirectoryProfileApiController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:60,1');
 
     // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
     Route::middleware('public.system')->group(function () {
@@ -154,6 +160,8 @@ Route::prefix('webhooks')->middleware('throttle:300,1')->group(function () {
     Route::match(['get', 'post'], '/messaging/whatsapp', [MessagingWebhookController::class, 'whatsapp']);
     Route::post('/messaging/viber', [MessagingWebhookController::class, 'viber']);
     Route::post('/messaging/sms', [MessagingWebhookController::class, 'sms']);
+    // Chat channels (spec 008): Telegram / Viber / WhatsApp link + STOP. Signature verified, idempotent.
+    Route::match(['get', 'post'], '/channels/{channel}', [ChannelWebhookController::class, 'receive'])->whereIn('channel', ['telegram', 'viber', 'whatsapp']);
 });
 
 // Integracioni API ambulante (API ključ). Samostalan fajl da ne smeta izmjenama auth ruta.

@@ -118,3 +118,8 @@ platform/public/fonts/filament/
 marketing/**/*.mp4
 marketing/**/*.mov
 marketing/**/*.webm
+
+# test and cache artifacts
+platform/storage/app/docs/
+platform/storage/framework/testing/disks/
+platform/storage/framework/cache/facade-*.php

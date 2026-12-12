@@ -7,6 +7,8 @@ use App\Models\Consent;
 use App\Models\DataSharingRequest;
 use App\Models\MarketingConsent;
 use App\Models\Owner;
+use App\Models\OwnerChannelLink;
+use App\Models\OwnerChannelLinkToken;
 use App\Models\OwnerDevice;
 use App\Models\User;
 use App\Support\Privacy\OrganizationRunner;
@@ -128,6 +130,9 @@ class OwnerAnonymizer
             // Portal tokens belong to the owner row: an anonymized owner must not stay logged in.
             $owner->tokens()->delete();
             OwnerDevice::query()->withoutGlobalScope(TenantScope::class)->where('owner_id', $owner->id)->delete();
+            // Linked chats (spec 008): the chat id is personal data and must not outlive the account.
+            OwnerChannelLink::query()->withoutGlobalScope(TenantScope::class)->where('owner_id', $owner->id)->delete();
+            OwnerChannelLinkToken::query()->withoutGlobalScope(TenantScope::class)->where('owner_id', $owner->id)->delete();
 
             $owner->forceFill([
                 'user_id' => null,

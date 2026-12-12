@@ -69,3 +69,6 @@ Route::prefix('imenik')->name('directory.')->group(function () {
     Route::get('/{slug}/ispravka', [DirectoryPageController::class, 'correctionForm'])->name('correction');
     Route::post('/{slug}/ispravka', [DirectoryPageController::class, 'correctionSubmit'])->middleware('throttle:5,10')->name('correction.submit');
 });
+
+// Owner web portal (spec 007, ADR-0018).
+require __DIR__.'/portal-web.php';

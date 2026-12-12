@@ -8,6 +8,7 @@ return [
         'unit_needs_headquarters' => 'Apoteka i ambulanta moraju pripadati centrali (organizaciji tipa centrala).',
         'limit_reached' => 'Grupacija je dostigla ograničenje od :limit (:type).',
         'not_current_tenant' => 'Pregled grupacije je dostupan samo za tekuću organizaciju.',
+        'user_limit_reached' => 'Grupacija je dosegnula ograničenje od :limit korisnika.',
     ],
     'types' => [
         'standalone' => 'Samostalna organizacija',
@@ -33,5 +34,6 @@ return [
         'warehouses' => 'Skladišta',
         'expiring' => 'Serije kojima ističe rok',
         'expired' => 'Istekle serije na stanju',
+        'users' => 'Korisnici grupacije: :used od :limit.',
     ],
 ];

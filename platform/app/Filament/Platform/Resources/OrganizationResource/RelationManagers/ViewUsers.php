@@ -2,9 +2,12 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
 
+use App\Domain\Groups\GroupRuleViolation;
+use App\Domain\Groups\GroupUserLimit;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -85,7 +88,15 @@ class ViewUsers extends RelationManager
             ->headerActions([
                 Tables\Actions\AttachAction::make()
                     ->preloadRecordSelect()
-                    ->recordSelectSearchColumns(['email', 'first_name', 'last_name']),
+                    ->recordSelectSearchColumns(['email', 'first_name', 'last_name'])
+                    // TG-10: ograničenje broja korisnika grupacije; provjera i upis idu u jednoj transakciji (`using`).
+                    ->using(function (array $data, RelationManager $livewire): void {
+                        try {
+                            app(GroupUserLimit::class)->attach($livewire->getOwnerRecord(), (int) $data['recordId']);
+                        } catch (GroupRuleViolation $e) {
+                            Notification::make()->danger()->title($e->getMessage())->send();
+                        }
+                    }),
             ])
             ->actions([
                 Tables\Actions\DetachAction::make(),

@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Filament\Practice\Resources\LabSampleResource\Pages;
+use App\Filament\Support\TranslatedResource;
 use App\Models\LabSample;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -13,6 +14,8 @@ use Filament\Tables\Table;
 /** Uzorci i nalazi: unosi i uredjuje veterinar; vlasnik vidi tek kad se uzorak oslobodi (released_to_owner). */
 class LabSampleResource extends Resource
 {
+    use TranslatedResource;
+
     protected static ?string $model = LabSample::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-beaker';
