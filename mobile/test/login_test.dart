@@ -39,7 +39,8 @@ void main() {
     await tester.tap(find.text('Pošalji kod'));
     await tester.pumpAndSettle();
     expect(jsonDecode(server.requests.single.body)['phone'], '+387 61 111 222');
-    expect(find.text('Ako za ovaj broj postoji račun, kod je poslan.'), findsOneWidget);
+    expect(find.textContaining('Ako za ovaj broj postoji račun, kod je poslan.'), findsOneWidget);
+    expect(find.textContaining('poveže kanal'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).last, '123456');
     await tester.tap(find.text('Verifikuj'));

@@ -12,6 +12,7 @@ import '../../widgets/owner_widgets.dart';
 import 'appointments_tab.dart';
 import 'documents_tab.dart';
 import 'farms_tab.dart';
+import 'more_screen.dart';
 import 'notifications_screen.dart';
 import 'pets_tab.dart';
 import 'reminders_tab.dart';
@@ -141,6 +142,13 @@ class OwnerTabs extends StatelessWidget {
         appBar: AppBar(
           title: Text(title),
           actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.apps_rounded),
+              tooltip: l10n.moreTitle,
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (BuildContext _) => OwnerScopeBridge(from: context, child: const MoreScreen()),
+              )),
+            ),
             const NotificationBell(),
             IconButton(
               icon: const Icon(Icons.settings_outlined),

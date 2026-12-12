@@ -5,6 +5,7 @@ import '../models/practice_search_item.dart';
 import '../theme/vet_tokens.dart';
 import '../widgets/vet_widgets.dart';
 import '../l10n/app_localizations.dart';
+import 'directory_bih_screen.dart';
 import 'practice_detail_screen.dart';
 
 /// Direktorijum ordinacija sa filtriranjem po vrsti životinje, usluzi, lokaciji.
@@ -104,6 +105,11 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
       appBar: AppBar(
         title: Text(l10n.tabPractices),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.menu_book_outlined),
+            tooltip: l10n.directoryBihTitle,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext _) => const DirectoryBihScreen())),
+          ),
           IconButton(
             icon: const Icon(Icons.filter_list),
             onPressed: _showFilterBottomSheet,

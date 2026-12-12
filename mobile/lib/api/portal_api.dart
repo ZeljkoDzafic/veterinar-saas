@@ -11,6 +11,7 @@ import '../models/json_util.dart';
 import '../models/lab_sample.dart';
 import '../models/medication.dart';
 import '../models/owner_document.dart';
+import '../models/owner_extras.dart';
 import '../models/owner_feed.dart';
 import '../models/vaccination.dart';
 import '../models/withdrawal.dart';
@@ -243,6 +244,111 @@ class PortalApi {
   Future<void> unregisterDevice(String pushToken) =>
       _send('DELETE', '/portal/devices', body: <String, dynamic>{'token': pushToken});
 
+  // --- Favoriti, izgubljeni ljubimci, QR profil, baneri ----------------------------------------
+
+  /// `GET /portal/favorites`.
+  Future<List<Favorite>> getFavorites() async => dataList(await _getJson('/portal/favorites')).map(Favorite.fromJson).toList();
+
+  /// `POST /portal/favorites` — ambulanta po `slug`-u ili veterinar po id-u (404 = nije pronađeno).
+  Future<Favorite> addFavorite({String? practiceSlug, String? practitionerId}) async {
+    final Map<String, dynamic> json = await _sendJson('POST', '/portal/favorites', <String, dynamic>{
+      if (practiceSlug != null) 'practice': practiceSlug,
+      if (practitionerId != null) 'practitioner_id': int.tryParse(practitionerId) ?? practitionerId,
+    });
+    return Favorite.fromJson((json['data'] as Map<String, dynamic>?) ?? const <String, dynamic>{});
+  }
+
+  /// `DELETE /portal/favorites/{id}`.
+  Future<void> removeFavorite(String id) => _send('DELETE', '/portal/favorites/${Uri.encodeComponent(id)}', body: const <String, dynamic>{});
+
+  /// `GET /portal/lost-pets` — vlasnikove prijave.
+  Future<List<LostPetReport>> getLostPets() async => dataList(await _getJson('/portal/lost-pets')).map(LostPetReport.fromJson).toList();
+
+  /// `POST /portal/lost-pets`. 409 = već postoji aktivna prijava za tog ljubimca. Koordinate se ne šalju.
+  Future<LostPetReport> reportLostPet({
+    required String animalId,
+    String? area,
+    DateTime? lastSeenAt,
+    String? description,
+    bool showAnimalName = false,
+  }) async {
+    final Map<String, dynamic> json = await _sendJson('POST', '/portal/lost-pets', <String, dynamic>{
+      'animal_id': int.tryParse(animalId) ?? animalId,
+      if (area != null && area.trim().isNotEmpty) 'last_seen_area': area.trim(),
+      if (lastSeenAt != null) 'last_seen_at': lastSeenAt.toUtc().toIso8601String(),
+      if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+      'show_animal_name': showAnimalName,
+    });
+    return LostPetReport.fromJson((json['data'] as Map<String, dynamic>?) ?? const <String, dynamic>{});
+  }
+
+  /// `POST /portal/lost-pets/{id}/resolve` — `found` ili `closed`.
+  Future<LostPetReport> resolveLostPet(String id, {required String status}) async {
+    final Map<String, dynamic> json = await _sendJson('POST', '/portal/lost-pets/${Uri.encodeComponent(id)}/resolve', <String, dynamic>{'status': status});
+    return LostPetReport.fromJson((json['data'] as Map<String, dynamic>?) ?? const <String, dynamic>{});
+  }
+
+  /// `GET /portal/animals/{id}/public-profile`.
+  Future<PetPublicProfile> getPetProfile(String animalId) async => _profile(await _getJson('/portal/animals/${Uri.encodeComponent(animalId)}/public-profile'));
+
+  /// `PUT /portal/animals/{id}/public-profile` — uključuje QR profil (opt-in) uz izbor polja.
+  Future<PetPublicProfile> enablePetProfile(String animalId, {bool showName = false, bool showMicrochip = false}) async =>
+      _profile(await _sendJson('PUT', '/portal/animals/${Uri.encodeComponent(animalId)}/public-profile', <String, dynamic>{'show_name': showName, 'show_microchip': showMicrochip}));
+
+  /// `POST /portal/animals/{id}/public-profile/rotate` — novi token, stari QR prestaje važiti.
+  Future<PetPublicProfile> rotatePetProfile(String animalId) async =>
+      _profile(await _sendJson('POST', '/portal/animals/${Uri.encodeComponent(animalId)}/public-profile/rotate', const <String, dynamic>{}));
+
+  /// `DELETE /portal/animals/{id}/public-profile` — opoziv.
+  Future<PetPublicProfile> disablePetProfile(String animalId) async =>
+      _profile(await _sendJson('DELETE', '/portal/animals/${Uri.encodeComponent(animalId)}/public-profile', const <String, dynamic>{}));
+
+  PetPublicProfile _profile(Map<String, dynamic> json) =>
+      PetPublicProfile.fromJson((json['data'] as Map<String, dynamic>?) ?? const <String, dynamic>{});
+
+  /// `GET /portal/banners`.
+  Future<List<PromoBanner>> getBanners() async => dataList(await _getJson('/portal/banners')).map(PromoBanner.fromJson).toList();
+
+  // --- Zakazivanje (prijavljeni vlasnik) -------------------------------------------------------
+
+  /// `GET /portal/booking/services`.
+  Future<List<BookableService>> getBookingServices() async =>
+      dataList(await _getJson('/portal/booking/services')).map(BookableService.fromJson).toList();
+
+  /// `GET /portal/booking/practitioners`.
+  Future<List<BookablePractitioner>> getBookingPractitioners() async =>
+      dataList(await _getJson('/portal/booking/practitioners')).map(BookablePractitioner.fromJson).toList();
+
+  /// `GET /portal/booking/slots` — slobodni termini jedne usluge (opciono kod jednog veterinara).
+  Future<List<BookingSlot>> getBookingSlots({required String serviceId, required DateTime from, DateTime? to, String? practitionerId}) async {
+    final Map<String, dynamic> json = await _getJson('/portal/booking/slots', <String, String>{
+      'service_id': serviceId,
+      'date_from': _date(from),
+      if (to != null) 'date_to': _date(to),
+      if (practitionerId != null) 'practitioner_id': practitionerId,
+    });
+    return dataList(json).map(BookingSlot.tryParse).whereType<BookingSlot>().toList();
+  }
+
+  /// `POST /portal/appointments`. 409 = termin je u međuvremenu zauzet, 429 = previše aktivnih termina,
+  /// 422/404 = nevažeći izbor; poruka servera je u [PortalApiException.message].
+  Future<Appointment> bookAppointment({
+    required String animalId,
+    required String serviceId,
+    required String startsAt,
+    String? practitionerId,
+    String? reason,
+  }) async {
+    final Map<String, dynamic> json = await _sendJson('POST', '/portal/appointments', <String, dynamic>{
+      'animal_id': int.tryParse(animalId) ?? animalId,
+      'service_id': int.tryParse(serviceId) ?? serviceId,
+      'starts_at': startsAt,
+      if (practitionerId != null) 'practitioner_id': int.tryParse(practitionerId) ?? practitionerId,
+      if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+    });
+    return Appointment.fromJson((json['data'] as Map<String, dynamic>?) ?? const <String, dynamic>{});
+  }
+
   // --- Saglasnosti i izvoz ---------------------------------------------------------------------
 
   /// `GET /portal/consents` — saglasnosti (oblik: id, kind, animal, purpose, status, expires_at, is_active).
@@ -298,6 +404,12 @@ class PortalApi {
     await _raw(method, path, body: body);
   }
 
+  Future<Map<String, dynamic>> _sendJson(String method, String path, Map<String, dynamic> body) async {
+    final http.Response r = await _raw(method, path, body: body);
+    final Object? decoded = r.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(r.bodyBytes));
+    return decoded is Map<String, dynamic> ? decoded : const <String, dynamic>{};
+  }
+
   Future<http.Response> _raw(String method, String path, {Map<String, String> query = const <String, String>{}, Map<String, dynamic>? body}) async {
     final Uri uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query.isEmpty ? null : query);
     final Map<String, String> headers = <String, String>{..._authHeaders, if (body != null) 'Content-Type': 'application/json'};
@@ -305,6 +417,8 @@ class PortalApi {
     switch (method) {
       case 'POST':
         response = await _client.post(uri, headers: headers, body: jsonEncode(body ?? const <String, dynamic>{})).timeout(apiTimeout);
+      case 'PUT':
+        response = await _client.put(uri, headers: headers, body: jsonEncode(body ?? const <String, dynamic>{})).timeout(apiTimeout);
       case 'DELETE':
         final http.Request req = http.Request('DELETE', uri)
           ..headers.addAll(headers)

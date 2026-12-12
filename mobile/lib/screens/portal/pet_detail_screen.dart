@@ -9,6 +9,8 @@ import '../../theme/vet_tokens.dart';
 import '../../util/format.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/owner_widgets.dart';
+import 'owner_home_screen.dart';
+import 'pet_qr_screen.dart';
 
 class PetRecord {
   const PetRecord({required this.vaccinations, required this.dewormings, required this.weights, required this.medications});
@@ -48,7 +50,15 @@ class PetDetailScreen extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(animal.name)),
+      appBar: AppBar(title: Text(animal.name), actions: <Widget>[
+        IconButton(
+          icon: const Icon(Icons.qr_code_2_rounded),
+          tooltip: l10n.qrProfile,
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (BuildContext _) => OwnerScopeBridge(from: context, child: PetQrScreen(animal: animal)),
+          )),
+        ),
+      ]),
       body: AsyncSection<PetRecord>(
         load: (PortalApi api) => PetRecord.load(api, animal),
         builder: (BuildContext context, PetRecord rec) {
