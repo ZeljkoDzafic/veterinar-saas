@@ -3,7 +3,7 @@
 namespace Tests\Feature\Portal;
 
 use App\Domain\Privacy\OwnerAnonymizer;
-use App\Jobs\SendOtpSms;
+use App\Jobs\DeliverPortalOtp;
 use App\Models\Consent;
 use App\Models\Organization;
 use App\Models\Owner;
@@ -115,7 +115,7 @@ class PortalUnderRlsTest extends TestCase
         Queue::fake();
         $this->postJson('/api/portal/auth/otp/send', ['phone' => self::PHONE])->assertOk();
         $code = null;
-        Queue::assertPushed(SendOtpSms::class, function ($job) use (&$code) {
+        Queue::assertPushed(DeliverPortalOtp::class, function ($job) use (&$code) {
             $code = $job->code;
 
             return true;

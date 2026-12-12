@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\PortalWeb;
 
-use App\Jobs\SendOtpSms;
+use App\Jobs\DeliverPortalOtp;
 use App\Models\Animal;
 use App\Models\Organization;
 use App\Models\Owner;
@@ -72,7 +72,7 @@ class OwnerWebBookingTest extends TestCase
         Queue::fake();
         $this->post('/moj-portal/prijava', ['phone' => '+38761111111']);
         $code = null;
-        Queue::assertPushed(SendOtpSms::class, function (SendOtpSms $j) use (&$code) {
+        Queue::assertPushed(DeliverPortalOtp::class, function (DeliverPortalOtp $j) use (&$code) {
             $code = $j->code;
 
             return true;

@@ -65,6 +65,7 @@ class AppointmentReminderTest extends TestCase
     #[Test]
     public function smsNeedsExplicitConsentAndMailRefusalFallsThrough(): void
     {
+        config(['messaging.channels.sms.enabled' => true, 'services.sms.driver' => 'infobip', 'messaging.order.reminder' => ['sms', 'mail']]);
         $service = app(AppointmentReminderService::class);
         $this->assertSame(['mail'], $service->channelsFor($this->owner));
 
@@ -78,6 +79,7 @@ class AppointmentReminderTest extends TestCase
     #[Test]
     public function aFailingChannelCascadesToTheNextOne(): void
     {
+        config(['messaging.channels.sms.enabled' => true, 'services.sms.driver' => 'infobip', 'messaging.order.reminder' => ['mail', 'sms']]);
         $this->owner->forceFill(['preferences' => ['consent_channels' => ['sms' => true]]])->save();
         Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp down'));
         $sms = new class implements SmsGateway

@@ -37,7 +37,7 @@ return [
     ],
     'login' => [
         'title' => 'Sign in',
-        'intro' => 'Enter the phone number you gave your practice. We will text you a code.',
+        'intro' => 'Enter the phone number you gave your practice. We will send the code to the messaging app you connected with your practice.',
         'phone' => 'Phone number',
         'phone_help' => 'With country code, e.g. +387 61 123 456.',
         'send' => 'Send code',

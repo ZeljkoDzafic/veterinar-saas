@@ -3,7 +3,7 @@
 namespace Tests\Feature\PortalWeb;
 
 use App\Domain\Notifications\Marketing\MarketingConsentService;
-use App\Jobs\SendOtpSms;
+use App\Jobs\DeliverPortalOtp;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Organization;
@@ -93,7 +93,7 @@ class OwnerWebPortalTest extends TestCase
         Queue::fake();
         $this->post('/moj-portal/prijava', ['phone' => $phone])->assertRedirect('/moj-portal/prijava/kod');
         $code = null;
-        Queue::assertPushed(SendOtpSms::class, function (SendOtpSms $job) use (&$code) {
+        Queue::assertPushed(DeliverPortalOtp::class, function (DeliverPortalOtp $job) use (&$code) {
             $code = $job->code;
 
             return true;
@@ -134,7 +134,7 @@ class OwnerWebPortalTest extends TestCase
         $known->assertRedirect('/moj-portal/prijava/kod');
         $unknown->assertRedirect('/moj-portal/prijava/kod');
         $this->assertSame(session('status'), __('portal_web.login.sent'));
-        Queue::assertPushed(SendOtpSms::class, 1);
+        Queue::assertPushed(DeliverPortalOtp::class, 1);
     }
 
     #[Test]
@@ -143,7 +143,7 @@ class OwnerWebPortalTest extends TestCase
         Queue::fake();
         $this->post('/moj-portal/prijava', ['phone' => self::PHONE_A]);
         $code = null;
-        Queue::assertPushed(SendOtpSms::class, function (SendOtpSms $j) use (&$code) {
+        Queue::assertPushed(DeliverPortalOtp::class, function (DeliverPortalOtp $j) use (&$code) {
             $code = $j->code;
 
             return true;
@@ -173,7 +173,7 @@ class OwnerWebPortalTest extends TestCase
             $this->post('/moj-portal/prijava', ['phone' => self::PHONE_A])->assertRedirect('/moj-portal/prijava/kod');
         }
         $this->post('/moj-portal/prijava', ['phone' => self::PHONE_A])->assertSessionHasErrors('phone');
-        Queue::assertPushed(SendOtpSms::class, 3);
+        Queue::assertPushed(DeliverPortalOtp::class, 3);
     }
 
     #[Test]
@@ -182,7 +182,7 @@ class OwnerWebPortalTest extends TestCase
         Queue::fake();
         $this->post('/moj-portal/prijava', ['phone' => self::PHONE_A]);
         $code = null;
-        Queue::assertPushed(SendOtpSms::class, function (SendOtpSms $j) use (&$code) {
+        Queue::assertPushed(DeliverPortalOtp::class, function (DeliverPortalOtp $j) use (&$code) {
             $code = $j->code;
 
             return true;

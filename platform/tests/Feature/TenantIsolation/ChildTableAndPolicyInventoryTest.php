@@ -46,7 +46,7 @@ class ChildTableAndPolicyInventoryTest extends TestCase
     private const DIRECTORY_GLOBAL = ['directory_profiles', 'directory_claim_requests', 'directory_correction_requests'];
 
     /** No tenant data by construction (reference data, framework/auth infrastructure). */
-    private const NO_TENANT_DATA = ['countries', 'withdrawal_rule_catalogues', 'migrations', 'personal_access_tokens', 'password_reset_tokens', 'owner_account_requests'];
+    private const NO_TENANT_DATA = ['countries', 'withdrawal_rule_catalogues', 'migrations', 'personal_access_tokens', 'password_reset_tokens', 'owner_account_requests', 'channel_webhook_events'];
 
     /** @return array<string, array{string}> */
     public static function children(): array
