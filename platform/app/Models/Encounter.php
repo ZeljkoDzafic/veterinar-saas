@@ -105,7 +105,7 @@ class Encounter extends BaseModel
             return null;
         }
 
-        return $this->started_at->diffInMinutes($this->ended_at);
+        return (int) abs($this->started_at->diffInMinutes($this->ended_at));
     }
 
     public function isInProgress(): bool

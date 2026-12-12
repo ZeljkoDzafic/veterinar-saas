@@ -72,7 +72,7 @@ class HospitalizationRecord extends BaseModel
             return null;
         }
 
-        return $this->admitted_at->diffInHours($this->discharged_at);
+        return (int) abs($this->admitted_at->diffInHours($this->discharged_at));
     }
 
     public function getDailyNotes(): array

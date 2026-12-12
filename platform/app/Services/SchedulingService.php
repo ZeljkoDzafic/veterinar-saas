@@ -36,7 +36,7 @@ class SchedulingService
 
         foreach ($period as $date) {
             // Check max advance booking
-            if ($date->diffInDays(now()) > $maxAdvanceDays) {
+            if ((int) abs($date->diffInDays(now())) > $maxAdvanceDays) {
                 continue;
             }
 
@@ -92,7 +92,7 @@ class SchedulingService
                     $bufferEnd = $slotEnd->copy()->addMinutes($service->buffer_after_minutes);
 
                     // Check min advance booking
-                    if ($bufferStart->diffInMinutes(now()) < $minAdvanceMinutes) {
+                    if ((int) abs($bufferStart->diffInMinutes(now())) < $minAdvanceMinutes) {
                         $start->addMinutes($slotInterval);
                         continue;
                     }

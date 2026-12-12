@@ -75,7 +75,7 @@ class AnesthesiaRecord extends BaseModel
             return null;
         }
 
-        return $this->started_at->diffInMinutes($this->ended_at);
+        return (int) abs($this->started_at->diffInMinutes($this->ended_at));
     }
 
     public function getTotalDrugs(): array

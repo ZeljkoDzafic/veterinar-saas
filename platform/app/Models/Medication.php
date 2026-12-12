@@ -149,7 +149,7 @@ class Medication extends BaseModel
             default => 1,
         };
 
-        $days = $this->started_at->diffInDays($this->ended_at ?? now()) + 1;
+        $days = (int) abs($this->started_at->diffInDays($this->ended_at ?? now())) + 1;
 
         return $this->dose_amount * $dosesPerDay * $days;
     }
