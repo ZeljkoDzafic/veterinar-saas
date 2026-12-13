@@ -7,6 +7,7 @@ use App\Filament\Practice\Resources\AppointmentResource\Pages\CreateAppointment;
 use App\Filament\Practice\Resources\AppointmentResource\Pages\EditAppointment;
 use App\Filament\Practice\Resources\AppointmentResource\Pages\ListAppointments;
 use App\Filament\Practice\Resources\AppointmentResource\Pages\ViewAppointment;
+use App\Filament\Practice\Support\ReassignPractitionerAction;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
@@ -227,6 +228,7 @@ class AppointmentResource extends Resource
                     ->color('success')
                     ->visible(fn (Appointment $record) => $record->status === 'requested')
                     ->action(fn (Appointment $record) => $record->confirm(auth()->user())),
+                ReassignPractitionerAction::make(),
                 Action::make('check_in')
                     ->label('Check-in')
                     ->icon('heroicon-o-arrow-right-on-rectangle')

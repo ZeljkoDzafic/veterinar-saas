@@ -6,6 +6,7 @@ use App\Domain\Billing\DepositsPackagesFeature;
 use App\Domain\Billing\Packages\PackageException;
 use App\Domain\Billing\Packages\PackageService;
 use App\Filament\Practice\Resources\AppointmentResource;
+use App\Filament\Practice\Support\ReassignPractitionerAction;
 use App\Models\Appointment;
 use App\Models\OwnerPackage;
 use Filament\Actions\Action;
@@ -22,6 +23,7 @@ class ViewAppointment extends ViewRecord
     {
         return [
             EditAction::make(),
+            ReassignPractitionerAction::make(),
             // E-02: iskoristi seansu paketa vlasnika za ovaj termin (samo uz uključenu funkciju i postojeći upotrebljiv paket).
             Action::make('redeemPackage')->label(__('packages.actions.redeem'))->icon('heroicon-o-ticket')
                 ->visible(function (): bool {

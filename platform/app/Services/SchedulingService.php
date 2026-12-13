@@ -278,6 +278,30 @@ class SchedulingService
         });
     }
 
+    /**
+     * TB-11: prebacivanje termina na drugog veterinara. Ide istim transakcionim putem kao pomjeranje
+     * (provjera pružaoca, konflikta i rezervacija; konflikt ostavlja termin netaknut), pa se
+     * vrijeme i prostorija ne mijenjaju. Upis u audit nosi samo ID-eve, bez teksta.
+     */
+    public function reassignPractitioner(Appointment $appointment, int|string $practitionerId, ?int $byUserId = null): Appointment
+    {
+        $previous = $appointment->practitioner_id;
+        if ($previous !== null && (int) $previous === (int) $practitionerId) {
+            return $appointment;
+        }
+
+        $updated = $this->rescheduleAppointment($appointment, ['practitioner_id' => (int) $practitionerId]);
+
+        app(\App\Support\Audit\AuditLogger::class)->record(
+            'appointment.practitioner_reassigned',
+            $updated,
+            ['from_practitioner_id' => $previous, 'to_practitioner_id' => (int) $practitionerId],
+            userId: $byUserId,
+        );
+
+        return $updated;
+    }
+
     protected function verifyResourcesAvailable(
         string $organizationId,
         Service $service,

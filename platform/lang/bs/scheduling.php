@@ -17,6 +17,10 @@ return [
     'actions' => [
         'cancel_justified' => 'Opravdano otkaži',
         'cancel_by_vet' => 'Otkaži (veterinar)',
+        'reassign_practitioner' => 'Prebaci na drugog veterinara',
+        'new_practitioner' => 'Novi veterinar',
+        'reassigned' => 'Termin je prebačen.',
+        'reassign_failed' => 'Prebacivanje nije uspjelo',
         'reason' => 'Razlog',
     ],
     'calendar' => [
