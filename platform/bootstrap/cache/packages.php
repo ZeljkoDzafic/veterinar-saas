@@ -32,17 +32,6 @@
       0 => 'BladeUI\\Icons\\BladeIconsServiceProvider',
     ),
   ),
-  'darkaonline/l5-swagger' => 
-  array (
-    'aliases' => 
-    array (
-      'L5Swagger' => 'L5Swagger\\L5SwaggerFacade',
-    ),
-    'providers' => 
-    array (
-      0 => 'L5Swagger\\L5SwaggerServiceProvider',
-    ),
-  ),
   'filament/actions' => 
   array (
     'providers' => 
@@ -120,13 +109,6 @@
       0 => 'Kirschbaum\\PowerJoins\\PowerJoinsServiceProvider',
     ),
   ),
-  'laravel/cashier' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Cashier\\CashierServiceProvider',
-    ),
-  ),
   'laravel/horizon' => 
   array (
     'aliases' => 
@@ -138,20 +120,6 @@
       0 => 'Laravel\\Horizon\\HorizonServiceProvider',
     ),
   ),
-  'laravel/roster' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Roster\\RosterServiceProvider',
-    ),
-  ),
-  'laravel/sail' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Sail\\SailServiceProvider',
-    ),
-  ),
   'laravel/sanctum' => 
   array (
     'providers' => 
@@ -159,25 +127,11 @@
       0 => 'Laravel\\Sanctum\\SanctumServiceProvider',
     ),
   ),
-  'laravel/scout' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Scout\\ScoutServiceProvider',
-    ),
-  ),
   'laravel/sentinel' => 
   array (
     'providers' => 
     array (
       0 => 'Laravel\\Sentinel\\SentinelServiceProvider',
-    ),
-  ),
-  'laravel/telescope' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Telescope\\TelescopeServiceProvider',
     ),
   ),
   'laravel/tinker' => 
@@ -196,17 +150,6 @@
     'providers' => 
     array (
       0 => 'Livewire\\LivewireServiceProvider',
-    ),
-  ),
-  'maatwebsite/excel' => 
-  array (
-    'aliases' => 
-    array (
-      'Excel' => 'Maatwebsite\\Excel\\Facades\\Excel',
-    ),
-    'providers' => 
-    array (
-      0 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
     ),
   ),
   'nesbot/carbon' => 
@@ -228,13 +171,6 @@
     'providers' => 
     array (
       0 => 'Termwind\\Laravel\\TermwindServiceProvider',
-    ),
-  ),
-  'pestphp/pest-plugin-laravel' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Pest\\Laravel\\PestServiceProvider',
     ),
   ),
   'pragmarx/google2fa-laravel' => 
@@ -270,79 +206,11 @@
       0 => 'SimpleSoftwareIO\\QrCode\\QrCodeServiceProvider',
     ),
   ),
-  'spatie/laravel-activitylog' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
-    ),
-  ),
-  'spatie/laravel-fractal' => 
-  array (
-    'aliases' => 
-    array (
-      'Fractal' => 'Spatie\\Fractal\\Facades\\Fractal',
-    ),
-    'providers' => 
-    array (
-      0 => 'Spatie\\Fractal\\FractalServiceProvider',
-    ),
-  ),
-  'spatie/laravel-health' => 
-  array (
-    'aliases' => 
-    array (
-      'Health' => 'Spatie\\Health\\Facades\\Health',
-    ),
-    'providers' => 
-    array (
-      0 => 'Spatie\\Health\\HealthServiceProvider',
-    ),
-  ),
   'spatie/laravel-permission' => 
   array (
     'providers' => 
     array (
       0 => 'Spatie\\Permission\\PermissionServiceProvider',
-    ),
-  ),
-  'spatie/laravel-responsecache' => 
-  array (
-    'aliases' => 
-    array (
-      'ResponseCache' => 'Spatie\\ResponseCache\\Facades\\ResponseCache',
-    ),
-    'providers' => 
-    array (
-      0 => 'Spatie\\ResponseCache\\ResponseCacheServiceProvider',
-    ),
-  ),
-  'spatie/laravel-schedule-monitor' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\ScheduleMonitor\\ScheduleMonitorServiceProvider',
-    ),
-  ),
-  'spatie/laravel-translatable' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\Translatable\\TranslatableServiceProvider',
-    ),
-  ),
-  'spatie/laravel-webhook-client' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\WebhookClient\\WebhookClientServiceProvider',
-    ),
-  ),
-  'spatie/laravel-webhook-server' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\WebhookServer\\WebhookServerServiceProvider',
     ),
   ),
 );
