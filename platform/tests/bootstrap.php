@@ -18,6 +18,8 @@ foreach ([
     'SESSION_DRIVER' => 'array',
     'QUEUE_CONNECTION' => 'sync',
     'MAIL_MAILER' => 'array',
+    // Uniform 404/403 bodies are asserted; debug traces must never leak into them whatever .env says.
+    'APP_DEBUG' => 'false',
 ] as $name => $value) {
     putenv($name.'='.$value);
     $_ENV[$name] = $value;
