@@ -19,4 +19,11 @@ return [
     'mark_found' => 'Označi kao pronađenog',
     'close' => 'Zatvori prijavu',
     'closed' => 'Prijava je zatvorena.',
+    'photo' => [
+        'disabled' => 'Fotografije izgubljenih ljubimaca trenutno nisu uključene.',
+        'not_active' => 'Fotografija se može dodati samo aktivnoj prijavi.',
+        'invalid' => 'Fotografija je prazna, prevelika ili neispravna.',
+        'type' => 'Dozvoljene su samo JPEG i PNG fotografije.',
+        'too_large' => 'Fotografija ima previše piksela. Pošaljite manju sliku.',
+    ],
 ];

@@ -30,6 +30,11 @@ return [
     'lost_pets' => [
         // Javna lista prikazuje samo aktivne prijave mlađe od toliko dana.
         'public_days' => (int) env('PORTAL_LOST_PET_PUBLIC_DAYS', 60),
+        // TB-13: photo of a lost pet. OFF until the moderation / legal questions O-7 and O-8 are answered.
+        'photos_enabled' => (bool) env('PORTAL_LOST_PET_PHOTOS_ENABLED', false),
+        'photo_max_bytes' => (int) env('PORTAL_LOST_PET_PHOTO_MAX_BYTES', 4 * 1024 * 1024),
+        'photo_max_pixels' => (int) env('PORTAL_LOST_PET_PHOTO_MAX_PIXELS', 16_000_000),
+        'photo_max_side' => (int) env('PORTAL_LOST_PET_PHOTO_MAX_SIDE', 1280),
     ],
 
     // Web portal for owners (spec 007, ADR-0018): session login after the same SMS code, same RLS context.

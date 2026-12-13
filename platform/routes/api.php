@@ -57,6 +57,7 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
         Route::get('/lost-pets', [LostPetController::class, 'index'])->middleware('throttle:30,1');
         Route::post('/lost-pets/lookup', [LostPetController::class, 'lookupByChip'])->middleware('throttle:10,1,lostpet.chip');
         Route::get('/lost-pets/{publicId}', [LostPetController::class, 'show'])->middleware('throttle:30,1');
+        Route::get('/lost-pets/{publicId}/photo', [LostPetController::class, 'photo'])->middleware('throttle:60,1');
         Route::get('/pet-profiles/{token}', [PetProfileController::class, 'json'])
             ->where('token', '[0-9a-f]{48}')
             ->middleware('throttle:20,1');
@@ -145,6 +146,8 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/lost-pets', [PortalLostPetController::class, 'index']);
     Route::post('/lost-pets', [PortalLostPetController::class, 'store'])->middleware('throttle:10,1');
     Route::post('/lost-pets/{id}/resolve', [PortalLostPetController::class, 'resolve']);
+    Route::post('/lost-pets/{id}/photo', [PortalLostPetController::class, 'photo'])->middleware('throttle:10,1');
+    Route::delete('/lost-pets/{id}/photo', [PortalLostPetController::class, 'removePhoto']);
     Route::get('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'show']);
     Route::put('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'update']);
     Route::post('/animals/{animalId}/public-profile/rotate', [PortalPetProfileController::class, 'rotate'])->middleware('throttle:10,1');

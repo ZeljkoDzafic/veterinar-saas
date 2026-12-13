@@ -404,4 +404,14 @@ return [
         'note' => 'Access expires by itself and is recorded in both practices.',
         'submit' => 'Share',
     ],
+    'lost_photo' => [
+        'title' => 'Photo of the pet',
+        'help' => 'The photo is shown publicly with the report while it is active. Metadata (place and time of shooting, device) is removed, and the image is deleted when the report is closed.',
+        'choose' => 'Choose a photo (JPEG or PNG)',
+        'upload' => 'Add photo',
+        'remove' => 'Remove photo',
+        'saved' => 'The photo was saved.',
+        'removed' => 'The photo was removed.',
+        'has' => 'A photo is attached',
+    ],
 ];

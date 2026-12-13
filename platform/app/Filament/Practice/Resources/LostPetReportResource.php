@@ -119,6 +119,7 @@ class LostPetReportResource extends Resource
             return;
         }
         $report->update(['status' => $status, 'resolved_at' => now()]);
+        app(\App\Domain\Pets\LostPetPhotoService::class)->remove($report);
         app(AuditLogger::class)->record('lost_pet.resolved_by_staff', $report, ['report_id' => $report->id, 'status' => $status], entityId: $report->id);
         Notification::make()->success()->title(__('lost_pets.closed'))->send();
     }

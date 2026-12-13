@@ -500,6 +500,37 @@ paths:
         '404':
           description: Ne postoji ili nije aktivna
 
+  /public/lost-pets/{publicId}/photo:
+    get:
+      summary: Fotografija aktivne prijave izgubljenog ljubimca (TB-13)
+      description: |
+        Slika je ponovo kodirana kao JPEG (EXIF i svi metapodaci uklonjeni) i vidljiva je samo dok je prijava aktivna.
+        Isti 404 za nepoznatu, zatvorenu ili isteklu prijavu, prijavu bez slike i dok je funkcija isključena
+        (`PORTAL_LOST_PET_PHOTOS_ENABLED`, zadano isključeno). Kratak keš, bez indeksiranja.
+      tags:
+        - practices
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: JPEG
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Nema fotografije
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /public/pet-profiles/{token}:
     get:
       summary: Javni QR profil ljubimca (minimum podataka, opt-in vlasnika)
@@ -1224,6 +1255,44 @@ paths:
           description: OK
         '422':
           description: Prijava nije aktivna
+
+  /portal/lost-pets/{id}/photo:
+    post:
+      summary: Dodaj ili zamijeni fotografiju prijave (multipart, polje `photo`; JPEG ili PNG)
+      description: |
+        TB-13. Slika se ponovo kodira (metapodaci uklonjeni), ograničena je veličinom, brojem piksela i duži stranom
+        (1280 px). 404 dok je funkcija isključena; 422 za nedozvoljen sadržaj. Briše se kad se prijava zatvori.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: {type: string, format: binary}
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Funkcija isključena ili prijava nije vlasnikova
+        '422':
+          description: Nedozvoljena fotografija
+    delete:
+      summary: Ukloni fotografiju prijave
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Funkcija isključena ili prijava nije vlasnikova
 
   /portal/animals/{animalId}/public-profile:
     get:

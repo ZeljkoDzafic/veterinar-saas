@@ -404,4 +404,14 @@ return [
         'note' => 'Pristup ističe sam od sebe i evidentira se u obje ambulante.',
         'submit' => 'Podijeli',
     ],
+    'lost_photo' => [
+        'title' => 'Fotografija ljubimca',
+        'help' => 'Fotografija se javno prikazuje uz prijavu dok je prijava aktivna. Metapodaci (mjesto i vrijeme snimanja, uređaj) se uklanjaju, a slika se briše kad se prijava zatvori.',
+        'choose' => 'Izaberite fotografiju (JPEG ili PNG)',
+        'upload' => 'Dodaj fotografiju',
+        'remove' => 'Ukloni fotografiju',
+        'saved' => 'Fotografija je sačuvana.',
+        'removed' => 'Fotografija je uklonjena.',
+        'has' => 'Fotografija je dodata',
+    ],
 ];

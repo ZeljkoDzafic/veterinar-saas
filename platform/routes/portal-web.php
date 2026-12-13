@@ -73,6 +73,8 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
         Route::delete('/omiljeno/{id}', [ActionsController::class, 'unfavorite'])->whereNumber('id')->name('favorites.remove');
         Route::get('/izgubljeni', [PagesController::class, 'lost'])->name('lost');
         Route::post('/izgubljeni', [ActionsController::class, 'reportLost'])->middleware('throttle:10,1,pw.lost.store')->name('lost.store');
+        Route::post('/izgubljeni/{id}/fotografija', [ActionsController::class, 'lostPhoto'])->whereNumber('id')->middleware('throttle:10,1,pw.lost.photo')->name('lost.photo');
+        Route::delete('/izgubljeni/{id}/fotografija', [ActionsController::class, 'removeLostPhoto'])->whereNumber('id')->name('lost.photo.remove');
         Route::post('/izgubljeni/{id}/zatvori', [ActionsController::class, 'resolveLost'])->whereNumber('id')->name('lost.resolve');
         Route::get('/podaci', [PagesController::class, 'data'])->name('data');
         Route::get('/podaci/izvoz', [ActionsController::class, 'export'])->middleware('throttle:6,1,pw.data.export')->name('data.export');

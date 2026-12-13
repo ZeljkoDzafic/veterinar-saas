@@ -19,4 +19,11 @@ return [
     'mark_found' => 'Mark as found',
     'close' => 'Close report',
     'closed' => 'The report was closed.',
+    'photo' => [
+        'disabled' => 'Photos of lost pets are not enabled right now.',
+        'not_active' => 'A photo can only be added to an active report.',
+        'invalid' => 'The photo is empty, too large or invalid.',
+        'type' => 'Only JPEG and PNG photos are allowed.',
+        'too_large' => 'The photo has too many pixels. Please send a smaller image.',
+    ],
 ];

@@ -7,6 +7,18 @@
                 <li class="pw-item">
                     <div class="pw-item-head"><strong>{{ $r['animal']['name'] }}</strong><span class="pw-chip {{ $r['status'] === 'active' ? 'warn' : 'ok' }}">{{ \App\Support\Portal\Fmt::label('lost_status', $r['status']) }}</span></div>
                     <span class="pw-muted">{{ \App\Support\Portal\Fmt::date($r['created_at']) }}@if($r['last_seen_area']) · {{ $r['last_seen_area'] }}@endif</span>
+                    @if($r['status'] === 'active' && \App\Domain\Pets\LostPetPhotoService::enabled())
+                        <div class="pw-card" data-testid="photo-{{ $r['id'] }}">
+                            <strong>{{ __('portal_web.lost_photo.title') }}</strong>@if($r['has_photo']) <span class="pw-chip ok">{{ __('portal_web.lost_photo.has') }}</span>@endif
+                            <p class="pw-muted pw-small">{{ __('portal_web.lost_photo.help') }}</p>
+                            <form method="post" action="{{ route('portal.lost.photo', $r['id']) }}" enctype="multipart/form-data">
+                                @csrf
+                                <div class="pw-field"><label for="photo-{{ $r['id'] }}">{{ __('portal_web.lost_photo.choose') }}</label><input id="photo-{{ $r['id'] }}" name="photo" type="file" accept="image/jpeg,image/png" required></div>
+                                <button class="mv-btn mv-btn-primary mv-btn-sm" type="submit">{{ __('portal_web.lost_photo.upload') }}</button>
+                            </form>
+                            @if($r['has_photo'])<form method="post" action="{{ route('portal.lost.photo.remove', $r['id']) }}">@csrf @method('DELETE')<button class="mv-btn mv-btn-ghost mv-btn-sm" type="submit">{{ __('portal_web.lost_photo.remove') }}</button></form>@endif
+                        </div>
+                    @endif
                     @if($r['status'] === 'active')
                         <div class="pw-actions">
                             <form method="post" action="{{ route('portal.lost.resolve', $r['id']) }}">@csrf<input type="hidden" name="status" value="found"><button class="mv-btn mv-btn-primary mv-btn-sm" type="submit">{{ __('portal_web.lost.found') }}</button></form>

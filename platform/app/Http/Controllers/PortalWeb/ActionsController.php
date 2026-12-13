@@ -192,6 +192,28 @@ class ActionsController extends Controller
         return $this->done($result, 'portal.lost', __('portal_web.lost.reported'));
     }
 
+    /** TB-13: the photo upload is a real multipart request, so the controller is called directly (the bridge carries no files). */
+    public function lostPhoto(Request $request, string $id): RedirectResponse
+    {
+        $owner = $this->owner($request);
+        $request->validate(['photo' => ['required', 'file', 'max:'.(int) ceil((int) config('portal.lost_pets.photo_max_bytes', 4 * 1024 * 1024) / 1024)]]);
+        $request->setUserResolver(fn () => $owner);
+        $response = app(LostPetController::class)->photo($request, $id);
+
+        return $response->getStatusCode() === 200
+            ? redirect()->route('portal.lost')->with('status', __('portal_web.lost_photo.saved'))
+            : back()->withErrors(['action' => (string) ($response->getData(true)['message'] ?? __('portal_web.error'))]);
+    }
+
+    public function removeLostPhoto(Request $request, string $id): RedirectResponse
+    {
+        $owner = $this->owner($request);
+        $request->setUserResolver(fn () => $owner);
+        app(LostPetController::class)->removePhoto($request, $id);
+
+        return redirect()->route('portal.lost')->with('status', __('portal_web.lost_photo.removed'));
+    }
+
     public function resolveLost(Request $request, string $id): RedirectResponse
     {
         $v = $request->validate(['status' => ['required', 'in:found,closed']]);
