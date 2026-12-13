@@ -6,6 +6,9 @@ use App\Auth\SystemScopedUserProvider;
 use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\AnthropicAiGateway;
 use App\Domain\Clinical\Ai\NullAiGateway;
+use App\Domain\Billing\Deposits\AppointmentDepositObserver;
+use App\Domain\Billing\Payments\NullPaymentGateway;
+use App\Domain\Billing\Payments\PaymentGateway;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Pets\Registry\AnimalRegistryGateway;
@@ -15,6 +18,7 @@ use App\Domain\Push\NullPushSender;
 use App\Domain\Push\PushSender;
 use App\Models\Animal;
 use App\Models\ApiKey;
+use App\Models\Appointment;
 use App\Models\Document;
 use App\Models\Owner;
 use App\Models\PersonalAccessToken;
@@ -43,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
 
             return new AnthropicAiGateway($key, is_string($model) && $model !== '' ? $model : 'claude-sonnet-5-5');
         });
+        // E-02: online plaćanje depozita. Nijedan provajder nije odabran: svaka vrijednost `deposits.gateway` je Null (fail-closed).
+        // Kad se odabere (Monri/Stripe), adapter implementira PaymentGateway i ovdje dobija svoj `match` slučaj.
+        $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new NullPaymentGateway);
         // E-05: registar životinja nije odabran; bilo koja druga vrijednost od 'null' je i dalje Null (fail-closed).
         $this->app->bind(AnimalRegistryGateway::class, fn (): AnimalRegistryGateway => new NullRegistryGateway);
         $this->app->bind(PushSender::class, function () {
@@ -74,6 +81,9 @@ class AppServiceProvider extends ServiceProvider
 
         Auth::provider('rls-eloquent', fn ($app, array $config) => new SystemScopedUserProvider($app['hash'], $config['model']));
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        // E-02: depozit i paket vezani za termin (no-op dok `deposits_packages` nije uključen za ambulantu).
+        Appointment::observe(AppointmentDepositObserver::class);
 
         // D-01: tvrda granica plana pri kreiranju (iza zastavice `plan_entitlements`; isključena = bez ikakve provjere).
         Owner::creating(fn (Owner $m) => app(EnforcePlanLimits::class)->creating($m));

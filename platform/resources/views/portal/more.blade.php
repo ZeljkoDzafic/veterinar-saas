@@ -5,6 +5,7 @@
             @continue($r === 'withdrawals' && ! $portalCtx['has_farms'])
             <li><a class="pw-item" href="{{ route('portal.'.$r) }}"><strong>{{ __('portal_web.'.$label) }}</strong></a></li>
         @endforeach
+        @if(config('deposits.enabled'))<li><a class="pw-item" href="{{ route('portal.deposits') }}"><strong>{{ __('deposits.portal.nav') }}</strong></a></li>@endif
         @if($portalCtx['practices'] > 1)<li><a class="pw-item" href="{{ route('portal.choose') }}"><strong>{{ __('portal_web.nav.switch_practice') }}</strong></a></li>@endif
     </ul>
     <h2>{{ __('portal_web.theme.title') }}</h2>

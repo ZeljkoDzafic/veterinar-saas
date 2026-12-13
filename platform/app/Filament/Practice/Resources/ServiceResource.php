@@ -6,6 +6,7 @@ use App\Filament\Practice\Resources\ServiceResource\Pages\CreateService;
 use App\Filament\Practice\Resources\ServiceResource\Pages\EditService;
 use App\Filament\Practice\Resources\ServiceResource\Pages\ListServices;
 use App\Filament\Practice\Resources\ServiceResource\Pages\ViewService;
+use App\Domain\Billing\DepositsPackagesFeature;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Service;
 use Filament\Actions\BulkActionGroup;
@@ -19,12 +20,14 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use App\Support\Tenancy\TenantContext;
 
 class ServiceResource extends Resource
 {
@@ -135,6 +138,24 @@ class ServiceResource extends Resource
                         ->label('Hospitalizacijska usluga')
                         ->default(false),
                 ])->columns(3),
+
+            // E-02: pravilo depozita po usluzi. Vidljivo samo uz uključenu funkciju; iznos popunjava ambulanta (nema zadanih cijena).
+            Section::make(__('deposits.rule.section'))
+                ->description(__('deposits.rule.help'))
+                ->visible(fn () => app(DepositsPackagesFeature::class)->enabledFor(app(TenantContext::class)->getTenantId()))
+                ->schema([
+                    Select::make('deposit_mode')->label(__('deposits.rule.mode'))->native(false)->default('none')->live()
+                        ->options(['none' => __('deposits.rule.modes.none'), 'fixed' => __('deposits.rule.modes.fixed'), 'percent' => __('deposits.rule.modes.percent')]),
+                    TextInput::make('deposit_value')->label(__('deposits.rule.value'))->numeric()->minValue(0.01)->maxValue(fn (Get $get) => $get('deposit_mode') === 'percent' ? 100 : 1000000)
+                        ->required(fn (Get $get) => in_array($get('deposit_mode'), ['fixed', 'percent'], true))
+                        ->visible(fn (Get $get) => in_array($get('deposit_mode'), ['fixed', 'percent'], true))->helperText(__('deposits.rule.value_help')),
+                    TextInput::make('deposit_due_hours')->label(__('deposits.rule.due_hours'))->numeric()->minValue(1)->maxValue(720)
+                        ->visible(fn (Get $get) => $get('deposit_mode') !== 'none')->helperText(__('deposits.rule.due_hours_help')),
+                    TextInput::make('deposit_refund_hours')->label(__('deposits.rule.refund_hours'))->numeric()->minValue(0)->maxValue(720)
+                        ->visible(fn (Get $get) => $get('deposit_mode') !== 'none')->helperText(__('deposits.rule.refund_hours_help')),
+                    Toggle::make('deposit_forfeit_on_no_show')->label(__('deposits.rule.forfeit_no_show'))->default(true)
+                        ->visible(fn (Get $get) => $get('deposit_mode') !== 'none'),
+                ])->columns(2),
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
 use App\Http\Controllers\Portal\ConsentController;
+use App\Http\Controllers\Portal\DepositsPackagesController;
 use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LivestockController;
 use App\Http\Controllers\Portal\LostPetController;
@@ -203,6 +204,17 @@ class PagesController extends Controller
     public function documents(Request $request): View
     {
         return view('portal.documents', ['documents' => $this->api->call($this->owner($request), OwnerExtrasController::class, 'documents')->rows()]);
+    }
+
+    /** E-02: vlastiti depoziti i paketi (samo čitanje + status); 404 dok funkcija nije uključena. */
+    public function depositsPackages(Request $request): View
+    {
+        $owner = $this->owner($request);
+
+        return view('portal.deposits', [
+            'deposits' => $this->api->call($owner, DepositsPackagesController::class, 'deposits')->rows(),
+            'packages' => $this->api->call($owner, DepositsPackagesController::class, 'packages')->rows(),
+        ]);
     }
 
     public function reminders(Request $request): View
