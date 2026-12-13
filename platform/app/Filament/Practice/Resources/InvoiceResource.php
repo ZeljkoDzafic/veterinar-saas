@@ -27,7 +27,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -201,14 +200,16 @@ class InvoiceResource extends Resource
                 TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->toggleable(),
-                BadgeColumn::make('type')
+                TextColumn::make('type')
                     ->label('Tip')
-                    ->colors([
-                        'primary' => 'standard',
-                        'gray' => 'proforma',
-                        'success' => 'credit_note',
-                        'warning' => 'debit_note',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'standard' => 'primary',
+                        'proforma' => 'gray',
+                        'credit_note' => 'success',
+                        'debit_note' => 'warning',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'standard' => 'Standardni',
                         'proforma' => 'Proforma',
@@ -216,16 +217,18 @@ class InvoiceResource extends Resource
                         'debit_note' => 'Dugovni',
                         default => $state,
                     }),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'gray' => 'draft',
-                        'primary' => 'issued',
-                        'success' => 'paid',
-                        'info' => 'partially_paid',
-                        'danger' => 'overdue',
-                        'secondary' => 'cancelled',
-                        'warning' => 'refunded',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'draft' => 'gray',
+                        'issued' => 'primary',
+                        'paid' => 'success',
+                        'partially_paid' => 'info',
+                        'overdue' => 'danger',
+                        'cancelled' => 'gray',
+                        'refunded' => 'warning',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'draft' => 'Nacrt',
                         'issued' => 'Izdat',

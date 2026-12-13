@@ -24,7 +24,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -185,18 +184,20 @@ class ClinicalRecordResource extends Resource
                         'hospitalization' => 'Hospitalizacija',
                         default => $state,
                     }),
-                BadgeColumn::make('record_type')
+                TextColumn::make('record_type')
                     ->label('Tip zapisa')
-                    ->colors([
-                        'primary' => 'soap',
-                        'warning' => 'anesthesia',
-                        'danger' => 'surgery',
-                        'info' => 'hospitalization',
-                        'success' => 'discharge',
-                        'gray' => 'referral',
-                        'purple' => 'certificate',
-                        'pink' => 'prescription',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'soap' => 'primary',
+                        'anesthesia' => 'warning',
+                        'surgery' => 'danger',
+                        'hospitalization' => 'info',
+                        'discharge' => 'success',
+                        'referral' => 'gray',
+                        'certificate' => 'purple',
+                        'prescription' => 'pink',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'soap' => 'SOAP',
                         'anesthesia' => 'Anestezija',
@@ -208,13 +209,15 @@ class ClinicalRecordResource extends Resource
                         'prescription' => 'Recept',
                         default => $state,
                     }),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'gray' => 'draft',
-                        'success' => 'signed',
-                        'warning' => 'corrected',
-                        'danger' => 'entered_in_error',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'draft' => 'gray',
+                        'signed' => 'success',
+                        'corrected' => 'warning',
+                        'entered_in_error' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'draft' => 'Nacrt',
                         'signed' => 'Potpisan',

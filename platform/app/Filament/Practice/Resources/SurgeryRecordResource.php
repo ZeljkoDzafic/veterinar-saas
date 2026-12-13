@@ -18,7 +18,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -155,14 +154,16 @@ class SurgeryRecordResource extends Resource
                 TextColumn::make('surgeon.getFullName')
                     ->label('Kirurg')
                     ->searchable(),
-                BadgeColumn::make('wound_class')
+                TextColumn::make('wound_class')
                     ->label('Klasa rane')
-                    ->colors([
-                        'success' => 'clean',
-                        'info' => 'clean_contaminated',
-                        'warning' => 'contaminated',
-                        'danger' => 'dirty',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'clean' => 'success',
+                        'clean_contaminated' => 'info',
+                        'contaminated' => 'warning',
+                        'dirty' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'clean' => 'Čista',
                         'clean_contaminated' => 'Čista-kont.',

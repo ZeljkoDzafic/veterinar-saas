@@ -10,7 +10,6 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -56,18 +55,20 @@ class ViewEncounters extends RelationManager
         return $table
             ->recordTitleAttribute('id')
             ->columns([
-                BadgeColumn::make('type')
+                TextColumn::make('type')
                     ->label('Tip')
-                    ->colors([
-                        'primary' => 'consultation',
-                        'success' => 'vaccination',
-                        'danger' => 'surgery',
-                        'warning' => 'emergency',
-                        'info' => 'hospitalization',
-                        'gray' => 'recheck',
-                        'purple' => 'telemedicine',
-                        'secondary' => 'euthanasia',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'consultation' => 'primary',
+                        'vaccination' => 'success',
+                        'surgery' => 'danger',
+                        'emergency' => 'warning',
+                        'hospitalization' => 'info',
+                        'recheck' => 'gray',
+                        'telemedicine' => 'purple',
+                        'euthanasia' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'consultation' => 'Konsultacija',
                         'vaccination' => 'Vakcinacija',
@@ -86,13 +87,15 @@ class ViewEncounters extends RelationManager
                 TextColumn::make('practitioner.getFullName')
                     ->label('Veterinar')
                     ->placeholder('—'),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'gray' => 'planned',
-                        'primary' => 'in_progress',
-                        'success' => 'completed',
-                        'danger' => 'cancelled',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'planned' => 'gray',
+                        'in_progress' => 'primary',
+                        'completed' => 'success',
+                        'cancelled' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'planned' => 'Planirano',
                         'in_progress' => 'U toku',

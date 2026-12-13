@@ -19,7 +19,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -99,21 +98,23 @@ class RoomResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                BadgeColumn::make('type')
+                TextColumn::make('type')
                     ->label('Tip')
-                    ->colors([
-                        'primary' => 'exam',
-                        'danger' => 'surgery',
-                        'info' => 'hospitalization',
-                        'warning' => 'imaging',
-                        'success' => 'lab',
-                        'gray' => 'treatment',
-                        'secondary' => 'isolation',
-                        'purple' => 'recovery',
-                        'pink' => 'dental',
-                        'orange' => 'ultrasound',
-                        'teal' => 'endoscopy',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'exam' => 'primary',
+                        'surgery' => 'danger',
+                        'hospitalization' => 'info',
+                        'imaging' => 'warning',
+                        'lab' => 'success',
+                        'treatment' => 'gray',
+                        'isolation' => 'gray',
+                        'recovery' => 'purple',
+                        'dental' => 'pink',
+                        'ultrasound' => 'orange',
+                        'endoscopy' => 'teal',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'exam' => 'Pregledna',
                         'surgery' => 'Operacijska',

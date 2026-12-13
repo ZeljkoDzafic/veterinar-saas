@@ -20,7 +20,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -200,15 +199,17 @@ class InventoryItemResource extends Resource
                     ->sortable()
                     ->weight('medium')
                     ->limit(40),
-                BadgeColumn::make('type')
-                    ->colors([
-                        'primary' => 'medication',
-                        'success' => 'vaccine',
-                        'info' => 'consumable',
-                        'danger' => 'controlled_substance',
-                        'warning' => 'diet',
-                        'gray' => 'other',
-                    ])
+                TextColumn::make('type')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'medication' => 'primary',
+                        'vaccine' => 'success',
+                        'consumable' => 'info',
+                        'controlled_substance' => 'danger',
+                        'diet' => 'warning',
+                        'other' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'medication' => 'Lijek',
                         'vaccine' => 'Vakcina',

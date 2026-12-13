@@ -12,7 +12,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -84,14 +83,16 @@ class ViewAnimals extends RelationManager
                 TextColumn::make('breed.code')
                     ->label('Pasmina')
                     ->toggleable(),
-                BadgeColumn::make('sex')
-                    ->colors([
-                        'primary' => 'male',
-                        'danger' => 'female',
-                        'info' => 'neutered_male',
-                        'success' => 'spayed_female',
-                        'gray' => 'unknown',
-                    ])
+                TextColumn::make('sex')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'male' => 'primary',
+                        'female' => 'danger',
+                        'neutered_male' => 'info',
+                        'spayed_female' => 'success',
+                        'unknown' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'male' => 'M',
                         'female' => 'Ž',
@@ -107,13 +108,15 @@ class ViewAnimals extends RelationManager
                     ->label('Mikročip')
                     ->searchable()
                     ->placeholder('—'),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'success' => 'active',
-                        'gray' => 'inactive',
-                        'danger' => 'deceased',
-                        'warning' => 'transferred',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'active' => 'success',
+                        'inactive' => 'gray',
+                        'deceased' => 'danger',
+                        'transferred' => 'warning',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'active' => 'Aktivna',
                         'inactive' => 'Neaktivna',

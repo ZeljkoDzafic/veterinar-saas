@@ -10,7 +10,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -40,8 +39,13 @@ class ViewAllergies extends RelationManager
             ->columns([
                 TextColumn::make('allergen')->label('Alergen'),
                 TextColumn::make('reaction')->label('Reakcija')->placeholder('—'),
-                BadgeColumn::make('severity')->label('Težina')
-                    ->colors(['gray' => 'mild', 'warning' => 'moderate', 'danger' => 'severe'])
+                TextColumn::make('severity')->label('Težina')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'moderate' => 'warning',
+                        'severe' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => ['mild' => 'Blaga', 'moderate' => 'Umjerena', 'severe' => 'Teška'][$state] ?? $state),
                 TextColumn::make('resolved_at')->label('Riješeno')->date()->placeholder('Aktivna'),
             ])

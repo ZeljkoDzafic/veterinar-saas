@@ -85,6 +85,10 @@ class Brand
                 'danger' => Color::Rose,
                 'success' => Color::Emerald,
                 'info' => Color::Sky,
+                'purple' => Color::Purple,
+                'pink' => Color::Pink,
+                'teal' => Color::Teal,
+                'orange' => Color::Orange,
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('@include("brand.head")'));
     }

@@ -23,7 +23,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -127,17 +126,19 @@ class OwnerResource extends Resource
                 TextColumn::make('city')
                     ->label('Grad')
                     ->toggleable(),
-                BadgeColumn::make('preferred_language')
+                TextColumn::make('preferred_language')
                     ->label('Jezik')
-                    ->colors([
-                        'primary' => 'bs',
-                        'info' => 'sr',
-                        'warning' => 'sr-Cyrl',
-                        'success' => 'hr',
-                        'purple' => 'sl',
-                        'pink' => 'mk',
-                        'gray' => 'en',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'bs' => 'primary',
+                        'sr' => 'info',
+                        'sr-Cyrl' => 'warning',
+                        'hr' => 'success',
+                        'sl' => 'purple',
+                        'mk' => 'pink',
+                        'en' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'bs' => 'Bosanski',
                         'sr' => 'Srpski',

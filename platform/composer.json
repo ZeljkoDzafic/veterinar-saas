@@ -15,39 +15,19 @@
         "laravel/tinker": "^2.10",
         "filament/filament": "^4.0",
         "spatie/laravel-permission": "^6.0",
-        "spatie/laravel-activitylog": "^4.0",
-        "spatie/laravel-sluggable": "^3.0",
-        "spatie/laravel-translatable": "^6.0",
-        "spatie/laravel-health": "^1.0",
-        "spatie/laravel-schedule-monitor": "^3.0",
-        "spatie/laravel-webhook-client": "^3.0",
-        "spatie/laravel-responsecache": "^7.0",
-        "spatie/laravel-fractal": "^6.0",
-        "spatie/laravel-webhook-server": "^3.0",
         "laravel/sanctum": "^4.0",
         "laravel/horizon": "^5.0",
-        "laravel/scout": "^10.0",
-        "laravel/telescope": "^5.0",
-        "predis/predis": "^2.0",
         "aws/aws-sdk-php": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.0",
-        "league/flysystem": "^3.0",
-        "ramsey/uuid": "^4.0",
-        "brick/math": "^0.12",
         "nesbot/carbon": "^3.0",
-        "darkaonline/l5-swagger": "^9.0",
-        "zircote/swagger-php": "^5.0",
         "barryvdh/laravel-dompdf": "^3.0",
-        "maatwebsite/excel": "^3.1",
         "simplesoftwareio/simple-qrcode": "^4.0",
         "pragmarx/google2fa": "^8.0",
-        "pragmarx/google2fa-laravel": "^2.0",
-        "laravel/cashier": "^15.0"
+        "pragmarx/google2fa-laravel": "^2.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "laravel/pint": "^1.0",
-        "laravel/sail": "^1.0",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.0",
         "phpunit/phpunit": "^11.0",
@@ -56,12 +36,6 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpstan/extension-installer": "^1.1",
-        "pestphp/pest": "^3.0",
-        "pestphp/pest-plugin-laravel": "^3.0",
-        "pestphp/pest-plugin-livewire": "^3.0",
-        "pestphp/pest-plugin-faker": "^3.0",
-        "rector/rector": "^2.0",
-        "laravel/boost": "^1.0",
         "larastan/larastan": "^3.0"
     },
     "autoload": {
@@ -92,7 +66,7 @@
             "@php artisan key:generate --ansi"
         ],
         "test": [
-            "pest --parallel"
+            "@php artisan test"
         ],
         "lint": [
             "pint --test"
@@ -109,9 +83,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true,
             "phpstan/extension-installer": true,
-            "rector/rector": true,
             "php-http/discovery": true
         },
         "platform": {
@@ -121,14 +93,6 @@
             "advisories": {
                 "block": false
             }
-        }
-    },
-    "extra": {
-        "laravel": {
-            "dont-discover": [
-                "laravel/boost",
-                "laravel/mcp"
-            ]
         }
     },
     "minimum-stability": "stable",
