@@ -266,7 +266,7 @@ class DocumentResource extends Resource
                     ->action(function (Document $record, array $data) {
                         $share = $record->createShare(
                             $data['expires_in_minutes'],
-                            array_filter(array_map('trim', explode("\n", $data['allowed_emails'] ?? '')))
+                            array_filter(array_map('trim', explode("\n", $data['allowed_emails'] ?? '')), static fn (mixed $v): bool => (bool) $v)
                         );
                         Notification::make()
                             ->title('Link za dijeljenje generiran')

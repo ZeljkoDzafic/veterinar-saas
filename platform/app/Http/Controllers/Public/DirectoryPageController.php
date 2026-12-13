@@ -154,12 +154,12 @@ class DirectoryPageController extends Controller
             'address' => array_filter([
                 '@type' => 'PostalAddress', 'streetAddress' => $p->address, 'addressLocality' => $p->city,
                 'addressRegion' => $p->canton ?? $p->entity, 'addressCountry' => 'BA',
-            ]),
+            ], static fn (mixed $v): bool => (bool) $v),
             'telephone' => $p->phone,
             'email' => $p->email,
             'sameAs' => $p->websiteUrl() !== null && $p->websiteUrl() !== '' ? [$p->websiteUrl()] : null,
             'openingHours' => null,
-        ]);
+        ], static fn (mixed $v): bool => (bool) $v);
 
         $description = __('directory.profile.meta', ['name' => $p->name, 'kind' => __('directory.kind.'.$p->kind), 'city' => $p->city]);
 

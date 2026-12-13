@@ -78,7 +78,7 @@ final class AiNoteDraftSection
         $service = app(NoteDraftService::class);
         $animalId = $get('animal_id');
         $animal = filled($animalId) ? Animal::query()->with('owner')->find($animalId) : null;
-        $names = array_filter([$animal?->owner?->getFullName()]);
+        $names = array_filter([$animal?->owner?->getFullName()], static fn (mixed $v): bool => (bool) $v);
 
         try {
             $draft = $service->draft(

@@ -190,7 +190,7 @@ class PagesController extends Controller
                 'date_from' => $date,
                 'date_to' => $date,
                 'practitioner_id' => $request->filled('practitioner') ? $request->integer('practitioner') : null,
-            ]));
+            ], static fn (mixed $v): bool => (bool) $v));
             $slots = $result->rows();
             $error = $result->ok() ? null : $result->firstError();
         }
