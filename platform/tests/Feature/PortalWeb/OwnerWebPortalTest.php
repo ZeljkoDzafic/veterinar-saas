@@ -114,6 +114,45 @@ class OwnerWebPortalTest extends TestCase
     // ------------------------------------------------------------------ login
 
     #[Test]
+    public function passwordRegistrationRequiresCodeAndOnlyUnlocksTheMatchingOwner(): void
+    {
+        Queue::fake();
+        $credentials = ['email' => 'A@example.test', 'password' => 'long-test-password'];
+        $registration = $credentials + ['password_confirmation' => $credentials['password']];
+        $this->post('/moj-portal/registracija', $registration)->assertRedirect('/moj-portal/prijava');
+        $this->post('/moj-portal/registracija/kod', ['email' => $credentials['email']])->assertRedirect('/moj-portal/prijava/kod');
+        $code = null;
+        Queue::assertPushed(DeliverPortalOtp::class, function (DeliverPortalOtp $job) use (&$code) {
+            $code = $job->code;
+
+            return $job->ownerIds === [$this->ownerA->id];
+        });
+        $this->post('/moj-portal/prijava/kod', ['code' => $code])->assertRedirect('/moj-portal/registracija');
+        $this->get('/moj-portal/registracija')->assertOk()->assertSee('password_confirmation');
+        $this->post('/moj-portal/registracija', ['email' => 'b@example.test'] + $registration)->assertSessionHasErrors('email');
+        $this->post('/moj-portal/registracija', $registration)->assertRedirect('/moj-portal');
+        $this->assertSame(1, $this->audit('portal.web_password_set'));
+        $this->post('/moj-portal/odjava')->assertRedirect();
+
+        $this->asOwner(fn () => DB::table('owners')->where('organization_id', $this->orgB->id)
+            ->where('id', $this->ownerB->id)->update(['email' => 'a@example.test']));
+        $this->post('/moj-portal/prijava/email', ['password' => 'wrong'] + $credentials)->assertSessionHasErrors('email');
+        $this->post('/moj-portal/prijava/email', $credentials)->assertRedirect('/moj-portal');
+        $this->get('/moj-portal/ljubimci')->assertOk()->assertSee('Reks')->assertDontSee('Bobi');
+        $this->get('/moj-portal/ljubimci/'.$this->petB->id)->assertNotFound();
+        $this->post('/moj-portal/registracija', $registration)->assertForbidden();
+    }
+
+    #[Test]
+    public function unknownRegistrationEmailGetsTheSameRedirectWithoutDelivery(): void
+    {
+        Queue::fake();
+        $this->post('/moj-portal/registracija/kod', ['email' => 'unknown@example.test'])->assertRedirect('/moj-portal/prijava/kod');
+        Queue::assertNotPushed(DeliverPortalOtp::class);
+        $this->post('/moj-portal/prijava/kod', ['code' => '123456'])->assertSessionHasErrors('code');
+    }
+
+    #[Test]
     public function loginPageIsPublicAndProtectedPagesRedirectGuests(): void
     {
         $this->get('/moj-portal/prijava')->assertOk()->assertSee('type="tel"', false);

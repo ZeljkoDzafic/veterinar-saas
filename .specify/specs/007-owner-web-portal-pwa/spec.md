@@ -48,3 +48,11 @@ Nema šeme ni podataka za migrirati. Uključivanje: `routes/web.php` učitava `r
 - Pravna ocjena prikaza karence i nalaza; potvrda prevoda (bs/hr/sr-Cyrl) od izvornog govornika.
 - Kreiranje dijeljenja kartona iz weba; web push; offline pregled (namjerno isključen zbog zdravstvenih podataka).
 - Mobilna prijava sa izborom ambulante (`PORTAL_OTP_REQUIRE_PRACTICE`) je posao Flutter tima.
+
+### Registracija lozinke na webu
+- Vlasnik preko prijave kodom otvara registraciju za odabranu ambulantu. Unosi evidentirani e-mail kao korisničko ime i potvrđuje lozinku. Kod ostaje način oporavka.
+- Samo svježa sesija potvrđena kodom smije postaviti lozinku. Prijava provjerava svaki aktivni zapis zasebno. Ista adresa ne daje pravo na tuđe podatke.
+- Migracija dodaje opcionalni skriveni portal_password_hash na owners. Hash se veže za kontakt i ID zapisa. Anonimizacija ga briše. Povrat migracije uklanja kolonu.
+- Audit portal.web_password_set, portal.web_password_failed i postojeći portal.web_login bez tajni.
+- HTTP test pod RLS provjerava registraciju, pogrešnu lozinku i izolaciju ambulanti sa istim e-mailom.
+- Za jedinstvenu adresu registracija direktno traži kod kroz DeliverPortalOtp. Ako je adresa zajednička, korisnik se prijavljuje preko telefona, bira ambulantu i otvara Više. Kanal određuje postojeća konfiguracija iz specifikacije 008. Kod potvrđuje pristup izabranom kanalu, a e-mail služi kao korisničko ime.

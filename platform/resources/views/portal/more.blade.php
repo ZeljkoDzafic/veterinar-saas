@@ -1,6 +1,7 @@
 <x-portal.layout :title="__('portal_web.nav.more')" active="more">
     <h1>{{ __('portal_web.nav.more') }}</h1>
     <ul class="pw-list">
+        <li><a class="pw-item" href="{{ route('portal.register') }}"><strong>{{ __('portal_web.account.register') }}</strong></a></li>
         @foreach([['health', 'nav.health'], ['withdrawals', 'nav.withdrawals'], ['samples', 'nav.samples'], ['documents', 'nav.documents'], ['reminders', 'nav.reminders'], ['notifications', 'nav.notifications'], ['consents', 'nav.consents'], ['channels', 'nav.channels'], ['favorites', 'nav.favorites'], ['lost', 'nav.lost'], ['data', 'nav.data']] as [$r, $label])
             @continue($r === 'withdrawals' && ! $portalCtx['has_farms'])
             <li><a class="pw-item" href="{{ route('portal.'.$r) }}"><strong>{{ __('portal_web.'.$label) }}</strong></a></li>

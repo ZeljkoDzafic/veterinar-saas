@@ -139,6 +139,7 @@ class OwnerAnonymizer
                 'first_name' => 'Obrisan',
                 'last_name' => 'vlasnik',
                 'email' => null,
+                'portal_password_hash' => null,
                 'phone' => null,
                 'address' => null,
                 'city' => null,

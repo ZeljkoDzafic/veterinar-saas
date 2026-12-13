@@ -13,7 +13,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 | Owner web portal (spec 007, ADR-0018), separate from the staff panel (/practice) and from the JSON
-| API (/api/portal). Session login after an SMS code; the session proves an owner row, and every
+| API (/api/portal). Session login after a one-time code or registered password; the session proves an owner row, and every
 | authenticated request applies the same owner-scoped RLS context as the API (ADR-0016).
 */
 Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->group(function () {
@@ -28,6 +28,8 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
     // narrowly inside the controller; the request itself is not a system-role request.
     Route::group([], function () {
         Route::get('/prijava', [LoginController::class, 'form'])->name('login');
+        Route::post('/registracija/kod', [LoginController::class, 'startRegistration'])->middleware('throttle:5,1,pw.enroll')->name('register.start');
+        Route::post('/prijava/email', [LoginController::class, 'passwordLogin'])->middleware('throttle:10,1,pw.password')->name('password');
         Route::post('/prijava', [LoginController::class, 'sendCode'])->middleware('throttle:5,1,pw.login.send')->name('login.send');
         Route::get('/prijava/kod', [LoginController::class, 'codeForm'])->name('code');
         Route::post('/prijava/kod', [LoginController::class, 'verify'])->middleware('throttle:10,1,pw.login.verify')->name('login.verify');
@@ -40,6 +42,8 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
     Route::middleware(['portal.web', 'throttle:120,1,pw.group'])->group(function () {
         Route::get('/', [PagesController::class, 'home'])->name('home');
         Route::get('/vise', [PagesController::class, 'more'])->name('more');
+        Route::get('/registracija', [LoginController::class, 'register'])->name('register');
+        Route::post('/registracija', [LoginController::class, 'savePassword'])->middleware('throttle:5,1,pw.register')->name('register.save');
         Route::get('/ljubimci', [PagesController::class, 'pets'])->name('pets');
         Route::get('/ljubimci/{id}', [PagesController::class, 'pet'])->whereNumber('id')->name('pet');
         Route::post('/ljubimci/{id}/profil', [ActionsController::class, 'ownerProfile'])->whereNumber('id')->middleware('throttle:20,1,pw.pet.owner')->name('pet.owner');
