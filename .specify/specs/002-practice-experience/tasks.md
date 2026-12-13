@@ -1,5 +1,7 @@
 # Izvršivi backlog: Practice Experience (002)
 
+> NAPOMENA (2026-12-13): isto kao u 001: oznake `[ ]` i brojač `Završeno` nisu održavani; stanje je u `004-competitive-parity/tasks.md` (FAZA 8) i `CHANGELOG.md`.
+
 Ovaj fajl je nastavak na [001-core-platform/tasks.md](../001-core-platform/tasks.md). Ista pravila važe: jedan task po sesiji, model routing po AGENTS.md, verify prije gotovo.
 
 ## Mapa grupa

@@ -21,3 +21,7 @@ Filament 4 preporučuje (ne zahtijeva) strukturu `Xs/XResource.php`, `Xs/Pages/*
 2. Jedan resurs po commitu, počevši od najmanjeg (`RoomResource`), pa `php artisan test --filter=Filament` i `vendor/bin/phpstan analyse` poslije svakog.
 3. Prvo samo `git mv` + namespace (nema promjene ponašanja), tek onda izdvajanje `Schemas`/`Tables`.
 4. `phpstan.neon` trenutno isključuje `app/Filament/**/Resources/**` iz analize; poslije selidbe izbaciti to isključenje i popraviti nalaze.
+
+## Provjera 2026-12-13
+
+Ponovo razmotreno u grani `feat/finish-all` i **ostaje odgođeno**: postupak iznad traži trenutak bez otvorenih grana koje diraju `app/Filament`, a u repou je tada bilo petnaestak otvorenih radnih grana (git worktree) sa izmjenama panela. Premještanje 40+ resursa (i novih `LostPetReportResource`, `WaitlistResource`, `DepositsPackagesReportPage`) u toj situaciji bi proizvelo konflikte pri svakom spajanju bez ikakve korisničke koristi. Preduslov za izvođenje: sve otvorene grane spojene, zatim jedan resurs po commitu.

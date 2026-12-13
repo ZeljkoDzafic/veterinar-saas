@@ -15,7 +15,7 @@
 - [x] W-13 Dizajn: brend, 360px, tamni mod, WCAG AA statusne boje, lang paketi (sr, bs, hr, en, sr-Cyrl)
 - [x] W-14 Testovi (izolacija, prijava, ekrani, manifest/service worker, prevodi) i ADR-0018
 - [ ] W-15 Ljudska provjera prevoda bs/hr/sr-Cyrl
-- [ ] W-16 Dijeljenje kartona sa drugom ambulantom iz weba (kreiranje saglasnosti)
+- [x] W-16 (faza 8: forma na `/moj-portal/saglasnosti`, `ActionsController::shareRecord`, `tests/Feature/PortalWeb/OwnerWebChannelsShareTest.php`) Dijeljenje kartona sa drugom ambulantom iz weba (kreiranje saglasnosti)
 - [ ] W-17 Web push za „nalaz je spreman“ (zavisi od `PUSH_ENABLED` i provajdera)
 - [ ] W-18 Lighthouse (PWA, pristupačnost) kao CI korak; ručno: `chrome --headless` + Lighthouse na `/moj-portal/prijava`
-- [ ] W-19 Flutter: prijava sa izborom ambulante (`PORTAL_OTP_REQUIRE_PRACTICE=true` u produkciji)
+- [x] W-19 (ZASTARJELA OZNAKA: `mobile/lib/screens/portal/login_screen.dart`, `PortalAuthApi.sendOtp(practice)`, ARB `practiceCodeRequiredLabel`) Flutter: prijava sa izborom ambulante (`PORTAL_OTP_REQUIRE_PRACTICE=true` u produkciji)

@@ -12,12 +12,12 @@
 - [x] TB-09 Ispravka `Schedule` cast `'time'` (slobodni termini su padali)
 
 ## Ostaje u kodu (nije urađeno)
-- [ ] TB-10 Flutter ekrani za zakazivanje, favorite, izgubljenog ljubimca, QR profil, banere (drugi agent/sesija)
-- [ ] TB-11 Prebacivanje termina na drugog veterinara u Practice UI (dio P0-8, nije dirano; konflikt sa radom na kalendaru/statusima)
-- [ ] TB-12 Osoblje: pregled prijava izgubljenih ljubimaca i pretraga po mikročipu/QR referenci u Practice panelu (sada se ambulanta povezuje sa vlasnikom ručno)
-- [ ] TB-13 Fotografija izgubljenog ljubimca (traži odluku o privatnosti: javni potpisani URL, uklanjanje metapodataka)
+- [x] TB-10 (ZASTARJELA OZNAKA: `mobile/lib/screens/portal/booking_screen.dart`, `favorites_screen.dart`, `lost_pets_screen.dart`, `pet_qr_screen.dart`, `mobile/lib/widgets/banner_strip.dart`) Flutter ekrani za zakazivanje, favorite, izgubljenog ljubimca, QR profil, banere
+- [x] TB-11 (faza 8: `ReassignPractitionerAction`, `SchedulingService::reassignPractitioner`, `tests/Feature/Filament/ReassignPractitionerTest.php`) Prebacivanje termina na drugog veterinara u Practice UI (dio P0-8, nije dirano; konflikt sa radom na kalendaru/statusima)
+- [x] TB-12 (faza 8: `LostPetReportResource`, `tests/Feature/Filament/LostPetReportResourceTest.php`) Osoblje: pregled prijava izgubljenih ljubimaca i pretraga po mikročipu/QR referenci u Practice panelu (sada se ambulanta povezuje sa vlasnikom ručno)
+- [x] TB-13 (faza 8, kod iza `PORTAL_LOST_PET_PHOTOS_ENABLED`, zadano ISKLJUČENO do odluka O-7/O-8; `LostPetPhotoService`, `tests/Feature/Portal/LostPetPhotoTest.php`; javni URL nije potpisan nego neprobojan `public_id` aktivne prijave, metapodaci se uklanjaju ponovnim kodiranjem) Fotografija izgubljenog ljubimca
 - [ ] TB-14 Uređivanje profila ljubimca od strane vlasnika (slika, naziv) i javni pregled veterinara po ID-u (P0-9)
-- [ ] TB-15 Obavještenje vlasniku/osoblju o novom zahtjevu termina iz portala (kaskada podsjetnika je zaseban zadatak D-02)
+- [x] TB-15 (faza 8: osoblje `StaffRequestNotifier`; vlasnik dobija potvrdu kad se termin potvrdi, C-14 `AppointmentConfirmationService`; testovi `OwnerBookingTest`, `PublicBookingTrustTest`, `ConfirmationAndWaitlistCascadeTest`) Obavještenje vlasniku/osoblju o novom zahtjevu termina iz portala (kaskada podsjetnika je zaseban zadatak D-02)
 - [ ] TB-16 AI van nacrta bilješke (asistencija dijagnostici, protokoli): NE graditi bez odluka O-1..O-6 i kliničkog sadržaja
 
 ## Odluke (nisu kod; vlasnik proizvoda / pravno lice / stručnjak)

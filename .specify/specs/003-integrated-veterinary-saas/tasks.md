@@ -1,5 +1,7 @@
 # Izvršivi backlog
 
+> NAPOMENA (2026-12-13): epici VS-001..VS-013 su planski nivo; oznake `[ ]` nisu proveravane kartica po karticu. Stanje implementacije: `004-competitive-parity/tasks.md` (FAZA 8) i `CHANGELOG.md`.
+
 Svaka kartica pokriva scenario, autorizaciju, podatke, audit, acceptance i migraciju. Nazivi novih događaja su prijedlozi ugovora. Za svaku promjenu tenant tabele acceptance posebno dokazuje zabranu čitanja i pisanja drugog tenanta preko HTTP-a i PostgreSQL-a. Zadatak se označava nakon verifikacije.
 
 | Zadatak / zavisnost | Scenario i autorizacija | Podaci i audit | Acceptance | Migracija / puštanje |
