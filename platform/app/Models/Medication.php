@@ -131,7 +131,7 @@ class Medication extends BaseModel
         $this->update([
             'status' => 'stopped',
             'ended_at' => now(),
-            'notes' => ($this->notes ? $this->notes."\n" : '')."Stopped by {$user->getFullName()}: $reason",
+            'notes' => ($this->notes !== null && $this->notes !== '' ? $this->notes."\n" : '')."Stopped by {$user->getFullName()}: $reason",
         ]);
     }
 

@@ -95,7 +95,7 @@ class RecordsController extends PortalController
             'data' => [
                 'id' => $record->id,
                 'type' => $record->record_type,
-                'encounter' => $record->encounter ? [
+                'encounter' => $record->encounter !== null ? [
                     'id' => $record->encounter->id,
                     'type' => $record->encounter->type,
                     'started_at' => $record->encounter->started_at,

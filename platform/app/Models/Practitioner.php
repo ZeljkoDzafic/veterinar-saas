@@ -74,7 +74,7 @@ class Practitioner extends BaseModel
 
     public function getFullName(): string
     {
-        $title = $this->title ? "{$this->title} " : '';
+        $title = $this->title !== null && $this->title !== '' ? "{$this->title} " : '';
 
         return "{$title}{$this->first_name} {$this->last_name}";
     }

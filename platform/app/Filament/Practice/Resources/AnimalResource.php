@@ -67,7 +67,7 @@ class AnimalResource extends Resource
                         ->searchable()
                         ->preload()
                         ->required()
-                        ->reactive()
+                        ->live()
                         ->afterStateUpdated(fn (Set $set) => $set('breed_id', null)),
                     Select::make('breed_id')
                         ->label('Pasmina')

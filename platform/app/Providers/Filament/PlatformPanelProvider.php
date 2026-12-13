@@ -19,7 +19,6 @@ class PlatformPanelProvider extends PanelProvider
             ->id('platform')
             ->path('platform')
             ->login()
-            ->registration(false)
             ->passwordReset()
             ->emailVerification()
             ->profile()

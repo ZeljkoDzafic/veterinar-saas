@@ -200,7 +200,7 @@ class ConsentSharingService
         foreach ($rows->groupBy(fn ($r) => $r->organization_id.':'.$r->animal_id) as $group) {
             $first = $group->first();
             $out[] = [
-                'source_organization_id' => (int) $first->organization_id,
+                'source_organization_id' => $first->organization_id,
                 'animal_id' => (int) $first->animal_id,
                 'categories' => $group->pluck('purpose')->sort()->values()->all(),
                 'expires_at' => (string) $group->min('expires_at'),

@@ -85,7 +85,7 @@ class EmergencyController extends Controller
             'data' => [
                 'status' => $case->status,
                 'triage_urgency' => $case->triage_urgency,
-                'routed_to' => $case->routedToOrganization ? [
+                'routed_to' => $case->routedToOrganization !== null ? [
                     'name' => $case->routedToOrganization->name,
                     'phone' => $case->routedToOrganization->phone,
                 ] : null,

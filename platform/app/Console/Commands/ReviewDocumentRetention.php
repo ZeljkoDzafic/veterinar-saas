@@ -27,7 +27,7 @@ class ReviewDocumentRetention extends Command
 
     public function handle(RetentionPolicyService $retention, OrganizationRunner $runner, PrivacyAudit $audit): int
     {
-        $apply = (bool) $this->option('apply');
+        $apply = $this->option('apply');
         $eligible = 0;
         $flagged = 0;
 

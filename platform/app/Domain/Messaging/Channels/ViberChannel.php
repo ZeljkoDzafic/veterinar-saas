@@ -44,7 +44,7 @@ final class ViberChannel extends LinkedChannel
 
     public function parseWebhook(Request $request): array
     {
-        $b = (array) $request->json()->all();
+        $b = $request->json()->all();
         $event = (string) ($b['event'] ?? '');
         $eventId = 'vb:'.$event.':'.(string) ($b['message_token'] ?? '');
         if ($eventId === 'vb:'.$event.':') {

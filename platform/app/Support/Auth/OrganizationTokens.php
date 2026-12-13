@@ -36,7 +36,7 @@ class OrganizationTokens
 
         return $user->createToken(
             $name,
-            array_merge(['org:'.$organizationId], array_values($abilities)),
+            array_merge(['org:'.$organizationId], $abilities),
             $expiresAt ?? now()->addMinutes((int) config('sanctum.expiration', 60 * 24 * 30)),
         );
     }

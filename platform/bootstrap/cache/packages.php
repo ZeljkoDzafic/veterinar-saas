@@ -173,17 +173,6 @@
       0 => 'Termwind\\Laravel\\TermwindServiceProvider',
     ),
   ),
-  'pragmarx/google2fa-laravel' => 
-  array (
-    'aliases' => 
-    array (
-      'Google2FA' => 'PragmaRX\\Google2FALaravel\\Facade',
-    ),
-    'providers' => 
-    array (
-      0 => 'PragmaRX\\Google2FALaravel\\ServiceProvider',
-    ),
-  ),
   'ryangjchandler/blade-capture-directive' => 
   array (
     'aliases' => 
@@ -204,13 +193,6 @@
     'providers' => 
     array (
       0 => 'SimpleSoftwareIO\\QrCode\\QrCodeServiceProvider',
-    ),
-  ),
-  'spatie/laravel-permission' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\Permission\\PermissionServiceProvider',
     ),
   ),
 );

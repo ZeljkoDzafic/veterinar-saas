@@ -188,7 +188,7 @@ class InterOrganizationTransferService
                 $item = $this->itemFor($receiver->id, $line);
                 $batch = $this->batchFor($receiver->id, $item, $line, $destination);
                 $this->changeBatch($batch, $got, true);
-                $this->movement($receiver->id, $item, $batch, $got, $actor, $transfer->reference, null, $destination->id, (string) __('inventory.interorg.reason_receive', ['from' => $this->peerName((int) $transfer->organization_id)]));
+                $this->movement($receiver->id, $item, $batch, $got, $actor, $transfer->reference, null, $destination->id, (string) __('inventory.interorg.reason_receive', ['from' => $this->peerName($transfer->organization_id)]));
             }
 
             if (! $anyReceived) {
@@ -205,7 +205,7 @@ class InterOrganizationTransferService
             ]);
 
             $discrepancy = collect($receipt)->contains(fn ($r) => abs($r['shipped'] - $r['received']) > 0.0005);
-            $this->audit->record('stock_transfer.received', null, ['sender_organization_id' => (int) $transfer->organization_id, 'discrepancy' => $discrepancy], $receiver->id, $actor->getKey(), $transfer->id, 'stock_transfers');
+            $this->audit->record('stock_transfer.received', null, ['sender_organization_id' => $transfer->organization_id, 'discrepancy' => $discrepancy], $receiver->id, $actor->getKey(), $transfer->id, 'stock_transfers');
             $this->outbox->record((string) $receiver->id, 'stock.received', StockTransfer::class, $transfer->id, ['reference' => $transfer->reference, 'discrepancy' => $discrepancy]);
 
             return $transfer;
@@ -230,7 +230,7 @@ class InterOrganizationTransferService
                 'receipt' => array_map(fn ($l, $i) => ['index' => $i, 'shipped' => (float) $l['quantity'], 'received' => 0.0], $transfer->lines, array_keys($transfer->lines)),
                 'receipt_note' => $reason,
             ]);
-            $this->audit->record('stock_transfer.rejected', null, ['sender_organization_id' => (int) $transfer->organization_id], $receiver->id, $actor->getKey(), $transfer->id, 'stock_transfers');
+            $this->audit->record('stock_transfer.rejected', null, ['sender_organization_id' => $transfer->organization_id], $receiver->id, $actor->getKey(), $transfer->id, 'stock_transfers');
             $this->outbox->record((string) $receiver->id, 'stock.rejected', StockTransfer::class, $transfer->id, ['reference' => $transfer->reference]);
 
             return $transfer;
@@ -273,7 +273,7 @@ class InterOrganizationTransferService
             }
 
             $this->transition($transfer, ['status' => $to, 'closed_by' => $actor->getKey(), 'closed_at' => now()]);
-            $this->audit->record($event, null, ['receiver_organization_id' => (int) $transfer->receiver_organization_id], $sender->id, $actor->getKey(), $transfer->id, 'stock_transfers');
+            $this->audit->record($event, null, ['receiver_organization_id' => $transfer->receiver_organization_id], $sender->id, $actor->getKey(), $transfer->id, 'stock_transfers');
 
             return $transfer;
         });

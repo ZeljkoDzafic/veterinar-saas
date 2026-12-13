@@ -1,3 +1,17 @@
+# PHPStan baseline: 133 known findings (was 275, regenerated after the Filament 4 / strict-rules cleanup).
+# Every remaining finding is a Larastan/type-inference limitation, not a runtime defect, and each group is deliberate:
+#   nullsafe.neverNull (32)         Larastan types BelongsTo relations as non-null although the FK is nullable or the row soft-deleted;
+#                                   `?->` is the actual null guard, removing it would turn a missing relation into a fatal error.
+#   cast.useless (18)               decimal columns come back from PDO as strings (Larastan says float), request headers can be arrays,
+#                                   and the casts normalise values for HMAC/JSON; they are runtime normalisation, not noise.
+#   argument.unresolvableType (24)  `->map(fn ...)` over Eloquent collections returning array shapes with mixed values (API resources);
+#                                   needs generics Larastan cannot infer from the migrations; fixing means DTOs/Resource classes.
+#   argument.type (9)               relations typed as Eloquent\Model (polymorphic or untyped) passed to presenters/services expecting a concrete model.
+#   return.type (5), arrayFilter.strict (5), notIdentical/identical.always* (6), instanceof.alwaysTrue (3), booleanNot/And.always* (3),
+#   property.dynamicName (2), match.alwaysTrue (1), method.childParameterType (2), larastan.relationExistence (1):
+#                                   defensive checks against nullable DB columns the static types do not know about, intentional dynamic
+#                                   key access (BaseModel, Country), contravariant Laravel contract in SystemScopedUserProvider.
+# Regenerate with: vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon (after removing the include in phpstan.neon).
 parameters:
 	ignoreErrors:
 		-
@@ -15,42 +29,12 @@ parameters:
 		-
 			message: '#^Casting to string something that''s already string\.$#'
 			identifier: cast.useless
-			count: 1
-			path: app/Console/Commands/DocumentRetentionReport.php
-
-		-
-			message: '#^Casting to string something that''s already string\.$#'
-			identifier: cast.useless
 			count: 3
 			path: app/Console/Commands/ExportStatutoryReport.php
 
 		-
-			message: '#^Casting to bool something that''s already bool\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Console/Commands/ReviewDocumentRetention.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 5
-			path: app/Domain/Clinical/AnimalChartService.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Consent/ConsentSharingService.php
-
-		-
 			message: '#^Match arm comparison between ''clinical_record'' and ''clinical_record'' is always true\.$#'
 			identifier: match.alwaysTrue
-			count: 1
-			path: app/Domain/Consent/SharedRecordReader.php
-
-		-
-			message: '#^Only booleans are allowed in a ternary operator condition, \(callable\)\|null given\.$#'
-			identifier: ternary.condNotBoolean
 			count: 1
 			path: app/Domain/Consent/SharedRecordReader.php
 
@@ -67,33 +51,9 @@ parameters:
 			path: app/Domain/Directory/DirectoryImporter.php
 
 		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Events/OutboxDispatcher.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Groups/GroupUserLimit.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 2
-			path: app/Domain/Groups/OrganizationGroupService.php
-
-		-
 			message: '#^Casting to bool something that''s already bool\.$#'
 			identifier: cast.useless
 			count: 1
-			path: app/Domain/Inventory/InterOrganizationTransferService.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 4
 			path: app/Domain/Inventory/InterOrganizationTransferService.php
 
 		-
@@ -133,12 +93,6 @@ parameters:
 			path: app/Domain/Inventory/StockMovementReport.php
 
 		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Messaging/ChannelDispatcher.php
-
-		-
 			message: '#^Casting to string something that''s already string\.$#'
 			identifier: cast.useless
 			count: 1
@@ -157,22 +111,10 @@ parameters:
 			path: app/Domain/Messaging/Channels/SmsChannel.php
 
 		-
-			message: '#^Casting to array\<string, mixed\> something that''s already array\<string, mixed\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Messaging/Channels/TelegramChannel.php
-
-		-
 			message: '#^Casting to string something that''s already string\.$#'
 			identifier: cast.useless
 			count: 1
 			path: app/Domain/Messaging/Channels/TelegramChannel.php
-
-		-
-			message: '#^Casting to array\<string, mixed\> something that''s already array\<string, mixed\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Messaging/Channels/ViberChannel.php
 
 		-
 			message: '#^Casting to string something that''s already string\.$#'
@@ -265,12 +207,6 @@ parameters:
 			path: app/Domain/Scheduling/CalendarFeed.php
 
 		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Domain/Scheduling/OwnerBookingService.php
-
-		-
 			message: '#^Casting to string something that''s already string\.$#'
 			identifier: cast.useless
 			count: 2
@@ -289,193 +225,16 @@ parameters:
 			path: app/Domain/Scheduling/StaffCalendar.php
 
 		-
-			message: '#^Casting to int something that''s already int\.$#'
-			identifier: cast.useless
-			count: 3
-			path: app/Domain/Scheduling/WaitlistService.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 3
-			path: app/Domain/Scheduling/WaitlistService.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between Carbon\\Carbon and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Domain/Scheduling/WaitlistService.php
 
 		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Platform/Resources/OrganizationResource.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 4
-			path: app/Filament/Practice/Pages/StockShipments.php
-
-		-
-			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Filament/Practice/Pages/StockShipments.php
-
-		-
-			message: '#^Only booleans are allowed in &&, mixed given on the right side\.$#'
-			identifier: booleanAnd.rightNotBoolean
-			count: 1
-			path: app/Filament/Practice/Pages/StockShipments.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/AnesthesiaRecordResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\AnesthesiaRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/AnesthesiaRecordResource.php
-
-		-
-			message: '''
-				#^Call to deprecated method reactive\(\) of class Filament\\Schemas\\Components\\Component\:
-				Use `live\(\)` instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Filament/Practice/Resources/AnimalResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/AnimalResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\AnimalResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/AnimalResource.php
-
-		-
-			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Filament/Practice/Resources/AppointmentResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\AppointmentResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/AppointmentResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/ClinicalRecordResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\ClinicalRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/ClinicalRecordResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/ConsentResource.php
-
-		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Filament/Practice/Resources/ConsentResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\ConsentResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/ConsentResource.php
-
-		-
 			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
 			identifier: arrayFilter.strict
 			count: 1
 			path: app/Filament/Practice/Resources/DocumentResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/DocumentResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\DocumentResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/DocumentResource.php
-
-		-
-			message: '#^Array has 3 duplicate keys with value ''success'' \(''success'', ''success'', ''success''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\EmergencyCaseResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/EncounterResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\EncounterResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/EncounterResource.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -484,176 +243,14 @@ parameters:
 			path: app/Filament/Practice/Resources/EncounterResource.php
 
 		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\FarmResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/FarmResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/HospitalizationRecordResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\HospitalizationRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/HospitalizationRecordResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/InventoryItemResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\InventoryItemResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/InventoryItemResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/InvoiceResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\InvoiceResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/InvoiceResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/OwnerResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\OwnerResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/OwnerResource.php
-
-		-
-			message: '''
-				#^Call to deprecated method size\(\) of class Filament\\Tables\\Columns\\ImageColumn\:
-				Use `imageSize\(\)` instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Filament/Practice/Resources/PractitionerResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/PractitionerResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\PractitionerResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/PractitionerResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/RoomResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\RoomResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/RoomResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 2
-			path: app/Filament/Practice/Resources/ServiceResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\ServiceResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/ServiceResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/SurgeryRecordResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\SurgeryRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/SurgeryRecordResource.php
-
-		-
-			message: '''
-				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
-				Use `TextColumn` with the `badge\(\)` method instead\.$#
-			'''
-			identifier: staticMethod.deprecatedClass
-			count: 1
-			path: app/Filament/Practice/Resources/VaccinationResource.php
-
-		-
-			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\VaccinationResource\:\:resourceLabel\(\) through static\:\:\.$#'
-			identifier: staticClassAccess.privateMethod
-			count: 2
-			path: app/Filament/Practice/Resources/VaccinationResource.php
-
-		-
 			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
 			identifier: arrayFilter.strict
 			count: 1
 			path: app/Filament/Practice/Support/AiNoteDraftSection.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: mixed\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Filament/Practice/Support/AiNoteDraftSection.php
-
-		-
 			message: '#^Method App\\Filament\\Practice\\Widgets\\VaccinationScheduleWidget\:\:getRows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{name\: mixed, owner\: mixed, type\: string, url\: string\|null, next\: string\|null, overdue\: bool, cells\: list\<array\{label\: string, state\: string\|null, title\: string\}\>\}\>\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
-
-		-
-			message: '#^Only booleans are allowed in a ternary operator condition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: ternary.condNotBoolean
 			count: 1
 			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
 
@@ -688,12 +285,6 @@ parameters:
 			path: app/Http/Controllers/Api/Integration/IntegrationController.php
 
 		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Http/Controllers/Portal/AppointmentController.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between Carbon\\Carbon and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -712,12 +303,6 @@ parameters:
 			path: app/Http/Controllers/Portal/AppointmentController.php
 
 		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Http/Controllers/Portal/AuthController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Consent\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -728,12 +313,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Portal/ConsentController.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Http/Controllers/Portal/FavoritesController.php
 
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Farm\>\:\:map\(\) contains unresolvable type\.$#'
@@ -790,12 +369,6 @@ parameters:
 			path: app/Http/Controllers/Portal/OwnerExtrasController.php
 
 		-
-			message: '#^Only booleans are allowed in a ternary operator condition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Http/Controllers/Portal/RecordsController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Encounter\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -844,34 +417,10 @@ parameters:
 			path: app/Http/Controllers/PortalWeb/PagesController.php
 
 		-
-			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 3
-			path: app/Http/Controllers/PortalWeb/PagesController.php
-
-		-
-			message: '#^Casting to int something that''s already int\.$#'
-			identifier: cast.useless
-			count: 3
-			path: app/Http/Controllers/Public/BookingController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Public/BookingController.php
-
-		-
-			message: '#^Parameter \#1 \$organizationId of method App\\Services\\SchedulingService\:\:getAvailableSlots\(\) expects string, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Public/BookingController.php
-
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Http/Controllers/Public/DirectoryController.php
 
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
@@ -958,24 +507,6 @@ parameters:
 			path: app/Http/Controllers/Public/DirectoryPageController.php
 
 		-
-			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Http/Controllers/Public/DirectoryPageController.php
-
-		-
-			message: '#^Only booleans are allowed in a ternary operator condition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Http/Controllers/Public/EmergencyController.php
-
-		-
-			message: '#^Parameter \#1 \$caseId of job class App\\Jobs\\ProcessEmergencyTriage constructor expects string in App\\Jobs\\ProcessEmergencyTriage\:\:dispatch\(\), int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Public/EmergencyController.php
-
-		-
 			message: '#^Parameter \#1 \$animal of static method App\\Domain\\Pets\\PublicPetPresenter\:\:pet\(\) expects App\\Models\\Animal, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1016,12 +547,6 @@ parameters:
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: app/Http/Middleware/EnsureTokenOrganization.php
-
-		-
-			message: '#^Only booleans are allowed in &&, string\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Jobs/ProcessEmergencyTriage.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -1078,22 +603,10 @@ parameters:
 			path: app/Models/Country.php
 
 		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Models/Deworming.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: app/Models/HospitalizationRecord.php
-
-		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 2
-			path: app/Models/InventoryBatch.php
 
 		-
 			message: '#^Casting to float something that''s already float\.$#'
@@ -1108,21 +621,9 @@ parameters:
 			path: app/Models/Invoice.php
 
 		-
-			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Models/Medication.php
-
-		-
 			message: '#^Method App\\Models\\Organization\:\:getActiveMembership\(\) should return App\\Models\\Membership\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Models/Organization.php
-
-		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 2
 			path: app/Models/Organization.php
 
 		-
@@ -1138,24 +639,6 @@ parameters:
 			path: app/Models/Payment.php
 
 		-
-			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Models/Practitioner.php
-
-		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 2
-			path: app/Models/Schedule.php
-
-		-
-			message: '#^Only booleans are allowed in &&, array\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Models/Schedule.php
-
-		-
 			message: '#^Method App\\Models\\Service\:\:getCurrentPrice\(\) should return App\\Models\\ServicePricing\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -1166,12 +649,6 @@ parameters:
 			identifier: cast.useless
 			count: 1
 			path: app/Models/User.php
-
-		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 2
-			path: app/Models/Vaccination.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1186,40 +663,10 @@ parameters:
 			path: app/Notifications/AppointmentReminder.php
 
 		-
-			message: '#^Parameter \#1 \$action of method Filament\\Panel\:\:registration\(\) expects array\<mixed\>\|Closure\|string\|null, false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/Filament/PlatformPanelProvider.php
-
-		-
-			message: '#^Parameter \#1 \$action of method Filament\\Panel\:\:registration\(\) expects array\<mixed\>\|Closure\|string\|null, false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/Filament/PracticePanelProvider.php
-
-		-
-			message: '#^Parameter \#1 \$organizationId of method App\\Services\\EmergencyRoutingService\:\:checkSpeciesCapability\(\) expects string, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/EmergencyRoutingService.php
-
-		-
-			message: '#^Parameter \#1 \$organizationId of method App\\Services\\EmergencyRoutingService\:\:hasActiveDutyShift\(\) expects string, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/EmergencyRoutingService.php
-
-		-
 			message: '#^Casting to array something that''s already array\.$#'
 			identifier: cast.useless
 			count: 1
 			path: app/Services/FiscalizationService.php
-
-		-
-			message: '#^Only booleans are allowed in &&, App\\Models\\Owner\|App\\Models\\User\|null given on the right side\.$#'
-			identifier: booleanAnd.rightNotBoolean
-			count: 1
-			path: app/Services/SchedulingService.php
 
 		-
 			message: '#^Parameter \#2 \$service of method App\\Services\\SchedulingService\:\:reserveResources\(\) expects App\\Models\\Service, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
@@ -1232,33 +679,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/SchedulingService.php
-
-		-
-			message: '#^Parameter \#6 \$practitionerId of static method App\\Models\\Appointment\:\:findConflicts\(\) expects string\|null, int\<0, max\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/SchedulingService.php
-
-		-
-			message: '#^Parameter \#7 \$roomId of static method App\\Models\\Appointment\:\:findConflicts\(\) expects string\|null, int\<0, max\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/SchedulingService.php
-
-		-
-			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 3
-			path: app/Services/VaccinationService.php
-
-		-
-			message: '#^Parameter \#1 \$reminderId of job class App\\Jobs\\SendVaccinationReminder constructor expects string in App\\Jobs\\SendVaccinationReminder\:\:dispatch\(\), int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/VaccinationService.php
-
-		-
-			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Support/Auth/OrganizationTokens.php

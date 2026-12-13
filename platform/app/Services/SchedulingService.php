@@ -22,7 +22,7 @@ class SchedulingService
     public function __construct(private OutboxEventRecorder $outbox) {}
 
     public function getAvailableSlots(
-        string $organizationId,
+        int|string $organizationId,
         Service $service,
         string $dateFrom,
         string $dateTo,
@@ -186,7 +186,7 @@ class SchedulingService
             // Ustav §5: termin se potvrđuje tek kad su svi obavezni resursi rezervisani.
             // Rezervacije su već upisane u ovoj transakciji; direct booking potvrđuje odmah.
             $confirmed = false;
-            if ($data['booking_mode'] === 'direct' && auth()->user()) {
+            if ($data['booking_mode'] === 'direct' && auth()->user() !== null) {
                 $appointment->confirm(auth()->user());
                 $confirmed = true;
             }

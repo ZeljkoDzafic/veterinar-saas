@@ -32,9 +32,9 @@ class PagesController extends Controller
         $owner = $this->owner($request);
         $ctx = view()->shared('portalCtx');
 
-        $pets = $ctx['has_pets'] ? $this->api->call($owner, RecordsController::class, 'animals')->rows() : [];
-        $farms = $ctx['has_farms'] ? $this->api->call($owner, LivestockController::class, 'farms')->rows() : [];
-        $withdrawals = $ctx['has_farms'] ? $this->api->call($owner, LivestockController::class, 'withdrawals', input: ['active' => 1]) : null;
+        $pets = (bool) $ctx['has_pets'] ? $this->api->call($owner, RecordsController::class, 'animals')->rows() : [];
+        $farms = (bool) $ctx['has_farms'] ? $this->api->call($owner, LivestockController::class, 'farms')->rows() : [];
+        $withdrawals = (bool) $ctx['has_farms'] ? $this->api->call($owner, LivestockController::class, 'withdrawals', input: ['active' => 1]) : null;
         $appointments = array_values(array_filter(
             $this->api->call($owner, AppointmentController::class, 'index', input: ['from' => now()->toIso8601String()])->rows(),
             fn (array $a) => in_array($a['status'] ?? '', ['requested', 'confirmed'], true),

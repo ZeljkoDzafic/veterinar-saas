@@ -181,7 +181,7 @@ class OwnerBookingService
      */
     private function inPractice(Owner $owner, callable $callback): mixed
     {
-        return $this->tenants->runAs((int) $owner->organization_id, $callback);
+        return $this->tenants->runAs($owner->organization_id, $callback);
     }
 
     private function bookableServices()

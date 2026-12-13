@@ -80,7 +80,7 @@ class WaitlistService
             return null;
         }
 
-        return $this->offerSlot((int) $freed->service_id, $freed->starts_at, $freed->practitioner_id !== null ? (int) $freed->practitioner_id : null);
+        return $this->offerSlot($freed->service_id, $freed->starts_at, $freed->practitioner_id !== null ? $freed->practitioner_id : null);
     }
 
     public function offerSlot(int $serviceId, CarbonInterface $startsAt, ?int $practitionerId): ?Waitlist
@@ -124,12 +124,12 @@ class WaitlistService
             }
             $service = Service::query()->find($entry->service_id);
             $free = $service !== null && Appointment::findConflicts(
-                (string) $entry->organization_id, $starts, $starts->copy()->addMinutes((int) $service->duration_minutes),
-                (int) $service->buffer_before_minutes, (int) $service->buffer_after_minutes,
+                (string) $entry->organization_id, $starts, $starts->copy()->addMinutes($service->duration_minutes),
+                $service->buffer_before_minutes, $service->buffer_after_minutes,
                 isset($offer['practitioner_id']) ? (string) $offer['practitioner_id'] : null,
             )->isEmpty();
             if ($free) {
-                $this->offerSlot((int) $entry->service_id, $starts, $offer['practitioner_id'] ?? null);
+                $this->offerSlot($entry->service_id, $starts, $offer['practitioner_id'] ?? null);
             }
         }
 

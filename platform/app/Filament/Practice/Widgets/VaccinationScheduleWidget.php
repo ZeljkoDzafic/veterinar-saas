@@ -63,7 +63,7 @@ class VaccinationScheduleWidget extends Widget
                     'name' => $animal?->name ?? trans('app.unknown'),
                     'owner' => $animal?->owner?->getFullName(),
                     'type' => Brand::silhouette($animal?->species?->code),
-                    'url' => $animal ? AnimalResource::getUrl('view', ['record' => $animal]) : null,
+                    'url' => $animal !== null ? AnimalResource::getUrl('view', ['record' => $animal]) : null,
                     'next' => $next?->next_due_at?->translatedFormat('j. M Y.'),
                     'overdue' => (bool) $next?->next_due_at?->isPast(),
                     'cells' => $cells,

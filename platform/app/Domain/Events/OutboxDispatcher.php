@@ -54,7 +54,7 @@ class OutboxDispatcher
             } catch (\Throwable $e) {
                 $event->update([
                     'status' => 'failed',
-                    'attempts' => (int) $event->attempts + 1,
+                    'attempts' => $event->attempts + 1,
                     'last_error' => Str::limit($e->getMessage(), 500),
                 ]);
                 $failed++;

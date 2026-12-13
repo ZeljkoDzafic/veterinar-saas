@@ -30,7 +30,7 @@ final class ChannelDispatcher
                 continue;
             }
             foreach ($owners as $owner) {
-                if (! $this->settings->enabledFor((int) $owner->organization_id, $key) || ! ChannelConsent::allows($owner, $key, $purpose)) {
+                if (! $this->settings->enabledFor($owner->organization_id, $key) || ! ChannelConsent::allows($owner, $key, $purpose)) {
                     continue;
                 }
                 $address = $channel->addressFor($owner);

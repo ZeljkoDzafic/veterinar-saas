@@ -20,8 +20,8 @@ use Tests\TestCase;
 /** Spec 007: booking from the web portal goes through the existing OwnerBookingService (no second booking path). */
 class OwnerWebBookingTest extends TestCase
 {
-    use PortFixtures;
     use DeterministicThrottle;
+    use PortFixtures;
     use UsesRlsRole;
 
     private Organization $org;

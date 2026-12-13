@@ -169,7 +169,7 @@ class ConsentResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->placeholder('Nema isteka')
-                    ->color(fn (Consent $record) => $record->expires_at && $record->expires_at->isPast() ? 'danger' : 'primary'),
+                    ->color(fn (Consent $record) => $record->expires_at !== null && $record->expires_at->isPast() ? 'danger' : 'primary'),
             ])
             ->filters([
                 SelectFilter::make('purpose')

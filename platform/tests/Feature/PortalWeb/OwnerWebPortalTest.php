@@ -28,8 +28,8 @@ use Tests\TestCase;
  */
 class OwnerWebPortalTest extends TestCase
 {
-    use PortFixtures;
     use DeterministicThrottle;
+    use PortFixtures;
     use UsesRlsRole;
 
     private const PHONE_A = '+38761111111';

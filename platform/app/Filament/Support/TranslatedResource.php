@@ -16,12 +16,12 @@ trait TranslatedResource
 
     public static function getModelLabel(): string
     {
-        return static::resourceLabel('one') ?? parent::getModelLabel();
+        return self::resourceLabel('one') ?? parent::getModelLabel();
     }
 
     public static function getPluralModelLabel(): string
     {
-        return static::resourceLabel('many') ?? parent::getPluralModelLabel();
+        return self::resourceLabel('many') ?? parent::getPluralModelLabel();
     }
 
     private static function resourceLabel(string $form): ?string

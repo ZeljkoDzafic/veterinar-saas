@@ -148,7 +148,7 @@ class PractitionerResource extends Resource
                 ImageColumn::make('avatar')
                     ->label('')
                     ->circular()
-                    ->size(40),
+                    ->imageSize(40),
                 TextColumn::make('full_name')
                     ->label('Ime i prezime')
                     ->getStateUsing(fn (Practitioner $record) => $record->getFullName())
