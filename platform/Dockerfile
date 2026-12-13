@@ -100,6 +100,9 @@ WORKDIR /app
 # `.git`, `vendor/`, `node_modules/` iz build konteksta (tajne se nikad ne peku u sliku).
 COPY --from=vendor /app /app
 
+# Produkcijski php.ini (memory_limit, opcache, bez prikaza gresaka). Bazna slika ne nosi nikakav ini.
+COPY docker/php.prod.ini /usr/local/etc/php/conf.d/zz-production.ini
+
 # `.dockerignore` NAMJERNO iskljucuje sadrzaj storage/framework/* i storage/logs (runtime smece
 # ne pripada build kontekstu), ali Laravel te direktorije mora ZATECI — sam ih ne kreira i puca
 # sa "Please provide a valid cache path" na prvom renderovanju Blade sablona. Bez ovog mkdir-a
