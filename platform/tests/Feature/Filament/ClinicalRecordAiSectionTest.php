@@ -67,6 +67,7 @@ class ClinicalRecordAiSectionTest extends TestCase
 
         $this->assertSame($before, DB::table('clinical_records')->count(), 'potvrda ubacuje tekst u formu, snima ga tek veterinar');
         $events = DB::table('audit_logs')->where('event_type', 'like', 'ai.note_draft.%')->pluck('event_type')->all();
-        $this->assertSame(['ai.note_draft.generated', 'ai.note_draft.confirmed'], $events);
+        // audit_logs is partitioned and has no guaranteed row order without an ORDER BY; both events must exist exactly once.
+        $this->assertEqualsCanonicalizing(['ai.note_draft.generated', 'ai.note_draft.confirmed'], $events);
     }
 }
