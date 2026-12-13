@@ -44,6 +44,8 @@
 - [ ] [ti] Cijene i planovi, probni period (nigdje u kodu potvrđeno; ne reklamirati cijene dok nema odluke).
 - [ ] [ti] Geocoding provajder za imenik/hitni tok (otvorena odluka; nikad koordinate pacijenta/vlasnika vanjskom servisu).
 - [ ] [ti] Retencija: `AUDIT_RETENTION_MONTHS`, `RETENTION_APPLY` (pravna odluka; zadano čuvati / samo izvještaj).
+- [ ] [ti] **Fotografija izgubljenog ljubimca** (`PORTAL_LOST_PET_PHOTOS_ENABLED`, zadano isključeno): ko moderira javne prijave, rok isteka, postupak za zloupotrebu i pravni pregled objave (O-7, O-8) prije uključenja.
+- [ ] [ti] **Depoziti i paketi** (`DEPOSITS_PACKAGES_ENABLED`): iznosi, cijene, PDV/fiskalni tretman, format broja kreditne note (nacrt `KN-...` je samo zapis stanja), pravila povrata po državi; `PACKAGE_AUTO_REDEEM` i `DEPOSIT_CREDIT_NOTE_DRAFT` su mehanike koje ambulanta može isključiti.
 - [ ] [ti] Tender KJP "Veterinarska stanica": učešće da/ne (interni dokument, ne ide u marketing).
 - [ ] [ti] Registracija djelatnosti/firma pošiljalac, SMTP provajder (npr. Brevo/Mailgun; nije izabran), uptime provajder.
 
