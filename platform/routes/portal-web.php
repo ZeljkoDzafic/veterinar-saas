@@ -62,8 +62,12 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
         Route::get('/obavjestenja', [PagesController::class, 'notifications'])->name('notifications');
         Route::post('/obavjestenja/{id}/procitano', [ActionsController::class, 'read'])->whereNumber('id')->name('notifications.read');
         Route::get('/saglasnosti', [PagesController::class, 'consents'])->name('consents');
+        Route::post('/saglasnosti/dijeli', [ActionsController::class, 'shareRecord'])->middleware('throttle:10,1,pw.consents.share')->name('consents.share');
         Route::post('/saglasnosti/{id}/povuci', [ActionsController::class, 'revokeConsent'])->whereNumber('id')->name('consents.revoke');
         Route::post('/saglasnosti/marketing/{purpose}', [ActionsController::class, 'marketing'])->where('purpose', '[a-z_]+')->name('consents.marketing');
+        Route::get('/kanali', [PagesController::class, 'channels'])->name('channels');
+        Route::post('/kanali/{channel}', [ActionsController::class, 'linkChannel'])->where('channel', '[a-z]+')->middleware('throttle:10,1,pw.channels.link')->name('channels.link');
+        Route::delete('/kanali/{channel}', [ActionsController::class, 'unlinkChannel'])->where('channel', '[a-z]+')->name('channels.unlink');
         Route::get('/omiljeno', [PagesController::class, 'favorites'])->name('favorites');
         Route::post('/omiljeno', [ActionsController::class, 'favorite'])->middleware('throttle:30,1,pw.favorites.add')->name('favorites.add');
         Route::delete('/omiljeno/{id}', [ActionsController::class, 'unfavorite'])->whereNumber('id')->name('favorites.remove');

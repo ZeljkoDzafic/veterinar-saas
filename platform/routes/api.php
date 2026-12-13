@@ -4,6 +4,7 @@ use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\BannersController;
 use App\Http\Controllers\Portal\BookingController as PortalBookingController;
+use App\Http\Controllers\Portal\ChannelsController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\DepositsPackagesController;
 use App\Http\Controllers\Portal\FavoritesController;
@@ -157,6 +158,11 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::post('/marketing-consents/{purpose}', [ConsentController::class, 'grantMarketing']);
     Route::post('/marketing-consents/{purpose}/revoke', [ConsentController::class, 'revokeMarketing']);
     Route::get('/data-sharing-requests', [ConsentController::class, 'dataSharingRequests']);
+
+    // C-12: the owner links / unlinks a chat channel (Telegram, Viber, WhatsApp); one-time deep link, consent follows.
+    Route::get('/channels', [ChannelsController::class, 'index']);
+    Route::post('/channels/{channel}/link', [ChannelsController::class, 'link'])->where('channel', '[a-z]+')->middleware('throttle:10,1');
+    Route::delete('/channels/{channel}', [ChannelsController::class, 'unlink'])->where('channel', '[a-z]+');
 });
 
 // Webhooks: signature verified inside each controller BEFORE any processing; unset secret = 503.

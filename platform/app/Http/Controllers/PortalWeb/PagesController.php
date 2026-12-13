@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PortalWeb;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
+use App\Http\Controllers\Portal\ChannelsController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\DepositsPackagesController;
 use App\Http\Controllers\Portal\FavoritesController;
@@ -240,7 +241,18 @@ class PagesController extends Controller
             'consents' => $this->api->call($owner, ConsentController::class, 'index')->rows(),
             'marketing' => $this->api->call($owner, ConsentController::class, 'marketing')->rows(),
             'requests' => $this->api->call($owner, ConsentController::class, 'dataSharingRequests')->rows(),
+            // W-16: the sharing form
+            'pets' => $this->api->call($owner, RecordsController::class, 'animals')->rows(),
+            'categories' => \App\Domain\Consent\ConsentSharingService::CATEGORIES,
+            'purposes' => \App\Domain\Consent\ConsentSharingService::PURPOSES,
+            'maxDays' => \App\Domain\Consent\ConsentSharingService::MAX_DAYS,
         ]);
+    }
+
+    /** C-12: link / unlink chat channels (one-time deep link is flashed once, never stored in a page). */
+    public function channels(Request $request): View
+    {
+        return view('portal.channels', ['channels' => $this->api->call($this->owner($request), ChannelsController::class, 'index')->rows()]);
     }
 
     public function favorites(Request $request): View

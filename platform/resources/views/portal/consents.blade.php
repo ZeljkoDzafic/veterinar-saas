@@ -17,6 +17,23 @@
         </ul>
     @endif
 
+    @if(count($pets) > 0)
+        <h3>{{ __('portal_web.share.title') }}</h3>
+        <p class="pw-muted pw-small">{{ __('portal_web.share.help') }}</p>
+        <form method="post" action="{{ route('portal.consents.share') }}" class="pw-card" data-testid="share-form">
+            @csrf
+            <div class="pw-field"><label for="share_animal">{{ __('portal_web.share.animal') }}</label><select id="share_animal" name="animal_id" required>@foreach($pets as $p)<option value="{{ $p['id'] }}">{{ $p['name'] }}</option>@endforeach</select></div>
+            <div class="pw-field"><label for="share_practice">{{ __('portal_web.share.practice') }}</label><input id="share_practice" name="recipient_practice" type="text" maxlength="120" required value="{{ old('recipient_practice') }}"><span class="pw-muted pw-small">{{ __('portal_web.share.practice_help') }} <a href="{{ url('/imenik') }}">{{ __('portal_web.favorites.directory') }}</a></span></div>
+            <fieldset class="pw-field"><legend>{{ __('portal_web.share.categories') }}</legend>
+                @foreach($categories as $cat)<label class="pw-check"><input type="checkbox" name="categories[]" value="{{ $cat }}" @checked(in_array($cat, (array) old('categories', ['clinical_record'])))> {{ __('portal_web.share.category.'.$cat) }}</label>@endforeach
+            </fieldset>
+            <div class="pw-field"><label for="share_purpose">{{ __('portal_web.share.purpose') }}</label><select id="share_purpose" name="purpose" required>@foreach($purposes as $pu)<option value="{{ $pu }}">{{ __('portal_web.share.purposes.'.$pu) }}</option>@endforeach</select></div>
+            <div class="pw-field"><label for="share_days">{{ __('portal_web.share.days') }}</label><input id="share_days" name="days" type="number" min="1" max="{{ $maxDays }}" value="{{ old('days', 30) }}" required></div>
+            <p class="pw-muted pw-small">{{ __('portal_web.share.note') }}</p>
+            <div class="pw-actions"><button class="mv-btn mv-btn-primary" type="submit">{{ __('portal_web.share.submit') }}</button></div>
+        </form>
+    @endif
+
     @if(count($requests) > 0)
         <h2>{{ __('portal_web.consents.requests') }}</h2>
         <ul class="pw-list">

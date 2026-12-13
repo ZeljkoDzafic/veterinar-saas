@@ -38,4 +38,18 @@ return [
         'status_stopped' => 'Opted out (STOP)',
     ],
     'login_hint' => 'Codes arrive over Telegram, Viber or WhatsApp if you connected them with your practice. If you have no connected channel, ask the practice for a connection link or QR code.',
+    'owner' => [
+        'nav' => 'My channels',
+        'title' => 'My message channels',
+        'intro' => 'Link Telegram, Viber or WhatsApp to receive sign-in codes and appointment reminders there. Linking is voluntary and you can stop it at any time.',
+        'linked' => 'Linked',
+        'not_linked' => 'Not linked',
+        'pending' => 'The link is ready until :when.',
+        'link' => 'Link',
+        'unlink' => 'Unlink',
+        'open_link' => 'Open this link on the phone that has the app. It is valid for a short time and can be used only once.',
+        'unlinked' => 'Unlinked: no more messages are sent to this channel.',
+        'unavailable' => 'This channel is not available right now.',
+        'none' => 'No channel can be linked right now. Codes and reminders arrive by e-mail if the practice has your address on file.',
+    ],
 ];

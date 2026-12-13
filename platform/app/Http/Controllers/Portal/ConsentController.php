@@ -64,7 +64,9 @@ class ConsentController extends PortalController
         $owner = $this->owner($request);
 
         $validated = $request->validate([
-            'recipient_organization_id' => ['required', 'integer', 'min:1'],
+            'recipient_organization_id' => ['required_without:recipient_practice', 'nullable', 'integer', 'min:1'],
+            // W-16: the web form names the practice by its public directory slug (same as favorites).
+            'recipient_practice' => ['required_without:recipient_organization_id', 'nullable', 'string', 'max:120'],
             'categories' => ['required', 'array', 'min:1'],
             'categories.*' => ['string', Rule::in(ConsentSharingService::CATEGORIES)],
             'purpose' => ['required', Rule::in(ConsentSharingService::PURPOSES)],
@@ -73,10 +75,13 @@ class ConsentController extends PortalController
 
         // RLS: only the owner's own animal can be loaded; a foreign id is a plain 404.
         $animal = Animal::query()->findOrFail($animalId);
-        $recipient = (int) $validated['recipient_organization_id'];
-
         // The recipient must be a practice listed in the public directory (not any internal id).
-        $listed = SystemContext::run(fn () => DB::table('directory_listings')
+        $recipient = isset($validated['recipient_organization_id']) ? (int) $validated['recipient_organization_id'] : 0;
+        if ($recipient === 0) {
+            $recipient = (int) SystemContext::run(fn () => DB::table('organizations')
+                ->where('slug', (string) $validated['recipient_practice'])->where('status', 'active')->value('id'));
+        }
+        $listed = $recipient > 0 && SystemContext::run(fn () => DB::table('directory_listings')
             ->where('organization_id', $recipient)->where('status', 'published')->exists());
         abort_unless($listed, 422, 'Ambulanta nije dostupna za dijeljenje.');
 

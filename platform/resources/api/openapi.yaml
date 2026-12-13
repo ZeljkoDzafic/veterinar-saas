@@ -1326,9 +1326,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [recipient_organization_id, categories, purpose]
+              required: [categories, purpose]
+              description: Primalac je zadan ili ID-om (`recipient_organization_id`) ili oznakom ambulante (`recipient_practice`, W-16); jedno od dvoje je obavezno.
               properties:
                 recipient_organization_id: {type: integer}
+                recipient_practice: {type: string, maxLength: 120}
                 categories:
                   type: array
                   items: {type: string, enum: [clinical_record, vaccinations, medications, lab_results]}
@@ -1433,6 +1435,61 @@ paths:
       responses:
         '200':
           description: OK
+
+  /portal/channels:
+    get:
+      summary: Kanali poruka vlasnika (Telegram, Viber, WhatsApp) - dostupnost i stanje povezanosti
+      description: |
+        C-12. Vraća samo stanje po kanalu (dostupan za ambulantu, povezan, saglasnost, rok čekajućeg linka);
+        nikad identifikator razgovora ni spremljeni token. Odgovor nije keširan.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /portal/channels/{channel}/link:
+    post:
+      summary: Zatraži jednokratni link za povezivanje kanala
+      description: |
+        Vlasnik dobija jednokratan link (važi kratko, `CHANNEL_LINK_TOKEN_TTL_MINUTES`); povezivanje završava
+        provjeren webhook provajdera i tek tada se bilježi saglasnost. 404 kad kanal nije dostupan.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema: {type: string, enum: [telegram, viber, whatsapp]}
+      responses:
+        '201':
+          description: Link izdat (deep_link, expires_at)
+        '404':
+          description: Kanal nije dostupan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /portal/channels/{channel}:
+    delete:
+      summary: Prekini vezu kanala (saglasnost se povlači, poruke na kanal prestaju)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema: {type: string, enum: [telegram, viber, whatsapp]}
+      responses:
+        '200':
+          description: OK (idempotentno)
 
   /integration/practice:
     get:

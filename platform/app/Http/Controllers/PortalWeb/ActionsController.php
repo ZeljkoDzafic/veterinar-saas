@@ -5,18 +5,23 @@ namespace App\Http\Controllers\PortalWeb;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
+use App\Http\Controllers\Portal\ChannelsController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LostPetController;
 use App\Http\Controllers\Portal\OwnerExtrasController;
 use App\Http\Controllers\Portal\PetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
+use App\Domain\Consent\ConsentSharingService;
 use App\Models\Owner;
 use App\Support\Portal\PortalApiBridge;
 use App\Support\Portal\PortalResult;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * State-changing and download actions of the owner web portal (spec 007). All writes go through the
@@ -79,6 +84,48 @@ class ActionsController extends Controller
         $result = $this->api->call($this->owner($request), ConsentController::class, 'revoke', [$id], verb: 'POST');
 
         return $this->done($result, 'portal.consents', __('portal_web.consents.revoked'));
+    }
+
+    /** W-16: share one animal's record with another practice (time-limited, revocable). */
+    public function shareRecord(Request $request): RedirectResponse
+    {
+        $v = $request->validate([
+            'animal_id' => ['required', 'integer'],
+            'recipient_practice' => ['required', 'string', 'max:120'],
+            'categories' => ['required', 'array', 'min:1'],
+            'categories.*' => ['string', Rule::in(ConsentSharingService::CATEGORIES)],
+            'purpose' => ['required', Rule::in(ConsentSharingService::PURPOSES)],
+            'days' => ['required', 'integer', 'min:1', 'max:'.ConsentSharingService::MAX_DAYS],
+        ]);
+        $animalId = (string) $v['animal_id'];
+        unset($v['animal_id']);
+
+        try {
+            $result = $this->api->call($this->owner($request), ConsentController::class, 'shareRecord', [$animalId], $v, 'POST');
+        } catch (HttpExceptionInterface|ModelNotFoundException) {
+            // a practice that is not in the directory is a 422, a foreign animal a 404: both are a form error, not an error page
+            return back()->withInput()->withErrors(['action' => __('portal_web.consents.share_unavailable')]);
+        }
+
+        return $this->done($result, 'portal.consents', __('portal_web.consents.shared'));
+    }
+
+    public function linkChannel(Request $request, string $channel): RedirectResponse
+    {
+        $result = $this->api->call($this->owner($request), ChannelsController::class, 'link', [$channel], verb: 'POST');
+        if (! $result->ok()) {
+            return back()->withErrors(['action' => $result->message ?? __('messaging.owner.unavailable')]);
+        }
+
+        // Flash only (one request): the one-time link is not kept anywhere else.
+        return redirect()->route('portal.channels')->with('channel_link', ['channel' => $channel, 'deep_link' => (string) ($result->item()['deep_link'] ?? ''), 'expires_at' => (string) ($result->item()['expires_at'] ?? '')]);
+    }
+
+    public function unlinkChannel(Request $request, string $channel): RedirectResponse
+    {
+        $result = $this->api->call($this->owner($request), ChannelsController::class, 'unlink', [$channel], verb: 'DELETE');
+
+        return $this->done($result, 'portal.channels', __('messaging.owner.unlinked'));
     }
 
     public function marketing(Request $request, string $purpose): RedirectResponse
