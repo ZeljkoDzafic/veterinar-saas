@@ -2,6 +2,7 @@
 
 namespace App\Domain\Messaging;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Models\OrganizationChannelSetting;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\TenantScope;
@@ -17,6 +18,11 @@ final class ChannelSettings
 
     public function enabledFor(int $organizationId, string $channel): bool
     {
+        // D-01: kanal mora biti u planu ambulante (`channel_sms`, ...); iza zastavice `plan_entitlements`.
+        if (in_array($channel, ['sms', 'viber', 'whatsapp', 'telegram'], true) && ! app(EntitlementService::class)->can($organizationId, 'channel_'.$channel)) {
+            return false;
+        }
+
         $row = OrganizationChannelSetting::query()->withoutGlobalScope(TenantScope::class)
             ->where('organization_id', $organizationId)->where('channel', $channel)->first();
 

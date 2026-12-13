@@ -140,3 +140,6 @@ Schedule::command('appointments:send-reminders')->everyFifteenMinutes()->without
 
 // D-03: unanswered waitlist offers expire and pass on.
 Schedule::command('waitlist:process')->everyTenMinutes()->withoutOverlapping();
+
+// E-02: depoziti i paketi (iza zastavice `deposits_packages`; isključeno = ništa se ne radi).
+Schedule::command('deposits:reconcile')->everyFifteenMinutes()->withoutOverlapping();

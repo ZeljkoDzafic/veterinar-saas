@@ -26,6 +26,7 @@ class ClinicalRecordAiSectionTest extends TestCase
     {
         parent::setUp();
         $this->org = $this->makeOrg('A');
+        $this->org->forceFill(['settings' => ['ai' => ['note_draft' => true]]])->save();
         $staff = $this->makeUser('vet-ai@example.test');
         DB::table('user_organizations')->insert(['user_id' => $staff->id, 'organization_id' => $this->org->id, 'is_default' => true, 'joined_at' => now()]);
         $this->actingAs($staff);

@@ -19,5 +19,7 @@ return [
         'disabled' => 'AI draft is not enabled.',
         'failed' => 'The draft could not be created or was rejected because it contained content you did not dictate. Write the note manually.',
         'invalid_input' => 'The text is empty or too long.',
+        'rate_limited_minute' => 'Too many requests in a short time. Try again in a minute or write the note by hand.',
+        'rate_limited_daily' => 'The daily AI draft limit for this practice has been used up. Write the note by hand or try tomorrow.',
     ],
 ];

@@ -17,12 +17,21 @@ final class OutputGuard
 {
     /** @var list<string> */
     private const array PATTERNS = [
-        '/\bdijagnoz\w*/iu', '/\bdiagnos\w*/iu', '/\bpreporu[cč]\w*/iu', '/\bpreporuk\w*/iu',
-        '/\bsavjetuj\w*/iu', '/\bsavetuj\w*/iu', '/\brecommend\w*/iu', '/\bprescrib\w*/iu',
-        '/\bpropisa\w*/iu', '/\bplan terapije\b/iu', '/\bprognoz\w*/iu', '/\bvjerovatno\b/iu', '/\bverovatno\b/iu',
-        '/\bdoz[aeiu]\b/iu', '/\bdozir\w*/iu', '/\bterapij\w*/iu', '/\btherap\w*/iu', '/\btreatment\b/iu',
-        '/\bpredlaž\w*/iu', '/\bpredlag\w*/iu', '/\bsuggest\w*/iu', '/\blikely\b/iu', '/\bindicat\w*/iu',
-        '/\bantibiotik\w*/iu', '/\bantibiotic\w*/iu', '/\bpotrebno je\b/iu', '/\btrebalo bi\b/iu',
+        // dijagnoza (sr/bs/hr/en) i procjena (SOAP "A")
+        '/\bdijagnoz\w*/iu', '/\bdiagnos\w*/iu', '/\b(?:dx|dg)\b/iu', '/\bdiferencijaln\w*/iu', '/\bdifferential\w*/iu',
+        '/\bsumnj\w*/iu', '/\bsuspect\w*/iu', '/\bprocjen\w*/iu', '/\bprocijen\w*/iu', '/\bprocen[aeu]\b/iu', '/\bassess\w*/iu',
+        '/\bupu[cć]uje na\b/iu', '/\bukazuje na\b/iu', '/\bconsistent with\b/iu', '/\bvjerovatno\b/iu', '/\bverovatno\b/iu', '/\blikely\b/iu',
+        '/\bprognoz\w*/iu', '/\bprognos\w*/iu',
+        // preporuka, savjet, prijedlog
+        '/\bpreporu[cč]\w*/iu', '/\bpreporuk\w*/iu', '/\bsavjetuj\w*/iu', '/\bsavetuj\w*/iu', '/\brecommend\w*/iu',
+        '/\bpredlaž\w*/iu', '/\bpredlag\w*/iu', '/\bsuggest\w*/iu', '/\bindicat\w*/iu', '/\bpotrebno je\b/iu', '/\btrebalo bi\b/iu', '/\bshould\b/iu',
+        // terapija, recept, doziranje
+        '/\bprescrib\w*/iu', '/\bprescription\w*/iu', '/\bpropisa\w*/iu', '/\bpropisuj\w*/iu', '/\bprepisuj\w*/iu', '/\bordinir\w*/iu', '/\brecept\w*/iu', '/\brx\b/iu',
+        '/\bplan terapije\b/iu', '/\bterapij\w*/iu', '/\btherap\w*/iu', '/\btreatment\w*/iu', '/\btretman\w*/iu',
+        '/\blije[cč]\w*/iu', '/\bleč\w*/iu', '/\bdoz[aeiu]\b/iu', '/\bdozir\w*/iu', '/\bdos(?:e|age|ing)\b/iu',
+        '/\bantibiotik\w*/iu', '/\bantibiotic\w*/iu',
+        // jedinice doze (sa brojem ili kao omjer), npr. "20 mg/kg", "mg/kg", "5 ml"
+        '/\b(?:mg|mcg|µg|ug|ml|iu|ij)\s*\/\s*(?:kg|dan|day|h)\b/iu', '/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ml|iu|ij)\b/iu',
     ];
 
     /**

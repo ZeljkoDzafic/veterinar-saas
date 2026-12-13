@@ -10,6 +10,7 @@ use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewWeights;
+use App\Filament\Practice\Support\MicrochipNotices;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Breed;
@@ -102,6 +103,9 @@ class AnimalResource extends Resource
                     TextInput::make('microchip')
                         ->label('Mikročip (15 cifara)')
                         ->maxLength(50)
+                        ->helperText(__('registry.duplicate.help'))
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(fn ($state, ?Animal $record) => MicrochipNotices::duplicateWarning(is_string($state) ? $state : null, $record?->id))
                         ->rules([fn (): Closure => function (string $attribute, $value, Closure $fail) {
                             if (filled($value) && AnimalChartService::normalizeMicrochip((string) $value) === null) {
                                 $fail('Mikročip mora imati tačno 15 cifara (ISO 11784).');

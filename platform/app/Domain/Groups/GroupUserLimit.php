@@ -2,6 +2,8 @@
 
 namespace App\Domain\Groups;
 
+use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Models\Organization;
 use App\Support\Tenancy\SystemContext;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 class GroupUserLimit
 {
+    public function __construct(private readonly ?EntitlementService $entitlements = null) {}
+
     public function limit(): int
     {
         return (int) config('groups.max_users', 0);
@@ -49,7 +53,14 @@ class GroupUserLimit
     public function assertCanAdd(Organization $organization, int $userId): void
     {
         $root = $this->groupRootId($organization);
-        if ($root === null || $this->limit() <= 0) {
+        $plan = $this->entitlements ?? app(EntitlementService::class);
+        $planLimit = $plan->limit((int) $organization->getKey(), 'users');
+
+        // Samostalna organizacija nema tvrdu granicu grupacije, ali je plan (iza zastavice) ipak ograničava.
+        if ($root === null && $planLimit === null) {
+            return;
+        }
+        if ($root !== null && $this->limit() <= 0 && $planLimit === null) {
             return;
         }
 
@@ -57,14 +68,25 @@ class GroupUserLimit
             throw new \LogicException('GroupUserLimit::assertCanAdd must run inside a transaction.');
         }
 
-        SystemContext::run(fn () => DB::selectOne('SELECT id FROM organizations WHERE id = ? FOR UPDATE', [$root]));
+        $scope = $root ?? (int) $organization->getKey();
+        SystemContext::run(fn () => DB::selectOne('SELECT id FROM organizations WHERE id = ? FOR UPDATE', [$scope]));
 
-        if ($this->isMember($root, $userId)) {
+        if ($this->isMember($scope, $userId)) {
             return; // već je u grupi, nova pripadnost ne povećava broj
         }
 
-        if ($this->count($root, null) >= $this->limit()) {
+        $count = $this->count($scope, null);
+
+        if ($root !== null && $this->limit() > 0 && $count >= $this->limit()) {
             throw new GroupRuleViolation(__('groups.errors.user_limit_reached', ['limit' => $this->limit()]));
+        }
+
+        if ($planLimit !== null) {
+            try {
+                $plan->assertCanAdd((int) $organization->getKey(), 'users', 1, $count);
+            } catch (PlanLimitExceededException $e) {
+                throw new GroupRuleViolation($e->getMessage(), 0, $e);
+            }
         }
     }
 

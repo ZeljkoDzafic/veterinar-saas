@@ -50,6 +50,7 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
         Route::get('/karence', [PagesController::class, 'withdrawals'])->name('withdrawals');
         Route::get('/uzorci', [PagesController::class, 'samples'])->name('samples');
         Route::get('/uzorci/{id}', [PagesController::class, 'sample'])->whereNumber('id')->name('sample');
+        Route::get('/depoziti', [PagesController::class, 'depositsPackages'])->name('deposits');
         Route::get('/termini', [PagesController::class, 'appointments'])->name('appointments');
         Route::get('/termini/novi', [PagesController::class, 'bookingForm'])->name('booking');
         Route::post('/termini', [ActionsController::class, 'book'])->middleware('throttle:10,1,pw.appointments.store')->name('appointments.store');

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Clinical;
 
+use App\Domain\Pets\Registry\AnimalRegistryService;
 use App\Models\Animal;
 use App\Models\AnimalAllergy;
 use App\Models\AnimalWeight;
@@ -121,5 +122,8 @@ class AnimalChartService
         $this->audit->record('animal.ownership_transferred', $animal, [
             'from_owner_id' => $previous, 'to_owner_id' => $newOwner->id, 'kept_previous' => $keepPreviousAsSecondary,
         ], userId: $userId);
+
+        // E-05: prijava promjene vlasnika registru (fail-closed: bez registra se samo bilježi "preskočeno" za ručni korak).
+        app(AnimalRegistryService::class)->reportOwnershipChange($animal->refresh(), 'transfer', $userId);
     }
 }

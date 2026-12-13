@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Clinical\AnimalChartService;
 use App\Domain\Pets\PublicPetPresenter;
 use App\Http\Controllers\Controller;
 use App\Models\LostPetReport;
+use App\Support\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,6 +50,34 @@ class LostPetController extends Controller
         $report = $this->active()->with(['animal.species', 'animal.breed', 'organization'])->where('public_id', $publicId)->firstOrFail();
 
         return response()->json(['data' => $this->present($report)]);
+    }
+
+    /**
+     * E-05: "pronađen ljubimac" po čipu. Čip stiže u TIJELU zahtjeva (nikad u URL-u), a odgovor je isti allow-lista oblik
+     * kao u listi i samo za AKTIVNE prijave izgubljenog ljubimca. Čip koji nije u aktivnoj prijavi daje isti 404 kao
+     * nepoznat čip: ovo NIJE pretraga registra čipova i ne otkriva da li je životinja registrovana. Nikad vlasnik,
+     * koordinate, ID-evi ni čip u odgovoru; kontakt je telefon ambulante (poslovni, javni podatak).
+     */
+    public function lookupByChip(Request $request): JsonResponse
+    {
+        $v = $request->validate(['microchip' => ['required', 'string', 'max:30']]);
+        $chip = AnimalChartService::normalizeMicrochip((string) $v['microchip']);
+        if ($chip === null) {
+            return response()->json(['message' => __('registry.public.invalid'), 'errors' => ['microchip' => [__('registry.public.invalid')]]], 422)
+                ->withHeaders(['Cache-Control' => 'no-store']);
+        }
+
+        $reports = $this->active()->with(['animal.species', 'animal.breed', 'organization'])
+            ->whereHas('animal', fn ($q) => $q->withoutGlobalScopes()->where('microchip', $chip)->whereNull('deleted_at'))
+            ->orderByDesc('created_at')->limit(5)->get();
+
+        // Audit samo broj pogodaka (bez čipa), organizacija null: javni zahtjev nema tenant kontekst.
+        app(AuditLogger::class)->record('lost_pet.chip_lookup', null, ['matched' => $reports->count()], entityType: 'lost_pet_reports');
+
+        abort_if($reports->isEmpty(), 404);
+
+        return response()->json(['data' => $reports->map(fn (LostPetReport $r) => $this->present($r))->values()])
+            ->withHeaders(['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex, nofollow']);
     }
 
     /** @return Builder<LostPetReport> */

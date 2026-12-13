@@ -47,6 +47,9 @@ final class AnthropicAiGateway implements AiGateway
             throw new AiGatewayException('AI provajder je vratio neispravan odgovor (HTTP '.$response->status().').');
         }
 
-        return new AiCompletion(trim($text), 'anthropic', $this->model);
+        $in = $response->json('usage.input_tokens');
+        $out = $response->json('usage.output_tokens');
+
+        return new AiCompletion(trim($text), 'anthropic', $this->model, is_int($in) ? $in : null, is_int($out) ? $out : null);
     }
 }

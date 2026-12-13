@@ -5,6 +5,7 @@ use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\BannersController;
 use App\Http\Controllers\Portal\BookingController as PortalBookingController;
 use App\Http\Controllers\Portal\ConsentController;
+use App\Http\Controllers\Portal\DepositsPackagesController;
 use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LivestockController;
 use App\Http\Controllers\Portal\LostPetController as PortalLostPetController;
@@ -53,6 +54,7 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
 
         // Izgubljeni ljubimci i QR profil (spec 006): allow-lista bez podataka vlasnika, bez koordinata.
         Route::get('/lost-pets', [LostPetController::class, 'index'])->middleware('throttle:30,1');
+        Route::post('/lost-pets/lookup', [LostPetController::class, 'lookupByChip'])->middleware('throttle:10,1,lostpet.chip');
         Route::get('/lost-pets/{publicId}', [LostPetController::class, 'show'])->middleware('throttle:30,1');
         Route::get('/pet-profiles/{token}', [PetProfileController::class, 'json'])
             ->where('token', '[0-9a-f]{48}')
@@ -125,6 +127,10 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/farms/{farmId}/health-events', [LivestockController::class, 'healthEvents']);
     Route::get('/farms/{farmId}/reproductive-events', [LivestockController::class, 'reproductiveEvents']);
     Route::get('/withdrawals', [LivestockController::class, 'withdrawals']);
+
+    // Depoziti i paketi (E-02): samo čitanje vlastitih redova, 404 dok `deposits_packages` nije uključen.
+    Route::get('/deposits', [DepositsPackagesController::class, 'deposits']);
+    Route::get('/packages', [DepositsPackagesController::class, 'packages']);
 
     // Samples / lab (released by the veterinarian)
     Route::get('/samples', [SamplesController::class, 'index']);

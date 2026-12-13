@@ -665,6 +665,48 @@ ALTER SEQUENCE public.absences_id_seq OWNED BY public.absences.id;
 
 
 --
+-- Name: ai_usage_daily; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ai_usage_daily (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    day date NOT NULL,
+    requests integer DEFAULT 0 NOT NULL,
+    generated integer DEFAULT 0 NOT NULL,
+    rejected integer DEFAULT 0 NOT NULL,
+    failed integer DEFAULT 0 NOT NULL,
+    input_chars bigint DEFAULT '0'::bigint NOT NULL,
+    output_chars bigint DEFAULT '0'::bigint NOT NULL,
+    input_tokens bigint DEFAULT '0'::bigint NOT NULL,
+    output_tokens bigint DEFAULT '0'::bigint NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+ALTER TABLE ONLY public.ai_usage_daily FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: ai_usage_daily_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ai_usage_daily_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ai_usage_daily_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ai_usage_daily_id_seq OWNED BY public.ai_usage_daily.id;
+
+
+--
 -- Name: anesthesia_records; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1008,6 +1050,61 @@ CREATE SEQUENCE public.api_keys_id_seq
 --
 
 ALTER SEQUENCE public.api_keys_id_seq OWNED BY public.api_keys.id;
+
+
+--
+-- Name: appointment_deposits; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.appointment_deposits (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    appointment_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    service_id bigint,
+    amount numeric(12,2) NOT NULL,
+    currency character(3) DEFAULT 'BAM'::bpchar NOT NULL,
+    status character varying(16) DEFAULT 'pending'::character varying NOT NULL,
+    due_at timestamp(0) without time zone NOT NULL,
+    refund_deadline_at timestamp(0) without time zone,
+    forfeit_on_no_show boolean DEFAULT true NOT NULL,
+    paid_at timestamp(0) without time zone,
+    payment_method character varying(20),
+    provider character varying(30),
+    provider_reference character varying(120),
+    refund_amount numeric(12,2),
+    refunded_at timestamp(0) without time zone,
+    forfeited_at timestamp(0) without time zone,
+    resolution character varying(30),
+    applied_invoice_id bigint,
+    recorded_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT appointment_deposits_amount_check CHECK ((amount > (0)::numeric)),
+    CONSTRAINT appointment_deposits_payment_method_check CHECK (((payment_method IS NULL) OR ((payment_method)::text = ANY ((ARRAY['cash'::character varying, 'card'::character varying, 'bank_transfer'::character varying, 'online'::character varying, 'other'::character varying])::text[])))),
+    CONSTRAINT appointment_deposits_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'paid'::character varying, 'applied'::character varying, 'refund_pending'::character varying, 'refunded'::character varying, 'forfeited'::character varying, 'expired'::character varying, 'cancelled'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.appointment_deposits FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: appointment_deposits_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.appointment_deposits_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: appointment_deposits_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.appointment_deposits_id_seq OWNED BY public.appointment_deposits.id;
 
 
 --
@@ -3191,6 +3288,8 @@ CREATE TABLE public.organizations (
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
     organization_type character varying(20) DEFAULT 'standalone'::character varying NOT NULL,
+    plan_code character varying(40),
+    plan_assigned_at timestamp(0) without time zone,
     CONSTRAINT organizations_group_shape_check CHECK (((((organization_type)::text = 'headquarters'::text) AND (parent_id IS NULL)) OR (((organization_type)::text = ANY ((ARRAY['pharmacy'::character varying, 'clinic'::character varying])::text[])) AND (parent_id IS NOT NULL)) OR ((organization_type)::text = 'standalone'::text))),
     CONSTRAINT organizations_not_own_parent_check CHECK (((parent_id IS NULL) OR (parent_id <> id))),
     CONSTRAINT organizations_organization_type_check CHECK (((organization_type)::text = ANY ((ARRAY['standalone'::character varying, 'headquarters'::character varying, 'pharmacy'::character varying, 'clinic'::character varying])::text[]))),
@@ -3532,6 +3631,98 @@ CREATE SEQUENCE public.owner_locales_id_seq
 --
 
 ALTER SEQUENCE public.owner_locales_id_seq OWNED BY public.owner_locales.id;
+
+
+--
+-- Name: owner_package_redemptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_package_redemptions (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_package_id bigint NOT NULL,
+    appointment_id bigint,
+    redeemed_at timestamp(0) without time zone NOT NULL,
+    reversed_at timestamp(0) without time zone,
+    reversed_reason character varying(30),
+    redeemed_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+ALTER TABLE ONLY public.owner_package_redemptions FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_package_redemptions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_package_redemptions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_package_redemptions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_package_redemptions_id_seq OWNED BY public.owner_package_redemptions.id;
+
+
+--
+-- Name: owner_packages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owner_packages (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    service_package_id bigint,
+    name character varying(160) NOT NULL,
+    service_ids json NOT NULL,
+    sessions_total smallint NOT NULL,
+    sessions_used smallint DEFAULT '0'::smallint NOT NULL,
+    price_paid numeric(12,2),
+    currency character(3) DEFAULT 'BAM'::bpchar NOT NULL,
+    status character varying(20) DEFAULT 'pending_payment'::character varying NOT NULL,
+    refundable boolean DEFAULT true NOT NULL,
+    refund_window_days smallint,
+    purchased_at timestamp(0) without time zone NOT NULL,
+    activated_at timestamp(0) without time zone,
+    expires_at timestamp(0) without time zone,
+    invoice_id bigint,
+    refunded_at timestamp(0) without time zone,
+    refund_amount numeric(12,2),
+    created_by_user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    CONSTRAINT owner_packages_sessions_check CHECK (((sessions_total > 0) AND (sessions_used >= 0) AND (sessions_used <= sessions_total))),
+    CONSTRAINT owner_packages_status_check CHECK (((status)::text = ANY ((ARRAY['pending_payment'::character varying, 'active'::character varying, 'exhausted'::character varying, 'expired'::character varying, 'refunded'::character varying, 'cancelled'::character varying])::text[])))
+);
+
+ALTER TABLE ONLY public.owner_packages FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: owner_packages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.owner_packages_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: owner_packages_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.owner_packages_id_seq OWNED BY public.owner_packages.id;
 
 
 --
@@ -4177,6 +4368,53 @@ ALTER SEQUENCE public.service_locales_id_seq OWNED BY public.service_locales.id;
 
 
 --
+-- Name: service_packages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.service_packages (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    name character varying(160) NOT NULL,
+    description text,
+    service_ids json NOT NULL,
+    sessions smallint NOT NULL,
+    price numeric(12,2),
+    currency character(3) DEFAULT 'BAM'::bpchar NOT NULL,
+    vat_rate numeric(5,2),
+    validity_days smallint,
+    refundable boolean DEFAULT true NOT NULL,
+    refund_window_days smallint,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT service_packages_price_check CHECK (((price IS NULL) OR (price >= (0)::numeric))),
+    CONSTRAINT service_packages_sessions_check CHECK ((sessions > 0))
+);
+
+ALTER TABLE ONLY public.service_packages FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: service_packages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.service_packages_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: service_packages_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.service_packages_id_seq OWNED BY public.service_packages.id;
+
+
+--
 -- Name: service_pricing; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4283,7 +4521,14 @@ CREATE TABLE public.services (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
+    deposit_mode character varying(10) DEFAULT 'none'::character varying NOT NULL,
+    deposit_value numeric(12,2),
+    deposit_due_hours smallint,
+    deposit_refund_hours smallint,
+    deposit_forfeit_on_no_show boolean DEFAULT true NOT NULL,
     CONSTRAINT services_booking_mode_check CHECK (((booking_mode)::text = ANY ((ARRAY['direct'::character varying, 'indirect'::character varying, 'staff_only'::character varying, 'emergency'::character varying, 'surgery'::character varying, 'hospitalization'::character varying])::text[]))),
+    CONSTRAINT services_deposit_mode_check CHECK (((deposit_mode)::text = ANY ((ARRAY['none'::character varying, 'fixed'::character varying, 'percent'::character varying])::text[]))),
+    CONSTRAINT services_deposit_value_check CHECK ((((deposit_mode)::text = 'none'::text) OR ((deposit_value IS NOT NULL) AND (deposit_value > (0)::numeric) AND (((deposit_mode)::text <> 'percent'::text) OR (deposit_value <= (100)::numeric))))),
     CONSTRAINT services_type_check CHECK (((type)::text = ANY ((ARRAY['consultation'::character varying, 'vaccination'::character varying, 'surgery'::character varying, 'hospitalization'::character varying, 'emergency'::character varying, 'imaging'::character varying, 'dental'::character varying, 'lab'::character varying, 'telemedicine'::character varying, 'euthanasia'::character varying])::text[])))
 );
 
@@ -4996,6 +5241,13 @@ ALTER TABLE ONLY public.absences ALTER COLUMN id SET DEFAULT nextval('public.abs
 
 
 --
+-- Name: ai_usage_daily id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_usage_daily ALTER COLUMN id SET DEFAULT nextval('public.ai_usage_daily_id_seq'::regclass);
+
+
+--
 -- Name: anesthesia_records id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5049,6 +5301,13 @@ ALTER TABLE ONLY public.animals ALTER COLUMN id SET DEFAULT nextval('public.anim
 --
 
 ALTER TABLE ONLY public.api_keys ALTER COLUMN id SET DEFAULT nextval('public.api_keys_id_seq'::regclass);
+
+
+--
+-- Name: appointment_deposits id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits ALTER COLUMN id SET DEFAULT nextval('public.appointment_deposits_id_seq'::regclass);
 
 
 --
@@ -5430,6 +5689,20 @@ ALTER TABLE ONLY public.owner_locales ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
+-- Name: owner_package_redemptions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_package_redemptions ALTER COLUMN id SET DEFAULT nextval('public.owner_package_redemptions_id_seq'::regclass);
+
+
+--
+-- Name: owner_packages id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages ALTER COLUMN id SET DEFAULT nextval('public.owner_packages_id_seq'::regclass);
+
+
+--
 -- Name: owners id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5532,6 +5805,13 @@ ALTER TABLE ONLY public.schedules ALTER COLUMN id SET DEFAULT nextval('public.sc
 --
 
 ALTER TABLE ONLY public.service_locales ALTER COLUMN id SET DEFAULT nextval('public.service_locales_id_seq'::regclass);
+
+
+--
+-- Name: service_packages id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.service_packages ALTER COLUMN id SET DEFAULT nextval('public.service_packages_id_seq'::regclass);
 
 
 --
@@ -5669,6 +5949,22 @@ ALTER TABLE ONLY public.absences
 
 
 --
+-- Name: ai_usage_daily ai_usage_daily_organization_id_day_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_usage_daily
+    ADD CONSTRAINT ai_usage_daily_organization_id_day_unique UNIQUE (organization_id, day);
+
+
+--
+-- Name: ai_usage_daily ai_usage_daily_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_usage_daily
+    ADD CONSTRAINT ai_usage_daily_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: anesthesia_records anesthesia_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5749,14 +6045,6 @@ ALTER TABLE ONLY public.animal_weights
 
 
 --
--- Name: animals animals_microchip_unique; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.animals
-    ADD CONSTRAINT animals_microchip_unique UNIQUE (microchip);
-
-
---
 -- Name: animals animals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5770,6 +6058,22 @@ ALTER TABLE ONLY public.animals
 
 ALTER TABLE ONLY public.api_keys
     ADD CONSTRAINT api_keys_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: appointment_deposits appointment_deposits_appointment_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_appointment_id_unique UNIQUE (appointment_id);
+
+
+--
+-- Name: appointment_deposits appointment_deposits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_pkey PRIMARY KEY (id);
 
 
 --
@@ -6437,6 +6741,22 @@ ALTER TABLE ONLY public.owner_locales
 
 
 --
+-- Name: owner_package_redemptions owner_package_redemptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_package_redemptions
+    ADD CONSTRAINT owner_package_redemptions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: owner_packages owner_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages
+    ADD CONSTRAINT owner_packages_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: owners owners_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6618,6 +6938,14 @@ ALTER TABLE ONLY public.service_locales
 
 ALTER TABLE ONLY public.service_locales
     ADD CONSTRAINT service_locales_service_id_locale_unique UNIQUE (service_id, locale);
+
+
+--
+-- Name: service_packages service_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.service_packages
+    ADD CONSTRAINT service_packages_pkey PRIMARY KEY (id);
 
 
 --
@@ -6964,6 +7292,20 @@ CREATE INDEX animals_passport_number_index ON public.animals USING btree (passpo
 --
 
 CREATE INDEX api_keys_organization_id_revoked_at_index ON public.api_keys USING btree (organization_id, revoked_at);
+
+
+--
+-- Name: appointment_deposits_organization_id_status_due_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX appointment_deposits_organization_id_status_due_at_index ON public.appointment_deposits USING btree (organization_id, status, due_at);
+
+
+--
+-- Name: appointment_deposits_owner_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX appointment_deposits_owner_id_status_index ON public.appointment_deposits USING btree (owner_id, status);
 
 
 --
@@ -7968,6 +8310,34 @@ CREATE UNIQUE INDEX owner_favorites_practitioner_unique ON public.owner_favorite
 
 
 --
+-- Name: owner_package_redemptions_live_appointment_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX owner_package_redemptions_live_appointment_idx ON public.owner_package_redemptions USING btree (appointment_id) WHERE ((reversed_at IS NULL) AND (appointment_id IS NOT NULL));
+
+
+--
+-- Name: owner_package_redemptions_owner_package_id_reversed_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_package_redemptions_owner_package_id_reversed_at_index ON public.owner_package_redemptions USING btree (owner_package_id, reversed_at);
+
+
+--
+-- Name: owner_packages_organization_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_packages_organization_id_status_index ON public.owner_packages USING btree (organization_id, status);
+
+
+--
+-- Name: owner_packages_owner_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owner_packages_owner_id_status_index ON public.owner_packages USING btree (owner_id, status);
+
+
+--
 -- Name: owners_organization_id_email_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8154,6 +8524,13 @@ CREATE INDEX schedules_practitioner_id_day_of_week_index ON public.schedules USI
 --
 
 CREATE INDEX schedules_room_id_day_of_week_index ON public.schedules USING btree (room_id, day_of_week);
+
+
+--
+-- Name: service_packages_organization_id_is_active_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX service_packages_organization_id_is_active_index ON public.service_packages USING btree (organization_id, is_active);
 
 
 --
@@ -8503,6 +8880,14 @@ ALTER TABLE ONLY public.absences
 
 
 --
+-- Name: ai_usage_daily ai_usage_daily_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ai_usage_daily
+    ADD CONSTRAINT ai_usage_daily_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
 -- Name: anesthesia_records anesthesia_records_anesthetist_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8692,6 +9077,54 @@ ALTER TABLE ONLY public.api_keys
 
 ALTER TABLE ONLY public.api_keys
     ADD CONSTRAINT api_keys_rotated_from_id_foreign FOREIGN KEY (rotated_from_id) REFERENCES public.api_keys(id) ON DELETE SET NULL;
+
+
+--
+-- Name: appointment_deposits appointment_deposits_applied_invoice_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_applied_invoice_id_foreign FOREIGN KEY (applied_invoice_id) REFERENCES public.invoices(id) ON DELETE SET NULL;
+
+
+--
+-- Name: appointment_deposits appointment_deposits_appointment_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_appointment_id_foreign FOREIGN KEY (appointment_id) REFERENCES public.appointments(id) ON DELETE CASCADE;
+
+
+--
+-- Name: appointment_deposits appointment_deposits_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: appointment_deposits appointment_deposits_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: appointment_deposits appointment_deposits_recorded_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_recorded_by_user_id_foreign FOREIGN KEY (recorded_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: appointment_deposits appointment_deposits_service_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointment_deposits
+    ADD CONSTRAINT appointment_deposits_service_id_foreign FOREIGN KEY (service_id) REFERENCES public.services(id) ON DELETE SET NULL;
 
 
 --
@@ -10063,6 +10496,78 @@ ALTER TABLE ONLY public.owner_locales
 
 
 --
+-- Name: owner_package_redemptions owner_package_redemptions_appointment_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_package_redemptions
+    ADD CONSTRAINT owner_package_redemptions_appointment_id_foreign FOREIGN KEY (appointment_id) REFERENCES public.appointments(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owner_package_redemptions owner_package_redemptions_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_package_redemptions
+    ADD CONSTRAINT owner_package_redemptions_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_package_redemptions owner_package_redemptions_owner_package_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_package_redemptions
+    ADD CONSTRAINT owner_package_redemptions_owner_package_id_foreign FOREIGN KEY (owner_package_id) REFERENCES public.owner_packages(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_package_redemptions owner_package_redemptions_redeemed_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_package_redemptions
+    ADD CONSTRAINT owner_package_redemptions_redeemed_by_user_id_foreign FOREIGN KEY (redeemed_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owner_packages owner_packages_created_by_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages
+    ADD CONSTRAINT owner_packages_created_by_user_id_foreign FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owner_packages owner_packages_invoice_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages
+    ADD CONSTRAINT owner_packages_invoice_id_foreign FOREIGN KEY (invoice_id) REFERENCES public.invoices(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owner_packages owner_packages_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages
+    ADD CONSTRAINT owner_packages_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_packages owner_packages_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages
+    ADD CONSTRAINT owner_packages_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
+
+
+--
+-- Name: owner_packages owner_packages_service_package_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owner_packages
+    ADD CONSTRAINT owner_packages_service_package_id_foreign FOREIGN KEY (service_package_id) REFERENCES public.service_packages(id) ON DELETE SET NULL;
+
+
+--
 -- Name: owners owners_country_code_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10300,6 +10805,14 @@ ALTER TABLE ONLY public.schedules
 
 ALTER TABLE ONLY public.service_locales
     ADD CONSTRAINT service_locales_service_id_foreign FOREIGN KEY (service_id) REFERENCES public.services(id) ON DELETE CASCADE;
+
+
+--
+-- Name: service_packages service_packages_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.service_packages
+    ADD CONSTRAINT service_packages_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -10748,6 +11261,19 @@ CREATE POLICY absences_org_isolation ON public.absences USING ((organization_id 
 
 
 --
+-- Name: ai_usage_daily; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.ai_usage_daily ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: ai_usage_daily ai_usage_daily_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY ai_usage_daily_org_isolation ON public.ai_usage_daily USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
 -- Name: anesthesia_records; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -10901,6 +11427,26 @@ ALTER TABLE public.api_keys ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY api_keys_org_isolation ON public.api_keys USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: appointment_deposits; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.appointment_deposits ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: appointment_deposits appointment_deposits_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY appointment_deposits_org_isolation ON public.appointment_deposits USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: appointment_deposits appointment_deposits_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY appointment_deposits_owner_select ON public.appointment_deposits FOR SELECT USING ((owner_id = public.app_current_owner_id()));
 
 
 --
@@ -11919,6 +12465,48 @@ CREATE POLICY owner_locales_parent_isolation ON public.owner_locales USING ((EXI
 
 
 --
+-- Name: owner_package_redemptions; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_package_redemptions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_package_redemptions owner_package_redemptions_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_package_redemptions_org_isolation ON public.owner_package_redemptions USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owner_package_redemptions owner_package_redemptions_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_package_redemptions_owner_select ON public.owner_package_redemptions FOR SELECT USING ((owner_package_id IN ( SELECT op.id
+   FROM public.owner_packages op
+  WHERE (op.owner_id = public.app_current_owner_id()))));
+
+
+--
+-- Name: owner_packages; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owner_packages ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owner_packages owner_packages_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_packages_org_isolation ON public.owner_packages USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: owner_packages owner_packages_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY owner_packages_owner_select ON public.owner_packages FOR SELECT USING ((owner_id = public.app_current_owner_id()));
+
+
+--
 -- Name: owners; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -12157,6 +12745,19 @@ CREATE POLICY service_locales_parent_isolation ON public.service_locales USING (
   WHERE ((p.id = service_locales.service_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM public.services p
   WHERE ((p.id = service_locales.service_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
+-- Name: service_packages; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.service_packages ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: service_packages service_packages_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY service_packages_org_isolation ON public.service_packages USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
 
 
 --

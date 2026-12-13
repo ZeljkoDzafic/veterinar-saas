@@ -19,5 +19,7 @@ return [
         'disabled' => 'AI nacrt nije uključen.',
         'failed' => 'Nacrt nije moguće napraviti ili je odbijen jer sadrži sadržaj koji niste izdiktirali. Napišite bilješku ručno.',
         'invalid_input' => 'Tekst je prazan ili predug.',
+        'rate_limited_minute' => 'Previše zahtjeva u kratkom roku. Pokušajte ponovo za minut ili napišite bilješku ručno.',
+        'rate_limited_daily' => 'Dnevni limit AI nacrta za ovu ambulantu je iskorišten. Napišite bilješku ručno ili pokušajte sutra.',
     ],
 ];

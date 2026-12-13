@@ -28,7 +28,10 @@ class NoteDraftServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->orgId = $this->makeOrg('Ambulanta AI')->id;
+        $org = $this->makeOrg('Ambulanta AI');
+        $this->orgId = $org->id;
+        // E-04: ambulanta mora izričito uključiti funkciju (zadano isključeno).
+        $org->forceFill(['settings' => ['ai' => ['note_draft' => true]]])->save();
         $this->uid = (string) $this->makeUser('ai-vet@example.test')->id;
         Http::preventStrayRequests();
     }

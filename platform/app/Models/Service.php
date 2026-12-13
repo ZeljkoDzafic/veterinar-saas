@@ -31,9 +31,16 @@ class Service extends BaseModel
         'is_surgery',
         'is_hospitalization',
         'settings',
+        'deposit_mode',
+        'deposit_value',
+        'deposit_due_hours',
+        'deposit_refund_hours',
+        'deposit_forfeit_on_no_show',
     ];
 
     protected $casts = [
+        'deposit_value' => 'decimal:2',
+        'deposit_forfeit_on_no_show' => 'boolean',
         'required_resources' => 'array',
         'required_practitioner_roles' => 'array',
         'allowed_species' => 'array',
