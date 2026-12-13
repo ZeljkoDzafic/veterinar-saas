@@ -21,7 +21,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -126,16 +125,18 @@ class ConsentResource extends Resource
                     ->label('Životinja')
                     ->placeholder('Sve životinje')
                     ->toggleable(),
-                BadgeColumn::make('purpose')
+                TextColumn::make('purpose')
                     ->label('Namjena')
-                    ->colors([
-                        'primary' => 'clinical_record',
-                        'success' => 'vaccinations',
-                        'info' => 'medications',
-                        'warning' => 'lab_results',
-                        'gray' => 'billing',
-                        'purple' => 'marketing',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'clinical_record' => 'primary',
+                        'vaccinations' => 'success',
+                        'medications' => 'info',
+                        'lab_results' => 'warning',
+                        'billing' => 'gray',
+                        'marketing' => 'purple',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'clinical_record' => 'Klinički zapis',
                         'vaccinations' => 'Vakcinacije',
@@ -145,12 +146,14 @@ class ConsentResource extends Resource
                         'marketing' => 'Marketing',
                         default => $state,
                     }),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'success' => 'active',
-                        'danger' => 'revoked',
-                        'gray' => 'expired',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'active' => 'success',
+                        'revoked' => 'danger',
+                        'expired' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'active' => 'Aktivan',
                         'revoked' => 'Povučen',
@@ -166,7 +169,7 @@ class ConsentResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->placeholder('Nema isteka')
-                    ->color(fn (Consent $record) => $record->expires_at && $record->expires_at->isPast() ? 'danger' : 'primary'),
+                    ->color(fn (Consent $record) => $record->expires_at !== null && $record->expires_at->isPast() ? 'danger' : 'primary'),
             ])
             ->filters([
                 SelectFilter::make('purpose')

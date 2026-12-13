@@ -32,7 +32,8 @@ class PlatformAdminNoClinicalAccessTest extends TestCase
         $gate = app(GateContract::class);
         $callbacks = (new \ReflectionProperty($gate, 'beforeCallbacks'))->getValue($gate);
 
-        // Callbacks registered by packages (spatie/laravel-permission) may exist; none of OURS may.
+        // Callbacks registered by packages may exist; none of OURS may.
+        $this->assertIsArray($callbacks);
         foreach ($callbacks as $callback) {
             $file = (new \ReflectionFunction($callback))->getFileName();
             $this->assertStringNotContainsString('/app/Providers/', (string) $file, 'a Gate::before in app code would again hand platform_admin everything');

@@ -285,13 +285,13 @@ class Appointment extends BaseModel
     }
 
     public static function findConflicts(
-        string $organizationId,
+        int|string $organizationId,
         \DateTime $startsAt,
         \DateTime $endsAt,
         int $bufferBefore = 5,
         int $bufferAfter = 5,
-        ?string $practitionerId = null,
-        ?string $roomId = null,
+        int|string|null $practitionerId = null,
+        int|string|null $roomId = null,
         int|string|null $excludeId = null
     ): Collection {
         $query = self::where('organization_id', $organizationId)

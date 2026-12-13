@@ -84,7 +84,7 @@ class OrganizationGroupService
             return;
         }
 
-        $parentId = $organization->parent_id !== null ? (int) $organization->parent_id : null;
+        $parentId = $organization->parent_id !== null ? $organization->parent_id : null;
         if ($parentId === null || ($organization->exists && $parentId === (int) $organization->getKey())) {
             throw new GroupRuleViolation(__('groups.errors.unit_needs_headquarters'));
         }
@@ -112,7 +112,7 @@ class OrganizationGroupService
     {
         $root = match (true) {
             $organization->organization_type === Organization::TYPE_HEADQUARTERS => (int) $organization->getKey(),
-            in_array($organization->organization_type, Organization::TYPE_UNITS, true) && $organization->parent_id !== null => (int) $organization->parent_id,
+            in_array($organization->organization_type, Organization::TYPE_UNITS, true) && $organization->parent_id !== null => $organization->parent_id,
             default => null,
         };
         if ($root === null) {

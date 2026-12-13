@@ -112,7 +112,7 @@ class SharedRecordReader
             foreach ($fields as $field) {
                 $item[$field] = $row->getAttribute($field);
             }
-            $out[] = json_decode((string) json_encode($item + ($extra ? $extra($row) : [])), true) ?? [];
+            $out[] = json_decode((string) json_encode($item + ($extra !== null ? $extra($row) : [])), true) ?? [];
         }
 
         return $out;

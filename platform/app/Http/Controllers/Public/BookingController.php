@@ -135,14 +135,14 @@ class BookingController extends Controller
         if ($limit !== null) {
             return response()->json(['message' => $limit, 'phone' => $org->phone], 422);
         }
-        $endsAt = $startsAt->copy()->addMinutes((int) $service->duration_minutes);
+        $endsAt = $startsAt->copy()->addMinutes($service->duration_minutes);
 
         $conflicts = Appointment::findConflicts(
             (string) $org->id,
             $startsAt,
             $endsAt,
-            (int) $service->buffer_before_minutes,
-            (int) $service->buffer_after_minutes,
+            $service->buffer_before_minutes,
+            $service->buffer_after_minutes,
             isset($validated['practitioner_id']) ? (string) $validated['practitioner_id'] : null,
         );
         if ($conflicts->isNotEmpty()) {

@@ -27,7 +27,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -173,13 +172,15 @@ class OrganizationResource extends Resource
                 TextColumn::make('country.name_bs')
                     ->label('Država')
                     ->toggleable(),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'warning' => 'pending',
-                        'success' => 'active',
-                        'danger' => 'suspended',
-                        'gray' => 'closed',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'active' => 'success',
+                        'suspended' => 'danger',
+                        'closed' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'pending' => 'Na čekanju',
                         'active' => 'Aktivna',

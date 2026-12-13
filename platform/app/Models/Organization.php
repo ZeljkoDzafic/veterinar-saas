@@ -174,12 +174,12 @@ class Organization extends Model
 
     public function isTrialActive(): bool
     {
-        return $this->trial_ends_at && $this->trial_ends_at->isFuture();
+        return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
     }
 
     public function isSubscriptionActive(): bool
     {
-        return $this->subscription_ends_at && $this->subscription_ends_at->isFuture();
+        return $this->subscription_ends_at !== null && $this->subscription_ends_at->isFuture();
     }
 
     public function getEffectiveStatus(): string

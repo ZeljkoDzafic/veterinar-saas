@@ -12,7 +12,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -70,24 +69,28 @@ class ViewMemberships extends RelationManager
         return $table
             ->recordTitleAttribute('plan')
             ->columns([
-                BadgeColumn::make('plan')
-                    ->colors([
-                        'gray' => 'starter',
-                        'primary' => 'professional',
-                        'warning' => 'enterprise',
-                    ])
+                TextColumn::make('plan')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'starter' => 'gray',
+                        'professional' => 'primary',
+                        'enterprise' => 'warning',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'starter' => 'Starter',
                         'professional' => 'Professional',
                         'enterprise' => 'Enterprise',
                         default => $state,
                     }),
-                BadgeColumn::make('billing_cycle')
+                TextColumn::make('billing_cycle')
                     ->label('Ciklus naplate')
-                    ->colors([
-                        'info' => 'monthly',
-                        'success' => 'yearly',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'monthly' => 'info',
+                        'yearly' => 'success',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'monthly' => 'Mjesečno',
                         'yearly' => 'Godišnje',
@@ -97,14 +100,16 @@ class ViewMemberships extends RelationManager
                     ->label('Cijena')
                     ->money('BAM')
                     ->sortable(),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'warning' => 'trial',
-                        'success' => 'active',
-                        'danger' => 'past_due',
-                        'gray' => 'cancelled',
-                        'secondary' => 'expired',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'trial' => 'warning',
+                        'active' => 'success',
+                        'past_due' => 'danger',
+                        'cancelled' => 'gray',
+                        'expired' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'trial' => 'Probni period',
                         'active' => 'Aktivna',

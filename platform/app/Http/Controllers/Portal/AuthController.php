@@ -50,7 +50,7 @@ class AuthController extends Controller
         $owner = $this->findPortalOwner($phone, $practice);
         if ($owner !== null) {
             $code = $this->otp->issue('portal', $this->subject($phone, $practice));
-            DeliverPortalOtp::dispatch($phone, $code, [(int) $owner->id]);
+            DeliverPortalOtp::dispatch($phone, $code, [$owner->id]);
         }
 
         return response()->json(['message' => self::GENERIC_SENT]);

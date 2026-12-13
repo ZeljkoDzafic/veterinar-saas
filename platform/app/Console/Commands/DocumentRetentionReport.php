@@ -17,7 +17,7 @@ class DocumentRetentionReport extends Command
         $rows = $report->rows();
 
         if ($this->option('json')) {
-            $this->line((string) json_encode($rows, JSON_THROW_ON_ERROR));
+            $this->line(json_encode($rows, JSON_THROW_ON_ERROR));
 
             return self::SUCCESS;
         }

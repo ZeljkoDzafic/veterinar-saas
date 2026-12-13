@@ -17,7 +17,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -153,16 +152,18 @@ class AnesthesiaRecordResource extends Resource
                 TextColumn::make('anesthetist.getFullName')
                     ->label('Anesteziolog')
                     ->searchable(),
-                BadgeColumn::make('asa_class')
+                TextColumn::make('asa_class')
                     ->label('ASA')
-                    ->colors([
-                        'success' => 'I',
-                        'info' => 'II',
-                        'warning' => 'III',
-                        'danger' => 'IV',
-                        'secondary' => 'V',
-                        'dark' => 'VI',
-                    ]),
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'I' => 'success',
+                        'II' => 'info',
+                        'III' => 'warning',
+                        'IV' => 'danger',
+                        'V' => 'gray',
+                        'VI' => 'gray',
+                        default => 'gray',
+                    }),
                 TextColumn::make('started_at')
                     ->label('Početak')
                     ->dateTime()

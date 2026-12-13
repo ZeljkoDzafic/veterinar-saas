@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Datumi su 2026.
 
 ## [Unreleased]
 
+### Zatvaranje preostalih kodnih stavki (grana `feat/close-final`)
+- PHPStan: `BadgeColumn` zamijenjen sa `TextColumn::badge()` (25 datoteka), baseline smanjen sa 275 na 133 nalaza uz obrazloženje svake grupe u zaglavlju `phpstan-baseline.neon`; analiza čista.
+- Composer: uklonjeni nekorišteni paketi (activitylog, health, schedule-monitor, webhook-client/server, responsecache, fractal, sluggable, translatable, permission, scout, telescope, cashier, excel, l5-swagger, swagger-php, predis, google2fa-laravel, sail, pest, rector, boost i dr.) nakon provjere nula referenci; `stripe/stripe-php` sada eksplicitan (koristi ga `PaymentWebhookController`).
+- Testovi: `tests/bootstrap.php` fiksira array/sync drivere i `APP_DEBUG=false` (uzrok povremenog pada `tests/Feature/PortalWeb`: dijeljeni Redis brojači kad okruženje ima `CACHE_STORE=redis`), `DeterministicThrottle` trait, migracija `0080` sa `CREATE OR REPLACE FUNCTION`.
+- Flutter ARB: `sr`, `hr`, `sr_Cyrl` (generisani Dart nije regenerisan, vidi tasks.md F-04).
+- Panel: nove slike `docs/marketing/screenshots/admin-{login,dashboard,animals,animal-form}-{1280,360}-{light,dark}.png` (headless Chromium u Dockeru, demo seed); oznake kolona Ime/Spol u listi pacijenata.
+- Filament 4 struktura direktorija: odgođena, vidi `docs/architecture/FILAMENT4-STRUCTURE.md`.
+
 ### Kaskada kanala za kod i podsjetnike (grana `feat/otp-channel-cascade`, spec 008, ADR-0019)
 - SMS je opcioni i zadnji. Kod za prijavu vlasnika (API i web) i podsjetnici termina idu istom kaskadom: Telegram, Viber, WhatsApp, SMS, e-pošta (+ push za podsjetnike), redoslijed iz `OTP_CHANNEL_ORDER` / `REMINDER_CHANNEL_ORDER`, zaseban flag po kanalu (sve zadano isključeno), fallback pri neuspjehu, saglasnost po kanalu u `owners.preferences.consent_channels`.
 - Povezivanje na prijemu (jednokratan link/QR iz kartona vlasnika), webhook-ovi `/api/webhooks/channels/{telegram|viber|whatsapp}` (potpis, replay, STOP), Filament "Kanali poruka" (bez tajni). Migracija `0100`: `owner_channel_links`, `owner_channel_link_tokens`, `organization_channel_settings`, `channel_webhook_events` (FORCE RLS). `SendOtpSms` zamijenjen sa `DeliverPortalOtp` (isprazniti red pri deployu). Bez ključeva u repou; `docs/CHANNELS.md` navodi šta mora čovjek.

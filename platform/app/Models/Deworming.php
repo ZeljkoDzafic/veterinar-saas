@@ -66,6 +66,6 @@ class Deworming extends BaseModel
 
     public function isDue(): bool
     {
-        return $this->next_due_at && $this->next_due_at->isPast();
+        return $this->next_due_at !== null && $this->next_due_at->isPast();
     }
 }

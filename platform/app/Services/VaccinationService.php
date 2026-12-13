@@ -42,7 +42,7 @@ class VaccinationService
                 ]);
             } else {
                 $nextDue = $lastVaccination->calculateNextDue();
-                if ($nextDue && $nextDue->isPast()) {
+                if ($nextDue !== null && $nextDue->isPast()) {
                     $due->push([
                         'vaccine' => $vaccine,
                         'status' => 'overdue',
@@ -51,7 +51,7 @@ class VaccinationService
                         'days_overdue' => (int) abs($nextDue->diffInDays(now())),
                         'protocol' => $vaccine->getProtocolForSpecies($speciesCode),
                     ]);
-                } elseif ($nextDue && (int) abs($nextDue->diffInDays(now())) <= 30) {
+                } elseif ($nextDue !== null && (int) abs($nextDue->diffInDays(now())) <= 30) {
                     $due->push([
                         'vaccine' => $vaccine,
                         'status' => 'due_soon',
@@ -211,7 +211,7 @@ class VaccinationService
             return null;
         }
 
-        if ($certificate->expires_at && $certificate->expires_at->isPast()) {
+        if ($certificate->expires_at !== null && $certificate->expires_at->isPast()) {
             return [
                 'valid' => false,
                 'reason' => 'expired',

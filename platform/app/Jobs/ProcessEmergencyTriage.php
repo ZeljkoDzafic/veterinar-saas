@@ -19,7 +19,7 @@ class ProcessEmergencyTriage implements ShouldQueue
      * The payload is the case id ONLY: no description, phone, name or coordinates are queued
      * (AGENTS rule 6/7; the worker reads the case itself).
      */
-    public function __construct(public string $caseId) {}
+    public function __construct(public int|string $caseId) {}
 
     /** @return list<object> */
     public function middleware(): array
@@ -57,7 +57,7 @@ class ProcessEmergencyTriage implements ShouldQueue
         // Check red flags first
         $redFlags = config('triage.red_flags');
         foreach ($redFlags as $flagName => $flag) {
-            if ($species && ! in_array($species, $flag['species'])) {
+            if ($species !== null && $species !== '' && ! in_array($species, $flag['species'])) {
                 continue;
             }
 

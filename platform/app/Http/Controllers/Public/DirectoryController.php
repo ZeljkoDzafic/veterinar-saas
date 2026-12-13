@@ -103,7 +103,7 @@ class DirectoryController extends Controller
                 'emergency_phone' => $org->directoryListing?->emergency_info['phone'] ?? $org->phone,
                 'emergency_hours' => $org->directoryListing?->emergency_info['duty_hours'] ?? null,
                 'accepts_emergency' => $org->directoryListing?->emergency_info['accepts_emergency'] ?? false,
-                'on_duty_now' => $onDuty[(int) $org->id] ?? false,
+                'on_duty_now' => $onDuty[$org->id] ?? false,
                 'services' => $org->directoryListing?->services_offered ?? [],
                 'species_treated' => $org->directoryListing?->species_treated ?? [],
                 'rating' => $org->directoryListing?->rating_average ?? 0,

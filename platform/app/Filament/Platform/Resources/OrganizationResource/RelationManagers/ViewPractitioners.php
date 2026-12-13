@@ -12,7 +12,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -74,17 +73,19 @@ class ViewPractitioners extends RelationManager
                     ->getStateUsing(fn (Practitioner $record) => $record->getFullName())
                     ->searchable(['first_name', 'last_name'])
                     ->sortable(),
-                BadgeColumn::make('provider_role')
+                TextColumn::make('provider_role')
                     ->label('Uloga')
-                    ->colors([
-                        'primary' => 'vet',
-                        'info' => 'vet_technician',
-                        'warning' => 'surgeon',
-                        'danger' => 'anesthesiologist',
-                        'success' => 'specialist',
-                        'gray' => 'reception',
-                        'purple' => 'manager',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'vet' => 'primary',
+                        'vet_technician' => 'info',
+                        'surgeon' => 'warning',
+                        'anesthesiologist' => 'danger',
+                        'specialist' => 'success',
+                        'reception' => 'gray',
+                        'manager' => 'purple',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'vet' => 'Veterinar',
                         'vet_technician' => 'Vet. tehničar',
@@ -99,15 +100,17 @@ class ViewPractitioners extends RelationManager
                     ->label('Licenca')
                     ->searchable()
                     ->placeholder('—'),
-                BadgeColumn::make('license_status')
+                TextColumn::make('license_status')
                     ->label('Status licence')
-                    ->colors([
-                        'warning' => 'pending',
-                        'success' => 'verified',
-                        'danger' => 'rejected',
-                        'gray' => 'expired',
-                        'secondary' => 'suspended',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'verified' => 'success',
+                        'rejected' => 'danger',
+                        'expired' => 'gray',
+                        'suspended' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'pending' => 'Na čekanju',
                         'verified' => 'Verificirana',

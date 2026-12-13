@@ -17,7 +17,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -153,17 +152,19 @@ class HospitalizationRecordResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->placeholder('U toku'),
-                BadgeColumn::make('discharge_status')
+                TextColumn::make('discharge_status')
                     ->label('Status otpusta')
-                    ->colors([
-                        'success' => 'recovered',
-                        'info' => 'improved',
-                        'primary' => 'stable',
-                        'warning' => 'transferred',
-                        'danger' => 'deceased',
-                        'secondary' => 'euthanized',
-                        'gray' => 'ama',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'recovered' => 'success',
+                        'improved' => 'info',
+                        'stable' => 'primary',
+                        'transferred' => 'warning',
+                        'deceased' => 'danger',
+                        'euthanized' => 'gray',
+                        'ama' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'recovered' => 'Oporavljena',
                         'improved' => 'Poboljšana',

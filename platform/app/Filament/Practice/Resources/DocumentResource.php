@@ -23,7 +23,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -146,16 +145,18 @@ class DocumentResource extends Resource
                 TextColumn::make('type')
                     ->label('Tip')
                     ->badge()
-                    ->colors([
-                        'primary' => 'invoice',
-                        'success' => 'certificate',
-                        'info' => 'report',
-                        'warning' => 'consent_form',
-                        'gray' => 'lab_result',
-                        'purple' => 'prescription',
-                        'pink' => 'image',
-                        'secondary' => 'other',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'invoice' => 'primary',
+                        'certificate' => 'success',
+                        'report' => 'info',
+                        'consent_form' => 'warning',
+                        'lab_result' => 'gray',
+                        'prescription' => 'purple',
+                        'image' => 'pink',
+                        'other' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'invoice' => 'Račun',
                         'certificate' => 'Certifikat',
@@ -181,13 +182,15 @@ class DocumentResource extends Resource
                     ->getStateUsing(fn (Document $record) => $record->owner?->getFullName() ?? '—')
                     ->searchable()
                     ->toggleable(),
-                BadgeColumn::make('visibility')
-                    ->colors([
-                        'danger' => 'private',
-                        'success' => 'owner',
-                        'primary' => 'organization',
-                        'gray' => 'public',
-                    ])
+                TextColumn::make('visibility')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'private' => 'danger',
+                        'owner' => 'success',
+                        'organization' => 'primary',
+                        'public' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'private' => 'Privatno',
                         'owner' => 'Vlasnik',
@@ -199,14 +202,16 @@ class DocumentResource extends Resource
                     ->label('Veličina')
                     ->getStateUsing(fn (Document $record) => Number::format($record->file_size / 1024, 1).' KB')
                     ->sortable(),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'warning' => 'uploading',
-                        'info' => 'processing',
-                        'success' => 'ready',
-                        'danger' => 'failed',
-                        'gray' => 'archived',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'uploading' => 'warning',
+                        'processing' => 'info',
+                        'ready' => 'success',
+                        'failed' => 'danger',
+                        'archived' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'uploading' => 'Upload',
                         'processing' => 'Obrada',

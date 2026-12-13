@@ -131,7 +131,7 @@ class StockShipments extends Page implements HasTable
             ->columns([
                 TextColumn::make('shipped_at')->label(__('inventory.interorg.shipped_at'))->dateTime('d.m.Y H:i'),
                 TextColumn::make('direction')->label(__('inventory.interorg.direction'))
-                    ->state(fn (StockTransfer $r) => __('inventory.interorg.'.((int) $r->organization_id === $this->organizationId() ? 'outgoing' : 'incoming'))),
+                    ->state(fn (StockTransfer $r) => __('inventory.interorg.'.($r->organization_id === $this->organizationId() ? 'outgoing' : 'incoming'))),
                 TextColumn::make('counterparty')->label(__('inventory.interorg.counterparty'))
                     ->state(fn (StockTransfer $r) => $this->counterparty($r)),
                 TextColumn::make('lines_summary')->label(__('inventory.interorg.lines'))
@@ -170,12 +170,12 @@ class StockShipments extends Page implements HasTable
 
     private function isIncoming(StockTransfer $r): bool
     {
-        return (int) $r->receiver_organization_id === $this->organizationId();
+        return $r->receiver_organization_id === $this->organizationId();
     }
 
     private function counterparty(StockTransfer $r): string
     {
-        $id = $this->isIncoming($r) ? (int) $r->organization_id : (int) $r->receiver_organization_id;
+        $id = $this->isIncoming($r) ? $r->organization_id : $r->receiver_organization_id;
 
         return $this->peerOptions()[$id] ?? '#'.$id;
     }
@@ -195,7 +195,7 @@ class StockShipments extends Page implements HasTable
     /** @return array<int|string, string> */
     private function batchOptions(mixed $itemId, mixed $warehouseId): array
     {
-        $source = $itemId && $warehouseId ? Warehouse::query()->find($warehouseId) : null;
+        $source = filled($itemId) && filled($warehouseId) ? Warehouse::query()->find($warehouseId) : null;
         if ($source === null) {
             return [];
         }

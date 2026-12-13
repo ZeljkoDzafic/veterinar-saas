@@ -151,13 +151,13 @@ class EmergencyRoutingService
         ]);
     }
 
-    protected function hasActiveDutyShift(string $organizationId): bool
+    protected function hasActiveDutyShift(int|string $organizationId): bool
     {
         // One definition of "on duty now" (overnight and 24h shifts included): the directory resolver.
         return app(DutyNowResolver::class)->isOnDuty((int) $organizationId);
     }
 
-    protected function checkSpeciesCapability(string $organizationId, string $species): bool
+    protected function checkSpeciesCapability(int|string $organizationId, string $species): bool
     {
         return Service::where('organization_id', $organizationId)
             ->where('is_active', true)

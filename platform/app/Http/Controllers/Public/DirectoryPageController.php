@@ -157,7 +157,7 @@ class DirectoryPageController extends Controller
             ]),
             'telephone' => $p->phone,
             'email' => $p->email,
-            'sameAs' => $p->websiteUrl() ? [$p->websiteUrl()] : null,
+            'sameAs' => $p->websiteUrl() !== null && $p->websiteUrl() !== '' ? [$p->websiteUrl()] : null,
             'openingHours' => null,
         ]);
 

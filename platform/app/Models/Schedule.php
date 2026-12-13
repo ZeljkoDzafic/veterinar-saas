@@ -59,15 +59,15 @@ class Schedule extends BaseModel
             return false;
         }
 
-        if ($this->effective_from && $date < $this->effective_from) {
+        if ($this->effective_from !== null && $date < $this->effective_from) {
             return false;
         }
 
-        if ($this->effective_until && $date > $this->effective_until) {
+        if ($this->effective_until !== null && $date > $this->effective_until) {
             return false;
         }
 
-        if ($this->exceptions && in_array($date->format('Y-m-d'), $this->exceptions)) {
+        if ($this->exceptions !== null && $this->exceptions !== [] && in_array($date->format('Y-m-d'), $this->exceptions)) {
             return false;
         }
 

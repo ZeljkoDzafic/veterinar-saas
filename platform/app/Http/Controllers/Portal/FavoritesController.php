@@ -43,7 +43,7 @@ class FavoritesController extends PortalController
             if (! $exists) {
                 return response()->json(['message' => __('mobile.favorites.not_found')], 404);
             }
-            $targetId = (int) $owner->organization_id;
+            $targetId = $owner->organization_id;
         } else {
             $targetId = SystemContext::run(fn () => Organization::query()->where('slug', (string) $v['practice'])
                 ->where('status', 'active')->whereHas('directoryListing', fn ($q) => $q->where('status', 'published'))->value('id'));

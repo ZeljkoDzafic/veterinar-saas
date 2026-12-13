@@ -53,12 +53,12 @@ class InventoryBatch extends BaseModel
 
     public function isExpired(): bool
     {
-        return $this->expiry_date && $this->expiry_date->isPast();
+        return $this->expiry_date !== null && $this->expiry_date->isPast();
     }
 
     public function isExpiringSoon(int $days = 30): bool
     {
-        return $this->expiry_date && $this->expiry_date->lte(now()->addDays($days));
+        return $this->expiry_date !== null && $this->expiry_date->lte(now()->addDays($days));
     }
 
     public function isDepleted(): bool

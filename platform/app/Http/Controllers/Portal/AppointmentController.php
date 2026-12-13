@@ -98,7 +98,7 @@ class AppointmentController extends PortalController
     private function offerFreedSlot(Appointment $appointment): void
     {
         try {
-            app(OrganizationRunner::class)->run((int) $appointment->organization_id, fn () => app(WaitlistService::class)->offerFreed($appointment));
+            app(OrganizationRunner::class)->run($appointment->organization_id, fn () => app(WaitlistService::class)->offerFreed($appointment));
         } catch (\Throwable $e) {
             report($e); // never fail the cancellation because of the waiting list
         }

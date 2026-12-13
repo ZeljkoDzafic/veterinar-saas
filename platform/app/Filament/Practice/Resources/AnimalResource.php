@@ -30,7 +30,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -68,7 +67,7 @@ class AnimalResource extends Resource
                         ->searchable()
                         ->preload()
                         ->required()
-                        ->reactive()
+                        ->live()
                         ->afterStateUpdated(fn (Set $set) => $set('breed_id', null)),
                     Select::make('breed_id')
                         ->label('Pasmina')
@@ -168,6 +167,7 @@ class AnimalResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('Ime')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
@@ -183,14 +183,17 @@ class AnimalResource extends Resource
                 TextColumn::make('breed.code')
                     ->label('Pasmina')
                     ->toggleable(),
-                BadgeColumn::make('sex')
-                    ->colors([
-                        'primary' => 'male',
-                        'danger' => 'female',
-                        'info' => 'neutered_male',
-                        'success' => 'spayed_female',
-                        'gray' => 'unknown',
-                    ])
+                TextColumn::make('sex')
+                    ->label('Spol')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'male' => 'primary',
+                        'female' => 'danger',
+                        'neutered_male' => 'info',
+                        'spayed_female' => 'success',
+                        'unknown' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'male' => 'M',
                         'female' => 'Ž',
@@ -206,13 +209,15 @@ class AnimalResource extends Resource
                     ->label('Mikročip')
                     ->searchable()
                     ->placeholder('—'),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'success' => 'active',
-                        'gray' => 'inactive',
-                        'danger' => 'deceased',
-                        'warning' => 'transferred',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'active' => 'success',
+                        'inactive' => 'gray',
+                        'deceased' => 'danger',
+                        'transferred' => 'warning',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'active' => 'Aktivna',
                         'inactive' => 'Neaktivna',

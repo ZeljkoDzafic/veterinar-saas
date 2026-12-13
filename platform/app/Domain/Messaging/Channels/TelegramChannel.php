@@ -41,7 +41,7 @@ final class TelegramChannel extends LinkedChannel
 
     public function parseWebhook(Request $request): array
     {
-        $u = (array) $request->json()->all();
+        $u = $request->json()->all();
         $eventId = 'tg:'.(string) ($u['update_id'] ?? '');
         if ($eventId === 'tg:') {
             return [];

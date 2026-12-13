@@ -116,7 +116,7 @@ class AppointmentResource extends Resource
                         ->live()
                         ->afterStateUpdated(function (Set $set, Get $get, $state) {
                             $start = $get('starts_at');
-                            if ($start && $state) {
+                            if (filled($start) && filled($state)) {
                                 try {
                                     $set('ends_at', Carbon::parse($start)->addMinutes((int) $state)->format('Y-m-d H:i:s'));
                                 } catch (Throwable $e) {
@@ -188,15 +188,14 @@ class AppointmentResource extends Resource
                     ->toggleable(),
                 TextColumn::make('status')
                     ->badge()
-                    ->colors([
-                        'gray' => 'requested',
-                        'warning' => ['held', 'cancelled_justified', 'slot_exceeded'],
-                        'primary' => 'confirmed',
-                        'info' => ['checked_in', 'in_progress'],
-                        'success' => 'completed',
-                        'danger' => ['cancelled', 'cancelled_by_vet'],
-                        'secondary' => 'no_show',
-                    ])
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'held', 'cancelled_justified', 'slot_exceeded' => 'warning',
+                        'confirmed' => 'primary',
+                        'checked_in', 'in_progress' => 'info',
+                        'completed' => 'success',
+                        'cancelled', 'cancelled_by_vet' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => AppointmentStatuses::label($state)),
                 TextColumn::make('practitioner')
                     ->label('Veterinar')

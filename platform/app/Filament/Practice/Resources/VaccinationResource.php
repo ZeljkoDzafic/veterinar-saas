@@ -23,7 +23,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -155,13 +154,15 @@ class VaccinationResource extends Resource
                     ->label('Batch')
                     ->searchable()
                     ->toggleable(),
-                BadgeColumn::make('route')
-                    ->colors([
-                        'primary' => 'SC',
-                        'info' => 'IM',
-                        'success' => 'IN',
-                        'warning' => 'ORAL',
-                    ]),
+                TextColumn::make('route')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'SC' => 'primary',
+                        'IM' => 'info',
+                        'IN' => 'success',
+                        'ORAL' => 'warning',
+                        default => 'gray',
+                    }),
                 TextColumn::make('administered_at')
                     ->label('Primijenjeno')
                     ->dateTime()

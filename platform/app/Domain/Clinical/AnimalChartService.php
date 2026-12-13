@@ -96,13 +96,13 @@ class AnimalChartService
      */
     public function transferOwnership(Animal $animal, Owner $newOwner, ?int $userId = null, bool $keepPreviousAsSecondary = false): void
     {
-        if ((int) $newOwner->organization_id !== (int) $animal->organization_id) {
+        if ($newOwner->organization_id !== $animal->organization_id) {
             throw new \DomainException('new_owner_other_practice');
         }
-        if ((int) $newOwner->id === (int) $animal->owner_id) {
+        if ($newOwner->id === $animal->owner_id) {
             return;
         }
-        $previous = (int) $animal->owner_id;
+        $previous = $animal->owner_id;
 
         DB::transaction(function () use ($animal, $newOwner, $previous, $keepPreviousAsSecondary) {
             DB::table('owner_animal')->where('animal_id', $animal->id)->update(['is_primary' => false]);

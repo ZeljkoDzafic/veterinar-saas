@@ -20,7 +20,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -153,18 +152,20 @@ class ServiceResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                BadgeColumn::make('type')
-                    ->colors([
-                        'primary' => 'consultation',
-                        'success' => 'vaccination',
-                        'danger' => 'surgery',
-                        'info' => 'hospitalization',
-                        'warning' => 'emergency',
-                        'gray' => 'imaging',
-                        'purple' => 'dental',
-                        'pink' => 'lab',
-                        'secondary' => 'telemedicine',
-                    ])
+                TextColumn::make('type')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'consultation' => 'primary',
+                        'vaccination' => 'success',
+                        'surgery' => 'danger',
+                        'hospitalization' => 'info',
+                        'emergency' => 'warning',
+                        'imaging' => 'gray',
+                        'dental' => 'purple',
+                        'lab' => 'pink',
+                        'telemedicine' => 'gray',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'consultation' => 'Konsultacija',
                         'vaccination' => 'Vakcinacija',
@@ -178,16 +179,18 @@ class ServiceResource extends Resource
                         'euthanasia' => 'Eutanazija',
                         default => $state,
                     }),
-                BadgeColumn::make('booking_mode')
+                TextColumn::make('booking_mode')
                     ->label('Rezervacija')
-                    ->colors([
-                        'success' => 'direct',
-                        'primary' => 'indirect',
-                        'gray' => 'staff_only',
-                        'danger' => 'emergency',
-                        'warning' => 'surgery',
-                        'info' => 'hospitalization',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'direct' => 'success',
+                        'indirect' => 'primary',
+                        'staff_only' => 'gray',
+                        'emergency' => 'danger',
+                        'surgery' => 'warning',
+                        'hospitalization' => 'info',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'direct' => 'Direktno',
                         'indirect' => 'Preko recepcije',

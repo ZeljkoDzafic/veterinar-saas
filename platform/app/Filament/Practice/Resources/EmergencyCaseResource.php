@@ -21,7 +21,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -165,14 +164,16 @@ class EmergencyCaseResource extends Resource
                     ->label('Zovući')
                     ->searchable()
                     ->toggleable(),
-                BadgeColumn::make('triage_urgency')
+                TextColumn::make('triage_urgency')
                     ->label('Hitnost')
-                    ->colors([
-                        'danger' => 'emergency',
-                        'warning' => 'urgent',
-                        'info' => 'soon',
-                        'success' => 'routine',
-                    ])
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'emergency' => 'danger',
+                        'urgent' => 'warning',
+                        'soon' => 'info',
+                        'routine' => 'success',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'emergency' => 'EMERGENCY',
                         'urgent' => 'URGENT',
@@ -180,18 +181,20 @@ class EmergencyCaseResource extends Resource
                         'routine' => 'ROUTINE',
                         default => $state,
                     }),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'gray' => 'received',
-                        'info' => 'triaged',
-                        'primary' => 'routed',
-                        'success' => 'accepted',
-                        'success' => 'arrived',
-                        'warning' => 'in_treatment',
-                        'success' => 'completed',
-                        'secondary' => 'referred',
-                        'danger' => 'cancelled',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'received' => 'gray',
+                        'triaged' => 'info',
+                        'routed' => 'primary',
+                        'accepted' => 'success',
+                        'arrived' => 'success',
+                        'in_treatment' => 'warning',
+                        'completed' => 'success',
+                        'referred' => 'gray',
+                        'cancelled' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'received' => 'Primljeno',
                         'triaged' => 'Trižirano',

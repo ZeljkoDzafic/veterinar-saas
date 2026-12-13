@@ -21,7 +21,6 @@ class PracticePanelProvider extends PanelProvider
             ->id('practice')
             ->path('practice')
             ->login()
-            ->registration(false)
             ->passwordReset()
             ->emailVerification()
             ->profile()

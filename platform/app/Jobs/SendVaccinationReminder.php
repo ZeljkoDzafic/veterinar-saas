@@ -18,7 +18,7 @@ class SendVaccinationReminder implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public function __construct(
-        public string $reminderId,
+        public int|string $reminderId,
         public array $channels = ['push', 'email', 'sms'],
         public int|string|null $organizationId = null
     ) {}

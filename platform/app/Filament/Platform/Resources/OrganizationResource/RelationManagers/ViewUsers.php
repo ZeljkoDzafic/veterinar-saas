@@ -14,7 +14,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -64,12 +63,14 @@ class ViewUsers extends RelationManager
                 TextColumn::make('last_name')
                     ->label('Prezime')
                     ->searchable(),
-                BadgeColumn::make('status')
-                    ->colors([
-                        'success' => 'active',
-                        'gray' => 'inactive',
-                        'danger' => 'suspended',
-                    ])
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (mixed $state): string => match ($state) {
+                        'active' => 'success',
+                        'inactive' => 'gray',
+                        'suspended' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'active' => 'Aktivan',
                         'inactive' => 'Neaktivan',
