@@ -2,15 +2,30 @@
 
 namespace App\Filament\Practice\Resources;
 
-use App\Filament\Practice\Resources\EncounterResource\Pages;
+use App\Filament\Practice\Resources\EncounterResource\Pages\CreateEncounter;
+use App\Filament\Practice\Resources\EncounterResource\Pages\EditEncounter;
+use App\Filament\Practice\Resources\EncounterResource\Pages\ListEncounters;
+use App\Filament\Practice\Resources\EncounterResource\Pages\ViewEncounter;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Encounter;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class EncounterResource extends Resource
@@ -19,18 +34,18 @@ class EncounterResource extends Resource
 
     protected static ?string $model = Encounter::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-heart';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-heart';
 
-    protected static ?string $navigationGroup = 'Klinika';
+    protected static string|\UnitEnum|null $navigationGroup = 'Klinika';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('owner_id')
+                    Select::make('owner_id')
                         ->label('Vlasnik')
                         ->relationship('owner', 'first_name')
                         ->searchable()
@@ -38,13 +53,13 @@ class EncounterResource extends Resource
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->first_name} {$record->last_name}")
                         ->required()
                         ->live()
-                        ->afterStateUpdated(function (Forms\Set $set) {
+                        ->afterStateUpdated(function (Set $set) {
                             $set('animal_id', null);
                             $set('appointment_id', null);
                         }),
-                    Forms\Components\Select::make('animal_id')
+                    Select::make('animal_id')
                         ->label('Životinja')
-                        ->options(fn (Forms\Get $get) => Animal::query()
+                        ->options(fn (Get $get) => Animal::query()
                             ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
                             ->orderBy('name')
                             ->get()
@@ -54,7 +69,7 @@ class EncounterResource extends Resource
                         ->preload()
                         ->required()
                         ->live(),
-                    Forms\Components\Select::make('type')
+                    Select::make('type')
                         ->options([
                             'consultation' => 'Konsultacija',
                             'vaccination' => 'Vakcinacija',
@@ -67,7 +82,7 @@ class EncounterResource extends Resource
                         ])
                         ->required()
                         ->default('consultation'),
-                    Forms\Components\Select::make('status')
+                    Select::make('status')
                         ->options([
                             'planned' => 'Planirano',
                             'in_progress' => 'U toku',
@@ -75,29 +90,29 @@ class EncounterResource extends Resource
                             'cancelled' => 'Otkazano',
                         ])
                         ->default('in_progress'),
-                    Forms\Components\DateTimePicker::make('started_at')
+                    DateTimePicker::make('started_at')
                         ->label('Početo')
                         ->default(now()),
-                    Forms\Components\DateTimePicker::make('ended_at')
+                    DateTimePicker::make('ended_at')
                         ->label('Završeno'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Resursi')
+            Section::make('Resursi')
                 ->schema([
-                    Forms\Components\Select::make('practitioner_id')
+                    Select::make('practitioner_id')
                         ->label('Veterinar')
                         ->relationship('practitioner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\Select::make('room_id')
+                    Select::make('room_id')
                         ->label('Prostorija')
                         ->relationship('room', 'name')
                         ->searchable()
                         ->preload(),
-                    Forms\Components\Select::make('appointment_id')
+                    Select::make('appointment_id')
                         ->label('Termin')
-                        ->options(fn (Forms\Get $get) => Appointment::query()
+                        ->options(fn (Get $get) => Appointment::query()
                             ->when($get('owner_id'), fn ($q, $ownerId) => $q->where('owner_id', $ownerId))
                             ->when($get('animal_id'), fn ($q, $animalId) => $q->where('animal_id', $animalId))
                             ->latest('starts_at')
@@ -109,23 +124,23 @@ class EncounterResource extends Resource
                         ->preload(),
                 ])->columns(3),
 
-            Forms\Components\Section::make('Klinnički podaci')
+            Section::make('Klinnički podaci')
                 ->schema([
-                    Forms\Components\Textarea::make('chief_complaint')
+                    Textarea::make('chief_complaint')
                         ->label('Glavni razlog dolaska')
                         ->rows(3),
-                    Forms\Components\Textarea::make('history')
+                    Textarea::make('history')
                         ->label('Anamneza')
                         ->rows(4),
-                    Forms\Components\KeyValue::make('vital_signs')
+                    KeyValue::make('vital_signs')
                         ->label('Vitalni znaci (snapshot)')
                         ->keyLabel('Parametar')
                         ->valueLabel('Vrijednost'),
-                    Forms\Components\KeyValue::make('triage')
+                    KeyValue::make('triage')
                         ->label('Trijaža')
                         ->keyLabel('Polje')
                         ->valueLabel('Vrijednost'),
-                    Forms\Components\KeyValue::make('metadata')
+                    KeyValue::make('metadata')
                         ->label('Metapodaci')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
@@ -137,17 +152,17 @@ class EncounterResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.owner.full_name')
+                TextColumn::make('animal.owner.full_name')
                     ->label('Vlasnik')
                     ->getStateUsing(fn (Encounter $record) => $record->animal?->owner?->getFullName() ?? '—')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('type')
+                BadgeColumn::make('type')
                     ->label('Tip')
                     ->colors([
                         'primary' => 'consultation',
@@ -170,7 +185,7 @@ class EncounterResource extends Resource
                         'euthanasia' => 'Eutanazija',
                         default => $state,
                     }),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'gray' => 'planned',
                         'primary' => 'in_progress',
@@ -184,20 +199,20 @@ class EncounterResource extends Resource
                         'cancelled' => 'Otkazano',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('started_at')
+                TextColumn::make('started_at')
                     ->label('Početo')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('practitioner')
+                TextColumn::make('practitioner')
                     ->label('Veterinar')
                     ->getStateUsing(fn (Encounter $record) => $record->practitioner?->getFullName() ?? '—')
                     ->placeholder('—'),
-                Tables\Columns\TextColumn::make('room.name')
+                TextColumn::make('room.name')
                     ->label('Prostorija')
                     ->placeholder('—'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->options([
                         'consultation' => 'Konsultacija',
                         'vaccination' => 'Vakcinacija',
@@ -205,7 +220,7 @@ class EncounterResource extends Resource
                         'emergency' => 'Hitni',
                         'hospitalization' => 'Hospitalizacija',
                     ]),
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'planned' => 'Planirano',
                         'in_progress' => 'U toku',
@@ -213,13 +228,13 @@ class EncounterResource extends Resource
                         'cancelled' => 'Otkazano',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('started_at', 'desc');
@@ -233,10 +248,10 @@ class EncounterResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListEncounters::route('/'),
-            'create' => Pages\CreateEncounter::route('/create'),
-            'view' => Pages\ViewEncounter::route('/{record}'),
-            'edit' => Pages\EditEncounter::route('/{record}/edit'),
+            'index' => ListEncounters::route('/'),
+            'create' => CreateEncounter::route('/create'),
+            'view' => ViewEncounter::route('/{record}'),
+            'edit' => EditEncounter::route('/{record}/edit'),
         ];
     }
 }

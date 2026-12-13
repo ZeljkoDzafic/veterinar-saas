@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\ServiceResource\Pages;
 
 use App\Filament\Practice\Resources\ServiceResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewService extends ViewRecord
@@ -12,6 +12,6 @@ class ViewService extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\EditAction::make()];
+        return [EditAction::make()];
     }
 }

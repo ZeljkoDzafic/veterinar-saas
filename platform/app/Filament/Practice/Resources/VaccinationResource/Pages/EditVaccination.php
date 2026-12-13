@@ -3,7 +3,8 @@
 namespace App\Filament\Practice\Resources\VaccinationResource\Pages;
 
 use App\Filament\Practice\Resources\VaccinationResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditVaccination extends EditRecord
@@ -12,6 +13,6 @@ class EditVaccination extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\DeleteAction::make(), Actions\ViewAction::make()];
+        return [DeleteAction::make(), ViewAction::make()];
     }
 }

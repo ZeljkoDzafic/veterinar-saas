@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\RoomResource\Pages;
 
 use App\Filament\Practice\Resources\RoomResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewRoom extends ViewRecord
@@ -12,6 +12,6 @@ class ViewRoom extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\EditAction::make()];
+        return [EditAction::make()];
     }
 }

@@ -1,5 +1,9 @@
 <?php
 
-return [
-    'breadcrumb' => 'Lista',
-];
+return array (
+  'breadcrumb' => 'Lista',
+  'tabs' => 
+  array (
+    'label' => 'Filter records',
+  ),
+);

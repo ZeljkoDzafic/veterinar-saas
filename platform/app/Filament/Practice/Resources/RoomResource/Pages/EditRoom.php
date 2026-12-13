@@ -3,7 +3,8 @@
 namespace App\Filament\Practice\Resources\RoomResource\Pages;
 
 use App\Filament\Practice\Resources\RoomResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditRoom extends EditRecord
@@ -12,6 +13,6 @@ class EditRoom extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\DeleteAction::make(), Actions\ViewAction::make()];
+        return [DeleteAction::make(), ViewAction::make()];
     }
 }

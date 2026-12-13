@@ -263,7 +263,7 @@ class InventoryService
             ->map(fn ($batch) => [
                 'batch' => $batch,
                 'item' => $batch->inventoryItem,
-                'days_until_expiry' => now()->diffInDays($batch->expiry_date, false),
+                'days_until_expiry' => (int) now()->diffInDays($batch->expiry_date, false),
                 'quantity_remaining' => $batch->quantity_remaining,
             ]);
     }

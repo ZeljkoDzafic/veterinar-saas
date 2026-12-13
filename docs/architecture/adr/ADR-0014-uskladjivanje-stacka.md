@@ -1,6 +1,6 @@
 # ADR-0014: Usklađivanje stacka (Laravel 11 / Filament 3.3 naspram dokumentovanog 12 / 4)
 
-- Status: **PRIJEDLOG** (čeka odluku vlasnika proizvoda; ovo je preporuka za ljudski pregled, ne definitivan zaključak)
+- Status: **IZVRŠENO** (grana `feat/upgrade-laravel12-filament4`; odluka vlasnika proizvoda: opcija 1. Opis izvršenja je ispod; to je zapis rada za ljudski pregled, ne definitivan zaključak o kvaliteti nadogradnje)
 - Datum: 10. 12. 2026.
 - Zadatak: B-03 (spec 004)
 - Povezano: `AGENTS.md` ("Stack (zaključan, ne mijenjati bez novog ADR-a)"), `docs/AUDIT-2026-12.md` § 4
@@ -56,10 +56,39 @@ Ukupno: **oko 5–9 radnih dana** jednog iskusnog Laravel/Filament programera uk
 - Dodatni rizici koraka 1 (Carbon 3): `EmergencyDutyShift`/`DutyNowResolver` računaju sa `CarbonImmutable`, a `AuditPartitions` sa mjesecima (`addMonths`); provjeriti ponašanje na kraju mjeseca.
 - Dodatni rizik koraka 2 (Filament 4): `InvoiceResource` akcija `fiscalize` koristi `Filament\Notifications\Notification`, `Tables\Actions\Action` (v3 namespace).
 
+## Izvršenje (grana `feat/upgrade-laravel12-filament4`)
+
+Nadogradnja je urađena u jednoj grani, ali kao odvojeni commiti po koracima. Test okruženje: PHP 8.4, PostgreSQL 17, testovi sami migriraju praznu bazu.
+
+| Stavka | Prije | Poslije |
+|---|---|---|
+| PHP | `^8.3` | `^8.4` (platform 8.4.0) |
+| Laravel | 11.57 | 12.77 |
+| Filament | 3.3.61 | 4.17.6 (Schemas paket, Livewire 3) |
+| Carbon | `^2.73` | `^3.0` |
+| PHPStan / Larastan | 1.x bez Larastana | 2.x + `larastan/larastan ^3` |
+| `darkaonline/l5-swagger`, `zircote/swagger-php` | 8 / 4 | 9 / 5 (traži Laravel 12) |
+
+Odluke:
+- **Koraci 1 i 2 spojeni u jednu granu** (Laravel 12 pa Filament 4 u istom lock-u) jer je rizik Laravel 12 mali, a testovi pokrivaju oba.
+- **Uklonjeno `spatie/laravel-multitenancy`** (korak 0 iz plana): nema referenci u kodu, nema Laravel 12 verzije koja se razrješava uz ostale pakete, a ranije je lomio queue jobove. `config/multitenancy.php` obrisan. Tenancy ostaje `TenantContext` + RLS (ADR-0007).
+- **Uklonjeno `filament/spatie-laravel-translatable-plugin`**: kod ga nije koristio (nula referenci). Ostali nekorišteni paketi (activitylog, health, cashier, scout, telescope, excel, qrcode, ...) NISU uklonjeni u ovoj nadogradnji; razrješavaju se uz Laravel 12 i ostaju za zaseban čišćenje.
+- **Filament kod**: pokrenut službeni `filament/upgrade` (`vendor/bin/filament-v4 app`, Rector). Njegov dio izvan `app/Filament` (samo uvoz imena klasa) je vraćen jer nije bio potreban. `Form` -> `Schema`, `Forms\Get/Set` -> `Schemas\Components\Utilities\Get/Set`, `Section` -> `Schemas\Components\Section`, `Tables\Actions` -> `Filament\Actions`, tipovi `$navigationIcon`/`$navigationGroup`, `$view` nestatičan. `filament/upgrade` nije ostavljen u `composer.json`.
+- **Struktura direktorija resursa nije premještena** na novu v4 konvenciju (`Resources/Animals/AnimalResource.php`): v4 podržava staru strukturu, a premještanje bi mijenjalo imena klasa na ~140 mjesta bez funkcionalne koristi. Može se raditi naknadno.
+- **`BadgeColumn`** (zastarjelo u v4, još radi) zadržan u postojećim resursima; zamjena sa `TextColumn::badge()` ostaje kao zaseban posao. PHPStan ga prijavljuje kao deprecated (baseline).
+- **Carbon 3**: `diffIn*` vraća signed float. Popravljena mjesta gdje se oslanjalo na apsolutnu cijelu vrijednost (`SchedulingService`, `VaccinationService`, `Medication`, `Encounter`, `AnesthesiaRecord`, `HospitalizationRecord`, `ProcessAppointmentReminder`, `InventoryService`, `Vaccination`): `(int) abs(...)` ili `(int)` za potpisane.
+- **Tema panela**: `public/brand/filament.css` ažuriran na v4 klase (`fi-sidebar-item-btn`, `fi-sidebar-item.fi-active`, `fi-ta-empty-state-icon-bg`); ostali selektori provjereni naspram v4 blade fajlova. Repo nema Vite/Tailwind build za panel (Filament 4 donosi vlastite asset-e; `filament:upgrade` ih objavljuje).
+- **Prikaz vlasnika**: v4 nema `filament-panels::resources.pages.view-record`; `view-with-channels.blade.php` koristi `<x-filament-panels::page>{{ $this->content }}`.
+- **Prijevodi (sr/bs)**: Filament 4 je promijenio raspored ključeva (npr. `auth/pages/login` umjesto `pages/auth/login`) i dodao pakete `filament-schemas`, `filament-widgets`. `lang/vendor/*` je regenerisan iz isporučenih `sr_Latn`/`bs` paketa uz zadržavanje naših izmjena (npr. "šifra"); za 5 ključeva `filament-widgets` (bs) i 4 Laravel 12 ključeva validacije ručno dodan prijevod. `PanelTranslationsTest` ažuriran (schemas/widgets umjesto spatie plugina). Prevodi iz Filament paketa su strojno/ zajednički i trebaju jezički pregled.
+- **Testovi**: Filament 3 API u `ClinicalRecordAiSectionTest` (`mountFormComponentAction`) zamijenjen sa `callAction(TestAction::make(...)->schemaComponent(...))`; `assertFormFieldIsHidden` na polju skrivene sekcije (u v4 polje ne postoji u shemi) zamijenjen provjerom da tekst nije prikazan.
+- **CSP**: panel osoblja (`/practice`, `/platform`) i dalje nema CSP (`SecurityHeaders::CSP` se primjenjuje samo na `/moj-portal` kroz `PortalWebHeaders`); portal nije Filament, pa Filament 4 asseti na njega ne utiču. Ako se CSP kasnije uvede i za panel, Filament 4 i dalje koristi inline skripte/stilove.
+- **PHPStan**: ažurirana konfiguracija (uklonjeni parametri koji ne postoje u 2.x, eksplicitni `include` pravila uklonjen jer ih `phpstan/extension-installer` već učitava). Baseline regenerisan (jedan fajl, `phpstan-baseline-port.neon` spojen) zbog strožih pravila 2.x/Larastan; to je dug, ne dokaz čistog koda.
+- `bootstrap/cache/{packages,services}.php` su u repou praćeni, što uzrokuje pad bootstrap-a pri promjeni paketa; osvježeni.
+
 ## Šta ova odluka NE radi
 
-- Ne mijenja ništa u ovoj grani: `composer.json` i zaključani paketi su netaknuti.
-- Ne mijenja `AGENTS.md` ni Ustav. Dok ADR nije prihvaćen, "stack zaključan 12/4" ostaje cilj, a stvarno stanje je 11/3.3 (ovaj ADR i audit to bilježe).
+- Ne uklanja ostale nekorištene pakete i ne premješta Filament resurse u v4 strukturu direktorija.
+- Stack je sada 12/4 kako dokumentuju `AGENTS.md` i README; tabela "Kontekst" gore opisuje stanje PRIJE nadogradnje.
 
 ## Pitanja za vlasnika
 

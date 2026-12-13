@@ -9,12 +9,16 @@ use App\Models\InventoryItem;
 use App\Models\Warehouse;
 use App\Support\Authorization\PanelAccess;
 use App\Support\Tenancy\TenantContext;
-use Filament\Forms;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Get;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use InvalidArgumentException;
 
 /** Prenos zalihe izmedju skladista organizacije; serija i rok trajanja se prenose sa zalihom. */
 class StockTransfer extends Page implements HasForms
@@ -22,13 +26,13 @@ class StockTransfer extends Page implements HasForms
     use HidesWarehouseNavigation;
     use InteractsWithForms;
 
-    protected static ?string $navigationIcon = 'heroicon-o-arrows-right-left';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrows-right-left';
 
-    protected static ?string $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 4;
 
-    protected static string $view = 'filament.practice.pages.stock-transfer';
+    protected string $view = 'filament.practice.pages.stock-transfer';
 
     protected static ?string $slug = 'stock-transfer';
 
@@ -60,21 +64,21 @@ class StockTransfer extends Page implements HasForms
         $this->form->fill();
     }
 
-    public function form(Forms\Form $form): Forms\Form
+    public function form(Schema $schema): Schema
     {
-        return $form->statePath('data')->schema([
-            Forms\Components\Select::make('item_id')->label(__('inventory.transfer.item'))
+        return $schema->statePath('data')->components([
+            Select::make('item_id')->label(__('inventory.transfer.item'))
                 ->options(fn () => InventoryItem::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                 ->searchable()->required()->live(),
-            Forms\Components\Select::make('source_warehouse_id')->label(__('inventory.transfer.from'))
+            Select::make('source_warehouse_id')->label(__('inventory.transfer.from'))
                 ->options(fn () => $this->warehouseOptions())->required()->live(),
-            Forms\Components\Select::make('destination_warehouse_id')->label(__('inventory.transfer.to'))
+            Select::make('destination_warehouse_id')->label(__('inventory.transfer.to'))
                 ->options(fn () => $this->warehouseOptions())->required()->different('source_warehouse_id'),
-            Forms\Components\Select::make('batch_id')->label(__('inventory.transfer.batch'))
+            Select::make('batch_id')->label(__('inventory.transfer.batch'))
                 ->helperText(__('inventory.transfer.batch_help'))
                 ->options(fn (Get $get) => $this->batchOptions($get('item_id'), $get('source_warehouse_id'))),
-            Forms\Components\TextInput::make('quantity')->label(__('inventory.transfer.quantity'))->numeric()->minValue(0.001)->required(),
-            Forms\Components\Textarea::make('reason')->label(__('inventory.transfer.reason'))->maxLength(500),
+            TextInput::make('quantity')->label(__('inventory.transfer.quantity'))->numeric()->minValue(0.001)->required(),
+            Textarea::make('reason')->label(__('inventory.transfer.reason'))->maxLength(500),
         ])->columns(2);
     }
 
@@ -95,7 +99,7 @@ class StockTransfer extends Page implements HasForms
                 $state['batch_id'] ?: null,
                 $state['reason'] ?: null,
             );
-        } catch (InsufficientStockException|\InvalidArgumentException $e) {
+        } catch (InsufficientStockException|InvalidArgumentException $e) {
             Notification::make()->danger()->title($e->getMessage())->send();
 
             return;

@@ -15,11 +15,11 @@ use Illuminate\Support\Facades\Auth;
  */
 class RetentionOverview extends Page
 {
-    protected static ?string $navigationIcon = 'heroicon-o-archive-box';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-archive-box';
 
-    protected static ?string $navigationGroup = 'Naplata i usklađenost';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i usklađenost';
 
-    protected static string $view = 'filament.platform.pages.retention-overview';
+    protected string $view = 'filament.platform.pages.retention-overview';
 
     protected static ?string $slug = 'retention';
 

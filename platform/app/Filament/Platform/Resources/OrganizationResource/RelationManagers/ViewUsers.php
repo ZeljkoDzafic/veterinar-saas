@@ -5,11 +5,19 @@ namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\GroupUserLimit;
 use App\Models\User;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\AttachAction;
+use Filament\Actions\DetachAction;
+use Filament\Actions\DetachBulkAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ViewUsers extends RelationManager
@@ -18,21 +26,21 @@ class ViewUsers extends RelationManager
 
     protected static ?string $title = 'Korisnici';
 
-    protected static ?string $icon = 'heroicon-o-users';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-users';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('email')
+        return $schema->components([
+            TextInput::make('email')
                 ->email()
                 ->required(),
-            Forms\Components\TextInput::make('first_name')
+            TextInput::make('first_name')
                 ->required(),
-            Forms\Components\TextInput::make('last_name')
+            TextInput::make('last_name')
                 ->required(),
-            Forms\Components\TextInput::make('phone')
+            TextInput::make('phone')
                 ->tel(),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->options([
                     'active' => 'Aktivan',
                     'inactive' => 'Neaktivan',
@@ -47,16 +55,16 @@ class ViewUsers extends RelationManager
         return $table
             ->recordTitleAttribute('email')
             ->columns([
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('first_name')
+                TextColumn::make('first_name')
                     ->label('Ime')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('last_name')
+                TextColumn::make('last_name')
                     ->label('Prezime')
                     ->searchable(),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'success' => 'active',
                         'gray' => 'inactive',
@@ -68,17 +76,17 @@ class ViewUsers extends RelationManager
                         'suspended' => 'Suspendovan',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('pivot.roles')
+                TextColumn::make('pivot.roles')
                     ->label('Uloge')
                     ->badge()
                     ->color('gray')
                     ->getStateUsing(fn (User $record) => $record->pivot->roles ? implode(', ', $record->pivot->roles) : '—'),
-                Tables\Columns\IconColumn::make('pivot.is_default')
+                IconColumn::make('pivot.is_default')
                     ->label('Zadana')
                     ->boolean(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'active' => 'Aktivan',
                         'inactive' => 'Neaktivan',
@@ -86,7 +94,7 @@ class ViewUsers extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\AttachAction::make()
+                AttachAction::make()
                     ->preloadRecordSelect()
                     ->recordSelectSearchColumns(['email', 'first_name', 'last_name'])
                     // TG-10: ograničenje broja korisnika grupacije; provjera i upis idu u jednoj transakciji (`using`).
@@ -98,16 +106,16 @@ class ViewUsers extends RelationManager
                         }
                     }),
             ])
-            ->actions([
-                Tables\Actions\DetachAction::make(),
-                Tables\Actions\Action::make('toggle_default')
+            ->recordActions([
+                DetachAction::make(),
+                Action::make('toggle_default')
                     ->label(fn (User $record) => $record->pivot->is_default ? 'Ukloni kao zadano' : 'Postavi kao zadano')
                     ->icon(fn (User $record) => $record->pivot->is_default ? 'heroicon-o-star' : 'heroicon-o-star')
                     ->color(fn (User $record) => $record->pivot->is_default ? 'gray' : 'success')
                     ->action(fn (User $record) => $record->pivot->update(['is_default' => ! $record->pivot->is_default])),
             ])
-            ->bulkActions([
-                Tables\Actions\DetachBulkAction::make(),
+            ->toolbarActions([
+                DetachBulkAction::make(),
             ]);
     }
 }

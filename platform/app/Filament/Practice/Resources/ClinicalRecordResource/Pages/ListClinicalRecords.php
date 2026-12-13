@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\ClinicalRecordResource\Pages;
 
 use App\Filament\Practice\Resources\ClinicalRecordResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListClinicalRecords extends ListRecords
@@ -13,7 +13,7 @@ class ListClinicalRecords extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Novi klinički zapis'),
         ];
     }

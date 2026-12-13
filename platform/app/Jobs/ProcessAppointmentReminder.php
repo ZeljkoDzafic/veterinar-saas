@@ -41,7 +41,7 @@ class ProcessAppointmentReminder implements ShouldQueue
             return;
         }
 
-        $hoursUntil = now()->diffInHours($appointment->starts_at, false);
+        $hoursUntil = (int) now()->diffInHours($appointment->starts_at, false);
 
         // Only send if within the reminder window
         if ($hoursUntil > $this->hoursBefore || $hoursUntil < 0) {

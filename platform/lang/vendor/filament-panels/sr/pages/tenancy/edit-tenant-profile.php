@@ -1,16 +1,21 @@
 <?php
 
-return [
-    'form' => [
-        'actions' => [
-            'save' => [
-                'label' => 'Sačuvaj izmjene',
-            ],
-        ],
-    ],
-    'notifications' => [
-        'saved' => [
-            'title' => 'Sačuvano',
-        ],
-    ],
-];
+return array (
+  'form' => 
+  array (
+    'actions' => 
+    array (
+      'save' => 
+      array (
+        'label' => 'Sačuvaj izmjene',
+      ),
+    ),
+  ),
+  'notifications' => 
+  array (
+    'saved' => 
+    array (
+      'title' => 'Sačuvano',
+    ),
+  ),
+);

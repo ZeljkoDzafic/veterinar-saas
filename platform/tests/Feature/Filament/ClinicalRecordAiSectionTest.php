@@ -6,6 +6,7 @@ use App\Domain\Clinical\Ai\AiGateway;
 use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\CreateClinicalRecord;
 use App\Models\Organization;
 use App\Support\Tenancy\TenantContext;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -39,7 +40,7 @@ class ClinicalRecordAiSectionTest extends TestCase
 
         Livewire::test(CreateClinicalRecord::class)
             ->assertDontSee(__('ai.draft.title'))
-            ->assertFormFieldIsHidden('ai_dictation');
+            ->assertDontSee(__('ai.draft.dictation'));
     }
 
     #[Test]
@@ -54,15 +55,14 @@ class ClinicalRecordAiSectionTest extends TestCase
             ->assertSee(__('ai.draft.title'))
             ->assertSee(__('ai.draft.warning'))
             ->fillForm(['record_type' => 'soap', 'ai_dictation' => 'pas šepa na lijevu nogu', 'ai_target' => 'subjective'])
-            ->call('mountFormComponentAction', 'aiNoteDraft', 'aiGenerate')
+            ->callAction(TestAction::make('aiGenerate')->schemaComponent('aiNoteDraft'))
             ->assertFormSet(['ai_draft' => 'Pas šepa na lijevu nogu.', 'subjective' => null]);
 
         $this->assertSame(1, $gateway->calls);
         $this->assertSame($before, DB::table('clinical_records')->count(), 'generisanje ne snima zapis');
 
         $page->fillForm(['ai_draft' => 'Pas šepa na lijevu nogu, od jutros.'])
-            ->call('mountFormComponentAction', 'aiNoteDraft', 'aiAccept')
-            ->call('callMountedFormComponentAction')
+            ->callAction(TestAction::make('aiAccept')->schemaComponent('aiNoteDraft'))
             ->assertFormSet(['subjective' => 'Pas šepa na lijevu nogu, od jutros.', 'ai_draft' => null]);
 
         $this->assertSame($before, DB::table('clinical_records')->count(), 'potvrda ubacuje tekst u formu, snima ga tek veterinar');

@@ -1,20 +1,26 @@
 <?php
 
-return [
-    'single' => [
-        'label' => 'Duplicirajte',
-        'modal' => [
-            'heading' => 'Duplicirajte :label',
-            'actions' => [
-                'replicate' => [
-                    'label' => 'Duplicirati',
-                ],
-            ],
-        ],
-        'notifications' => [
-            'replicated' => [
-                'title' => 'Zapis dupliciran',
-            ],
-        ],
-    ],
-];
+return array (
+  'single' => 
+  array (
+    'label' => 'Duplicirajte',
+    'modal' => 
+    array (
+      'heading' => 'Duplicirajte :label',
+      'actions' => 
+      array (
+        'replicate' => 
+        array (
+          'label' => 'Duplicirati',
+        ),
+      ),
+    ),
+    'notifications' => 
+    array (
+      'replicated' => 
+      array (
+        'title' => 'Zapis dupliciran',
+      ),
+    ),
+  ),
+);

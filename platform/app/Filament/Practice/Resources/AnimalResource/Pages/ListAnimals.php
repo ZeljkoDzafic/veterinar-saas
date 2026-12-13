@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\AnimalResource\Pages;
 
 use App\Filament\Practice\Resources\AnimalResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListAnimals extends ListRecords
@@ -13,7 +13,7 @@ class ListAnimals extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Nova životinja'),
         ];
     }

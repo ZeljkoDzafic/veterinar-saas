@@ -2,15 +2,34 @@
 
 namespace App\Filament\Practice\Resources;
 
-use App\Filament\Practice\Resources\DocumentResource\Pages;
+use App\Filament\Practice\Resources\DocumentResource\Pages\CreateDocument;
+use App\Filament\Practice\Resources\DocumentResource\Pages\EditDocument;
+use App\Filament\Practice\Resources\DocumentResource\Pages\ListDocuments;
+use App\Filament\Practice\Resources\DocumentResource\Pages\ViewDocument;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Document;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Number;
+use Storage;
+use Str;
 
 class DocumentResource extends Resource
 {
@@ -18,18 +37,18 @@ class DocumentResource extends Resource
 
     protected static ?string $model = Document::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('type')
+                    Select::make('type')
                         ->options([
                             'invoice' => 'Račun',
                             'certificate' => 'Certifikat',
@@ -41,25 +60,25 @@ class DocumentResource extends Resource
                             'other' => 'Ostalo',
                         ])
                         ->required(),
-                    Forms\Components\Select::make('owner_id')
+                    Select::make('owner_id')
                         ->label('Vlasnik')
                         ->relationship('owner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\Select::make('animal_id')
+                    Select::make('animal_id')
                         ->label('Životinja')
                         ->relationship('animal', 'name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->name} ({$record->owner?->getFullName()})"),
-                    Forms\Components\Select::make('encounter_id')
+                    Select::make('encounter_id')
                         ->label('Pregled')
                         ->relationship('encounter', 'id')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => "{$record->animal?->name} - {$record->type} - {$record->started_at?->format('d.m.Y')}"),
-                    Forms\Components\Select::make('visibility')
+                    Select::make('visibility')
                         ->options([
                             'private' => 'Privatno',
                             'owner' => 'Vlasniku',
@@ -69,9 +88,9 @@ class DocumentResource extends Resource
                         ->default('private'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Datoteka')
+            Section::make('Datoteka')
                 ->schema([
-                    Forms\Components\FileUpload::make('storage_path')
+                    FileUpload::make('storage_path')
                         ->label('Datoteka')
                         ->disk('documents')
                         ->directory('documents')
@@ -80,11 +99,11 @@ class DocumentResource extends Resource
                         ->required()
                         ->columnSpanFull()
                         ->getUploadedFileNameForStorageUsing(
-                            fn (object $file): string => (string) \Str::uuid().'.'.$file->getClientOriginalExtension()
+                            fn (object $file): string => (string) Str::uuid().'.'.$file->getClientOriginalExtension()
                         )
-                        ->afterStateHydrated(function (Forms\Set $set, $state) {
+                        ->afterStateHydrated(function (Set $set, $state) {
                             if ($state) {
-                                $path = \Storage::disk('documents')->path($state);
+                                $path = Storage::disk('documents')->path($state);
                                 if (file_exists($path)) {
                                     $set('file_size', filesize($path));
                                     $set('checksum', hash_file('sha256', $path));
@@ -93,26 +112,26 @@ class DocumentResource extends Resource
                         }),
                 ])->columns(1),
 
-            Forms\Components\Section::make('Metapodaci')
+            Section::make('Metapodaci')
                 ->schema([
-                    Forms\Components\TextInput::make('filename')
+                    TextInput::make('filename')
                         ->label('Naziv datoteke')
                         ->disabled(),
-                    Forms\Components\TextInput::make('original_filename')
+                    TextInput::make('original_filename')
                         ->label('Originalni naziv')
                         ->disabled(),
-                    Forms\Components\TextInput::make('mime_type')
+                    TextInput::make('mime_type')
                         ->label('MIME tip')
                         ->disabled(),
-                    Forms\Components\TextInput::make('file_size')
+                    TextInput::make('file_size')
                         ->label('Veličina (bytes)')
                         ->numeric()
                         ->disabled(),
-                    Forms\Components\TextInput::make('checksum')
+                    TextInput::make('checksum')
                         ->label('SHA-256 checksum')
                         ->disabled()
                         ->columnSpanFull(),
-                    Forms\Components\KeyValue::make('metadata')
+                    KeyValue::make('metadata')
                         ->label('Dodatni metapodaci')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
@@ -124,7 +143,7 @@ class DocumentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('type')
+                TextColumn::make('type')
                     ->label('Tip')
                     ->badge()
                     ->colors([
@@ -148,21 +167,21 @@ class DocumentResource extends Resource
                         'other' => 'Ostalo',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('original_filename')
+                TextColumn::make('original_filename')
                     ->label('Datoteka')
                     ->searchable()
                     ->limit(40)
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('owner.full_name')
+                TextColumn::make('owner.full_name')
                     ->label('Vlasnik')
                     ->getStateUsing(fn (Document $record) => $record->owner?->getFullName() ?? '—')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('visibility')
+                BadgeColumn::make('visibility')
                     ->colors([
                         'danger' => 'private',
                         'success' => 'owner',
@@ -176,11 +195,11 @@ class DocumentResource extends Resource
                         'public' => 'Javno',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('file_size')
+                TextColumn::make('file_size')
                     ->label('Veličina')
-                    ->getStateUsing(fn (Document $record) => \Number::format($record->file_size / 1024, 1).' KB')
+                    ->getStateUsing(fn (Document $record) => Number::format($record->file_size / 1024, 1).' KB')
                     ->sortable(),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'warning' => 'uploading',
                         'info' => 'processing',
@@ -198,7 +217,7 @@ class DocumentResource extends Resource
                     }),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->options([
                         'invoice' => 'Račun',
                         'certificate' => 'Certifikat',
@@ -209,7 +228,7 @@ class DocumentResource extends Resource
                         'image' => 'Slika',
                         'other' => 'Ostalo',
                     ]),
-                Tables\Filters\SelectFilter::make('visibility')
+                SelectFilter::make('visibility')
                     ->options([
                         'private' => 'Privatno',
                         'owner' => 'Vlasnik',
@@ -217,25 +236,25 @@ class DocumentResource extends Resource
                         'public' => 'Javno',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('download')
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                Action::make('download')
                     ->label('Preuzmi')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('primary')
                     ->url(fn (Document $record) => $record->getUrl(), shouldOpenInNewTab: true),
-                Tables\Actions\Action::make('share')
+                Action::make('share')
                     ->label('Dijeli')
                     ->icon('heroicon-o-share')
                     ->color('success')
-                    ->form([
-                        Forms\Components\TextInput::make('expires_in_minutes')
+                    ->schema([
+                        TextInput::make('expires_in_minutes')
                             ->label('Ističe za (minute)')
                             ->numeric()
                             ->default(60)
                             ->required(),
-                        Forms\Components\Textarea::make('allowed_emails')
+                        Textarea::make('allowed_emails')
                             ->label('Dozvoljeni emailovi (po jedan po retku)')
                             ->rows(3),
                     ])
@@ -251,9 +270,9 @@ class DocumentResource extends Resource
                             ->send();
                     }),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
@@ -262,10 +281,10 @@ class DocumentResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListDocuments::route('/'),
-            'create' => Pages\CreateDocument::route('/create'),
-            'view' => Pages\ViewDocument::route('/{record}'),
-            'edit' => Pages\EditDocument::route('/{record}/edit'),
+            'index' => ListDocuments::route('/'),
+            'create' => CreateDocument::route('/create'),
+            'view' => ViewDocument::route('/{record}'),
+            'edit' => EditDocument::route('/{record}/edit'),
         ];
     }
 }

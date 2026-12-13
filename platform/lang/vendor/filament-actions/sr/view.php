@@ -1,15 +1,19 @@
 <?php
 
-return [
-    'single' => [
-        'label' => 'Pregledajte',
-        'modal' => [
-            'heading' => 'Pregled :label',
-            'actions' => [
-                'close' => [
-                    'label' => 'Zatvoriti',
-                ],
-            ],
-        ],
-    ],
-];
+return array (
+  'single' => 
+  array (
+    'label' => 'Pregledajte',
+    'modal' => 
+    array (
+      'heading' => 'Pregled :label',
+      'actions' => 
+      array (
+        'close' => 
+        array (
+          'label' => 'Zatvoriti',
+        ),
+      ),
+    ),
+  ),
+);

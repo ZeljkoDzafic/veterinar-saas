@@ -36,7 +36,7 @@ Oznaka `[x]` tek kad verify prođe. Jedan zadatak po sesiji (AGENTS.md). FAZA 1 
 ### PK-B
 - [x] B-01 Fiskalni sloj fail-closed + neutralna stavka "Usluga" (konfiguracija i servis u fazi 1; job `FiscalizeInvoice` fail-closed u fazi 3)
 - [x] B-02 Scheduler: sve planirane komande postoje i zakazane su (`inventory:check-stock`, `emergency:cleanup`, `fiscalization:retry-failed` fail-closed), `SchedulerTest`
-- [x] B-03 ADR: usklađivanje stack-a (11/3.3 naspram 12/4): `docs/architecture/adr/ADR-0014-uskladjivanje-stacka.md` (PRIJEDLOG, čeka odluku)
+- [x] B-03 ADR: usklađivanje stack-a (11/3.3 naspram 12/4): `docs/architecture/adr/ADR-0014-uskladjivanje-stacka.md` (IZVRŠENO: Laravel 12 / Filament 4, vidi ADR)
 - [x] B-04 `tests/Feature` tenant-isolation suite (DB + HTTP/panel), schema-driven `TenantRowFactory`, test inventara tabela
 ### PK-D
 - [ ] D-01 EntitlementService i planovi

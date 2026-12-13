@@ -19,13 +19,13 @@ class StockMovements extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
-    protected static ?string $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 5;
 
-    protected static string $view = 'filament.practice.pages.stock-movements';
+    protected string $view = 'filament.practice.pages.stock-movements';
 
     protected static ?string $slug = 'stock-movements';
 

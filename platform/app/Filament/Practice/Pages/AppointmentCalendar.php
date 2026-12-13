@@ -10,19 +10,20 @@ use App\Support\Authorization\PanelAccess;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Throwable;
 
 /** Kalendar termina za osoblje: dan / sedmica / mjesec, filter po veterinaru. */
 class AppointmentCalendar extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
 
-    protected static ?string $navigationGroup = 'Raspored i hitna pomoć';
+    protected static string|\UnitEnum|null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 0;
 
-    protected static string $view = 'filament.practice.pages.appointment-calendar';
+    protected string $view = 'filament.practice.pages.appointment-calendar';
 
     protected static ?string $slug = 'calendar';
 
@@ -78,7 +79,7 @@ class AppointmentCalendar extends Page
     {
         try {
             return CarbonImmutable::parse($this->date ?: now()->toDateString());
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return CarbonImmutable::now();
         }
     }

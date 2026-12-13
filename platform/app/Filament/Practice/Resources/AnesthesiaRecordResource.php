@@ -2,13 +2,24 @@
 
 namespace App\Filament\Practice\Resources;
 
-use App\Filament\Practice\Resources\AnesthesiaRecordResource\Pages;
+use App\Filament\Practice\Resources\AnesthesiaRecordResource\Pages\CreateAnesthesiaRecord;
+use App\Filament\Practice\Resources\AnesthesiaRecordResource\Pages\EditAnesthesiaRecord;
+use App\Filament\Practice\Resources\AnesthesiaRecordResource\Pages\ListAnesthesiaRecords;
+use App\Filament\Practice\Resources\AnesthesiaRecordResource\Pages\ViewAnesthesiaRecord;
 use App\Filament\Support\TranslatedResource;
 use App\Models\AnesthesiaRecord;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class AnesthesiaRecordResource extends Resource
@@ -17,45 +28,45 @@ class AnesthesiaRecordResource extends Resource
 
     protected static ?string $model = AnesthesiaRecord::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-beaker';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-beaker';
 
-    protected static ?string $navigationGroup = 'Klinika';
+    protected static string|\UnitEnum|null $navigationGroup = 'Klinika';
 
     protected static ?int $navigationSort = 3;
 
     protected static bool $shouldRegisterNavigation = false;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\Select::make('clinical_record_id')
+                    Select::make('clinical_record_id')
                         ->label('Klinički zapis')
                         ->relationship('clinicalRecord', 'id')
                         ->searchable()
                         ->preload()
                         ->required(),
-                    Forms\Components\Select::make('animal_id')
+                    Select::make('animal_id')
                         ->label('Životinja')
                         ->relationship('animal', 'name')
                         ->searchable()
                         ->preload()
                         ->required(),
-                    Forms\Components\Select::make('anesthetist_id')
+                    Select::make('anesthetist_id')
                         ->label('Anesteziolog')
                         ->relationship('anesthetist', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName())
                         ->required(),
-                    Forms\Components\Select::make('surgeon_id')
+                    Select::make('surgeon_id')
                         ->label('Kirurg')
                         ->relationship('surgeon', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\Select::make('asa_class')
+                    Select::make('asa_class')
                         ->label('ASA klasa')
                         ->options([
                             'I' => 'I - Zdrav',
@@ -67,64 +78,64 @@ class AnesthesiaRecordResource extends Resource
                         ]),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Anestezijski protokol')
+            Section::make('Anestezijski protokol')
                 ->schema([
-                    Forms\Components\Textarea::make('premedication')
+                    Textarea::make('premedication')
                         ->label('Premedikacija')
                         ->rows(3),
-                    Forms\Components\Textarea::make('induction')
+                    Textarea::make('induction')
                         ->label('Indukcija')
                         ->rows(3),
-                    Forms\Components\Textarea::make('maintenance')
+                    Textarea::make('maintenance')
                         ->label('Održavanje')
                         ->rows(3),
                 ])->columns(1),
 
-            Forms\Components\Section::make('Ventilacija i monitoring')
+            Section::make('Ventilacija i monitoring')
                 ->schema([
-                    Forms\Components\KeyValue::make('ventilation')
+                    KeyValue::make('ventilation')
                         ->label('Ventilacija')
                         ->keyLabel('Parametar')
                         ->valueLabel('Vrijednost')
                         ->default(['mode' => '', 'tidal_volume' => '', 'rate' => '', 'fio2' => '', 'peep' => '']),
-                    Forms\Components\KeyValue::make('monitoring')
+                    KeyValue::make('monitoring')
                         ->label('Monitoring')
                         ->keyLabel('Parametar')
                         ->valueLabel('Vrijednost')
                         ->default(['ecg' => '', 'spo2' => '', 'etco2' => '', 'nibp' => '', 'temp' => '', 'neuromuscular' => '']),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Primijenjeni lijekovi i tekućine')
+            Section::make('Primijenjeni lijekovi i tekućine')
                 ->schema([
-                    Forms\Components\KeyValue::make('drugs_administered')
+                    KeyValue::make('drugs_administered')
                         ->label('Primijenjeni lijekovi')
                         ->keyLabel('Lijek')
                         ->valueLabel('Doziranje, ruta, vrijeme, batch'),
-                    Forms\Components\KeyValue::make('fluids_administered')
+                    KeyValue::make('fluids_administered')
                         ->label('Primijenjene tekućine')
                         ->keyLabel('Tip tekućine')
                         ->valueLabel('Volumen, brzina, aditivi'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Komplikacije i oporavak')
+            Section::make('Komplikacije i oporavak')
                 ->schema([
-                    Forms\Components\KeyValue::make('complications')
+                    KeyValue::make('complications')
                         ->label('Komplikacije')
                         ->keyLabel('Vrijeme')
                         ->valueLabel('Opis'),
-                    Forms\Components\KeyValue::make('recovery')
+                    KeyValue::make('recovery')
                         ->label('Oporavak')
                         ->keyLabel('Parametar')
                         ->valueLabel('Vrijednost')
                         ->default(['score' => '', 'time_min' => '', 'complications' => '']),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Vremensko praćenje')
+            Section::make('Vremensko praćenje')
                 ->schema([
-                    Forms\Components\DateTimePicker::make('started_at')
+                    DateTimePicker::make('started_at')
                         ->label('Početak anestezije')
                         ->required(),
-                    Forms\Components\DateTimePicker::make('ended_at')
+                    DateTimePicker::make('ended_at')
                         ->label('Kraj anestezije'),
                 ])->columns(2),
         ]);
@@ -134,15 +145,15 @@ class AnesthesiaRecordResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('animal.name')
+                TextColumn::make('animal.name')
                     ->label('Životinja')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('anesthetist.getFullName')
+                TextColumn::make('anesthetist.getFullName')
                     ->label('Anesteziolog')
                     ->searchable(),
-                Tables\Columns\BadgeColumn::make('asa_class')
+                BadgeColumn::make('asa_class')
                     ->label('ASA')
                     ->colors([
                         'success' => 'I',
@@ -152,20 +163,20 @@ class AnesthesiaRecordResource extends Resource
                         'secondary' => 'V',
                         'dark' => 'VI',
                     ]),
-                Tables\Columns\TextColumn::make('started_at')
+                TextColumn::make('started_at')
                     ->label('Početak')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('ended_at')
+                TextColumn::make('ended_at')
                     ->label('Kraj')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('duration')
+                TextColumn::make('duration')
                     ->label('Trajanje (min)')
                     ->getStateUsing(fn (AnesthesiaRecord $record) => $record->getDurationMinutes() ?? '—'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('asa_class')
+                SelectFilter::make('asa_class')
                     ->options([
                         'I' => 'I',
                         'II' => 'II',
@@ -175,9 +186,9 @@ class AnesthesiaRecordResource extends Resource
                         'VI' => 'VI',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
             ->defaultSort('started_at', 'desc');
     }
@@ -185,10 +196,10 @@ class AnesthesiaRecordResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListAnesthesiaRecords::route('/'),
-            'create' => Pages\CreateAnesthesiaRecord::route('/create'),
-            'view' => Pages\ViewAnesthesiaRecord::route('/{record}'),
-            'edit' => Pages\EditAnesthesiaRecord::route('/{record}/edit'),
+            'index' => ListAnesthesiaRecords::route('/'),
+            'create' => CreateAnesthesiaRecord::route('/create'),
+            'view' => ViewAnesthesiaRecord::route('/{record}'),
+            'edit' => EditAnesthesiaRecord::route('/{record}/edit'),
         ];
     }
 }

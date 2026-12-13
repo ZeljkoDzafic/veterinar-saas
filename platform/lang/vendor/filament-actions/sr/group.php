@@ -1,7 +1,8 @@
 <?php
 
-return [
-    'trigger' => [
-        'label' => 'Akcije',
-    ],
-];
+return array (
+  'trigger' => 
+  array (
+    'label' => 'Akcije',
+  ),
+);

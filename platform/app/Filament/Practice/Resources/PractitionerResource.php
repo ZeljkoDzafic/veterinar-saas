@@ -3,14 +3,32 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Domain\Scheduling\CalendarFeed;
-use App\Filament\Practice\Resources\PractitionerResource\Pages;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\CreatePractitioner;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\EditPractitioner;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\ListPractitioners;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\ViewPractitioner;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Practitioner;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class PractitionerResource extends Resource
@@ -19,35 +37,35 @@ class PractitionerResource extends Resource
 
     protected static ?string $model = Practitioner::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-user-group';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static ?string $navigationGroup = 'Resursi i dostupnost';
+    protected static string|\UnitEnum|null $navigationGroup = 'Resursi i dostupnost';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osobne informacije')
+        return $schema->components([
+            Section::make('Osobne informacije')
                 ->schema([
-                    Forms\Components\Select::make('user_id')
+                    Select::make('user_id')
                         ->label('Korisnički račun')
                         ->relationship('user', 'email')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\TextInput::make('first_name')
+                    TextInput::make('first_name')
                         ->label('Ime')
                         ->required(),
-                    Forms\Components\TextInput::make('last_name')
+                    TextInput::make('last_name')
                         ->label('Prezime')
                         ->required(),
-                    Forms\Components\TextInput::make('title')
+                    TextInput::make('title')
                         ->label('Titula')
                         ->placeholder('dr., mr., prof.'),
-                    Forms\Components\TextInput::make('license_number')
+                    TextInput::make('license_number')
                         ->label('Broj licence'),
-                    Forms\Components\Select::make('license_status')
+                    Select::make('license_status')
                         ->options([
                             'pending' => 'Na čekanju',
                             'verified' => 'Verificirana',
@@ -56,14 +74,14 @@ class PractitionerResource extends Resource
                             'suspended' => 'Suspendovana',
                         ])
                         ->default('pending'),
-                    Forms\Components\TextInput::make('license_jurisdiction')
+                    TextInput::make('license_jurisdiction')
                         ->label('Jurisdikcija licence')
                         ->maxLength(10),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Uloga i specijalnosti')
+            Section::make('Uloga i specijalnosti')
                 ->schema([
-                    Forms\Components\Select::make('provider_role')
+                    Select::make('provider_role')
                         ->options([
                             'vet' => 'Veterinar',
                             'vet_technician' => 'Veterinarski tehničar',
@@ -74,48 +92,48 @@ class PractitionerResource extends Resource
                             'manager' => 'Menadžer',
                         ])
                         ->required(),
-                    Forms\Components\KeyValue::make('specialties')
+                    KeyValue::make('specialties')
                         ->label('Specijalnosti')
                         ->keyLabel('Specijalnost')
                         ->valueLabel('Detalji'),
-                    Forms\Components\KeyValue::make('languages')
+                    KeyValue::make('languages')
                         ->label('Jezici')
                         ->keyLabel('Jezik')
                         ->valueLabel('Razina')
                         ->default(['bs' => 'native', 'sr' => 'fluent']),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Kontakt')
+            Section::make('Kontakt')
                 ->schema([
-                    Forms\Components\TextInput::make('phone')
+                    TextInput::make('phone')
                         ->label('Telefon')
                         ->tel(),
-                    Forms\Components\TextInput::make('email')
+                    TextInput::make('email')
                         ->label('Email')
                         ->email(),
-                    Forms\Components\FileUpload::make('avatar')
+                    FileUpload::make('avatar')
                         ->label('Avatar')
                         ->image()
                         ->directory('practitioners/avatars'),
                 ])->columns(3),
 
-            Forms\Components\Section::make('Status i dostupnost')
+            Section::make('Status i dostupnost')
                 ->schema([
-                    Forms\Components\Toggle::make('is_active')
+                    Toggle::make('is_active')
                         ->label('Aktivan')
                         ->default(true),
-                    Forms\Components\Toggle::make('accepts_emergency')
+                    Toggle::make('accepts_emergency')
                         ->label('Prihvata hitne slučajeve')
                         ->default(false),
-                    Forms\Components\DatePicker::make('hired_at')
+                    DatePicker::make('hired_at')
                         ->label('Datum zaposlenja'),
-                    Forms\Components\DatePicker::make('left_at')
+                    DatePicker::make('left_at')
                         ->label('Datum odlaska'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Postavke')
+            Section::make('Postavke')
                 ->schema([
-                    Forms\Components\KeyValue::make('settings')
+                    KeyValue::make('settings')
                         ->label('Postavke')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost')
@@ -128,17 +146,17 @@ class PractitionerResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('avatar')
+                ImageColumn::make('avatar')
                     ->label('')
                     ->circular()
                     ->size(40),
-                Tables\Columns\TextColumn::make('full_name')
+                TextColumn::make('full_name')
                     ->label('Ime i prezime')
                     ->getStateUsing(fn (Practitioner $record) => $record->getFullName())
                     ->searchable(['first_name', 'last_name'])
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\BadgeColumn::make('provider_role')
+                BadgeColumn::make('provider_role')
                     ->label('Uloga')
                     ->colors([
                         'primary' => 'vet',
@@ -159,11 +177,11 @@ class PractitionerResource extends Resource
                         'manager' => 'Menadžer',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('license_number')
+                TextColumn::make('license_number')
                     ->label('Licenca')
                     ->searchable()
                     ->placeholder('—'),
-                Tables\Columns\BadgeColumn::make('license_status')
+                BadgeColumn::make('license_status')
                     ->label('Status licence')
                     ->colors([
                         'warning' => 'pending',
@@ -180,17 +198,17 @@ class PractitionerResource extends Resource
                         'suspended' => 'Suspendovana',
                         default => $state,
                     }),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label('Aktivan')
                     ->boolean(),
-                Tables\Columns\IconColumn::make('accepts_emergency')
+                IconColumn::make('accepts_emergency')
                     ->label('Hitne')
                     ->boolean()
                     ->trueIcon('heroicon-o-exclamation-triangle')
                     ->trueColor('danger'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('provider_role')
+                SelectFilter::make('provider_role')
                     ->options([
                         'vet' => 'Veterinar',
                         'vet_technician' => 'Vet. tehničar',
@@ -200,7 +218,7 @@ class PractitionerResource extends Resource
                         'reception' => 'Recepcija',
                         'manager' => 'Menadžer',
                     ]),
-                Tables\Filters\SelectFilter::make('license_status')
+                SelectFilter::make('license_status')
                     ->options([
                         'pending' => 'Na čekanju',
                         'verified' => 'Verificirana',
@@ -209,10 +227,10 @@ class PractitionerResource extends Resource
                         'suspended' => 'Suspendovana',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('calendarFeed')
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                Action::make('calendarFeed')
                     ->label('Kalendar (ICS link)')
                     ->icon('heroicon-o-calendar-days')
                     ->requiresConfirmation()
@@ -223,9 +241,9 @@ class PractitionerResource extends Resource
                             ->body(url('/api/calendar/'.$token.'.ics'))->persistent()->success()->send();
                     }),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('last_name');
@@ -239,10 +257,10 @@ class PractitionerResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPractitioners::route('/'),
-            'create' => Pages\CreatePractitioner::route('/create'),
-            'view' => Pages\ViewPractitioner::route('/{record}'),
-            'edit' => Pages\EditPractitioner::route('/{record}/edit'),
+            'index' => ListPractitioners::route('/'),
+            'create' => CreatePractitioner::route('/create'),
+            'view' => ViewPractitioner::route('/{record}'),
+            'edit' => EditPractitioner::route('/{record}/edit'),
         ];
     }
 }

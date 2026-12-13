@@ -3,10 +3,18 @@
 namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
 
 use App\Models\Membership;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ViewMemberships extends RelationManager
@@ -15,29 +23,29 @@ class ViewMemberships extends RelationManager
 
     protected static ?string $title = 'Pretplate';
 
-    protected static ?string $icon = 'heroicon-o-credit-card';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-credit-card';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('plan')
+        return $schema->components([
+            Select::make('plan')
                 ->options([
                     'starter' => 'Starter',
                     'professional' => 'Professional',
                     'enterprise' => 'Enterprise',
                 ])
                 ->required(),
-            Forms\Components\Select::make('billing_cycle')
+            Select::make('billing_cycle')
                 ->options([
                     'monthly' => 'Mjesečno',
                     'yearly' => 'Godišnje',
                 ])
                 ->required(),
-            Forms\Components\TextInput::make('price')
+            TextInput::make('price')
                 ->numeric()
                 ->prefix('BAM')
                 ->required(),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->options([
                     'trial' => 'Probni period',
                     'active' => 'Aktivna',
@@ -46,13 +54,13 @@ class ViewMemberships extends RelationManager
                     'expired' => 'Istekla',
                 ])
                 ->required(),
-            Forms\Components\DateTimePicker::make('trial_ends_at')
+            DateTimePicker::make('trial_ends_at')
                 ->label('Kraj probnog perioda'),
-            Forms\Components\DateTimePicker::make('current_period_ends_at')
+            DateTimePicker::make('current_period_ends_at')
                 ->label('Kraj tekućeg perioda'),
-            Forms\Components\TextInput::make('payment_provider')
+            TextInput::make('payment_provider')
                 ->label('Plaćni servis'),
-            Forms\Components\TextInput::make('payment_provider_subscription_id')
+            TextInput::make('payment_provider_subscription_id')
                 ->label('ID pretplate u servisu'),
         ]);
     }
@@ -62,7 +70,7 @@ class ViewMemberships extends RelationManager
         return $table
             ->recordTitleAttribute('plan')
             ->columns([
-                Tables\Columns\BadgeColumn::make('plan')
+                BadgeColumn::make('plan')
                     ->colors([
                         'gray' => 'starter',
                         'primary' => 'professional',
@@ -74,7 +82,7 @@ class ViewMemberships extends RelationManager
                         'enterprise' => 'Enterprise',
                         default => $state,
                     }),
-                Tables\Columns\BadgeColumn::make('billing_cycle')
+                BadgeColumn::make('billing_cycle')
                     ->label('Ciklus naplate')
                     ->colors([
                         'info' => 'monthly',
@@ -85,11 +93,11 @@ class ViewMemberships extends RelationManager
                         'yearly' => 'Godišnje',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('price')
+                TextColumn::make('price')
                     ->label('Cijena')
                     ->money('BAM')
                     ->sortable(),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'warning' => 'trial',
                         'success' => 'active',
@@ -105,23 +113,23 @@ class ViewMemberships extends RelationManager
                         'expired' => 'Istekla',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('trial_ends_at')
+                TextColumn::make('trial_ends_at')
                     ->label('Kraj probnog')
                     ->dateTime()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('current_period_ends_at')
+                TextColumn::make('current_period_ends_at')
                     ->label('Kraj perioda')
                     ->dateTime()
                     ->sortable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('plan')
+                SelectFilter::make('plan')
                     ->options([
                         'starter' => 'Starter',
                         'professional' => 'Professional',
                         'enterprise' => 'Enterprise',
                     ]),
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'trial' => 'Probni period',
                         'active' => 'Aktivna',
@@ -131,11 +139,11 @@ class ViewMemberships extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('cancel')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('cancel')
                     ->label('Otkazi')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
@@ -143,8 +151,8 @@ class ViewMemberships extends RelationManager
                     ->requiresConfirmation()
                     ->action(fn (Membership $record) => $record->cancel()),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ]);
     }
 }

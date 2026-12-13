@@ -25,13 +25,13 @@ class StatutoryReports extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-chart-bar';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-chart-bar';
 
-    protected static ?string $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 91;
 
-    protected static string $view = 'filament.practice.pages.statutory-reports';
+    protected string $view = 'filament.practice.pages.statutory-reports';
 
     protected static ?string $slug = 'obrasci';
 

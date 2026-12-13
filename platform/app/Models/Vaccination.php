@@ -113,7 +113,7 @@ class Vaccination extends BaseModel
             return null;
         }
 
-        return now()->diffInDays($this->next_due_at, false);
+        return (int) now()->diffInDays($this->next_due_at, false);
     }
 
     public function generateCertificateNumber(): string

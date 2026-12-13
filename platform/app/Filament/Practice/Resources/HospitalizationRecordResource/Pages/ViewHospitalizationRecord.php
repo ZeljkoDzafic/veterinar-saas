@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\HospitalizationRecordResource\Pages;
 
 use App\Filament\Practice\Resources\HospitalizationRecordResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewHospitalizationRecord extends ViewRecord
@@ -12,6 +12,6 @@ class ViewHospitalizationRecord extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\EditAction::make()];
+        return [EditAction::make()];
     }
 }

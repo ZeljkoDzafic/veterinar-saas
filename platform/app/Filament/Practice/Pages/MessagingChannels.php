@@ -16,13 +16,13 @@ use Filament\Pages\Page;
  */
 class MessagingChannels extends Page
 {
-    protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static ?string $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 91;
 
-    protected static string $view = 'filament.practice.pages.messaging-channels';
+    protected string $view = 'filament.practice.pages.messaging-channels';
 
     protected static ?string $slug = 'kanali-poruka';
 

@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\AppointmentResource\Pages;
 
 use App\Filament\Practice\Resources\AppointmentResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewAppointment extends ViewRecord
@@ -12,6 +12,6 @@ class ViewAppointment extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\EditAction::make()];
+        return [EditAction::make()];
     }
 }

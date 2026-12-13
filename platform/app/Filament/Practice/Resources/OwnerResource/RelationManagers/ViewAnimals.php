@@ -3,10 +3,18 @@
 namespace App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 
 use App\Models\Animal;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ViewAnimals extends RelationManager
@@ -15,25 +23,25 @@ class ViewAnimals extends RelationManager
 
     protected static ?string $title = 'Životinje';
 
-    protected static ?string $icon = 'heroicon-o-identification';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-identification';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->required(),
-            Forms\Components\Select::make('species_id')
+            Select::make('species_id')
                 ->label('Vrsta')
                 ->relationship('species', 'code')
                 ->searchable()
                 ->preload()
                 ->required(),
-            Forms\Components\Select::make('breed_id')
+            Select::make('breed_id')
                 ->label('Pasmena')
                 ->relationship('breed', 'code')
                 ->searchable()
                 ->preload(),
-            Forms\Components\Select::make('sex')
+            Select::make('sex')
                 ->options([
                     'male' => 'Mušjak',
                     'female' => 'Ženka',
@@ -42,14 +50,14 @@ class ViewAnimals extends RelationManager
                     'unknown' => 'Nepoznato',
                 ])
                 ->required(),
-            Forms\Components\DatePicker::make('date_of_birth')
+            DatePicker::make('date_of_birth')
                 ->label('Datum rođenja'),
-            Forms\Components\TextInput::make('microchip')
+            TextInput::make('microchip')
                 ->label('Mikročip')
                 ->maxLength(50),
-            Forms\Components\TextInput::make('passport_number')
+            TextInput::make('passport_number')
                 ->label('Broj pasoša'),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->options([
                     'active' => 'Aktivna',
                     'inactive' => 'Neaktivna',
@@ -65,18 +73,18 @@ class ViewAnimals extends RelationManager
         return $table
             ->recordTitleAttribute('name')
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('species.code')
+                TextColumn::make('species.code')
                     ->label('Vrsta')
                     ->badge()
                     ->color('info'),
-                Tables\Columns\TextColumn::make('breed.code')
+                TextColumn::make('breed.code')
                     ->label('Pasmina')
                     ->toggleable(),
-                Tables\Columns\BadgeColumn::make('sex')
+                BadgeColumn::make('sex')
                     ->colors([
                         'primary' => 'male',
                         'danger' => 'female',
@@ -92,14 +100,14 @@ class ViewAnimals extends RelationManager
                         'unknown' => '?',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('age')
+                TextColumn::make('age')
                     ->label('Starost')
                     ->getStateUsing(fn (Animal $record) => $record->getAge() ?? '—'),
-                Tables\Columns\TextColumn::make('microchip')
+                TextColumn::make('microchip')
                     ->label('Mikročip')
                     ->searchable()
                     ->placeholder('—'),
-                Tables\Columns\BadgeColumn::make('status')
+                BadgeColumn::make('status')
                     ->colors([
                         'success' => 'active',
                         'gray' => 'inactive',
@@ -115,9 +123,9 @@ class ViewAnimals extends RelationManager
                     }),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('species_id')
+                SelectFilter::make('species_id')
                     ->relationship('species', 'code'),
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'active' => 'Aktivna',
                         'inactive' => 'Neaktivna',
@@ -126,14 +134,14 @@ class ViewAnimals extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
             ]);
     }
 }

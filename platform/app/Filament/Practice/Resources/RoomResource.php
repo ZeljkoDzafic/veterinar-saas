@@ -2,13 +2,27 @@
 
 namespace App\Filament\Practice\Resources;
 
-use App\Filament\Practice\Resources\RoomResource\Pages;
+use App\Filament\Practice\Resources\RoomResource\Pages\CreateRoom;
+use App\Filament\Practice\Resources\RoomResource\Pages\EditRoom;
+use App\Filament\Practice\Resources\RoomResource\Pages\ListRooms;
+use App\Filament\Practice\Resources\RoomResource\Pages\ViewRoom;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Room;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class RoomResource extends Resource
@@ -17,21 +31,21 @@ class RoomResource extends Resource
 
     protected static ?string $model = Room::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
-    protected static ?string $navigationGroup = 'Resursi i dostupnost';
+    protected static string|\UnitEnum|null $navigationGroup = 'Resursi i dostupnost';
 
     protected static ?int $navigationSort = 2;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\TextInput::make('name')
+                    TextInput::make('name')
                         ->label('Naziv')
                         ->required(),
-                    Forms\Components\Select::make('type')
+                    Select::make('type')
                         ->options([
                             'exam' => 'Pregledna',
                             'surgery' => 'Operacijska sala',
@@ -46,29 +60,29 @@ class RoomResource extends Resource
                             'endoscopy' => 'Endoskopija',
                         ])
                         ->required(),
-                    Forms\Components\TextInput::make('capacity')
+                    TextInput::make('capacity')
                         ->label('Kapacitet')
                         ->numeric()
                         ->default(1),
-                    Forms\Components\KeyValue::make('equipment')
+                    KeyValue::make('equipment')
                         ->label('Oprema')
                         ->keyLabel('Oprema')
                         ->valueLabel('Količina/Detalji'),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Postavke')
+            Section::make('Postavke')
                 ->schema([
-                    Forms\Components\Toggle::make('is_active')
+                    Toggle::make('is_active')
                         ->label('Aktivna')
                         ->default(true),
-                    Forms\Components\Toggle::make('requires_sterilization')
+                    Toggle::make('requires_sterilization')
                         ->label('Zahtijeva sterilizaciju')
                         ->default(false),
-                    Forms\Components\TextInput::make('sterilization_duration_minutes')
+                    TextInput::make('sterilization_duration_minutes')
                         ->label('Trajanje sterilizacije (min)')
                         ->numeric()
                         ->default(30),
-                    Forms\Components\KeyValue::make('settings')
+                    KeyValue::make('settings')
                         ->label('Dodatne postavke')
                         ->keyLabel('Ključ')
                         ->valueLabel('Vrijednost'),
@@ -80,12 +94,12 @@ class RoomResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Naziv')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\BadgeColumn::make('type')
+                BadgeColumn::make('type')
                     ->label('Tip')
                     ->colors([
                         'primary' => 'exam',
@@ -114,20 +128,20 @@ class RoomResource extends Resource
                         'endoscopy' => 'Endoskopija',
                         default => $state,
                     }),
-                Tables\Columns\TextColumn::make('capacity')
+                TextColumn::make('capacity')
                     ->label('Kapacitet')
                     ->sortable(),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label('Aktivna')
                     ->boolean(),
-                Tables\Columns\IconColumn::make('requires_sterilization')
+                IconColumn::make('requires_sterilization')
                     ->label('Sterilizacija')
                     ->boolean()
                     ->trueIcon('heroicon-o-sparkles')
                     ->trueColor('info'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->options([
                         'exam' => 'Pregledna',
                         'surgery' => 'Operacijska',
@@ -142,13 +156,13 @@ class RoomResource extends Resource
                         'endoscopy' => 'Endoskopija',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('name');
@@ -162,10 +176,10 @@ class RoomResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListRooms::route('/'),
-            'create' => Pages\CreateRoom::route('/create'),
-            'view' => Pages\ViewRoom::route('/{record}'),
-            'edit' => Pages\EditRoom::route('/{record}/edit'),
+            'index' => ListRooms::route('/'),
+            'create' => CreateRoom::route('/create'),
+            'view' => ViewRoom::route('/{record}'),
+            'edit' => EditRoom::route('/{record}/edit'),
         ];
     }
 }

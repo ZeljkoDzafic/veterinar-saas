@@ -48,16 +48,16 @@ class VaccinationService
                         'status' => 'overdue',
                         'last_administered' => $lastVaccination->administered_at,
                         'next_due' => $nextDue,
-                        'days_overdue' => $nextDue->diffInDays(now()),
+                        'days_overdue' => (int) abs($nextDue->diffInDays(now())),
                         'protocol' => $vaccine->getProtocolForSpecies($speciesCode),
                     ]);
-                } elseif ($nextDue && $nextDue->diffInDays(now()) <= 30) {
+                } elseif ($nextDue && (int) abs($nextDue->diffInDays(now())) <= 30) {
                     $due->push([
                         'vaccine' => $vaccine,
                         'status' => 'due_soon',
                         'last_administered' => $lastVaccination->administered_at,
                         'next_due' => $nextDue,
-                        'days_until_due' => now()->diffInDays($nextDue, false),
+                        'days_until_due' => (int) now()->diffInDays($nextDue, false),
                         'protocol' => $vaccine->getProtocolForSpecies($speciesCode),
                     ]);
                 }

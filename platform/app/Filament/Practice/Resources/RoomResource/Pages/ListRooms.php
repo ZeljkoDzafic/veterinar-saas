@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\RoomResource\Pages;
 
 use App\Filament\Practice\Resources\RoomResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListRooms extends ListRecords
@@ -12,6 +12,6 @@ class ListRooms extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [CreateAction::make()];
     }
 }

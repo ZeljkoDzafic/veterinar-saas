@@ -1,20 +1,26 @@
 <?php
 
-return [
-    'single' => [
-        'label' => 'Uredite',
-        'modal' => [
-            'heading' => 'Uredite :label',
-            'actions' => [
-                'save' => [
-                    'label' => 'Sačuvajte',
-                ],
-            ],
-        ],
-        'notifications' => [
-            'saved' => [
-                'title' => 'Sačuvano',
-            ],
-        ],
-    ],
-];
+return array (
+  'single' => 
+  array (
+    'label' => 'Uredite',
+    'modal' => 
+    array (
+      'heading' => 'Uredite :label',
+      'actions' => 
+      array (
+        'save' => 
+        array (
+          'label' => 'Sačuvajte',
+        ),
+      ),
+    ),
+    'notifications' => 
+    array (
+      'saved' => 
+      array (
+        'title' => 'Sačuvano',
+      ),
+    ),
+  ),
+);

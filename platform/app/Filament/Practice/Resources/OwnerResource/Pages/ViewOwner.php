@@ -11,8 +11,10 @@ use App\Filament\Practice\Resources\AnimalResource;
 use App\Filament\Practice\Resources\OwnerResource;
 use App\Filament\Practice\Resources\OwnerResource\Widgets\OwnerPetsWidget;
 use App\Models\MarketingConsent;
-use Filament\Actions;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -20,7 +22,7 @@ class ViewOwner extends ViewRecord
 {
     protected static string $resource = OwnerResource::class;
 
-    protected static string $view = 'filament.practice.owner.view-with-channels';
+    protected string $view = 'filament.practice.owner.view-with-channels';
 
     /** One-time channel link, shown once after "connect a messaging channel" (never stored). */
     public ?string $channelLink = null;
@@ -51,18 +53,18 @@ class ViewOwner extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
-            Actions\Action::make('new_animal')
+            EditAction::make(),
+            Action::make('new_animal')
                 ->label('Dodaj životinju')
                 ->icon('heroicon-o-plus-circle')
                 ->url(fn () => AnimalResource::getUrl('create', ['owner' => $this->record->id])),
-            Actions\Action::make('channel_link')
+            Action::make('channel_link')
                 ->label(__('messaging.admin.link_action'))
                 ->icon('heroicon-o-link')
                 ->visible(fn () => $this->record->anonymized_at === null && OwnerResource::canEdit($this->record))
                 ->modalDescription(fn () => $this->linkableChannels() === [] ? __('messaging.admin.link_none') : __('messaging.admin.link_help'))
-                ->form(fn () => [
-                    Forms\Components\Select::make('channel')->label(__('messaging.admin.link_channel'))
+                ->schema(fn () => [
+                    Select::make('channel')->label(__('messaging.admin.link_channel'))
                         ->options($this->linkableChannels())->required(),
                 ])
                 ->action(function (array $data): void {
@@ -77,7 +79,7 @@ class ViewOwner extends ViewRecord
                     $this->channelLink = $channel->deepLink($token);
                     $this->channelLinkChannel = $key;
                 }),
-            Actions\Action::make('marketing_consent')
+            Action::make('marketing_consent')
                 ->label(__('marketing.consent_section'))
                 ->icon('heroicon-o-envelope')
                 ->visible(fn () => $this->record->anonymized_at === null)
@@ -90,9 +92,9 @@ class ViewOwner extends ViewRecord
                         MarketingConsent::PURPOSE_RECALL => $consents->has($this->record, MarketingConsent::PURPOSE_RECALL),
                     ];
                 })
-                ->form([
-                    Forms\Components\Toggle::make(MarketingConsent::PURPOSE_BIRTHDAY)->label(__('marketing.consent_birthday_label')),
-                    Forms\Components\Toggle::make(MarketingConsent::PURPOSE_RECALL)->label(__('marketing.consent_recall_label')),
+                ->schema([
+                    Toggle::make(MarketingConsent::PURPOSE_BIRTHDAY)->label(__('marketing.consent_birthday_label')),
+                    Toggle::make(MarketingConsent::PURPOSE_RECALL)->label(__('marketing.consent_recall_label')),
                 ])
                 ->action(function (array $data): void {
                     $consents = app(MarketingConsentService::class);

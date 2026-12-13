@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\ConsentResource\Pages;
 
 use App\Filament\Practice\Resources\ConsentResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewConsent extends ViewRecord
@@ -12,6 +12,6 @@ class ViewConsent extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\EditAction::make()];
+        return [EditAction::make()];
     }
 }

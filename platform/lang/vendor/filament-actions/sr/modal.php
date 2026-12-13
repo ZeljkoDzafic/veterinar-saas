@@ -1,16 +1,20 @@
 <?php
 
-return [
-    'confirmation' => 'Jeste li sigurni da želite to učiniti?',
-    'actions' => [
-        'cancel' => [
-            'label' => 'Prekid',
-        ],
-        'confirm' => [
-            'label' => 'Potvrdi',
-        ],
-        'submit' => [
-            'label' => 'Pošalji',
-        ],
-    ],
-];
+return array (
+  'confirmation' => 'Jeste li sigurni da želite to učiniti?',
+  'actions' => 
+  array (
+    'cancel' => 
+    array (
+      'label' => 'Prekid',
+    ),
+    'confirm' => 
+    array (
+      'label' => 'Potvrdi',
+    ),
+    'submit' => 
+    array (
+      'label' => 'Pošalji',
+    ),
+  ),
+);

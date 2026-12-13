@@ -2,17 +2,29 @@
 
 namespace App\Filament\Practice\Resources;
 
-use App\Filament\Practice\Resources\FarmResource\Pages;
+use App\Filament\Practice\Resources\FarmResource\Pages\CreateFarm;
+use App\Filament\Practice\Resources\FarmResource\Pages\EditFarm;
+use App\Filament\Practice\Resources\FarmResource\Pages\ListFarms;
+use App\Filament\Practice\Resources\FarmResource\Pages\ViewFarm;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HealthEventsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdAnimalsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\ReproductiveEventsRelationManager;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Farm;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class FarmResource extends Resource
@@ -21,9 +33,9 @@ class FarmResource extends Resource
 
     protected static ?string $model = Farm::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-home-modern';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-home-modern';
 
-    protected static ?string $navigationGroup = 'Gazdinstva';
+    protected static string|\UnitEnum|null $navigationGroup = 'Gazdinstva';
 
     protected static ?int $navigationSort = 1;
 
@@ -31,27 +43,27 @@ class FarmResource extends Resource
 
     protected static ?string $pluralModelLabel = 'gazdinstva';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Osnovne informacije')
+        return $schema->components([
+            Section::make('Osnovne informacije')
                 ->schema([
-                    Forms\Components\TextInput::make('name')
+                    TextInput::make('name')
                         ->label('Naziv gazdinstva')
                         ->required()
                         ->maxLength(255),
-                    Forms\Components\Select::make('owner_id')
+                    Select::make('owner_id')
                         ->label('Vlasnik')
                         ->relationship('owner', 'first_name')
                         ->searchable()
                         ->preload()
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
-                    Forms\Components\TextInput::make('address')
+                    TextInput::make('address')
                         ->label('Adresa'),
-                    Forms\Components\TextInput::make('city')
+                    TextInput::make('city')
                         ->label('Grad')
                         ->maxLength(255),
-                    Forms\Components\Toggle::make('is_active')
+                    Toggle::make('is_active')
                         ->label('Aktivno gazdinstvo')
                         ->default(true),
                 ])->columns(2),
@@ -62,35 +74,35 @@ class FarmResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Naziv')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
-                Tables\Columns\TextColumn::make('owner.first_name')
+                TextColumn::make('owner.first_name')
                     ->label('Vlasnik')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('city')
+                TextColumn::make('city')
                     ->label('Grad')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('herds_count')
+                TextColumn::make('herds_count')
                     ->label('Stada')
                     ->counts('herds'),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label('Aktivno')
                     ->boolean(),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('is_active')
+                TernaryFilter::make('is_active')
                     ->label('Samo aktivna'),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('name');
@@ -109,10 +121,10 @@ class FarmResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListFarms::route('/'),
-            'create' => Pages\CreateFarm::route('/create'),
-            'view' => Pages\ViewFarm::route('/{record}'),
-            'edit' => Pages\EditFarm::route('/{record}/edit'),
+            'index' => ListFarms::route('/'),
+            'create' => CreateFarm::route('/create'),
+            'view' => ViewFarm::route('/{record}'),
+            'edit' => EditFarm::route('/{record}/edit'),
         ];
     }
 }

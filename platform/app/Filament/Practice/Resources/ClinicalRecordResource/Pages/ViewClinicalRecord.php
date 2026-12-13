@@ -3,7 +3,10 @@
 namespace App\Filament\Practice\Resources\ClinicalRecordResource\Pages;
 
 use App\Filament\Practice\Resources\ClinicalRecordResource;
+use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\Forms\Components\Textarea;
 use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -15,36 +18,36 @@ class ViewClinicalRecord extends ViewRecord
     {
         $record = $this->record;
         $actions = [
-            Actions\EditAction::make()
+            EditAction::make()
                 ->visible(fn () => $record->status === 'draft'),
-            Actions\Action::make('sign')
+            Action::make('sign')
                 ->label('Potpiši')
                 ->icon('heroicon-o-pencil')
                 ->color('success')
                 ->visible(fn () => $record->status === 'draft' && $record->author_id === auth()->id())
                 ->requiresConfirmation()
                 ->action(fn () => $record->sign(auth()->user())),
-            Actions\Action::make('correct')
+            Action::make('correct')
                 ->label('Ispravi')
                 ->icon('heroicon-o-arrow-path')
                 ->color('warning')
                 ->visible(fn () => $record->status === 'signed' && $record->author_id === auth()->id())
-                ->form([
-                    Forms\Components\Textarea::make('correction_reason')
+                ->schema([
+                    Textarea::make('correction_reason')
                         ->label('Razlog ispravke')
                         ->required()
                         ->rows(3),
-                    Forms\Components\Textarea::make('subjective')
+                    Textarea::make('subjective')
                         ->label('Subjektivno (S)'),
-                    Forms\Components\Textarea::make('objective')
+                    Textarea::make('objective')
                         ->label('Objektivno (O)'),
-                    Forms\Components\Textarea::make('assessment')
+                    Textarea::make('assessment')
                         ->label('Procjena (A)'),
-                    Forms\Components\Textarea::make('plan')
+                    Textarea::make('plan')
                         ->label('Plan (P)'),
                 ])
                 ->action(fn (array $data) => $record->correct($data, $data['correction_reason'], auth()->user())),
-            Actions\Action::make('verify_signature')
+            Action::make('verify_signature')
                 ->label('Provjeri potpis')
                 ->icon('heroicon-o-shield-check')
                 ->color('info')
@@ -57,19 +60,19 @@ class ViewClinicalRecord extends ViewRecord
 
         // Add sub-record creation actions based on type
         if ($record->record_type === 'anesthesia' && ! $record->anesthesiaRecord) {
-            $actions[] = Actions\Action::make('create_anesthesia')
+            $actions[] = Action::make('create_anesthesia')
                 ->label('Dodaj anestezijski zapis')
                 ->icon('heroicon-o-plus-circle')
                 ->url(fn () => AnesthesiaRecordResource::getUrl('create', ['clinical_record' => $record->id]));
         }
         if ($record->record_type === 'surgery' && ! $record->surgeryRecord) {
-            $actions[] = Actions\Action::make('create_surgery')
+            $actions[] = Action::make('create_surgery')
                 ->label('Dodaj kirurški zapis')
                 ->icon('heroicon-o-plus-circle')
                 ->url(fn () => SurgeryRecordResource::getUrl('create', ['clinical_record' => $record->id]));
         }
         if ($record->record_type === 'hospitalization' && ! $record->hospitalizationRecord) {
-            $actions[] = Actions\Action::make('create_hospitalization')
+            $actions[] = Action::make('create_hospitalization')
                 ->label('Dodaj hospitalizacijski zapis')
                 ->icon('heroicon-o-plus-circle')
                 ->url(fn () => HospitalizationRecordResource::getUrl('create', ['clinical_record' => $record->id]));

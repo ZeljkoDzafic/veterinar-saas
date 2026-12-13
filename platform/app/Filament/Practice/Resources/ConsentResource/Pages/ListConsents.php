@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Resources\ConsentResource\Pages;
 
 use App\Filament\Practice\Resources\ConsentResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListConsents extends ListRecords
@@ -12,6 +12,6 @@ class ListConsents extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [CreateAction::make()];
     }
 }

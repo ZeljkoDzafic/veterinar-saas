@@ -1,26 +1,35 @@
 <?php
 
-return [
-    'title' => 'Uredi :label',
-    'breadcrumb' => 'Uredi',
-    'form' => [
-        'actions' => [
-            'cancel' => [
-                'label' => 'Prekinit',
-            ],
-            'save' => [
-                'label' => 'Sačuvaj',
-            ],
-        ],
-    ],
-    'content' => [
-        'tab' => [
-            'label' => 'Uredi',
-        ],
-    ],
-    'notifications' => [
-        'saved' => [
-            'title' => 'Sačuvano',
-        ],
-    ],
-];
+return array (
+  'title' => 'Uredi :label',
+  'breadcrumb' => 'Uredi',
+  'form' => 
+  array (
+    'actions' => 
+    array (
+      'cancel' => 
+      array (
+        'label' => 'Prekinit',
+      ),
+      'save' => 
+      array (
+        'label' => 'Sačuvaj',
+      ),
+    ),
+  ),
+  'content' => 
+  array (
+    'tab' => 
+    array (
+      'label' => 'Uredi',
+    ),
+  ),
+  'notifications' => 
+  array (
+    'saved' => 
+    array (
+      'title' => 'Sačuvano',
+    ),
+  ),
+  'navigation_label' => 'Uredi',
+);
