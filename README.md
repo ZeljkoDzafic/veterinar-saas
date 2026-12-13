@@ -206,3 +206,15 @@ FISCALIZATION_FBI_CA_CERT=...
 ## Licenca
 
 Proprietary - Veterinar-SAAS Team
+### Registracija klijenta na web portalu
+
+Na `/moj-portal/prijava` otvorite **Registracija ili promjena lozinke** i unesite e-mail koji je ambulanta upisala u karton vlasnika. Unesite primljeni kod i postavite lozinku od najmanje 12 znakova. Isti postupak služi za oporavak pristupa. Ako više ambulanti koristi istu adresu, prijavite se telefonom, odaberite ambulantu i otvorite **Više → Registracija ili promjena lozinke**. Lozinka se postavlja posebno za svaki karton. Promjena telefona ili e-maila zahtijeva ponovno postavljanje lozinke.
+
+Prije objave pokrenite migracije i provjerite rad queue workera. Primjer konfiguracije za slanje koda prvo e-mailom uz rezervne kanale u `platform/.env`
+
+```dotenv
+OTP_CHANNEL_ORDER=mail,telegram,whatsapp,viber,sms
+OTP_EMAIL_ENABLED=true
+```
+
+Podesite stvarni mail transport. Za ostale kanale uključite odgovarajući `*_ENABLED` i podesite pristupne podatke prema `platform/.env.example`. Nakon izmjene osvježite konfiguraciju i ponovo pokrenite workere. Kod ide prvim dostupnim kanalom koji dopuštaju ambulanta i vlasnik. Potvrđuje pristup tom kanalu. Za potvrdu isključivo putem e-maila postavite `OTP_CHANNEL_ORDER=mail` za sve prijave kodom.

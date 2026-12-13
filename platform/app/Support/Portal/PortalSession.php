@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Owner web session (spec 007). Keys are namespaced `portal.*` so they can never be confused with
- * the staff guard. The session stores ONLY ids that the SMS code proved (never a phone number once
+ * the staff guard. The session stores ONLY ids that the login proved (never a phone number once
  * logged in); the Owner row itself is re-read on every request.
  */
 class PortalSession
@@ -39,7 +39,7 @@ class PortalSession
             ->all());
     }
 
-    /** Proven by SMS: remember the allowed owner rows. Regenerates the session id (fixation). */
+    /** Proven at login: remember the allowed owner rows. Regenerates the session id (fixation). */
     public function begin(Request $request, array $ownerIds): void
     {
         $session = $request->session();
@@ -73,7 +73,7 @@ class PortalSession
         $session->regenerateToken();
     }
 
-    /** True when the SMS-proven session exists but no practice was chosen yet. */
+    /** True when the authenticated session exists but no practice was chosen yet. */
     public function needsChoice(Request $request): bool
     {
         return $this->alive($request) && ! $request->session()->has(self::OWNER);

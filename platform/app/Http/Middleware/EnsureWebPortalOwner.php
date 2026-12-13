@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Web portal gate (spec 007, ADR-0018). The browser session holds the id of an owner row that was
- * proven by an SMS code; on EVERY request this middleware re-loads that row, refuses a stale,
+ * proven by a one-time code or registered password; on EVERY request this middleware re-loads that row, refuses a stale,
  * deactivated, deleted or anonymized one, enforces idle and absolute timeouts, and only then puts
  * the owner id into the database context so the owner-scoped RLS policies (ADR-0016) apply
  * exactly as for the API. The context is cleared when the request ends. Staff sessions are a

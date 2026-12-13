@@ -57,6 +57,19 @@ class OtpDeliveryTest extends TestCase
     }
 
     #[Test]
+    public function registrationUsesConfiguredMailChannelAndSharesPhoneBudget(): void
+    {
+        Http::fake();
+        Mail::fake();
+        config(['messaging.order.otp' => ['mail'], 'messaging.channels.mail.enabled_otp' => true, 'portal.otp.daily_limit_per_phone' => 1]);
+
+        $this->post('/moj-portal/registracija/kod', ['email' => 'o@example.test'])->assertRedirect('/moj-portal/prijava/kod');
+        Mail::assertSentCount(1);
+        $this->assertSame('mail', $this->audit('portal.otp_sent')[0]['channel']);
+        $this->post('/moj-portal/prijava', ['phone' => self::PHONE])->assertSessionHasErrors('phone');
+    }
+
+    #[Test]
     public function theCodeGoesToTheLinkedTelegramChatAndNothingElse(): void
     {
         $this->link('telegram', '555001');
@@ -184,6 +197,6 @@ class OtpDeliveryTest extends TestCase
 
         $raw = DB::table('owner_channel_links')->first();
         $this->assertStringNotContainsString('555001', $raw->external_id);
-        $this->assertStringNotContainsString('555001', (string) DB::table('audit_logs')->pluck('metadata')->implode(' '));
+        $this->assertStringNotContainsString('555001', DB::table('audit_logs')->pluck('metadata')->implode(' '));
     }
 }
