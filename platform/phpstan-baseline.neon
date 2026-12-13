@@ -1,355 +1,1264 @@
 parameters:
 	ignoreErrors:
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Parameter \#1 \$user \(Illuminate\\Contracts\\Auth\\Authenticatable&Illuminate\\Database\\Eloquent\\Model\) of method App\\Auth\\SystemScopedUserProvider\:\:rehashPasswordIfRequired\(\) should be contravariant with parameter \$user \(Illuminate\\Contracts\\Auth\\Authenticatable\) of method Illuminate\\Contracts\\Auth\\UserProvider\:\:rehashPasswordIfRequired\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: app/Auth/SystemScopedUserProvider.php
+
+		-
+			message: '#^Parameter \#1 \$user \(Illuminate\\Contracts\\Auth\\Authenticatable&Illuminate\\Database\\Eloquent\\Model\) of method App\\Auth\\SystemScopedUserProvider\:\:updateRememberToken\(\) should be contravariant with parameter \$user \(Illuminate\\Contracts\\Auth\\Authenticatable\) of method Illuminate\\Contracts\\Auth\\UserProvider\:\:updateRememberToken\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: app/Auth/SystemScopedUserProvider.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Console/Commands/DocumentRetentionReport.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 3
+			path: app/Console/Commands/ExportStatutoryReport.php
+
+		-
+			message: '#^Casting to bool something that''s already bool\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Console/Commands/ReviewDocumentRetention.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 5
+			path: app/Domain/Clinical/AnimalChartService.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Consent/ConsentSharingService.php
+
+		-
+			message: '#^Match arm comparison between ''clinical_record'' and ''clinical_record'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, \(callable\)\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: '#^Parameter \#3 \$extra of method App\\Domain\\Consent\\SharedRecordReader\:\:pick\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model\)\: array\<string, mixed\>\)\|null, Closure\(App\\Models\\Vaccination\)\: array\{vaccine\: mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Consent/SharedRecordReader.php
+
+		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 1
+			path: app/Domain/Directory/DirectoryImporter.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Events/OutboxDispatcher.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Groups/GroupUserLimit.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 2
+			path: app/Domain/Groups/OrganizationGroupService.php
+
+		-
+			message: '#^Casting to bool something that''s already bool\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Inventory/InterOrganizationTransferService.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 4
+			path: app/Domain/Inventory/InterOrganizationTransferService.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Inventory/InterOrganizationTransferService.php
+
+		-
+			message: '#^Casting to float something that''s already float\.$#'
+			identifier: cast.useless
+			count: 3
+			path: app/Domain/Inventory/InvoiceMedicationService.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Inventory/StockMovementReport.php
+
+		-
+			message: '#^Method App\\Domain\\Inventory\\StockMovementReport\:\:rows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{occurred_at\: string, type\: string, item\: string, batch_number\: mixed, expiry_date\: mixed, quantity\: float, unit\: string, source\: mixed, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Inventory/StockMovementReport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\InventoryMovement\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Inventory/StockMovementReport.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Inventory/StockMovementReport.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/ChannelDispatcher.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/Channels/MailChannel.php
+
+		-
+			message: '#^Instanceof between App\\Support\\Sms\\NullSmsGateway and App\\Support\\Sms\\NullSmsGateway will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Domain/Messaging/Channels/SmsChannel.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Domain/Messaging/Channels/SmsChannel.php
+
+		-
+			message: '#^Casting to array\<string, mixed\> something that''s already array\<string, mixed\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/Channels/TelegramChannel.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/Channels/TelegramChannel.php
+
+		-
+			message: '#^Casting to array\<string, mixed\> something that''s already array\<string, mixed\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/Channels/ViberChannel.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/Channels/ViberChannel.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Messaging/Channels/WhatsAppChannel.php
+
+		-
+			message: '#^Casting to bool something that''s already bool\.$#'
+			identifier: cast.useless
+			count: 2
+			path: app/Domain/Pets/PetProfileService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>show_microchip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Pets/PetProfileService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>show_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Pets/PetProfileService.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Privacy/OwnerAnonymizer.php
+
+		-
+			message: '#^Casting to array something that''s already array\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 3
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\InventoryMovement\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>address" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>city" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Reporting/Pdf/EncounterReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Scheduling/CalendarFeed.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Domain/Scheduling/OwnerBookingService.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 2
+			path: app/Domain/Scheduling/StaffCalendar.php
+
+		-
+			message: '#^Method App\\Domain\\Scheduling\\StaffCalendar\:\:appointmentsByDay\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, array\{id\: int, date\: string, start\: string, end\: string, animal\: string, service\: string, practitioner\: mixed, status\: string, \.\.\.\}\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Scheduling/StaffCalendar.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Scheduling/StaffCalendar.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 3
+			path: app/Domain/Scheduling/WaitlistService.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 3
+			path: app/Domain/Scheduling/WaitlistService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between Carbon\\Carbon and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Scheduling/WaitlistService.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Platform/Resources/OrganizationResource.php
 
 		-
-			message: "#^Call to static method slug\\(\\) on an unknown class Str\\.$#"
-			count: 1
-			path: app/Filament/Platform/Resources/OrganizationResource.php
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 4
+			path: app/Filament/Practice/Pages/StockShipments.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: app/Filament/Practice/Pages/StockShipments.php
+
+		-
+			message: '#^Only booleans are allowed in &&, mixed given on the right side\.$#'
+			identifier: booleanAnd.rightNotBoolean
+			count: 1
+			path: app/Filament/Practice/Pages/StockShipments.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/AnesthesiaRecordResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\AnesthesiaRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/AnesthesiaRecordResource.php
+
+		-
+			message: '''
+				#^Call to deprecated method reactive\(\) of class Filament\\Schemas\\Components\\Component\:
+				Use `live\(\)` instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: app/Filament/Practice/Resources/AnimalResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/AnimalResource.php
 
 		-
-			message: "#^Array has 2 duplicate keys with value 'success' \\('success', 'success'\\)\\.$#"
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\AnimalResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/AnimalResource.php
+
+		-
+			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
 			count: 1
 			path: app/Filament/Practice/Resources/AppointmentResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
-			count: 1
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\AppointmentResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
 			path: app/Filament/Practice/Resources/AppointmentResource.php
 
 		-
-			message: "#^Only booleans are allowed in &&, mixed given on the left side\\.$#"
-			count: 1
-			path: app/Filament/Practice/Resources/AppointmentResource.php
-
-		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/ClinicalRecordResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\ClinicalRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/ClinicalRecordResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/ConsentResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: app/Filament/Practice/Resources/ConsentResource.php
+
+		-
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\ConsentResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/ConsentResource.php
+
+		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 1
+			path: app/Filament/Practice/Resources/DocumentResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/DocumentResource.php
 
 		-
-			message: "#^Call to static method disk\\(\\) on an unknown class Storage\\.$#"
-			count: 1
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\DocumentResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
 			path: app/Filament/Practice/Resources/DocumentResource.php
 
 		-
-			message: "#^Call to static method format\\(\\) on an unknown class Number\\.$#"
-			count: 1
-			path: app/Filament/Practice/Resources/DocumentResource.php
-
-		-
-			message: "#^Call to static method uuid\\(\\) on an unknown class Str\\.$#"
-			count: 1
-			path: app/Filament/Practice/Resources/DocumentResource.php
-
-		-
-			message: "#^Array has 3 duplicate keys with value 'success' \\('success', 'success', 'success'\\)\\.$#"
+			message: '#^Array has 3 duplicate keys with value ''success'' \(''success'', ''success'', ''success''\)\.$#'
+			identifier: array.duplicateKey
 			count: 1
 			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\EmergencyCaseResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/EmergencyCaseResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/EncounterResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\EncounterResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/EncounterResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Practice/Resources/EncounterResource.php
+
+		-
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\FarmResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/FarmResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/HospitalizationRecordResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\HospitalizationRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/HospitalizationRecordResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/InventoryItemResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\InventoryItemResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/InventoryItemResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/InvoiceResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\InvoiceResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/InvoiceResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/OwnerResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\OwnerResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/OwnerResource.php
+
+		-
+			message: '''
+				#^Call to deprecated method size\(\) of class Filament\\Tables\\Columns\\ImageColumn\:
+				Use `imageSize\(\)` instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: app/Filament/Practice/Resources/PractitionerResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/PractitionerResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\PractitionerResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/PractitionerResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/RoomResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\RoomResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/RoomResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 2
 			path: app/Filament/Practice/Resources/ServiceResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\ServiceResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/ServiceResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/SurgeryRecordResource.php
 
 		-
-			message: """
-				#^Call to method make\\(\\) of deprecated class Filament\\\\Tables\\\\Columns\\\\Column\\:
-				Use `TextColumn` with the `badge\\(\\)` method instead\\.$#
-			"""
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\SurgeryRecordResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/SurgeryRecordResource.php
+
+		-
+			message: '''
+				#^Call to static method make\(\) on deprecated class Filament\\Tables\\Columns\\BadgeColumn\:
+				Use `TextColumn` with the `badge\(\)` method instead\.$#
+			'''
+			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: app/Filament/Practice/Resources/VaccinationResource.php
 
 		-
-			message: "#^Cannot call method isActive\\(\\) on stdClass\\.$#"
+			message: '#^Unsafe call to private method App\\Filament\\Practice\\Resources\\VaccinationResource\:\:resourceLabel\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Filament/Practice/Resources/VaccinationResource.php
+
+		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 1
+			path: app/Filament/Practice/Support/AiNoteDraftSection.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{0\?\: mixed\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Filament/Practice/Support/AiNoteDraftSection.php
+
+		-
+			message: '#^Method App\\Filament\\Practice\\Widgets\\VaccinationScheduleWidget\:\:getRows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{name\: mixed, owner\: mixed, type\: string, url\: string\|null, next\: string\|null, overdue\: bool, cells\: list\<array\{label\: string, state\: string\|null, title\: string\}\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Vaccination\>\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Practice/Widgets/VaccinationScheduleWidget.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/Integration/IntegrationController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Api/Integration/IntegrationController.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Http/Controllers/Portal/AppointmentController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between Carbon\\Carbon and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Portal/AppointmentController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>address" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Portal/AppointmentController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/Portal/AppointmentController.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Http/Controllers/Portal/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Consent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Portal/ConsentController.php
 
 		-
-			message: "#^Cannot call method getAbnormalResults\\(\\) on stdClass\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\DataSharingRequest\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/ConsentController.php
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Http/Controllers/Portal/FavoritesController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Farm\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/LivestockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\HerdAnimal\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/LivestockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\HerdHealthEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/LivestockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\ReproductiveEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/LivestockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/LivestockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, name\: string, species\: mixed, head_count\: int\<0, max\>\}, Closure\(App\\Models\\FarmHerd\)\: array\{id\: int\<0, max\>, name\: string, species\: mixed, head_count\: int\<0, max\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Portal/LivestockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Deworming\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/OwnerExtrasController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/OwnerExtrasController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Portal/OwnerExtrasController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: ternary.condNotBoolean
 			count: 1
 			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Cannot call method hasAbnormalResults\\(\\) on stdClass\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Encounter\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Cannot call method isDue\\(\\) on stdClass\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\LabResult\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Cannot call method isOverdue\\(\\) on stdClass\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Medication\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Method App\\\\Http\\\\Controllers\\\\Webhooks\\\\MessagingWebhookController\\:\\:whatsapp\\(\\) should return Illuminate\\\\Http\\\\JsonResponse but returns Illuminate\\\\Http\\\\Response\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Vaccination\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
-			path: app/Http/Controllers/Webhooks/MessagingWebhookController.php
+			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\Authenticate not found\\.$#"
-			count: 1
-			path: app/Http/Kernel.php
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\EncryptCookies not found\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, type\: ''anesthesia''\|''certificate''\|''discharge''\|''hospitalization''\|''prescription''\|''referral''\|''soap''\|''surgery'', signed_at\: Carbon\\Carbon\|null\}, Closure\(App\\Models\\ClinicalRecord\)\: array\{id\: int\<0, max\>, type\: ''anesthesia''\|''certificate''\|''discharge''\|''hospitalization''\|''prescription''\|''referral''\|''soap''\|''surgery'', signed_at\: Carbon\\Carbon\|null\} given\.$#'
+			identifier: argument.type
 			count: 1
-			path: app/Http/Kernel.php
+			path: app/Http/Controllers/Portal/RecordsController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\InitializeTenant not found\\.$#"
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Http/Kernel.php
+			path: app/Http/Controllers/Portal/SamplesController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance not found\\.$#"
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
 			count: 1
-			path: app/Http/Kernel.php
+			path: app/Http/Controllers/PortalWeb/PagesController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\RedirectIfAuthenticated not found\\.$#"
-			count: 1
-			path: app/Http/Kernel.php
+			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 3
+			path: app/Http/Controllers/PortalWeb/PagesController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\TrimStrings not found\\.$#"
-			count: 1
-			path: app/Http/Kernel.php
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 3
+			path: app/Http/Controllers/Public/BookingController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\TrustProxies not found\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
-			path: app/Http/Kernel.php
+			path: app/Http/Controllers/Public/BookingController.php
 
 		-
-			message: "#^Class App\\\\Http\\\\Middleware\\\\VerifyCsrfToken not found\\.$#"
+			message: '#^Parameter \#1 \$organizationId of method App\\Services\\SchedulingService\:\:getAvailableSlots\(\) expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
 			count: 1
-			path: app/Http/Kernel.php
+			path: app/Http/Controllers/Public/BookingController.php
 
 		-
-			message: "#^Class Spatie\\\\Permission\\\\Middlewares\\\\PermissionMiddleware not found\\.$#"
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
 			count: 1
-			path: app/Http/Kernel.php
+			path: app/Http/Controllers/Public/DirectoryController.php
 
 		-
-			message: "#^Class Spatie\\\\Permission\\\\Middlewares\\\\RoleMiddleware not found\\.$#"
-			count: 1
-			path: app/Http/Kernel.php
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 3
+			path: app/Http/Controllers/Public/DirectoryController.php
 
 		-
-			message: "#^Only booleans are allowed in &&, string\\|null given on the left side\\.$#"
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Organization\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>base_price" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>description" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>emergency_info" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>insurance_accepted" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>payment_methods" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>photos" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>rating_average" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>rating_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>services_offered" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>species_treated" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryController.php
+
+		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 2
+			path: app/Http/Controllers/Public/DirectoryPageController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: app/Http/Controllers/Public/DirectoryPageController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: app/Http/Controllers/Public/EmergencyController.php
+
+		-
+			message: '#^Parameter \#1 \$caseId of job class App\\Jobs\\ProcessEmergencyTriage constructor expects string in App\\Jobs\\ProcessEmergencyTriage\:\:dispatch\(\), int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/EmergencyController.php
+
+		-
+			message: '#^Parameter \#1 \$animal of static method App\\Domain\\Pets\\PublicPetPresenter\:\:pet\(\) expects App\\Models\\Animal, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/LostPetController.php
+
+		-
+			message: '#^Parameter \#1 \$org of static method App\\Domain\\Pets\\PublicPetPresenter\:\:practice\(\) expects App\\Models\\Organization\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/LostPetController.php
+
+		-
+			message: '#^Parameter \#1 \$animal of static method App\\Domain\\Pets\\PublicPetPresenter\:\:pet\(\) expects App\\Models\\Animal, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/PetProfileController.php
+
+		-
+			message: '#^Parameter \#1 \$org of static method App\\Domain\\Pets\\PublicPetPresenter\:\:practice\(\) expects App\\Models\\Organization\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/PetProfileController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>message" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Webhooks/PaymentWebhookController.php
+
+		-
+			message: '#^Instanceof between Laravel\\Sanctum\\PersonalAccessToken and Laravel\\Sanctum\\PersonalAccessToken will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Middleware/EnsurePortalOwner.php
+
+		-
+			message: '#^Instanceof between Laravel\\Sanctum\\PersonalAccessToken and Laravel\\Sanctum\\PersonalAccessToken will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Middleware/EnsureTokenOrganization.php
+
+		-
+			message: '#^Only booleans are allowed in &&, string\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
 			count: 1
 			path: app/Jobs/ProcessEmergencyTriage.php
 
 		-
-			message: "#^Method App\\\\Models\\\\Animal\\:\\:getActiveVaccinations\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Models/AnesthesiaRecord.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>vital_ranges" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Models/Animal.php
 
 		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
+			message: '#^Using nullsafe property access "\?\-\>vital_ranges_override" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Models/AuditLog.php
+			path: app/Models/Animal.php
 
 		-
-			message: "#^Variable property access on mixed\\.$#"
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Models/Appointment.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Models/Appointment.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''cancelled''\|''checked_in''\|''completed''\|''confirmed''\|''held''\|''in_progress''\|''no_show''\|''requested'' and ''slot_exceeded'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Appointment.php
+
+		-
+			message: '#^Variable property access on mixed\.$#'
+			identifier: property.dynamicName
 			count: 2
 			path: app/Models/BaseModel.php
 
 		-
-			message: "#^Variable property access on \\$this\\(App\\\\Models\\\\Country\\)\\.$#"
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Models/ClinicalRecord.php
+
+		-
+			message: '#^Variable property access on \$this\(App\\Models\\Country\)\.$#'
+			identifier: property.dynamicName
 			count: 1
 			path: app/Models/Country.php
 
 		-
-			message: "#^Call to static method disk\\(\\) on an unknown class Storage\\.$#"
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: app/Models/Deworming.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Models/HospitalizationRecord.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
 			count: 2
-			path: app/Models/Document.php
+			path: app/Models/InventoryBatch.php
 
 		-
-			message: "#^Call to static method random\\(\\) on an unknown class Str\\.$#"
+			message: '#^Casting to float something that''s already float\.$#'
+			identifier: cast.useless
 			count: 1
-			path: app/Models/Document.php
+			path: app/Models/Invoice.php
 
 		-
-			message: "#^Method App\\\\Models\\\\InventoryItem\\:\\:getActiveBatches\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
 			count: 1
-			path: app/Models/InventoryItem.php
+			path: app/Models/Invoice.php
 
 		-
-			message: "#^Method App\\\\Models\\\\InventoryItem\\:\\:getExpiringBatches\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<int, stdClass\\>\\.$#"
-			count: 1
-			path: app/Models/InventoryItem.php
-
-		-
-			message: "#^Method App\\\\Models\\\\Medication\\:\\:batch\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Relations\\\\BelongsTo but returns Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\InventoryBatch\\>\\.$#"
+			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
+			identifier: ternary.condNotBoolean
 			count: 1
 			path: app/Models/Medication.php
 
 		-
-			message: "#^Method App\\\\Models\\\\Organization\\:\\:getActiveMembership\\(\\) should return App\\\\Models\\\\Membership\\|null but returns Illuminate\\\\Database\\\\Eloquent\\\\Model\\|null\\.$#"
+			message: '#^Method App\\Models\\Organization\:\:getActiveMembership\(\) should return App\\Models\\Membership\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Models/Organization.php
 
 		-
-			message: "#^Method App\\\\Models\\\\Service\\:\\:getCurrentPrice\\(\\) should return App\\\\Models\\\\ServicePricing\\|null but returns Illuminate\\\\Database\\\\Eloquent\\\\Model\\|null\\.$#"
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 2
+			path: app/Models/Organization.php
+
+		-
+			message: '#^Relation ''organizations'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Payment.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>user" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Payment.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: app/Models/Practitioner.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 2
+			path: app/Models/Schedule.php
+
+		-
+			message: '#^Only booleans are allowed in &&, array\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: app/Models/Schedule.php
+
+		-
+			message: '#^Method App\\Models\\Service\:\:getCurrentPrice\(\) should return App\\Models\\ServicePricing\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Models/Service.php
 
 		-
-			message: "#^Parameter \\#1 \\$string of function str_pad expects string, \\(float\\|int\\) given\\.$#"
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 2
+			path: app/Models/Vaccination.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Models/Vaccination.php
 
 		-
-			message: "#^Method App\\\\Models\\\\Vaccine\\:\\:batches\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Relations\\\\HasMany but returns Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\InventoryBatch\\>\\.$#"
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Models/Vaccine.php
+			path: app/Notifications/AppointmentReminder.php
 
 		-
-			message: "#^Parameter \\#1 \\$action of method Filament\\\\Panel\\:\\:registration\\(\\) expects array\\<class\\-string, string\\>\\|Closure\\|string\\|null, false given\\.$#"
-			count: 1
-			path: app/Providers/Filament/PlatformPanelProvider.php
-
-		-
-			message: "#^Parameter \\#1 \\$colors of method Filament\\\\Panel\\:\\:colors\\(\\) expects array\\<string, array\\{50\\: string, 100\\: string, 200\\: string, 300\\: string, 400\\: string, 500\\: string, 600\\: string, 700\\: string, \\.\\.\\.\\}\\|string\\>\\|Closure, array\\{primary\\: array\\{50\\: '\\#f0fdf4', 100\\: '\\#dcfce7', 200\\: '\\#bbf7d0', 300\\: '\\#86efac', 400\\: '\\#4ade80', 500\\: '\\#22c55e', 600\\: '\\#16a34a', 700\\: '\\#15803d', \\.\\.\\.\\}\\} given\\.$#"
+			message: '#^Parameter \#1 \$action of method Filament\\Panel\:\:registration\(\) expects array\<mixed\>\|Closure\|string\|null, false given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Providers/Filament/PlatformPanelProvider.php
 
 		-
-			message: "#^Parameter \\#1 \\$action of method Filament\\\\Panel\\:\\:registration\\(\\) expects array\\<class\\-string, string\\>\\|Closure\\|string\\|null, false given\\.$#"
+			message: '#^Parameter \#1 \$action of method Filament\\Panel\:\:registration\(\) expects array\<mixed\>\|Closure\|string\|null, false given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Providers/Filament/PracticePanelProvider.php
 
 		-
-			message: "#^Parameter \\#1 \\$colors of method Filament\\\\Panel\\:\\:colors\\(\\) expects array\\<string, array\\{50\\: string, 100\\: string, 200\\: string, 300\\: string, 400\\: string, 500\\: string, 600\\: string, 700\\: string, \\.\\.\\.\\}\\|string\\>\\|Closure, array\\{primary\\: array\\{50\\: '\\#eff6ff', 100\\: '\\#dbeafe', 200\\: '\\#bfdbfe', 300\\: '\\#93c5fd', 400\\: '\\#60a5fa', 500\\: '\\#3b82f6', 600\\: '\\#2563eb', 700\\: '\\#1d4ed8', \\.\\.\\.\\}\\} given\\.$#"
+			message: '#^Parameter \#1 \$organizationId of method App\\Services\\EmergencyRoutingService\:\:checkSpeciesCapability\(\) expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
 			count: 1
-			path: app/Providers/Filament/PracticePanelProvider.php
+			path: app/Services/EmergencyRoutingService.php
 
 		-
-			message: "#^Parameter \\#1 \\$string of function str_pad expects string, \\(float\\|int\\) given\\.$#"
+			message: '#^Parameter \#1 \$organizationId of method App\\Services\\EmergencyRoutingService\:\:hasActiveDutyShift\(\) expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/EmergencyRoutingService.php
+
+		-
+			message: '#^Casting to array something that''s already array\.$#'
+			identifier: cast.useless
+			count: 1
+			path: app/Services/FiscalizationService.php
+
+		-
+			message: '#^Only booleans are allowed in &&, App\\Models\\Owner\|App\\Models\\User\|null given on the right side\.$#'
+			identifier: booleanAnd.rightNotBoolean
+			count: 1
+			path: app/Services/SchedulingService.php
+
+		-
+			message: '#^Parameter \#2 \$service of method App\\Services\\SchedulingService\:\:reserveResources\(\) expects App\\Models\\Service, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SchedulingService.php
+
+		-
+			message: '#^Parameter \#2 \$service of method App\\Services\\SchedulingService\:\:verifyResourcesAvailable\(\) expects App\\Models\\Service, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SchedulingService.php
+
+		-
+			message: '#^Parameter \#6 \$practitionerId of static method App\\Models\\Appointment\:\:findConflicts\(\) expects string\|null, int\<0, max\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SchedulingService.php
+
+		-
+			message: '#^Parameter \#7 \$roomId of static method App\\Models\\Appointment\:\:findConflicts\(\) expects string\|null, int\<0, max\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SchedulingService.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Carbon\\Carbon\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 3
+			path: app/Services/VaccinationService.php
+
+		-
+			message: '#^Parameter \#1 \$reminderId of job class App\\Jobs\\SendVaccinationReminder constructor expects string in App\\Jobs\\SendVaccinationReminder\:\:dispatch\(\), int\<0, max\> given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Services/VaccinationService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Support/Auth/OrganizationTokens.php
