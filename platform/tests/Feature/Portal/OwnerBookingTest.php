@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Portal;
 
+use App\Mail\StaffAppointmentRequestMail;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Organization;
@@ -12,6 +13,7 @@ use App\Models\Service;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\UsesRlsRole;
@@ -227,5 +229,53 @@ class OwnerBookingTest extends TestCase
     public function aStaffTokenOrAnonymousCallerCannotBook(): void
     {
         $this->postJson('/api/portal/appointments', $this->payload($this->direct, $this->petA))->assertUnauthorized();
+    }
+
+    /** @return array{0: string, 1: string} e-mails of a reception user (notified) and a veterinarian user (not notified) */
+    private function seedStaff(int $orgId): array
+    {
+        return $this->asOwner(function () use ($orgId) {
+            $make = function (string $email, string $role) use ($orgId): void {
+                $userId = DB::table('users')->insertGetId(['email' => $email, 'password' => 'x', 'first_name' => 'Staff', 'last_name' => 'User', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('user_organizations')->insert(['user_id' => $userId, 'organization_id' => $orgId, 'is_default' => true, 'joined_at' => now()]);
+                $roleId = DB::table('roles')->where('key', $role)->value('id') ?? DB::table('roles')->insertGetId(['key' => $role, 'name' => $role, 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('user_roles')->insert(['user_id' => $userId, 'organization_id' => $orgId, 'role_id' => $roleId]);
+            };
+            $make('recepcija@example.test', 'reception');
+            $make('veterinar@example.test', 'veterinarian');
+
+            return ['recepcija@example.test', 'veterinar@example.test'];
+        });
+    }
+
+    #[Test]
+    public function anIndirectRequestNotifiesReceptionByMailWithoutPersonalDataAndADirectConfirmedOneDoesNot(): void
+    {
+        [$reception, $vet] = $this->seedStaff($this->org->id);
+        Mail::fake();
+
+        $this->postJson('/api/portal/appointments', $this->payload($this->direct, $this->petA, '09:00'), $this->bearer($this->ownerA))->assertCreated();
+        Mail::assertNothingSent(); // direct + confirmed immediately: nothing is waiting for staff
+
+        $this->postJson('/api/portal/appointments', $this->payload($this->indirect, $this->petA, '10:00', ['reason' => 'Kasalj sumnjiv']), $this->bearer($this->ownerA))->assertCreated();
+        Mail::assertSent(StaffAppointmentRequestMail::class, 1);
+        Mail::assertSent(StaffAppointmentRequestMail::class, function (StaffAppointmentRequestMail $mail) use ($reception, $vet) {
+            $rendered = $mail->render();
+
+            return $mail->hasTo($reception) && ! $mail->hasTo($vet)
+                && str_contains($rendered, 'Kontrola')
+                && ! str_contains($rendered, 'Reks') && ! str_contains($rendered, 'Ana') && ! str_contains($rendered, 'Kasalj');
+        });
+    }
+
+    #[Test]
+    public function thePracticeCanSwitchTheRequestNoticeOff(): void
+    {
+        $this->seedStaff($this->org->id);
+        $this->asOwner(fn () => $this->org->forceFill(['settings' => ['notifications' => ['appointment_requested' => false]]])->save());
+        Mail::fake();
+
+        $this->postJson('/api/portal/appointments', $this->payload($this->indirect, $this->petA, '10:00'), $this->bearer($this->ownerA))->assertCreated();
+        Mail::assertNothingSent();
     }
 }

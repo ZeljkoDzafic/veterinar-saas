@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Scheduling;
 
+use App\Mail\StaffAppointmentRequestMail;
 use App\Models\Organization;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -182,5 +184,26 @@ class PublicBookingTrustTest extends TestCase
         $ghost->assertNotFound();
 
         $this->book(['service_id' => $this->serviceId, 'starts_at' => now()->addDays(2)->toIso8601String()])->assertUnprocessable();
+    }
+
+    #[Test]
+    public function anAnonymousRequestNotifiesOnlyThisPracticesReceptionAndAdmins(): void
+    {
+        $this->asOwner(function () {
+            $make = function (int $orgId, string $email, string $role): void {
+                $userId = DB::table('users')->insertGetId(['email' => $email, 'password' => 'x', 'first_name' => 'S', 'last_name' => 'U', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('user_organizations')->insert(['user_id' => $userId, 'organization_id' => $orgId, 'is_default' => true, 'joined_at' => now()]);
+                $roleId = DB::table('roles')->where('key', $role)->value('id') ?? DB::table('roles')->insertGetId(['key' => $role, 'name' => $role, 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('user_roles')->insert(['user_id' => $userId, 'organization_id' => $orgId, 'role_id' => $roleId]);
+            };
+            $make($this->org->id, 'admin-ovdje@example.test', 'org_admin');
+            $make($this->other->id, 'admin-drugdje@example.test', 'org_admin');
+        });
+        Mail::fake();
+
+        $this->postJson('/api/public/'.$this->org->slug.'/booking/appointments', $this->payload())->assertCreated();
+
+        Mail::assertSent(StaffAppointmentRequestMail::class, 1);
+        Mail::assertSent(StaffAppointmentRequestMail::class, fn (StaffAppointmentRequestMail $m) => $m->hasTo('admin-ovdje@example.test') && ! $m->hasTo('admin-drugdje@example.test'));
     }
 }

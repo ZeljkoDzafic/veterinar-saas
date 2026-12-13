@@ -3,6 +3,7 @@
 namespace App\Domain\Scheduling;
 
 use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Notifications\StaffRequestNotifier;
 use App\Domain\Scheduling\Exceptions\BookingConflictException;
 use App\Domain\Scheduling\Exceptions\MissingRequiredResourceException;
 use App\Models\Animal;
@@ -35,6 +36,7 @@ class OwnerBookingService
         private readonly TenantContext $tenants,
         private readonly OutboxEventRecorder $outbox,
         private readonly AuditLogger $audit,
+        private readonly StaffRequestNotifier $staffNotifier,
     ) {}
 
     /** @return list<array<string, mixed>> usluge koje se smiju zakazati online (allow-lista polja) */
@@ -168,6 +170,10 @@ class OwnerBookingService
             $this->audit->record('portal.appointment_booked', $appointment, [
                 'owner_id' => $owner->id, 'status' => $appointment->status, 'service_id' => $service->id,
             ], organizationId: $owner->organization_id, entityType: 'appointments', entityId: $appointment->id);
+
+            if ($appointment->status === 'requested') {
+                $this->staffNotifier->appointmentRequested($appointment, 'portal');
+            }
 
             return $appointment->load(['service', 'practitioner', 'animal']);
         });

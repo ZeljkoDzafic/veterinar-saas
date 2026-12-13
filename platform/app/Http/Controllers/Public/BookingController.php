@@ -188,6 +188,7 @@ class BookingController extends Controller
             ]);
         });
 
+        app(\App\Domain\Notifications\StaffRequestNotifier::class)->appointmentRequested($appointment, 'public');
         app(AuditLogger::class)->record('public_booking.requested', $appointment, ['source' => 'public'], organizationId: $org->id);
 
         return response()->json([
