@@ -60,6 +60,11 @@ class Animal extends BaseModel
         return $this->hasMany(AnimalAllergy::class);
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
     public function weights(): HasMany
     {
         return $this->hasMany(AnimalWeight::class);

@@ -8,6 +8,7 @@ use App\Filament\Practice\Resources\AnimalResource\Pages\EditAnimal;
 use App\Filament\Practice\Resources\AnimalResource\Pages\ListAnimals;
 use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
+use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAttachments;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewWeights;
 use App\Filament\Practice\Support\MicrochipNotices;
@@ -259,6 +260,7 @@ class AnimalResource extends Resource
             ViewEncounters::class,
             ViewAllergies::class,
             ViewWeights::class,
+            ViewAttachments::class,
         ];
     }
 
