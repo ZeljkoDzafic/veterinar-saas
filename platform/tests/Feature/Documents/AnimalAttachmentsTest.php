@@ -89,7 +89,11 @@ class AnimalAttachmentsTest extends TestCase
     public function aTooLargeFileAndAnUnknownKindAreRefused(): void
     {
         $animal = $this->makeAnimal($this->org, $this->makeOwner($this->org, 'p3@example.test'), 'Maza');
-        $big = UploadedFile::fake()->createWithContent('velika.pdf', "%PDF-1.4\n".str_repeat('a', AnimalAttachmentService::MAX_BYTES + 10));
+        $path = tempnam(sys_get_temp_dir(), 'big');
+        $handle = fopen($path, 'wb');
+        ftruncate($handle, AnimalAttachmentService::MAX_BYTES + 1024); // sparse file: the size check comes first, so no 10 MB string in memory
+        fclose($handle);
+        $big = new UploadedFile($path, 'velika.pdf', 'application/pdf', null, true);
         try {
             app(AnimalAttachmentService::class)->attach($animal, $big, 'report');
             $this->fail('too large');

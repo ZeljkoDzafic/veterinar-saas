@@ -109,7 +109,7 @@ class LostPetPhotoTest extends TestCase
         $h = $this->bearer($this->owner);
         $id = $this->report($h);
 
-        $this->post('/api/portal/lost-pets/'.$id.'/photo', ['photo' => $this->jpegWithExif(2400, 1600)], $h)->assertOk();
+        $this->post('/api/portal/lost-pets/'.$id.'/photo', ['photo' => $this->jpegWithExif(1500, 1000)], $h)->assertOk();
         $row = $this->asOwner(fn () => DB::table('lost_pet_reports')->where('id', $id)->first());
         [$w, $hgt] = getimagesizefromstring(Storage::disk('local')->get($row->photo_path));
         $this->assertSame(1280, max($w, $hgt));
