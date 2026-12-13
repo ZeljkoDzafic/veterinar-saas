@@ -20,6 +20,6 @@ return [
         'rate_limit_per_user_per_minute' => (int) env('AI_NOTE_DRAFT_USER_PER_MINUTE', 6),
         'rate_limit_per_practice_per_minute' => (int) env('AI_NOTE_DRAFT_PRACTICE_PER_MINUTE', 20),
         // Cijena po milion tokena (ulaz + izlaz) u valuti ugovora s provajderom; NULL = novac se ne računa (odluka O-4).
-        'cost_per_million_tokens' => env('AI_NOTE_DRAFT_COST_PER_MILLION_TOKENS') !== null ? (float) env('AI_NOTE_DRAFT_COST_PER_MILLION_TOKENS') : null,
+        'cost_per_million_tokens' => is_numeric(env('AI_NOTE_DRAFT_COST_PER_MILLION_TOKENS')) ? (float) env('AI_NOTE_DRAFT_COST_PER_MILLION_TOKENS') : null,
     ],
 ];
