@@ -7,6 +7,7 @@ use App\Filament\Practice\Resources\AppointmentDepositResource\Pages\ListAppoint
 use App\Filament\Practice\Resources\OwnerPackageResource;
 use App\Filament\Practice\Resources\OwnerPackageResource\Pages\ListOwnerPackages;
 use App\Filament\Practice\Resources\ServicePackageResource;
+use App\Filament\Practice\Resources\ServiceResource\Pages\CreateService;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\Organization;
@@ -102,5 +103,27 @@ class DepositsPackagesPanelTest extends TestCase
             ->callAction(TestAction::make('confirmPayment')->table($purchase), ['method' => 'cash'])
             ->assertNotified();
         $this->assertSame('active', $purchase->refresh()->status);
+    }
+
+    #[Test]
+    public function theServiceFormShowsTheDepositRuleOnlyWithTheFlagAndSavesIt(): void
+    {
+        $admin = $this->memberOf($this->org, 'org_admin');
+        $this->actAsMember($admin, $this->org);
+
+        Livewire::test(CreateService::class)
+            ->assertDontSee(__('deposits.rule.section'));
+
+        config(['deposits.enabled' => true]);
+        Livewire::test(CreateService::class)
+            ->assertSee(__('deposits.rule.section'))
+            ->fillForm(['name' => 'Kastracija', 'type' => 'surgery', 'booking_mode' => 'direct', 'duration_minutes' => 45, 'deposit_mode' => 'percent', 'deposit_value' => 25, 'deposit_due_hours' => 24, 'deposit_refund_hours' => 48])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $saved = Service::query()->where('name', 'Kastracija')->firstOrFail();
+        $this->assertSame('percent', $saved->deposit_mode);
+        $this->assertSame('25.00', $saved->deposit_value);
+        $this->assertTrue($saved->deposit_forfeit_on_no_show);
     }
 }
