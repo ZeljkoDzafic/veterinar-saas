@@ -8,6 +8,7 @@ return [
     'ai_usage_daily',
     'anesthesia_records',
     'animal_allergies',
+    'animal_owner_profiles',
     'animal_public_profiles',
     'animal_weights',
     'animals',
