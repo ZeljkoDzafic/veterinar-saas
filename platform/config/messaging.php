@@ -1,8 +1,8 @@
 <?php
 
 /*
-| Channel cascade for owner messages (spec 008, ADR-0019): one-time login codes (OTP) and appointment
-| reminders go over the FIRST channel in the configured order that is (1) switched on by its own flag,
+| Channel cascade for owner messages (spec 008, ADR-0019): one-time login codes (OTP), appointment
+| reminders, appointment confirmations and waiting-list offers (C-14) go over the FIRST channel in the configured order that is (1) switched on by its own flag,
 | (2) fully configured (fail-closed: no keys, no channel), (3) switched on for the owner's practice,
 | (4) allowed by the owner (consent / not withdrawn) and (5) reachable for this owner (linked chat,
 | phone number, e-mail). A failing channel falls through to the next one.
@@ -15,6 +15,9 @@ return [
     'order' => [
         'otp' => array_values(array_filter(array_map('trim', explode(',', (string) env('OTP_CHANNEL_ORDER', 'telegram,viber,whatsapp,sms,mail'))))),
         'reminder' => array_values(array_filter(array_map('trim', explode(',', (string) env('REMINDER_CHANNEL_ORDER', 'telegram,viber,whatsapp,sms,mail,push'))))),
+        // C-14: appointment confirmation and waiting-list offer use the same cascade; push is reminders only.
+        'confirmation' => array_values(array_filter(array_map('trim', explode(',', (string) env('CONFIRMATION_CHANNEL_ORDER', 'telegram,viber,whatsapp,sms,mail'))))),
+        'waitlist' => array_values(array_filter(array_map('trim', explode(',', (string) env('WAITLIST_CHANNEL_ORDER', 'telegram,viber,whatsapp,sms,mail'))))),
     ],
 
     // Lifetime of the one-time token that links an owner's chat to a practice (handed out at reception).
@@ -51,6 +54,8 @@ return [
             'templates' => [
                 'otp' => env('WHATSAPP_TEMPLATE_OTP', ''),
                 'reminder' => env('WHATSAPP_TEMPLATE_REMINDER', ''),
+                'confirmation' => env('WHATSAPP_TEMPLATE_CONFIRMATION', ''),  // variables: animal, practice, when
+                'waitlist' => env('WHATSAPP_TEMPLATE_WAITLIST', ''),          // variables: animal, practice, when, hours
             ],
             'otp_code_button' => (bool) env('WHATSAPP_OTP_CODE_BUTTON', true),
             'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'hr'),
@@ -65,6 +70,8 @@ return [
         'mail' => [
             'enabled_otp' => (bool) env('OTP_EMAIL_ENABLED', false),
             'enabled_reminder' => (bool) env('REMINDER_EMAIL_ENABLED', true),
+            'enabled_confirmation' => (bool) env('CONFIRMATION_EMAIL_ENABLED', true),
+            'enabled_waitlist' => (bool) env('WAITLIST_EMAIL_ENABLED', true),
         ],
         'push' => [
             'enabled_reminder' => (bool) env('REMINDER_PUSH_ENABLED', true),

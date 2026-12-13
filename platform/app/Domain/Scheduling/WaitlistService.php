@@ -2,8 +2,9 @@
 
 namespace App\Domain\Scheduling;
 
-use App\Domain\Notifications\AppointmentReminderService;
-use App\Mail\VaccinationReminderMail;
+use App\Domain\Messaging\ChannelDispatcher;
+use App\Domain\Messaging\OutboundMessage;
+use App\Domain\Messaging\Purpose;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Organization;
@@ -11,12 +12,9 @@ use App\Models\Owner;
 use App\Models\Service;
 use App\Models\Species;
 use App\Models\Waitlist;
-use App\Support\Sms\SmsGateway;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Throwable;
 
 /**
  * D-03: waiting list. A person who found no free slot joins the list (unverified owner and animal
@@ -27,7 +25,7 @@ use Throwable;
  */
 class WaitlistService
 {
-    public function __construct(private readonly SmsGateway $sms) {}
+    public function __construct(private readonly ChannelDispatcher $dispatcher) {}
 
     /**
      * @param  array{first_name: string, last_name: string, phone: string, email?: ?string, sms?: bool}  $owner
@@ -136,6 +134,7 @@ class WaitlistService
         return $expired;
     }
 
+    /** C-14: the offer goes over the shared channel cascade (consent, practice switch, reachability, fall-through). */
     private function notify(Waitlist $entry, CarbonInterface $startsAt): bool
     {
         $owner = $entry->owner;
@@ -148,28 +147,21 @@ class WaitlistService
             'when' => $startsAt->copy()->setTimezone((string) config('app.display_timezone'))->format('d.m.Y. H:i'),
             'hours' => (int) config('booking.waitlist.offer_hours'),
         ];
-        $locale = $owner->preferred_language ?: config('app.locale');
 
-        foreach (app(AppointmentReminderService::class)->channelsFor($owner) as $channel) {
-            if (! in_array($channel, ['mail', 'sms'], true)) {
-                continue; // an offer is text with a time; push stays neutral
-            }
-            try {
-                if ($channel === 'mail') {
-                    Mail::to($owner->email)->send(new VaccinationReminderMail([
-                        'title' => __('reminders.waitlist_subject', $params, $locale),
-                        'body' => __('reminders.waitlist_body', $params, $locale),
-                    ]));
-                } else {
-                    $this->sms->send((string) $owner->phone, __('reminders.waitlist_body', $params, $locale));
-                }
+        return $this->dispatcher->deliver(
+            [$owner],
+            Purpose::Waitlist,
+            function (Owner $o) use ($params): OutboundMessage {
+                $locale = $o->preferred_language ?: (string) config('app.locale');
 
-                return true;
-            } catch (Throwable) {
-                continue;
-            }
-        }
-
-        return false;
+                return new OutboundMessage(
+                    Purpose::Waitlist,
+                    (string) __('reminders.waitlist_body', $params, $locale),
+                    (string) __('reminders.waitlist_subject', $params, $locale),
+                    $locale,
+                    [$params['animal'], $params['practice'], $params['when'], (string) $params['hours']],
+                );
+            },
+        )->delivered();
     }
 }

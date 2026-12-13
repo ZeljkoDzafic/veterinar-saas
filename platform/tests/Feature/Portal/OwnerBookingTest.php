@@ -255,7 +255,8 @@ class OwnerBookingTest extends TestCase
         Mail::fake();
 
         $this->postJson('/api/portal/appointments', $this->payload($this->direct, $this->petA, '09:00'), $this->bearer($this->ownerA))->assertCreated();
-        Mail::assertNothingSent(); // direct + confirmed immediately: nothing is waiting for staff
+        Mail::assertNotSent(StaffAppointmentRequestMail::class); // direct + confirmed immediately: nothing is waiting for staff
+        Mail::assertSent(\App\Mail\VaccinationReminderMail::class, fn ($m) => $m->hasTo('a@example.test') && str_contains($m->message['body'], 'Reks')); // C-14: the owner gets the confirmation
 
         $this->postJson('/api/portal/appointments', $this->payload($this->indirect, $this->petA, '10:00', ['reason' => 'Kasalj sumnjiv']), $this->bearer($this->ownerA))->assertCreated();
         Mail::assertSent(StaffAppointmentRequestMail::class, 1);

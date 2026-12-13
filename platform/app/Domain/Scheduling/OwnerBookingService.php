@@ -3,6 +3,7 @@
 namespace App\Domain\Scheduling;
 
 use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Notifications\AppointmentConfirmationService;
 use App\Domain\Notifications\StaffRequestNotifier;
 use App\Domain\Scheduling\Exceptions\BookingConflictException;
 use App\Domain\Scheduling\Exceptions\MissingRequiredResourceException;
@@ -37,6 +38,7 @@ class OwnerBookingService
         private readonly OutboxEventRecorder $outbox,
         private readonly AuditLogger $audit,
         private readonly StaffRequestNotifier $staffNotifier,
+        private readonly AppointmentConfirmationService $confirmations,
     ) {}
 
     /** @return list<array<string, mixed>> usluge koje se smiju zakazati online (allow-lista polja) */
@@ -165,6 +167,7 @@ class OwnerBookingService
                 $this->outbox->record((string) $owner->organization_id, 'appointment.confirmed', Appointment::class, $appointment->id, [
                     'starts_at' => $appointment->starts_at->toIso8601String(), 'source' => 'owner_portal',
                 ]);
+                $this->confirmations->send($appointment);
             }
 
             $this->audit->record('portal.appointment_booked', $appointment, [
