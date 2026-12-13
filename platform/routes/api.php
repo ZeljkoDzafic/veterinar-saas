@@ -37,6 +37,10 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
     Route::get('/directory', [DirectoryProfileApiController::class, 'index'])->middleware('throttle:60,1');
     Route::get('/directory/{slug}', [DirectoryProfileApiController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:60,1');
 
+    // Brisanje/izvoz naloga iz aplikacije: isti tok i isti neutralan odgovor kao web obrazac /vlasnik/zahtjev (PD-01).
+    // NIJE u sistemskoj ulozi: servis sam sužava pristup (OrganizationRunner), kao web obrazac.
+    Route::post('/owner-requests', [OwnerRequestController::class, 'submitFromApp'])->middleware('throttle:5,1');
+
     // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
     Route::middleware('public.system')->group(function () {
         Route::get('/practices', [DirectoryController::class, 'index']);
@@ -53,9 +57,6 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
         Route::get('/emergency/{token}', [EmergencyController::class, 'status'])
             ->where('token', '[A-Za-z0-9]{48}')
             ->middleware('throttle:20,1');
-
-        // Brisanje/izvoz naloga iz aplikacije: isti tok i isti neutralan odgovor kao web obrazac /vlasnik/zahtjev (PD-01).
-        Route::post('/owner-requests', [OwnerRequestController::class, 'submitFromApp'])->middleware('throttle:5,1');
 
         // Izgubljeni ljubimci i QR profil (spec 006): allow-lista bez podataka vlasnika, bez koordinata.
         Route::get('/lost-pets', [LostPetController::class, 'index'])->middleware('throttle:30,1');
