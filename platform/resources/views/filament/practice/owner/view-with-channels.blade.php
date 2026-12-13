@@ -1,5 +1,5 @@
-<div>
-    @include('filament-panels::resources.pages.view-record')
+<x-filament-panels::page>
+    {{ $this->content }}
 
     @if ($channelLink)
         <div class="fi-section p-4 mt-4 rounded-xl ring-1 ring-gray-950/10" data-testid="channel-link">
@@ -9,4 +9,4 @@
             <div class="mt-2" style="max-width: 240px">{!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(1)->generate($channelLink) !!}</div>
         </div>
     @endif
-</div>
+</x-filament-panels::page>

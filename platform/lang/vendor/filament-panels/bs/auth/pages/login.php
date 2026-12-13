@@ -1,6 +1,26 @@
 <?php
 
 return array (
+  'actions' => 
+  array (
+    'register' => 
+    array (
+      'before' => 'ili',
+      'label' => 'napravite nalog',
+    ),
+    'request_password_reset' => 
+    array (
+      'label' => 'Zaboravili ste šifru?',
+    ),
+  ),
+  'notifications' => 
+  array (
+    'throttled' => 
+    array (
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
+      'title' => 'Previše pokušaja prijave. Pokušajte ponovo za :seconds sekundi.',
+    ),
+  ),
   'title' => 'Login',
   'heading' => 'Prijavite se na svoj račun',
   'form' => 
@@ -28,26 +48,6 @@ return array (
   'messages' => 
   array (
     'failed' => 'Vaša kombinacija se ne poklapa sa našom evidencijom.',
-  ),
-  'notifications' => 
-  array (
-    'throttled' => 
-    array (
-      'title' => 'Previše pokušaja prijave. Pokušajte ponovo za :seconds sekundi.',
-      'body' => 'Please try again in :seconds seconds.',
-    ),
-  ),
-  'actions' => 
-  array (
-    'register' => 
-    array (
-      'before' => 'or',
-      'label' => 'sign up for an account',
-    ),
-    'request_password_reset' => 
-    array (
-      'label' => 'Forgot password?',
-    ),
   ),
   'multi_factor' => 
   array (

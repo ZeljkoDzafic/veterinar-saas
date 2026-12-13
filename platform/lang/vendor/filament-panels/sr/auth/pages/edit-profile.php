@@ -14,13 +14,20 @@ return array (
     ),
     'password' => 
     array (
-      'label' => 'Nova lozinka',
+      'label' => 'Nova šifra',
       'validation_attribute' => 'lozinka',
     ),
     'password_confirmation' => 
     array (
-      'label' => 'Potvrdite novu lozinku',
+      'label' => 'Potvrdite novu šifru',
       'validation_attribute' => 'potvrda lozinke',
+    ),
+    'actions' => 
+    array (
+      'save' => 
+      array (
+        'label' => 'Sačuvaj izmjene',
+      ),
     ),
     'current_password' => 
     array (
@@ -28,28 +35,17 @@ return array (
       'below_content' => 'Zbog bezbednosti morate da potvrdite lozinku za nastavak.',
       'validation_attribute' => 'trenutna lozinka',
     ),
-    'actions' => 
-    array (
-      'save' => 
-      array (
-        'label' => 'Sačuvaj izmene',
-      ),
-    ),
-  ),
-  'multi_factor_authentication' => 
-  array (
-    'label' => 'Dvostruka autentifikacija (2FA)',
   ),
   'notifications' => 
   array (
+    'saved' => 
+    array (
+      'title' => 'Sačuvano',
+    ),
     'email_change_verification_sent' => 
     array (
       'title' => 'Zahtev za izmenu adrese e-pošte je poslat',
       'body' => 'Zahtev za izmenu adrese e-pošte je poslat na :email. Proverite svoju e-poštu kako bi verifikovali promenu.',
-    ),
-    'saved' => 
-    array (
-      'title' => 'Sačuvano',
     ),
     'throttled' => 
     array (
@@ -61,7 +57,11 @@ return array (
   array (
     'cancel' => 
     array (
-      'label' => 'Odustani',
+      'label' => 'Otkaži',
     ),
+  ),
+  'multi_factor_authentication' => 
+  array (
+    'label' => 'Dvostruka autentifikacija (2FA)',
   ),
 );

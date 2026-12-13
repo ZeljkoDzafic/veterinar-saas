@@ -1,8 +1,8 @@
 <?php
 
 return array (
-  'title' => 'Resetujte lozinku',
-  'heading' => 'Zaboravili ste lozinku?',
+  'title' => 'Ponovno postavljanje šifre',
+  'heading' => 'Zaboravili ste šifru?',
   'actions' => 
   array (
     'login' => 
@@ -28,12 +28,12 @@ return array (
   array (
     'sent' => 
     array (
-      'body' => 'Ako vaš nalog ne postoji nećete dobiti poruku e-poštom.',
+      'body' => 'Ako nalog ne postoji, poruku nećete dobiti.',
     ),
     'throttled' => 
     array (
-      'title' => 'Previše slanja',
-      'body' => 'Pokušajte ponovo za :seconds s.',
+      'title' => 'Previše zahtjeva',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
 );

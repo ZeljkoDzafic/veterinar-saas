@@ -1,26 +1,26 @@
 <?php
 
 return array (
-  'title' => 'Reset your password',
-  'heading' => 'Forgot password?',
+  'title' => 'Ponovno postavljanje šifre',
+  'heading' => 'Zaboravili ste šifru?',
   'actions' => 
   array (
     'login' => 
     array (
-      'label' => 'back to login',
+      'label' => 'nazad na prijavu',
     ),
   ),
   'form' => 
   array (
     'email' => 
     array (
-      'label' => 'Email address',
+      'label' => 'Adresa e-pošte',
     ),
     'actions' => 
     array (
       'request' => 
       array (
-        'label' => 'Send email',
+        'label' => 'Pošalji poruku',
       ),
     ),
   ),
@@ -28,12 +28,12 @@ return array (
   array (
     'sent' => 
     array (
-      'body' => 'If your account doesn\'t exist, you will not receive the email.',
+      'body' => 'Ako nalog ne postoji, poruku nećete dobiti.',
     ),
     'throttled' => 
     array (
-      'title' => 'Too many requests',
-      'body' => 'Please try again in :seconds seconds.',
+      'title' => 'Previše zahtjeva',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
 );

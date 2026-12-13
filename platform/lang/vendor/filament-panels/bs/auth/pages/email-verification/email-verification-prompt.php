@@ -1,30 +1,30 @@
 <?php
 
 return array (
-  'title' => 'Verify your email address',
-  'heading' => 'Verify your email address',
+  'title' => 'Potvrdite adresu e-pošte',
+  'heading' => 'Potvrdite adresu e-pošte',
   'actions' => 
   array (
     'resend_notification' => 
     array (
-      'label' => 'Resend it',
+      'label' => 'Pošalji ponovo',
     ),
   ),
   'messages' => 
   array (
-    'notification_not_received' => 'Not received the email we sent?',
-    'notification_sent' => 'We\'ve sent an email to :email containing instructions on how to verify your email address.',
+    'notification_not_received' => 'Niste primili poruku koju smo poslali?',
+    'notification_sent' => 'Poslali smo poruku na :email s uputstvom kako da potvrdite adresu e-pošte.',
   ),
   'notifications' => 
   array (
     'notification_resent' => 
     array (
-      'title' => 'We\'ve resent the email.',
+      'title' => 'Poruka je ponovo poslana.',
     ),
     'notification_resend_throttled' => 
     array (
-      'title' => 'Too many resend attempts',
-      'body' => 'Please try again in :seconds seconds.',
+      'title' => 'Previše pokušaja slanja',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
 );

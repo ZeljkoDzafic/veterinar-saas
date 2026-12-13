@@ -10,7 +10,7 @@ return array (
   ),
   'filter' => 
   array (
-    'label' => 'Filter chart data',
+    'label' => 'Filtriraj podatke grafikona',
   ),
   'filters' => 
   array (
@@ -18,16 +18,16 @@ return array (
     array (
       'apply' => 
       array (
-        'label' => 'Apply',
+        'label' => 'Primijeni',
       ),
       'reset' => 
       array (
-        'label' => 'Reset',
+        'label' => 'Poništi',
       ),
     ),
   ),
   'empty' => 
   array (
-    'heading' => 'No data to display',
+    'heading' => 'Nema podataka za prikaz',
   ),
 );

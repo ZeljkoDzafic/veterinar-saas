@@ -2,13 +2,13 @@
 
 return array (
   'title' => 'Registracija',
-  'heading' => 'Registracija',
+  'heading' => 'Registrujte se',
   'actions' => 
   array (
     'login' => 
     array (
       'before' => 'ili',
-      'label' => 'se prijavite na postojeći nalog',
+      'label' => 'prijavite se na svoj nalog',
     ),
   ),
   'form' => 
@@ -23,18 +23,18 @@ return array (
     ),
     'password' => 
     array (
-      'label' => 'Lozinka',
-      'validation_attribute' => 'lozinka',
+      'label' => 'Šifra',
+      'validation_attribute' => 'šifra',
     ),
     'password_confirmation' => 
     array (
-      'label' => 'Potvrdite lozinku',
+      'label' => 'Potvrdite šifru',
     ),
     'actions' => 
     array (
       'register' => 
       array (
-        'label' => 'Registruj se',
+        'label' => 'Registrujte se',
       ),
     ),
   ),
@@ -43,7 +43,7 @@ return array (
     'throttled' => 
     array (
       'title' => 'Previše pokušaja registracije',
-      'body' => 'Pokušajte ponovo za :seconds s.',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
 );

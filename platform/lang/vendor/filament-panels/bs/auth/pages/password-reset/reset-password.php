@@ -1,28 +1,28 @@
 <?php
 
 return array (
-  'title' => 'Reset your password',
-  'heading' => 'Reset your password',
+  'title' => 'Ponovno postavljanje šifre',
+  'heading' => 'Postavite novu šifru',
   'form' => 
   array (
     'email' => 
     array (
-      'label' => 'Email address',
+      'label' => 'Adresa e-pošte',
     ),
     'password' => 
     array (
-      'label' => 'Password',
-      'validation_attribute' => 'password',
+      'label' => 'Šifra',
+      'validation_attribute' => 'šifra',
     ),
     'password_confirmation' => 
     array (
-      'label' => 'Confirm password',
+      'label' => 'Potvrdite šifru',
     ),
     'actions' => 
     array (
       'reset' => 
       array (
-        'label' => 'Reset password',
+        'label' => 'Postavi šifru',
       ),
     ),
   ),
@@ -30,8 +30,8 @@ return array (
   array (
     'throttled' => 
     array (
-      'title' => 'Too many reset attempts',
-      'body' => 'Please try again in :seconds seconds.',
+      'title' => 'Previše pokušaja',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
 );

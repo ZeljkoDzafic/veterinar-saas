@@ -1,29 +1,29 @@
 <?php
 
 return array (
-  'title' => 'Prijava',
-  'heading' => 'Prijava',
+  'title' => 'Login',
+  'heading' => 'Prijavite se na svoj račun',
   'actions' => 
   array (
     'register' => 
     array (
       'before' => 'ili',
-      'label' => 'se registruj',
+      'label' => 'napravite nalog',
     ),
     'request_password_reset' => 
     array (
-      'label' => 'Zaboravili ste lozinku?',
+      'label' => 'Zaboravili ste šifru?',
     ),
   ),
   'form' => 
   array (
     'email' => 
     array (
-      'label' => 'Adresa e-pošte',
+      'label' => 'E-mail adresa',
     ),
     'password' => 
     array (
-      'label' => 'Lozinka',
+      'label' => 'Šifra',
     ),
     'remember' => 
     array (
@@ -33,8 +33,20 @@ return array (
     array (
       'authenticate' => 
       array (
-        'label' => 'Prijavi se',
+        'label' => 'Prijavite se',
       ),
+    ),
+  ),
+  'messages' => 
+  array (
+    'failed' => 'Vaša kombinacija se ne poklapa sa našom evidencijom.',
+  ),
+  'notifications' => 
+  array (
+    'throttled' => 
+    array (
+      'title' => 'Previše pokušaja prijave. Pokušajte ponovo za :seconds sekundi.',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
   'multi_factor' => 
@@ -54,18 +66,6 @@ return array (
           'label' => 'Potvrdi prijavu',
         ),
       ),
-    ),
-  ),
-  'messages' => 
-  array (
-    'failed' => 'Dati akreditivi ne odgovaraju našim zapisima.',
-  ),
-  'notifications' => 
-  array (
-    'throttled' => 
-    array (
-      'title' => 'Previše pokušaja prijave',
-      'body' => 'Pokušajte ponovo za :seconds s.',
     ),
   ),
 );

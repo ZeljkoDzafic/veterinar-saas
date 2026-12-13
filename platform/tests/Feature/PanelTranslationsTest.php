@@ -28,7 +28,7 @@ class PanelTranslationsTest extends TestCase
         return ['sr' => ['sr'], 'bs' => ['bs']];
     }
 
-    /** @return list<string> keys like "filament-panels::pages/auth/login.actions.x" present in the package's English pack */
+    /** @return list<string> keys like "filament-panels::auth/pages/login.actions.x" present in the package's English pack */
     private function packageKeys(): array
     {
         $keys = [];
@@ -85,8 +85,8 @@ class PanelTranslationsTest extends TestCase
     #[Test]
     public function forgotPasswordLinkIsReadable(): void
     {
-        $this->assertSame('Zaboravili ste šifru?', trans('filament-panels::pages/auth/login.actions.request_password_reset.label', [], 'sr'));
-        $this->assertSame('Zaboravili ste šifru?', trans('filament-panels::pages/auth/login.actions.request_password_reset.label', [], 'bs'));
+        $this->assertSame('Zaboravili ste šifru?', trans('filament-panels::auth/pages/login.actions.request_password_reset.label', [], 'sr'));
+        $this->assertSame('Zaboravili ste šifru?', trans('filament-panels::auth/pages/login.actions.request_password_reset.label', [], 'bs'));
         $this->get('/practice/login')->assertOk()->assertSee('Zaboravili ste šifru?');
     }
 }

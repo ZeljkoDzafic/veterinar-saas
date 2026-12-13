@@ -1,40 +1,40 @@
 <?php
 
 return array (
-  'title' => 'Register',
-  'heading' => 'Sign up',
+  'title' => 'Registracija',
+  'heading' => 'Registrujte se',
   'actions' => 
   array (
     'login' => 
     array (
-      'before' => 'or',
-      'label' => 'sign in to your account',
+      'before' => 'ili',
+      'label' => 'prijavite se na svoj nalog',
     ),
   ),
   'form' => 
   array (
     'email' => 
     array (
-      'label' => 'Email address',
+      'label' => 'Adresa e-pošte',
     ),
     'name' => 
     array (
-      'label' => 'Name',
+      'label' => 'Ime',
     ),
     'password' => 
     array (
-      'label' => 'Password',
-      'validation_attribute' => 'password',
+      'label' => 'Šifra',
+      'validation_attribute' => 'šifra',
     ),
     'password_confirmation' => 
     array (
-      'label' => 'Confirm password',
+      'label' => 'Potvrdite šifru',
     ),
     'actions' => 
     array (
       'register' => 
       array (
-        'label' => 'Sign up',
+        'label' => 'Registrujte se',
       ),
     ),
   ),
@@ -42,8 +42,8 @@ return array (
   array (
     'throttled' => 
     array (
-      'title' => 'Too many registration attempts',
-      'body' => 'Please try again in :seconds seconds.',
+      'title' => 'Previše pokušaja registracije',
+      'body' => 'Pokušajte ponovo za :seconds sekundi.',
     ),
   ),
 );
