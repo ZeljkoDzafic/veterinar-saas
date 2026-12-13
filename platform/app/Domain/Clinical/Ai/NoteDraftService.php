@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Clinical\Ai;
 
+use App\Domain\Billing\Plans\EntitlementService;
+use App\Models\Organization;
 use App\Support\Audit\AuditLogger;
 use App\Support\Privacy\PiiRedactor;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -37,11 +40,46 @@ final class NoteDraftService
         private readonly PiiRedactor $redactor,
         private readonly OutputGuard $guard,
         private readonly AuditLogger $audit,
+        private readonly AiUsageMeter $meter,
+        private readonly EntitlementService $entitlements,
     ) {}
 
+    /** Globalno: zastavica i provajder. Za konkretnu ambulantu vidi `enabledFor()`. */
     public function enabled(): bool
     {
         return (bool) config('ai.note_draft.enabled') && $this->gateway->enabled();
+    }
+
+    /**
+     * Za ambulantu: globalno uključeno + entitlement `ai_note_draft` u planu + izričit izbor ambulante. Bez ambulante
+     * (null) je uvijek isključeno: nacrt nema smisla ni mjeru potrošnje izvan ambulante.
+     */
+    public function enabledFor(int|string|null $organizationId): bool
+    {
+        if ($organizationId === null || ! $this->enabled() || ! $this->entitlements->can((int) $organizationId, 'ai_note_draft')) {
+            return false;
+        }
+
+        return self::practiceOptedIn((int) $organizationId);
+    }
+
+    /** Izričit izbor ambulante (`settings.ai.note_draft`); zadano isključeno. Čita se pod RLS-om te ambulante (vlastiti red). */
+    public static function practiceOptedIn(int $organizationId): bool
+    {
+        $settings = DB::table('organizations')->where('id', $organizationId)->value('settings');
+        $decoded = is_string($settings) ? json_decode($settings, true) : (is_array($settings) ? $settings : []);
+
+        return is_array($decoded) && (($decoded['ai']['note_draft'] ?? false) === true);
+    }
+
+    /** Uključuje/isključuje AI nacrt za ambulantu (org_admin); audit bez sadržaja. */
+    public function setPracticeOptIn(Organization $organization, bool $enabled, int|string|null $userId = null): void
+    {
+        $settings = (array) ($organization->settings ?? []);
+        $settings['ai'] = array_merge((array) ($settings['ai'] ?? []), ['note_draft' => $enabled]);
+        $organization->forceFill(['settings' => $settings])->save();
+
+        $this->audit->record('ai.note_draft.practice_switch', $organization, ['enabled' => $enabled], organizationId: $organization->getKey(), userId: $userId, entityType: 'organizations');
     }
 
     /**
@@ -49,11 +87,12 @@ final class NoteDraftService
      *
      * @throws AiDisabledException
      * @throws AiGatewayException
+     * @throws AiRateLimitedException
      * @throws InvalidArgumentException
      */
     public function draft(string $dictation, ?string $actorUserId, ?string $organizationId, ?string $animalId = null, array $knownNames = []): NoteDraft
     {
-        if (! $this->enabled()) {
+        if (! $this->enabledFor($organizationId)) {
             throw new AiDisabledException('AI nacrt bilješke nije uključen.');
         }
 
@@ -65,13 +104,31 @@ final class NoteDraftService
             throw new InvalidArgumentException('Tekst za nacrt je prazan ili predug.');
         }
 
+        try {
+            $this->meter->assertAllowed((int) $organizationId, $actorUserId);
+        } catch (AiRateLimitedException $e) {
+            $this->record('ai.note_draft.rate_limited', $actorUserId, $organizationId, $animalId, ['reason' => $e->reason]);
+
+            throw $e;
+        }
+
         $clean = $this->redactor->redact($dictation, $knownNames);
         $tokens = config('ai.note_draft.max_output_tokens', 800);
-        $completion = $this->gateway->complete(self::SYSTEM, $clean['text'], is_numeric($tokens) ? (int) $tokens : 800);
+
+        try {
+            $completion = $this->gateway->complete(self::SYSTEM, $clean['text'], is_numeric($tokens) ? (int) $tokens : 800);
+        } catch (AiGatewayException $e) {
+            $this->meter->record((int) $organizationId, 'failed', mb_strlen($clean['text']), 0);
+            $this->record('ai.note_draft.failed', $actorUserId, $organizationId, $animalId, ['reason' => 'gateway']);
+
+            throw $e;
+        }
 
         $violations = $this->guard->violations($clean['text'], $completion->text);
 
         if ($violations !== []) {
+            $this->meter->record((int) $organizationId, 'rejected', mb_strlen($clean['text']), mb_strlen($completion->text), $completion->inputTokens, $completion->outputTokens);
+
             $this->record('ai.note_draft.rejected', $actorUserId, $organizationId, $animalId, [
                 'reason_code' => 'output_guard', 'rejected_items' => count($violations), 'model' => $completion->model, 'prompt_version' => self::PROMPT_VERSION,
             ]);
@@ -79,6 +136,7 @@ final class NoteDraftService
             throw new AiGatewayException('Nacrt odbijen: sadrži dijagnostički, terapijski ili neizdiktiran sadržaj.');
         }
 
+        $this->meter->record((int) $organizationId, 'generated', mb_strlen($clean['text']), mb_strlen($completion->text), $completion->inputTokens, $completion->outputTokens);
         $draft = new NoteDraft($completion->text, $completion->provider, $completion->model, self::PROMPT_VERSION, CarbonImmutable::now(), $clean['redactions']);
 
         $this->record('ai.note_draft.generated', $actorUserId, $organizationId, $animalId, [

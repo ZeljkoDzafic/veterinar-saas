@@ -53,6 +53,8 @@ class Organization extends Model
         'branding',
         'trial_ends_at',
         'subscription_ends_at',
+        'plan_code',
+        'plan_assigned_at',
     ];
 
     protected $casts = [
@@ -60,6 +62,7 @@ class Organization extends Model
         'branding' => 'array',
         'trial_ends_at' => 'datetime',
         'subscription_ends_at' => 'datetime',
+        'plan_assigned_at' => 'datetime',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
     ];

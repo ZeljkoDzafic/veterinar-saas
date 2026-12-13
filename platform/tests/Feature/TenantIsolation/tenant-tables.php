@@ -5,6 +5,7 @@
 // table here AND make sure its RLS policy is covered by the suite.
 return [
     'absences',
+    'ai_usage_daily',
     'anesthesia_records',
     'animal_allergies',
     'animal_public_profiles',

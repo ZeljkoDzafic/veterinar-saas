@@ -4,6 +4,7 @@ namespace App\Filament\Practice\Support;
 
 use App\Domain\Clinical\Ai\AiDisabledException;
 use App\Domain\Clinical\Ai\AiGatewayException;
+use App\Domain\Clinical\Ai\AiRateLimitedException;
 use App\Domain\Clinical\Ai\NoteDraft;
 use App\Domain\Clinical\Ai\NoteDraftService;
 use App\Models\Animal;
@@ -21,7 +22,8 @@ use InvalidArgumentException;
 
 /**
  * Minimalni UI za AI nacrt bilješke u kartonu (ADR-0017). Sekcija se UOPŠTE ne prikazuje dok je
- * `AI_NOTE_DRAFT_ENABLED` isključen ili nema provajdera. Tok je u dva izričita koraka veterinara:
+ * `AI_NOTE_DRAFT_ENABLED` isključen, nema provajdera, plan ambulante nema entitlement `ai_note_draft` (D-01) ili ambulanta
+ * nije izričito uključila funkciju (stranica "Plan i potrošnja", prekidač po ambulanti). Tok je u dva izričita koraka veterinara:
  * (1) "Generiši nacrt" stavlja tekst u polje NACRTA koje nije dio kartona (`dehydrated(false)`),
  * (2) "Potvrdi i umetni" tek nakon pregleda/izmjene kopira ČOVJEKOV tekst u izabrano polje forme.
  * Ni jedan korak ne snima zapis: veterinar ga i dalje sam snima kao nacrt zapisa i potpisuje.
@@ -38,7 +40,7 @@ final class AiNoteDraftSection
             ->description($t('warning'))
             ->icon('heroicon-o-sparkles')
             ->collapsed()
-            ->visible(fn () => app(NoteDraftService::class)->enabled())
+            ->visible(fn () => app(NoteDraftService::class)->enabledFor(self::orgId()))
             ->schema([
                 Textarea::make('ai_dictation')->label($t('dictation'))->helperText($t('dictation_help'))
                     ->rows(4)->maxLength(4000)->dehydrated(false),
@@ -88,6 +90,11 @@ final class AiNoteDraftSection
             );
         } catch (AiDisabledException) {
             self::warn(__('ai.draft.disabled'));
+
+            return;
+        } catch (AiRateLimitedException $e) {
+            // Poruka nosi samo razlog (minutni ili dnevni limit), nikad sadržaj.
+            self::warn($e->getMessage());
 
             return;
         } catch (AiGatewayException $e) {

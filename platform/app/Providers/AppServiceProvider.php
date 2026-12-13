@@ -6,10 +6,15 @@ use App\Auth\SystemScopedUserProvider;
 use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\AnthropicAiGateway;
 use App\Domain\Clinical\Ai\NullAiGateway;
+use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Push\FcmPushSender;
 use App\Domain\Push\NullPushSender;
 use App\Domain\Push\PushSender;
+use App\Models\Animal;
+use App\Models\ApiKey;
+use App\Models\Document;
+use App\Models\Owner;
 use App\Models\PersonalAccessToken;
 use App\Support\Sms\InfobipSmsGateway;
 use App\Support\Sms\NullSmsGateway;
@@ -65,6 +70,12 @@ class AppServiceProvider extends ServiceProvider
 
         Auth::provider('rls-eloquent', fn ($app, array $config) => new SystemScopedUserProvider($app['hash'], $config['model']));
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        // D-01: tvrda granica plana pri kreiranju (iza zastavice `plan_entitlements`; isključena = bez ikakve provjere).
+        Owner::creating(fn (Owner $m) => app(EnforcePlanLimits::class)->creating($m));
+        Animal::creating(fn (Animal $m) => app(EnforcePlanLimits::class)->creating($m));
+        Document::creating(fn (Document $m) => app(EnforcePlanLimits::class)->creating($m));
+        ApiKey::creating(fn (ApiKey $m) => app(EnforcePlanLimits::class)->creating($m));
 
         // Queue workers are long-lived: clear tenant DB context before each job.
         Queue::before(function (JobProcessing $event) {

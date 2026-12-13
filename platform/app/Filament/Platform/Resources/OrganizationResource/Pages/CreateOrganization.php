@@ -2,6 +2,7 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\Pages;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\OrganizationGroupService;
 use App\Filament\Platform\Resources\OrganizationResource;
@@ -24,13 +25,17 @@ class CreateOrganization extends CreateRecord
     {
         $type = (string) ($data['organization_type'] ?? Organization::TYPE_STANDALONE);
         $parentId = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
-        unset($data['organization_type'], $data['parent_id']);
+        $planCode = filled($data['plan_code'] ?? null) ? (string) $data['plan_code'] : null;
+        unset($data['organization_type'], $data['parent_id'], $data['plan_code']);
 
         try {
-            return DB::transaction(function () use ($data, $type, $parentId): Model {
+            return DB::transaction(function () use ($data, $type, $parentId, $planCode): Model {
                 $organization = new Organization($data);
 
-                return app(OrganizationGroupService::class)->assign($organization, $type, $parentId);
+                $saved = app(OrganizationGroupService::class)->assign($organization, $type, $parentId);
+                app(EntitlementService::class)->assignPlan($saved, $planCode, auth()->id());
+
+                return $saved;
             });
         } catch (GroupRuleViolation $e) {
             Notification::make()->danger()->title($e->getMessage())->send();

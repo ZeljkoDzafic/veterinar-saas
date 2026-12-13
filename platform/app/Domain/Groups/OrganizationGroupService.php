@@ -2,6 +2,8 @@
 
 namespace App\Domain\Groups;
 
+use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Models\Organization;
 use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\SystemContext;
@@ -98,6 +100,14 @@ class OrganizationGroupService
         $others = $this->childCount($parentId, $type, $organization->exists ? (int) $organization->getKey() : null);
         if ($others >= $limit) {
             throw new GroupRuleViolation(__('groups.errors.limit_reached', ['limit' => $limit, 'type' => __("groups.types.{$type}")]));
+        }
+
+        // D-01: plan centrale (iza zastavice `plan_entitlements`) može dozvoliti i manje od tvrde granice.
+        $planKey = $type === Organization::TYPE_PHARMACY ? 'pharmacies' : 'clinics';
+        try {
+            app(EntitlementService::class)->assertCanAdd($parentId, $planKey, 1, $others);
+        } catch (PlanLimitExceededException $e) {
+            throw new GroupRuleViolation($e->getMessage(), 0, $e);
         }
     }
 

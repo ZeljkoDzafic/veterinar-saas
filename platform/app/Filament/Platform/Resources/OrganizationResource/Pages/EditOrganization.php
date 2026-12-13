@@ -2,6 +2,7 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\Pages;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\OrganizationGroupService;
 use App\Filament\Platform\Resources\OrganizationResource;
@@ -24,14 +25,19 @@ class EditOrganization extends EditRecord
     {
         $type = (string) ($data['organization_type'] ?? $record->organization_type);
         $parentId = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
-        unset($data['organization_type'], $data['parent_id']);
+        $planCode = filled($data['plan_code'] ?? null) ? (string) $data['plan_code'] : null;
+        unset($data['organization_type'], $data['parent_id'], $data['plan_code']);
 
         try {
-            return DB::transaction(function () use ($record, $data, $type, $parentId): Model {
+            return DB::transaction(function () use ($record, $data, $type, $parentId, $planCode): Model {
                 $record->fill($data);
 
                 /** @var Organization $record */
-                return app(OrganizationGroupService::class)->assign($record, $type, $parentId);
+                $saved = app(OrganizationGroupService::class)->assign($record, $type, $parentId);
+                // D-01: dodjela plana ide kroz EntitlementService (validacija koda + audit starog i novog koda).
+                app(EntitlementService::class)->assignPlan($saved, $planCode, auth()->id());
+
+                return $saved;
             });
         } catch (GroupRuleViolation $e) {
             Notification::make()->danger()->title($e->getMessage())->send();

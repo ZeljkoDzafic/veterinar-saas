@@ -9,6 +9,7 @@ use App\Filament\Platform\Resources\OrganizationResource\Pages\ViewOrganization;
 use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewMemberships;
 use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewPractitioners;
 use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewUsers;
+use App\Domain\Billing\Plans\PlanCatalog;
 use App\Models\Country;
 use App\Models\Organization;
 use Filament\Actions\Action;
@@ -126,6 +127,12 @@ class OrganizationResource extends Resource
 
             Section::make('Pretplata')
                 ->schema([
+                    Select::make('plan_code')
+                        ->label(__('plans.admin.field'))
+                        ->options(fn () => app(PlanCatalog::class)->options())
+                        ->placeholder(__('plans.admin.none'))
+                        ->helperText(__('plans.admin.help'))
+                        ->native(false),
                     DateTimePicker::make('trial_ends_at')
                         ->label('Kraj probnog perioda'),
                     DateTimePicker::make('subscription_ends_at')
@@ -188,6 +195,11 @@ class OrganizationResource extends Resource
                         'closed' => 'Zatvorena',
                         default => $state,
                     }),
+                TextColumn::make('plan_code')
+                    ->label(__('plans.admin.field'))
+                    ->badge()
+                    ->placeholder(__('plans.admin.none'))
+                    ->toggleable(),
                 TextColumn::make('trial_ends_at')
                     ->label('Probni period')
                     ->dateTime()
