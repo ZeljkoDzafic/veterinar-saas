@@ -3,7 +3,7 @@
 namespace Tests\Feature\Reporting;
 
 use App\Domain\Reporting\Pdf\EncounterReport;
-use App\Filament\Practice\Resources\EncounterResource\Pages\ViewEncounter;
+use App\Filament\Practice\Resources\Encounters\Pages\ViewEncounter;
 use App\Models\ClinicalRecord;
 use App\Models\Encounter;
 use App\Models\Medication;

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\AnimalResource;
-use App\Filament\Practice\Resources\AnimalResource\Pages\ListAnimals;
+use App\Filament\Practice\Resources\Animals\AnimalResource;
+use App\Filament\Practice\Resources\Animals\Pages\ListAnimals;
 use App\Models\Animal;
 use App\Models\Organization;
 use Filament\Notifications\Notification;

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\WaitlistResource;
-use App\Filament\Practice\Resources\WaitlistResource\Pages\ListWaitlists;
+use App\Filament\Practice\Resources\Waitlists\Pages\ListWaitlists;
+use App\Filament\Practice\Resources\Waitlists\WaitlistResource;
 use App\Models\Organization;
 use App\Models\Service;
 use App\Models\Waitlist;

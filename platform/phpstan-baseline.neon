@@ -234,13 +234,13 @@ parameters:
 			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
 			identifier: arrayFilter.strict
 			count: 1
-			path: app/Filament/Practice/Resources/DocumentResource.php
+			path: app/Filament/Practice/Resources/Documents/DocumentResource.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Filament/Practice/Resources/EncounterResource.php
+			path: app/Filament/Practice/Resources/Encounters/EncounterResource.php
 
 		-
 			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'

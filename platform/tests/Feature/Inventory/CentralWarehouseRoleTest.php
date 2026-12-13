@@ -3,7 +3,7 @@
 namespace Tests\Feature\Inventory;
 
 use App\Filament\Practice\Pages\StockTransfer;
-use App\Filament\Practice\Resources\WarehouseResource;
+use App\Filament\Practice\Resources\Warehouses\WarehouseResource;
 use App\Http\Middleware\RestrictWarehouseOnlyRole;
 use App\Models\Organization;
 use Illuminate\Http\Request;

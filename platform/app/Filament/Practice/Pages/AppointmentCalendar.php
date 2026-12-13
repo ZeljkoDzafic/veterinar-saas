@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Pages;
 
 use App\Domain\Scheduling\StaffCalendar;
-use App\Filament\Practice\Resources\AppointmentResource;
+use App\Filament\Practice\Resources\Appointments\AppointmentResource;
 use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\Practitioner;
 use App\Support\Authorization\PanelAccess;

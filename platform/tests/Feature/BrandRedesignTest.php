@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Practice\Resources\OwnerResource\Widgets\OwnerPetsWidget;
+use App\Filament\Practice\Resources\Owners\Widgets\OwnerPetsWidget;
 use App\Filament\Practice\Widgets\VaccinationScheduleWidget;
 use App\Models\Species;
 use App\Models\Vaccination;

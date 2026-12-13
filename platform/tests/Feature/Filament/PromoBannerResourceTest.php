@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\PromoBannerResource\Pages\CreatePromoBanner;
-use App\Filament\Practice\Resources\PromoBannerResource\Pages\ListPromoBanners;
+use App\Filament\Practice\Resources\PromoBanners\Pages\CreatePromoBanner;
+use App\Filament\Practice\Resources\PromoBanners\Pages\ListPromoBanners;
 use App\Models\Organization;
 use App\Models\PromoBanner;
 use App\Support\Tenancy\TenantContext;

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\AppointmentDepositResource;
-use App\Filament\Practice\Resources\AppointmentDepositResource\Pages\ListAppointmentDeposits;
-use App\Filament\Practice\Resources\OwnerPackageResource;
-use App\Filament\Practice\Resources\OwnerPackageResource\Pages\ListOwnerPackages;
-use App\Filament\Practice\Resources\ServicePackageResource;
-use App\Filament\Practice\Resources\ServiceResource\Pages\CreateService;
+use App\Filament\Practice\Resources\AppointmentDeposits\AppointmentDepositResource;
+use App\Filament\Practice\Resources\AppointmentDeposits\Pages\ListAppointmentDeposits;
+use App\Filament\Practice\Resources\OwnerPackages\OwnerPackageResource;
+use App\Filament\Practice\Resources\OwnerPackages\Pages\ListOwnerPackages;
+use App\Filament\Practice\Resources\ServicePackages\ServicePackageResource;
+use App\Filament\Practice\Resources\Services\Pages\CreateService;
 use App\Models\Appointment;
 use App\Models\AppointmentDeposit;
 use App\Models\Organization;

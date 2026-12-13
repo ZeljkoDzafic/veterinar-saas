@@ -4,7 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Domain\Messaging\ChannelSettings;
 use App\Filament\Practice\Pages\MessagingChannels;
-use App\Filament\Practice\Resources\OwnerResource\Pages\ViewOwner;
+use App\Filament\Practice\Resources\Owners\Pages\ViewOwner;
 use App\Models\Organization;
 use App\Models\OwnerChannelLinkToken;
 use App\Models\User;
