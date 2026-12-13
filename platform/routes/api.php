@@ -53,6 +53,7 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
 
         // Izgubljeni ljubimci i QR profil (spec 006): allow-lista bez podataka vlasnika, bez koordinata.
         Route::get('/lost-pets', [LostPetController::class, 'index'])->middleware('throttle:30,1');
+        Route::post('/lost-pets/lookup', [LostPetController::class, 'lookupByChip'])->middleware('throttle:10,1,lostpet.chip');
         Route::get('/lost-pets/{publicId}', [LostPetController::class, 'show'])->middleware('throttle:30,1');
         Route::get('/pet-profiles/{token}', [PetProfileController::class, 'json'])
             ->where('token', '[0-9a-f]{48}')

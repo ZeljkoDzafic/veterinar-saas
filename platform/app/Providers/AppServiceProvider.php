@@ -8,6 +8,8 @@ use App\Domain\Clinical\Ai\AnthropicAiGateway;
 use App\Domain\Clinical\Ai\NullAiGateway;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
 use App\Domain\Messaging\ChannelRegistry;
+use App\Domain\Pets\Registry\AnimalRegistryGateway;
+use App\Domain\Pets\Registry\NullRegistryGateway;
 use App\Domain\Push\FcmPushSender;
 use App\Domain\Push\NullPushSender;
 use App\Domain\Push\PushSender;
@@ -41,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
 
             return new AnthropicAiGateway($key, is_string($model) && $model !== '' ? $model : 'claude-sonnet-5-5');
         });
+        // E-05: registar životinja nije odabran; bilo koja druga vrijednost od 'null' je i dalje Null (fail-closed).
+        $this->app->bind(AnimalRegistryGateway::class, fn (): AnimalRegistryGateway => new NullRegistryGateway);
         $this->app->bind(PushSender::class, function () {
             $fcm = (array) config('push.fcm');
             $sender = new FcmPushSender(
