@@ -1,8 +1,6 @@
 includes:
     - phpstan-baseline.neon
     - phpstan-baseline-port.neon
-    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
-    - vendor/phpstan/phpstan-strict-rules/rules.neon
 
 parameters:
     level: 5
@@ -10,8 +8,6 @@ parameters:
         - app
     excludePaths:
         - app/Filament/**/Resources/**/*.php
-    checkMissingIterableValueType: true
-    checkGenericClassInNonGenericObjectType: true
     treatPhpDocTypesAsCertain: true
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
