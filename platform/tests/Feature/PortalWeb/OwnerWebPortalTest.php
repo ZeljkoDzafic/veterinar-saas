@@ -10,13 +10,12 @@ use App\Models\Organization;
 use App\Models\Owner;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\DeterministicThrottle;
 use Tests\Concerns\UsesRlsRole;
 use Tests\Support\PortFixtures;
 use Tests\Support\TenantRowFactory;
@@ -30,6 +29,7 @@ use Tests\TestCase;
 class OwnerWebPortalTest extends TestCase
 {
     use PortFixtures;
+    use DeterministicThrottle;
     use UsesRlsRole;
 
     private const PHONE_A = '+38761111111';
@@ -60,8 +60,7 @@ class OwnerWebPortalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Cache::flush();
-        RateLimiter::clear('x');
+        $this->isolateThrottleAndClock();
 
         $this->org = $this->makeOrg('Ambulanta Alfa');
         $this->orgB = $this->makeOrg('Ambulanta Beta');
@@ -89,7 +88,7 @@ class OwnerWebPortalTest extends TestCase
     /** Real login flow: phone, SMS code (captured from the queued job), code. */
     private function login(string $phone): void
     {
-        RateLimiter::clear('portal_otp:'.hash('sha256', $phone));
+        $this->clearPortalThrottle($phone);
         Queue::fake();
         $this->post('/moj-portal/prijava', ['phone' => $phone])->assertRedirect('/moj-portal/prijava/kod');
         $code = null;

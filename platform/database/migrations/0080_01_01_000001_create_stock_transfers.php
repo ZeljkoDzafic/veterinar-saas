@@ -53,7 +53,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE stock_transfers ADD CONSTRAINT stock_transfers_destination_warehouse_fk
             FOREIGN KEY (destination_warehouse_id, receiver_organization_id) REFERENCES warehouses (id, organization_id) ON DELETE RESTRICT');
 
-        DB::statement("CREATE FUNCTION stock_transfers_guard() RETURNS trigger LANGUAGE plpgsql AS \$\$
+        DB::statement("CREATE OR REPLACE FUNCTION stock_transfers_guard() RETURNS trigger LANGUAGE plpgsql AS \$\$
 DECLARE
     cur bigint := NULLIF(current_setting('app.current_organization_id', true), '')::bigint;
 BEGIN

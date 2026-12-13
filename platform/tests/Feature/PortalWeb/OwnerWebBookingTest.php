@@ -9,11 +9,10 @@ use App\Models\Owner;
 use App\Models\Practitioner;
 use App\Models\Schedule;
 use App\Models\Service;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\RateLimiter;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\DeterministicThrottle;
 use Tests\Concerns\UsesRlsRole;
 use Tests\Support\PortFixtures;
 use Tests\TestCase;
@@ -22,6 +21,7 @@ use Tests\TestCase;
 class OwnerWebBookingTest extends TestCase
 {
     use PortFixtures;
+    use DeterministicThrottle;
     use UsesRlsRole;
 
     private Organization $org;
@@ -43,8 +43,7 @@ class OwnerWebBookingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Cache::flush();
-        RateLimiter::clear('x');
+        $this->isolateThrottleAndClock();
 
         $this->org = $this->makeOrg('Ambulanta Alfa');
         $orgB = $this->makeOrg('Ambulanta Beta');
