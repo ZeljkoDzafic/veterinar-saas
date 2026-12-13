@@ -3,7 +3,6 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Domain\Clinical\AnimalChartService;
-use App\Filament\Practice\Support\MicrochipNotices;
 use App\Filament\Practice\Resources\AnimalResource\Pages\CreateAnimal;
 use App\Filament\Practice\Resources\AnimalResource\Pages\EditAnimal;
 use App\Filament\Practice\Resources\AnimalResource\Pages\ListAnimals;
@@ -11,6 +10,7 @@ use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewWeights;
+use App\Filament\Practice\Support\MicrochipNotices;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Breed;

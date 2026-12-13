@@ -96,6 +96,7 @@ class SystemContextUsageTest extends TestCase
             'POST api/portal/auth/otp/verify',
             'POST api/public/emergency',
             'POST api/public/emergency/nearby',
+            'POST api/public/lost-pets/lookup',
             'POST api/public/practices/search',
         ], $systemRoutes);
     }

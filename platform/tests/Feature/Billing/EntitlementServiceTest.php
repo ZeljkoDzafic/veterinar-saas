@@ -8,15 +8,16 @@ use App\Domain\Billing\Plans\PlanCatalog;
 use App\Domain\Billing\Plans\PlanLimitExceededException;
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\GroupUserLimit;
-use App\Domain\Groups\OrganizationGroupService;
 use App\Domain\Messaging\ChannelSettings;
 use App\Models\Animal;
 use App\Models\ApiKey;
+use App\Models\Document;
 use App\Models\Organization;
 use App\Models\Owner;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TenderFixtures;
@@ -177,7 +178,7 @@ class EntitlementServiceTest extends TestCase
         $this->enable();
         config(['plans.plans.basic.limits.storage_mb' => 2]);
         $org = $this->onPlan($this->makeOrg('Pohrana'), 'basic');
-        $doc = fn (int $bytes) => \App\Models\Document::query()->create([
+        $doc = fn (int $bytes) => Document::query()->create([
             'organization_id' => $org->id, 'type' => 'other', 'filename' => 'f.pdf', 'original_filename' => 'f.pdf', 'mime_type' => 'application/pdf',
             'file_size' => $bytes, 'storage_disk' => 'local', 'storage_path' => 'x/'.uniqid(), 'checksum' => str_repeat('b', 32), 'status' => 'ready',
         ]);
@@ -307,7 +308,7 @@ class EntitlementServiceTest extends TestCase
     #[Test]
     public function theOrganizationRowStoresOnlyTheCodeNotAPrice(): void
     {
-        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasColumns('organizations', ['plan_code', 'plan_assigned_at']));
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('organizations', 'plan_price'));
+        $this->assertTrue(Schema::hasColumns('organizations', ['plan_code', 'plan_assigned_at']));
+        $this->assertFalse(Schema::hasColumn('organizations', 'plan_price'));
     }
 }

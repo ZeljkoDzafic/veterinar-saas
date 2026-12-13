@@ -63,7 +63,7 @@ final class DepositService
             ->whereDate('effective_from', '<=', now())
             ->where(fn ($q) => $q->whereNull('effective_until')->orWhereDate('effective_until', '>=', now()))
             ->orderByDesc('is_default')->orderByDesc('effective_from')->first();
-        $currency = $pricing?->currency ?? 'BAM';
+        $currency = $pricing instanceof ServicePricing ? $pricing->currency : 'BAM';
 
         if ($service->deposit_mode === 'fixed') {
             $amount = (float) $service->deposit_value;
@@ -82,7 +82,7 @@ final class DepositService
             $currency,
             (int) ($service->deposit_due_hours ?? config('deposits.deposit.due_hours', 24)),
             (int) ($service->deposit_refund_hours ?? config('deposits.deposit.refund_hours', 24)),
-            (bool) $service->deposit_forfeit_on_no_show,
+            $service->deposit_forfeit_on_no_show,
         );
     }
 
@@ -90,8 +90,7 @@ final class DepositService
     public function requireForAppointment(Appointment $appointment): ?AppointmentDeposit
     {
         if (! $this->feature->enabledFor($appointment->organization_id)
-            || ! in_array($appointment->status, [AppointmentStatuses::REQUESTED, AppointmentStatuses::HELD, AppointmentStatuses::CONFIRMED], true)
-            || $appointment->starts_at === null) {
+            || ! in_array($appointment->status, [AppointmentStatuses::REQUESTED, AppointmentStatuses::HELD, AppointmentStatuses::CONFIRMED], true)) {
             return null;
         }
         $existing = AppointmentDeposit::query()->where('appointment_id', $appointment->id)->first();
@@ -193,7 +192,7 @@ final class DepositService
                 }
                 $before = $deposit->status;
                 $after = $this->resolve($deposit, $deposit->appointment);
-                if ($after !== null && $after->status !== $before) {
+                if ($after->status !== $before) {
                     $after->status === AppointmentDeposit::EXPIRED ? $expired++ : $resolved++;
                 }
             });
@@ -203,6 +202,7 @@ final class DepositService
 
     private function resolve(AppointmentDeposit $deposit, ?Appointment $appointment): AppointmentDeposit
     {
+        /** @var string|null $status */
         $status = $appointment?->status;
         $cancelledKinds = AppointmentStatuses::CANCELLED_KINDS;
 
@@ -234,7 +234,7 @@ final class DepositService
 
     private function cancelledInTime(AppointmentDeposit $deposit, ?Appointment $appointment): bool
     {
-        $at = $appointment?->cancelled_at ?? now();
+        $at = $appointment !== null && $appointment->cancelled_at !== null ? $appointment->cancelled_at : now();
 
         return $deposit->refund_deadline_at === null || $at->lessThanOrEqualTo($deposit->refund_deadline_at);
     }
@@ -321,8 +321,8 @@ final class DepositService
                 'paid_at' => now(),
                 'metadata' => ['deposit_id' => $locked->id],
             ]);
-            $paid = round((float) $invoice->paid_amount + $amount, 2);
-            $full = $paid >= (float) $invoice->total;
+            $paid = round($invoice->paid_amount + $amount, 2);
+            $full = $paid >= $invoice->total;
             $invoice->forceFill([
                 'paid_amount' => $paid,
                 'status' => $full ? 'paid' : 'partially_paid',

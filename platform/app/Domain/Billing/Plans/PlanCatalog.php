@@ -133,6 +133,6 @@ final class PlanCatalog
 
         $all = array_keys($this->all());
 
-        return (string) ($all[0] ?? $code);
+        return $all[0] ?? $code;
     }
 }

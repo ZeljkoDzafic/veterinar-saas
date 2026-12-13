@@ -49,16 +49,19 @@ class OwnerPackage extends BaseModel
         'refunded_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Owner, $this> */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(Owner::class);
     }
 
+    /** @return BelongsTo<Invoice, $this> */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
     }
 
+    /** @return HasMany<OwnerPackageRedemption, $this> */
     public function redemptions(): HasMany
     {
         return $this->hasMany(OwnerPackageRedemption::class);

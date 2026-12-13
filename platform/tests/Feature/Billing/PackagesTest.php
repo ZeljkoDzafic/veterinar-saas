@@ -14,6 +14,7 @@ use App\Models\Service;
 use App\Models\ServicePackage;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PortFixtures;
@@ -298,7 +299,7 @@ class PackagesTest extends TestCase
     public function theDatabaseRefusesNegativeOrOverspentBalances(): void
     {
         $purchase = $this->active();
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         DB::table('owner_packages')->where('id', $purchase->id)->update(['sessions_used' => 6]);
     }
 

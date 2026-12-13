@@ -3,13 +3,13 @@
 namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
-use App\Domain\Clinical\Ai\AiGateway;
-use App\Domain\Clinical\Ai\AnthropicAiGateway;
-use App\Domain\Clinical\Ai\NullAiGateway;
 use App\Domain\Billing\Deposits\AppointmentDepositObserver;
 use App\Domain\Billing\Payments\NullPaymentGateway;
 use App\Domain\Billing\Payments\PaymentGateway;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
+use App\Domain\Clinical\Ai\AiGateway;
+use App\Domain\Clinical\Ai\AnthropicAiGateway;
+use App\Domain\Clinical\Ai\NullAiGateway;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Pets\Registry\AnimalRegistryGateway;
 use App\Domain\Pets\Registry\NullRegistryGateway;

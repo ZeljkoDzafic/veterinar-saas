@@ -267,7 +267,7 @@ final class EntitlementService
 
     private function countUsers(int $ownerId): int
     {
-        return (int) DB::table('user_organizations as uo')
+        return DB::table('user_organizations as uo')
             ->join('organizations as o', 'o.id', '=', 'uo.organization_id')
             ->whereNull('uo.left_at')->whereNull('o.deleted_at')
             ->where(fn ($q) => $q->where('o.id', $ownerId)->orWhere('o.parent_id', $ownerId))
@@ -276,6 +276,6 @@ final class EntitlementService
 
     private function countUnits(int $ownerId, string $type): int
     {
-        return (int) DB::table('organizations')->where('parent_id', $ownerId)->where('organization_type', $type)->whereNull('deleted_at')->count();
+        return DB::table('organizations')->where('parent_id', $ownerId)->where('organization_type', $type)->whereNull('deleted_at')->count();
     }
 }

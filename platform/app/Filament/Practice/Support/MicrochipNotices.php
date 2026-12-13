@@ -20,11 +20,11 @@ final class MicrochipNotices
     {
         $organization = self::organization();
         $lookup = app(MicrochipLookup::class);
-        if ($organization === null || ! filled($chip) || $lookup->normalize((string) $chip) === null) {
+        if ($organization === null || ! filled($chip) || $lookup->normalize($chip) === null) {
             return;
         }
 
-        $warnings = $lookup->duplicateWarnings($organization, (string) $chip, $exceptAnimalId);
+        $warnings = $lookup->duplicateWarnings($organization, $chip, $exceptAnimalId);
         $lines = [];
         if ($warnings['in_practice'] > 0) {
             $lines[] = __('registry.duplicate.in_practice', ['count' => $warnings['in_practice']]);

@@ -2,13 +2,14 @@
 
 namespace App\Filament\Practice\Resources;
 
+use App\Domain\Billing\DepositsPackagesFeature;
 use App\Filament\Practice\Resources\ServiceResource\Pages\CreateService;
 use App\Filament\Practice\Resources\ServiceResource\Pages\EditService;
 use App\Filament\Practice\Resources\ServiceResource\Pages\ListServices;
 use App\Filament\Practice\Resources\ServiceResource\Pages\ViewService;
-use App\Domain\Billing\DepositsPackagesFeature;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Service;
+use App\Support\Tenancy\TenantContext;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -27,7 +28,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use App\Support\Tenancy\TenantContext;
 
 class ServiceResource extends Resource
 {

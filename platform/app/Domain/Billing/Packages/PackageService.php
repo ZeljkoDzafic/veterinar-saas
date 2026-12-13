@@ -78,7 +78,7 @@ final class PackageService
                 'owner_id' => $owner->id,
                 'service_package_id' => $package->id,
                 'name' => $package->name,
-                'service_ids' => array_values((array) $package->service_ids),
+                'service_ids' => array_values($package->service_ids),
                 'sessions_total' => $package->sessions,
                 'sessions_used' => 0,
                 'price_paid' => round($net + $vat, 2),
@@ -119,7 +119,7 @@ final class PackageService
                 if ($invoice->status === 'draft') {
                     $invoice->issue($user);
                 }
-                $amount = round((float) $invoice->total - (float) $invoice->paid_amount, 2);
+                $amount = round($invoice->total - $invoice->paid_amount, 2);
                 if ($amount > 0) {
                     Payment::create([
                         'organization_id' => $locked->organization_id, 'invoice_id' => $invoice->id, 'owner_id' => $locked->owner_id,
@@ -153,7 +153,7 @@ final class PackageService
             ->whereColumn('sessions_used', '<', 'sessions_total')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->orderByRaw('expires_at asc nulls last')->orderBy('id')->get()
-            ->filter(fn (OwnerPackage $p) => in_array($serviceId, array_map('intval', (array) $p->service_ids), true))->values()->all();
+            ->filter(fn (OwnerPackage $p) => in_array($serviceId, array_map('intval', $p->service_ids), true))->values()->all();
     }
 
     /**
@@ -180,7 +180,7 @@ final class PackageService
                 if ($locked->expires_at !== null && $locked->expires_at->lessThanOrEqualTo(now())) {
                     throw new PackageException('expired');
                 }
-                if (! in_array((int) $appointment->service_id, array_map('intval', (array) $locked->service_ids), true)) {
+                if (! in_array($appointment->service_id, array_map('intval', $locked->service_ids), true)) {
                     throw new PackageException('service_not_covered');
                 }
                 if (in_array($appointment->status, [...AppointmentStatuses::CANCELLED_KINDS, AppointmentStatuses::NO_SHOW], true)) {

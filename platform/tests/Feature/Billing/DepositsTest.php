@@ -15,6 +15,8 @@ use App\Models\Owner;
 use App\Models\Service;
 use App\Models\ServicePricing;
 use Carbon\Carbon;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
@@ -119,7 +121,7 @@ class DepositsTest extends TestCase
     #[Test]
     public function aDatabaseRuleRejectsAnImpossibleDepositSetting(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         Service::forceCreate(['organization_id' => $this->org->id, 'name' => 'Loše', 'type' => 'consultation', 'booking_mode' => 'direct', 'duration_minutes' => 20, 'deposit_mode' => 'percent', 'deposit_value' => 150]);
     }
 
@@ -343,7 +345,7 @@ class DepositsTest extends TestCase
     #[Test]
     public function theSchedulerRunsTheSweepEveryFifteenMinutes(): void
     {
-        $commands = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map(fn ($e) => (string) $e->command)->implode("\n");
+        $commands = collect(app(Schedule::class)->events())->map(fn ($e) => (string) $e->command)->implode("\n");
         $this->assertStringContainsString('deposits:reconcile', $commands);
     }
 }

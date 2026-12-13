@@ -79,7 +79,7 @@ class AppointmentDepositResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['appointment', 'owner']))
             ->columns([
                 TextColumn::make('appointment.starts_at')->label($t('appointment'))->dateTime('d.m.Y. H:i')->sortable(),
-                TextColumn::make('owner.last_name')->label($t('owner'))->formatStateUsing(fn ($state, AppointmentDeposit $r) => trim(($r->owner?->first_name ?? '').' '.($r->owner?->last_name ?? ''))),
+                TextColumn::make('owner.last_name')->label($t('owner'))->formatStateUsing(fn ($state, AppointmentDeposit $r) => trim((string) data_get($r, 'owner.first_name', '').' '.(string) data_get($r, 'owner.last_name', ''))),
                 TextColumn::make('amount')->label($t('amount'))->formatStateUsing(fn ($state, AppointmentDeposit $r) => number_format((float) $state, 2, ',', '.').' '.$r->currency),
                 TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
                     ->color(fn (string $state): string => match ($state) {

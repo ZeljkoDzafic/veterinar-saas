@@ -450,6 +450,38 @@ paths:
         '200':
           description: OK
 
+  /public/lost-pets/lookup:
+    post:
+      summary: Pronađen ljubimac - provjera mikročipa u aktivnim prijavama izgubljenih ljubimaca (E-05)
+      description: |
+        Mikročip (ISO 11784/11785, 15 cifara) dolazi u TIJELU zahtjeva, nikad u URL-u. Odgovor je ista allow-lista kao
+        u listi izgubljenih ljubimaca, samo za AKTIVNE prijave (bez podataka vlasnika, koordinata, ID-eva i samog čipa;
+        kontakt je telefon ambulante). Čip koji nije u aktivnoj prijavi daje isti 404 kao nepoznat čip: ovo NIJE pretraga
+        registra i ne otkriva da li je životinja registrovana. Ograničeno na 10 zahtjeva u minuti, bez keša.
+      tags:
+        - practices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [microchip]
+              properties:
+                microchip:
+                  type: string
+                  maxLength: 30
+                  description: 15 cifara (razmaci i crtice se tolerišu)
+      responses:
+        '200':
+          description: Aktivne prijave za taj čip
+        '404':
+          description: Nema aktivne prijave za taj čip
+        '422':
+          description: Neispravan format mikročipa
+        '429':
+          description: Previše zahtjeva
+
   /public/lost-pets/{publicId}:
     get:
       summary: Jedna aktivna prijava izgubljenog ljubimca
@@ -961,6 +993,39 @@ paths:
       responses:
         '200':
           description: OK
+
+  /portal/deposits:
+    get:
+      summary: Vlastiti depoziti za termine (samo čitanje, E-02)
+      description: |
+        Iznos, valuta, stanje (pending, paid, applied, refund_pending, refunded, forfeited, expired, cancelled), rok uplate,
+        povrat i ishod. `pay_at_reception` je istina dok depozit čeka uplatu; `pay_online` je istina samo kad je platni
+        provajder podešen (zadano nije). 404 dok funkcija `deposits_packages` nije uključena za ambulantu.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Funkcija nije uključena
+
+  /portal/packages:
+    get:
+      summary: Vlastiti paketi usluga (stanje, istek, iskorištene seanse; samo čitanje, E-02)
+      description: |
+        Stanje paketa (pending_payment, active, exhausted, expired, refunded, cancelled), broj iskorištenih i preostalih
+        seansi, istek i iskorištavanja po terminu. 404 dok funkcija `deposits_packages` nije uključena za ambulantu.
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Funkcija nije uključena
 
   /portal/farms:
     get:

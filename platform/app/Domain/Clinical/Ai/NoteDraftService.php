@@ -75,7 +75,7 @@ final class NoteDraftService
     /** Uključuje/isključuje AI nacrt za ambulantu (org_admin); audit bez sadržaja. */
     public function setPracticeOptIn(Organization $organization, bool $enabled, int|string|null $userId = null): void
     {
-        $settings = (array) ($organization->settings ?? []);
+        $settings = $organization->settings ?? [];
         $settings['ai'] = array_merge((array) ($settings['ai'] ?? []), ['note_draft' => $enabled]);
         $organization->forceFill(['settings' => $settings])->save();
 

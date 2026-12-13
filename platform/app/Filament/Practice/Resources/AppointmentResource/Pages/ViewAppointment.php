@@ -2,10 +2,10 @@
 
 namespace App\Filament\Practice\Resources\AppointmentResource\Pages;
 
-use App\Filament\Practice\Resources\AppointmentResource;
 use App\Domain\Billing\DepositsPackagesFeature;
 use App\Domain\Billing\Packages\PackageException;
 use App\Domain\Billing\Packages\PackageService;
+use App\Filament\Practice\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\OwnerPackage;
 use Filament\Actions\Action;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Platform\Resources;
 
+use App\Domain\Billing\Plans\PlanCatalog;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\CreateOrganization;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\EditOrganization;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\ListOrganizations;
@@ -9,7 +10,6 @@ use App\Filament\Platform\Resources\OrganizationResource\Pages\ViewOrganization;
 use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewMemberships;
 use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewPractitioners;
 use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewUsers;
-use App\Domain\Billing\Plans\PlanCatalog;
 use App\Models\Country;
 use App\Models\Organization;
 use Filament\Actions\Action;

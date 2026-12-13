@@ -78,7 +78,7 @@ class OwnerPackageResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with('owner'))
             ->columns([
                 TextColumn::make('name')->label($t('name'))->searchable(),
-                TextColumn::make('owner.last_name')->label($t('owner'))->formatStateUsing(fn ($state, OwnerPackage $r) => trim(($r->owner?->first_name ?? '').' '.($r->owner?->last_name ?? ''))),
+                TextColumn::make('owner.last_name')->label($t('owner'))->formatStateUsing(fn ($state, OwnerPackage $r) => trim((string) data_get($r, 'owner.first_name', '').' '.(string) data_get($r, 'owner.last_name', ''))),
                 TextColumn::make('sessions_used')->label($t('sessions'))->formatStateUsing(fn ($state, OwnerPackage $r) => $r->sessions_used.' / '.$r->sessions_total),
                 TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
                     ->color(fn (string $state): string => match ($state) {

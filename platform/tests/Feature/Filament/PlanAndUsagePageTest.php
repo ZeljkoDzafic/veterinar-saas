@@ -3,6 +3,7 @@
 namespace Tests\Feature\Filament;
 
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\NoteDraftService;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\EditOrganization;
 use App\Filament\Practice\Pages\PlanAndUsage;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\UsesRlsRole;
+use Tests\Support\FakeAiGateway;
 use Tests\Support\TenderFixtures;
 use Tests\TestCase;
 
@@ -73,7 +75,7 @@ class PlanAndUsagePageTest extends TestCase
     public function theAiSwitchTurnsOnForTheOwnPracticeOnlyAndIsAudited(): void
     {
         config(['ai.note_draft.enabled' => true, 'services.anthropic.key' => 'test-key-not-real']);
-        $this->app->bind(\App\Domain\Clinical\Ai\AiGateway::class, fn () => new \Tests\Support\FakeAiGateway);
+        $this->app->bind(AiGateway::class, fn () => new FakeAiGateway);
 
         [$org, $other, $admin] = $this->asOwner(function () {
             $org = $this->makeOrg('AI ordinacija 2');

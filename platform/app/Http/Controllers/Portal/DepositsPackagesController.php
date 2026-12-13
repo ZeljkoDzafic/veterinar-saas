@@ -33,8 +33,8 @@ class DepositsPackagesController extends PortalController
         return response()->json(['data' => $rows->map(fn (AppointmentDeposit $d) => [
             'id' => $d->id,
             'appointment_id' => $d->appointment_id,
-            'starts_at' => $d->appointment?->starts_at,
-            'service' => $d->appointment?->service?->name,
+            'starts_at' => data_get($d, 'appointment.starts_at'),
+            'service' => data_get($d, 'appointment.service.name'),
             'amount' => number_format((float) $d->amount, 2, '.', ''),
             'currency' => $d->currency,
             'status' => $d->status,
