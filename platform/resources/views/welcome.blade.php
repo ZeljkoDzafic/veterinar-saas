@@ -34,9 +34,13 @@
         <nav aria-label="{{ __('app.nav_menu') }}">
             <a href="#kucni-ljubimci">{{ __('app.nav_pets') }}</a>
             <a href="#gazdinstva">{{ __('app.nav_farms') }}</a>
+            <a href="{{ route('directory.index') }}">{{ __('app.nav_directory') }}</a>
             <a href="#hitno">{{ __('app.emergency') }}</a>
         </nav>
-        <a class="mv-btn mv-btn-ghost" href="/practice">{{ __('app.staff_login') }}</a>
+        <span class="top-actions">
+            <a class="mv-btn mv-btn-primary" href="{{ route('portal.login') }}">{{ __('app.owner_login') }}</a>
+            <a class="mv-btn mv-btn-ghost" href="/practice">{{ __('app.staff_login') }}</a>
+        </span>
     </header>
 
     <main id="sadrzaj">
@@ -46,8 +50,9 @@
                 <h1>{{ __('app.hero_title') }}</h1>
                 <p class="lead">{{ __('app.tagline') }} {{ __('app.hero_lead') }}</p>
                 <div class="actions">
-                    <a class="mv-btn mv-btn-primary" href="/practice">{{ __('app.cta_practice') }}</a>
-                    <a class="mv-btn mv-btn-ghost" href="{{ route('owner-request.form') }}">{{ __('app.cta_owner_data') }}</a>
+                    <a class="mv-btn mv-btn-primary" href="{{ route('portal.login') }}">{{ __('app.owner_login') }}</a>
+                    <a class="mv-btn mv-btn-ghost" href="{{ route('directory.index') }}">{{ __('app.cta_find_vet') }}</a>
+                    <a class="mv-btn mv-btn-ghost" href="/practice">{{ __('app.cta_practice') }}</a>
                 </div>
             </div>
             <div class="stage">
@@ -120,6 +125,7 @@
                 <li><h3>{{ __("app.pets_{$i}_title") }}</h3><p>{{ __("app.pets_{$i}_text") }}</p></li>
             @endforeach
         </ol>
+        <p class="sec-cta"><a class="mv-btn mv-btn-primary" href="{{ route('portal.login') }}">{{ __('app.cta_open_portal') }}</a> <a class="mv-btn mv-btn-ghost" href="{{ route('directory.pets') }}">{{ __('app.cta_find_vet_pets') }}</a></p>
     </div>
 </section>
 
@@ -144,6 +150,7 @@
                     <div><h3>{{ __('app.farms_3_title') }}</h3><p>{{ __('app.farms_3_text') }}</p></div></li>
             </ul>
         </div>
+        <p class="sec-cta"><a class="mv-btn mv-btn-primary" href="{{ route('portal.login') }}">{{ __('app.cta_open_portal') }}</a> <a class="mv-btn mv-btn-ghost" href="{{ route('directory.farmers') }}">{{ __('app.cta_find_vet_farms') }}</a></p>
     </div>
 </section>
 
