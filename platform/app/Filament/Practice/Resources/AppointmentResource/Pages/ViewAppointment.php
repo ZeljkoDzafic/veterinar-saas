@@ -2,9 +2,8 @@
 
 namespace App\Filament\Practice\Resources\AppointmentResource\Pages;
 
-use Filament\Actions\EditAction;
 use App\Filament\Practice\Resources\AppointmentResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewAppointment extends ViewRecord

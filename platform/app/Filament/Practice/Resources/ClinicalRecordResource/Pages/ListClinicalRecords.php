@@ -2,9 +2,8 @@
 
 namespace App\Filament\Practice\Resources\ClinicalRecordResource\Pages;
 
-use Filament\Actions\CreateAction;
 use App\Filament\Practice\Resources\ClinicalRecordResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListClinicalRecords extends ListRecords

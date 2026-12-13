@@ -2,34 +2,31 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Forms\Components\Textarea;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\TextInput;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\ListClinicalRecords;
 use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\CreateClinicalRecord;
-use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\ViewClinicalRecord;
 use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\EditClinicalRecord;
-use App\Filament\Practice\Resources\ClinicalRecordResource\Pages;
+use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\ListClinicalRecords;
+use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\ViewClinicalRecord;
 use App\Filament\Practice\Support\AiNoteDraftSection;
 use App\Filament\Support\TranslatedResource;
 use App\Models\ClinicalRecord;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ClinicalRecordResource extends Resource
@@ -38,9 +35,9 @@ class ClinicalRecordResource extends Resource
 
     protected static ?string $model = ClinicalRecord::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Klinika';
+    protected static string|\UnitEnum|null $navigationGroup = 'Klinika';
 
     protected static ?int $navigationSort = 2;
 

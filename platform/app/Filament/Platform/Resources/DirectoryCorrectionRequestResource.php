@@ -2,23 +2,21 @@
 
 namespace App\Filament\Platform\Resources;
 
-use Filament\Tables\Columns\TextColumn;
-use Filament\Actions\Action;
-use App\Filament\Platform\Resources\DirectoryCorrectionRequestResource\Pages\ListDirectoryCorrectionRequests;
 use App\Domain\Directory\DirectoryRequests;
-use App\Filament\Platform\Resources\DirectoryCorrectionRequestResource\Pages;
+use App\Filament\Platform\Resources\DirectoryCorrectionRequestResource\Pages\ListDirectoryCorrectionRequests;
 use App\Models\DirectoryCorrectionRequest;
+use Filament\Actions\Action;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class DirectoryCorrectionRequestResource extends Resource
 {
     protected static ?string $model = DirectoryCorrectionRequest::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-pencil-square';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-pencil-square';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Imenik';
+    protected static string|\UnitEnum|null $navigationGroup = 'Imenik';
 
     protected static ?string $modelLabel = 'zahtjev za ispravku';
 

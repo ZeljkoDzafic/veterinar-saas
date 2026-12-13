@@ -2,7 +2,6 @@
 
 namespace App\Filament\Practice\Pages;
 
-use Throwable;
 use App\Domain\Scheduling\StaffCalendar;
 use App\Filament\Practice\Resources\AppointmentResource;
 use App\Filament\Support\HidesWarehouseNavigation;
@@ -11,15 +10,16 @@ use App\Support\Authorization\PanelAccess;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Throwable;
 
 /** Kalendar termina za osoblje: dan / sedmica / mjesec, filter po veterinaru. */
 class AppointmentCalendar extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Raspored i hitna pomoć';
+    protected static string|\UnitEnum|null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 0;
 

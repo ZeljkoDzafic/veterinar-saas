@@ -2,9 +2,8 @@
 
 namespace App\Filament\Practice\Resources\InventoryItemResource\Pages;
 
-use Filament\Actions\EditAction;
 use App\Filament\Practice\Resources\InventoryItemResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewInventoryItem extends ViewRecord

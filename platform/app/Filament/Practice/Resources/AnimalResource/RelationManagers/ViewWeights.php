@@ -2,16 +2,14 @@
 
 namespace App\Filament\Practice\Resources\AnimalResource\RelationManagers;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\DatePicker;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Actions\CreateAction;
 use App\Domain\Clinical\AnimalChartService;
 use Carbon\Carbon;
-use Filament\Forms;
+use Filament\Actions\CreateAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class ViewWeights extends RelationManager
@@ -20,7 +18,7 @@ class ViewWeights extends RelationManager
 
     protected static ?string $title = 'Težina';
 
-    protected static string | \BackedEnum | null $icon = 'heroicon-o-scale';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-scale';
 
     public function form(Schema $schema): Schema
     {

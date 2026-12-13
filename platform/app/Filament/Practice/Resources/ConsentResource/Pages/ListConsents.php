@@ -2,9 +2,8 @@
 
 namespace App\Filament\Practice\Resources\ConsentResource\Pages;
 
-use Filament\Actions\CreateAction;
 use App\Filament\Practice\Resources\ConsentResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListConsents extends ListRecords

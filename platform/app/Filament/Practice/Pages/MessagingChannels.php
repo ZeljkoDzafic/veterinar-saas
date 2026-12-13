@@ -16,9 +16,9 @@ use Filament\Pages\Page;
  */
 class MessagingChannels extends Page
 {
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 91;
 

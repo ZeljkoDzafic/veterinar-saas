@@ -2,24 +2,22 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\AttachAction;
-use Filament\Actions\DetachAction;
-use Filament\Actions\Action;
-use Filament\Actions\DetachBulkAction;
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\GroupUserLimit;
 use App\Models\User;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\AttachAction;
+use Filament\Actions\DetachAction;
+use Filament\Actions\DetachBulkAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ViewUsers extends RelationManager
@@ -28,7 +26,7 @@ class ViewUsers extends RelationManager
 
     protected static ?string $title = 'Korisnici';
 
-    protected static string | \BackedEnum | null $icon = 'heroicon-o-users';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-users';
 
     public function form(Schema $schema): Schema
     {

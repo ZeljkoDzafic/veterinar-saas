@@ -2,10 +2,9 @@
 
 namespace App\Filament\Practice\Resources\AnimalResource\Pages;
 
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
 use App\Filament\Practice\Resources\AnimalResource;
-use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewAnimal extends ViewRecord

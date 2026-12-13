@@ -2,9 +2,8 @@
 
 namespace App\Filament\Practice\Resources\RoomResource\Pages;
 
-use Filament\Actions\EditAction;
 use App\Filament\Practice\Resources\RoomResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewRoom extends ViewRecord

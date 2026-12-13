@@ -2,25 +2,23 @@
 
 namespace App\Filament\Platform\Resources;
 
-use Filament\Tables\Columns\TextColumn;
-use Filament\Actions\Action;
-use DomainException;
-use App\Filament\Platform\Resources\DirectoryClaimRequestResource\Pages\ListDirectoryClaimRequests;
 use App\Domain\Directory\DirectoryRequests;
-use App\Filament\Platform\Resources\DirectoryClaimRequestResource\Pages;
+use App\Filament\Platform\Resources\DirectoryClaimRequestResource\Pages\ListDirectoryClaimRequests;
 use App\Models\DirectoryClaimRequest;
+use DomainException;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class DirectoryClaimRequestResource extends Resource
 {
     protected static ?string $model = DirectoryClaimRequest::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-key';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-key';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Imenik';
+    protected static string|\UnitEnum|null $navigationGroup = 'Imenik';
 
     protected static ?string $modelLabel = 'zahtjev za preuzimanje';
 

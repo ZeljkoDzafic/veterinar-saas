@@ -2,36 +2,32 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\Toggle;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use App\Filament\Practice\Resources\OwnerResource\Pages\CreateOwner;
+use App\Filament\Practice\Resources\OwnerResource\Pages\EditOwner;
+use App\Filament\Practice\Resources\OwnerResource\Pages\ListOwners;
+use App\Filament\Practice\Resources\OwnerResource\Pages\ViewOwner;
 use App\Filament\Practice\Resources\OwnerResource\RelationManagers\ViewAnimals;
 use App\Filament\Practice\Resources\OwnerResource\RelationManagers\ViewEncounters;
 use App\Filament\Practice\Resources\OwnerResource\RelationManagers\ViewInvoices;
-use App\Filament\Practice\Resources\OwnerResource\Pages\ListOwners;
-use App\Filament\Practice\Resources\OwnerResource\Pages\CreateOwner;
-use App\Filament\Practice\Resources\OwnerResource\Pages\ViewOwner;
-use App\Filament\Practice\Resources\OwnerResource\Pages\EditOwner;
-use App\Filament\Practice\Resources\OwnerResource\Pages;
-use App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Country;
 use App\Models\Owner;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class OwnerResource extends Resource
@@ -40,9 +36,9 @@ class OwnerResource extends Resource
 
     protected static ?string $model = Owner::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-user';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Vlasnici i pacijenti';
+    protected static string|\UnitEnum|null $navigationGroup = 'Vlasnici i pacijenti';
 
     protected static ?int $navigationSort = 1;
 

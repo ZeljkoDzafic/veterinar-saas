@@ -2,18 +2,16 @@
 
 namespace App\Filament\Practice\Resources\AnimalResource\RelationManagers;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Actions\CreateAction;
-use Filament\Actions\Action;
 use App\Domain\Clinical\AnimalChartService;
 use App\Models\AnimalAllergy;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class ViewAllergies extends RelationManager
@@ -22,7 +20,7 @@ class ViewAllergies extends RelationManager
 
     protected static ?string $title = 'Alergije';
 
-    protected static string | \BackedEnum | null $icon = 'heroicon-o-exclamation-triangle';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-exclamation-triangle';
 
     public function form(Schema $schema): Schema
     {

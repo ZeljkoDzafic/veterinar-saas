@@ -2,32 +2,29 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\TernaryFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\FarmResource\Pages\ListFarms;
 use App\Filament\Practice\Resources\FarmResource\Pages\CreateFarm;
-use App\Filament\Practice\Resources\FarmResource\Pages\ViewFarm;
 use App\Filament\Practice\Resources\FarmResource\Pages\EditFarm;
-use App\Filament\Practice\Resources\FarmResource\Pages;
+use App\Filament\Practice\Resources\FarmResource\Pages\ListFarms;
+use App\Filament\Practice\Resources\FarmResource\Pages\ViewFarm;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HealthEventsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdAnimalsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdsRelationManager;
 use App\Filament\Practice\Resources\FarmResource\RelationManagers\ReproductiveEventsRelationManager;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Farm;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class FarmResource extends Resource
@@ -36,9 +33,9 @@ class FarmResource extends Resource
 
     protected static ?string $model = Farm::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home-modern';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-home-modern';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Gazdinstva';
+    protected static string|\UnitEnum|null $navigationGroup = 'Gazdinstva';
 
     protected static ?int $navigationSort = 1;
 

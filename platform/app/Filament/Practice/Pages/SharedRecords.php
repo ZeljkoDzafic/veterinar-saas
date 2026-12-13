@@ -18,9 +18,9 @@ class SharedRecords extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-share';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-share';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 92;
 

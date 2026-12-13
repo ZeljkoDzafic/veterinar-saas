@@ -2,25 +2,22 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Toggle;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Actions\EditAction;
-use Filament\Actions\DeleteAction;
-use App\Filament\Practice\Resources\PromoBannerResource\Pages\ListPromoBanners;
 use App\Filament\Practice\Resources\PromoBannerResource\Pages\CreatePromoBanner;
 use App\Filament\Practice\Resources\PromoBannerResource\Pages\EditPromoBanner;
-use App\Filament\Practice\Resources\PromoBannerResource\Pages;
+use App\Filament\Practice\Resources\PromoBannerResource\Pages\ListPromoBanners;
 use App\Filament\Support\TranslatedResource;
 use App\Models\PromoBanner;
-use Filament\Forms;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 /** Promo baneri ambulante za mobilnu aplikaciju: admin unosi, API vraća samo aktivne (spec 006). */
@@ -30,7 +27,7 @@ class PromoBannerResource extends Resource
 
     protected static ?string $model = PromoBanner::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-megaphone';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
 
     protected static ?int $navigationSort = 20;
 

@@ -25,9 +25,9 @@ class StatutoryReports extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-chart-bar';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-chart-bar';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 91;
 

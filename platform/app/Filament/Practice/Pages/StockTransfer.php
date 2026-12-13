@@ -2,12 +2,6 @@
 
 namespace App\Filament\Practice\Pages;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use InvalidArgumentException;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\WarehouseStockService;
 use App\Filament\Support\HidesWarehouseNavigation;
@@ -15,11 +9,16 @@ use App\Models\InventoryItem;
 use App\Models\Warehouse;
 use App\Support\Authorization\PanelAccess;
 use App\Support\Tenancy\TenantContext;
-use Filament\Forms;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use InvalidArgumentException;
 
 /** Prenos zalihe izmedju skladista organizacije; serija i rok trajanja se prenose sa zalihom. */
 class StockTransfer extends Page implements HasForms
@@ -27,9 +26,9 @@ class StockTransfer extends Page implements HasForms
     use HidesWarehouseNavigation;
     use InteractsWithForms;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-arrows-right-left';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrows-right-left';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 4;
 

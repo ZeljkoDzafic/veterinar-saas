@@ -2,13 +2,6 @@
 
 namespace App\Filament\Practice\Support;
 
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Hidden;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Actions\Action;
-use Filament\Schemas\Components\Utilities\Set;
 use App\Domain\Clinical\Ai\AiDisabledException;
 use App\Domain\Clinical\Ai\AiGatewayException;
 use App\Domain\Clinical\Ai\NoteDraft;
@@ -16,8 +9,14 @@ use App\Domain\Clinical\Ai\NoteDraftService;
 use App\Models\Animal;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use InvalidArgumentException;
 
 /**

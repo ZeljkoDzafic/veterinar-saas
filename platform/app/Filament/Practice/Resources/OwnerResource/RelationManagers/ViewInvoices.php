@@ -2,21 +2,19 @@
 
 namespace App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\DatePicker;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
+use App\Models\Invoice;
 use Filament\Actions\CreateAction;
-use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
-use App\Models\Invoice;
-use Filament\Forms;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ViewInvoices extends RelationManager
@@ -25,7 +23,7 @@ class ViewInvoices extends RelationManager
 
     protected static ?string $title = 'Računi';
 
-    protected static string | \BackedEnum | null $icon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-document-text';
 
     public function form(Schema $schema): Schema
     {

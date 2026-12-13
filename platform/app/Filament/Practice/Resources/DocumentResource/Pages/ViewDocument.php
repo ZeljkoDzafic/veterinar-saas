@@ -2,9 +2,8 @@
 
 namespace App\Filament\Practice\Resources\DocumentResource\Pages;
 
-use Filament\Actions\EditAction;
 use App\Filament\Practice\Resources\DocumentResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewDocument extends ViewRecord

@@ -2,33 +2,30 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\KeyValue;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\EncounterResource\Pages\ListEncounters;
 use App\Filament\Practice\Resources\EncounterResource\Pages\CreateEncounter;
-use App\Filament\Practice\Resources\EncounterResource\Pages\ViewEncounter;
 use App\Filament\Practice\Resources\EncounterResource\Pages\EditEncounter;
-use App\Filament\Practice\Resources\EncounterResource\Pages;
+use App\Filament\Practice\Resources\EncounterResource\Pages\ListEncounters;
+use App\Filament\Practice\Resources\EncounterResource\Pages\ViewEncounter;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Encounter;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class EncounterResource extends Resource
@@ -37,9 +34,9 @@ class EncounterResource extends Resource
 
     protected static ?string $model = Encounter::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-heart';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-heart';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Klinika';
+    protected static string|\UnitEnum|null $navigationGroup = 'Klinika';
 
     protected static ?int $navigationSort = 1;
 

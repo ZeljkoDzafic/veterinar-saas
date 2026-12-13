@@ -2,10 +2,9 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\Pages;
 
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
 use App\Filament\Platform\Resources\OrganizationResource;
-use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewOrganization extends ViewRecord

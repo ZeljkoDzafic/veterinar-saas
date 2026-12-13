@@ -19,9 +19,9 @@ class StockMovements extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-clipboard-document-list';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 5;
 

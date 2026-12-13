@@ -2,21 +2,19 @@
 
 namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
 
-use Filament\Schemas\Schema;
+use App\Models\Membership;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\CreateAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use Filament\Actions\DeleteBulkAction;
-use App\Models\Membership;
-use Filament\Forms;
-use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
 use Filament\Tables\Table;
 
 class ViewMemberships extends RelationManager
@@ -25,7 +23,7 @@ class ViewMemberships extends RelationManager
 
     protected static ?string $title = 'Pretplate';
 
-    protected static string | \BackedEnum | null $icon = 'heroicon-o-credit-card';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-credit-card';
 
     public function form(Schema $schema): Schema
     {

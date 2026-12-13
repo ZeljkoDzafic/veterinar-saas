@@ -2,37 +2,34 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\FileUpload;
-use Str;
-use Filament\Schemas\Components\Utilities\Set;
-use Storage;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\KeyValue;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Number;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use Filament\Forms\Components\Textarea;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\DocumentResource\Pages\ListDocuments;
 use App\Filament\Practice\Resources\DocumentResource\Pages\CreateDocument;
-use App\Filament\Practice\Resources\DocumentResource\Pages\ViewDocument;
 use App\Filament\Practice\Resources\DocumentResource\Pages\EditDocument;
-use App\Filament\Practice\Resources\DocumentResource\Pages;
+use App\Filament\Practice\Resources\DocumentResource\Pages\ListDocuments;
+use App\Filament\Practice\Resources\DocumentResource\Pages\ViewDocument;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Document;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Number;
+use Storage;
+use Str;
 
 class DocumentResource extends Resource
 {
@@ -40,9 +37,9 @@ class DocumentResource extends Resource
 
     protected static ?string $model = Document::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Dokumenti i komunikacija';
+    protected static string|\UnitEnum|null $navigationGroup = 'Dokumenti i komunikacija';
 
     protected static ?int $navigationSort = 1;
 

@@ -2,29 +2,26 @@
 
 namespace App\Filament\Platform\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
+use App\Filament\Platform\Resources\DirectoryProfileResource\Pages\EditDirectoryProfile;
+use App\Filament\Platform\Resources\DirectoryProfileResource\Pages\ListDirectoryProfiles;
+use App\Models\DirectoryProfile;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\EditAction;
-use App\Filament\Platform\Resources\DirectoryProfileResource\Pages\ListDirectoryProfiles;
-use App\Filament\Platform\Resources\DirectoryProfileResource\Pages\EditDirectoryProfile;
-use App\Filament\Platform\Resources\DirectoryProfileResource\Pages;
-use App\Models\DirectoryProfile;
-use Filament\Forms;
-use Filament\Resources\Resource;
-use Filament\Tables;
 use Filament\Tables\Table;
 
 class DirectoryProfileResource extends Resource
 {
     protected static ?string $model = DirectoryProfile::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-map-pin';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-map-pin';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Imenik';
+    protected static string|\UnitEnum|null $navigationGroup = 'Imenik';
 
     protected static ?string $modelLabel = 'profil imenika';
 

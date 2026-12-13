@@ -2,13 +2,6 @@
 
 namespace App\Filament\Practice\Pages;
 
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Repeater;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Tables\Columns\TextColumn;
-use InvalidArgumentException;
 use App\Domain\Groups\OrganizationGroupService;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\Exceptions\StockTransferException;
@@ -22,15 +15,20 @@ use App\Models\Warehouse;
 use App\Support\Authorization\PanelAccess;
 use App\Support\Tenancy\TenantContext;
 use Filament\Actions\Action as PageAction;
-use Filament\Forms;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Tables;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use InvalidArgumentException;
 
 /**
  * TG-09: otprema zalihe drugoj organizaciji iste grupacije i potvrda prijema. Lista pokazuje i
@@ -41,9 +39,9 @@ class StockShipments extends Page implements HasTable
     use HidesWarehouseNavigation;
     use InteractsWithTable;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-truck';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-truck';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 7;
 

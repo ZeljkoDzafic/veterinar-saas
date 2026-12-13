@@ -19,9 +19,9 @@ class GroupOverview extends Page
 {
     use HidesWarehouseNavigation;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-office-2';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Raspored i hitna pomoć';
+    protected static string|\UnitEnum|null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 9;
 

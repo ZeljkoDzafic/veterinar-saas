@@ -2,40 +2,37 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\DatePicker;
-use Closure;
-use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\Textarea;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\AnimalResource\Pages\ListAnimals;
-use App\Filament\Practice\Resources\AnimalResource\Pages\CreateAnimal;
-use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
-use App\Filament\Practice\Resources\AnimalResource\Pages\EditAnimal;
 use App\Domain\Clinical\AnimalChartService;
-use App\Filament\Practice\Resources\AnimalResource\Pages;
+use App\Filament\Practice\Resources\AnimalResource\Pages\CreateAnimal;
+use App\Filament\Practice\Resources\AnimalResource\Pages\EditAnimal;
+use App\Filament\Practice\Resources\AnimalResource\Pages\ListAnimals;
+use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAllergies;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewEncounters;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewWeights;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Breed;
-use Filament\Forms;
+use Closure;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class AnimalResource extends Resource
@@ -44,9 +41,9 @@ class AnimalResource extends Resource
 
     protected static ?string $model = Animal::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-identification';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-identification';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Vlasnici i pacijenti';
+    protected static string|\UnitEnum|null $navigationGroup = 'Vlasnici i pacijenti';
 
     protected static ?int $navigationSort = 2;
 

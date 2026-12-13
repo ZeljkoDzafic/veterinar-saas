@@ -2,14 +2,13 @@
 
 namespace App\Filament\Practice\Resources\EncounterResource\Pages;
 
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
 use App\Domain\Reporting\Pdf\EncounterReport;
 use App\Filament\Practice\Resources\ClinicalRecordResource;
 use App\Filament\Practice\Resources\EncounterResource;
 use App\Models\Encounter;
 use App\Support\Audit\AuditLogger;
-use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Support\Facades\Gate;
 

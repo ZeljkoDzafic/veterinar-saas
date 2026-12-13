@@ -2,10 +2,9 @@
 
 namespace App\Filament\Practice\Resources\InventoryItemResource\Pages;
 
+use App\Filament\Practice\Resources\InventoryItemResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
-use App\Filament\Practice\Resources\InventoryItemResource;
-use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditInventoryItem extends EditRecord

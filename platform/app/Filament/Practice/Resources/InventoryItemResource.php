@@ -2,32 +2,29 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\InventoryItemResource\Pages\ListInventoryItems;
 use App\Filament\Practice\Resources\InventoryItemResource\Pages\CreateInventoryItem;
-use App\Filament\Practice\Resources\InventoryItemResource\Pages\ViewInventoryItem;
 use App\Filament\Practice\Resources\InventoryItemResource\Pages\EditInventoryItem;
-use App\Filament\Practice\Resources\InventoryItemResource\Pages;
+use App\Filament\Practice\Resources\InventoryItemResource\Pages\ListInventoryItems;
+use App\Filament\Practice\Resources\InventoryItemResource\Pages\ViewInventoryItem;
 use App\Filament\Support\TranslatedResource;
 use App\Models\InventoryItem;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -37,9 +34,9 @@ class InventoryItemResource extends Resource
 
     protected static ?string $model = InventoryItem::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cube-transparent';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube-transparent';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 2;
 

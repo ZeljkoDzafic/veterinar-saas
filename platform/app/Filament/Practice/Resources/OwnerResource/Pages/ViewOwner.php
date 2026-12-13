@@ -2,10 +2,6 @@
 
 namespace App\Filament\Practice\Resources\OwnerResource\Pages;
 
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
 use App\Domain\Messaging\ChannelConsent;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Messaging\ChannelSettings;
@@ -15,8 +11,10 @@ use App\Filament\Practice\Resources\AnimalResource;
 use App\Filament\Practice\Resources\OwnerResource;
 use App\Filament\Practice\Resources\OwnerResource\Widgets\OwnerPetsWidget;
 use App\Models\MarketingConsent;
-use Filament\Actions;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 

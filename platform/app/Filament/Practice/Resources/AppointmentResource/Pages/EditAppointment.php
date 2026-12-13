@@ -2,16 +2,15 @@
 
 namespace App\Filament\Practice\Resources\AppointmentResource\Pages;
 
-use Filament\Actions\DeleteAction;
-use RuntimeException;
 use App\Domain\Scheduling\Exceptions\BookingConflictException;
 use App\Domain\Scheduling\Exceptions\MissingRequiredResourceException;
 use App\Filament\Practice\Resources\AppointmentResource;
 use App\Services\SchedulingService;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class EditAppointment extends EditRecord
 {

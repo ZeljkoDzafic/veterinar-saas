@@ -2,39 +2,36 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\DateTimePicker;
-use Throwable;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\KeyValue;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\AppointmentResource\Pages\ListAppointments;
-use App\Filament\Practice\Resources\AppointmentResource\Pages\CreateAppointment;
-use App\Filament\Practice\Resources\AppointmentResource\Pages\ViewAppointment;
-use App\Filament\Practice\Resources\AppointmentResource\Pages\EditAppointment;
 use App\Domain\Scheduling\AppointmentStatuses;
-use App\Filament\Practice\Resources\AppointmentResource\Pages;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\CreateAppointment;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\EditAppointment;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\ListAppointments;
+use App\Filament\Practice\Resources\AppointmentResource\Pages\ViewAppointment;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
 use App\Models\Practitioner;
 use Carbon\Carbon;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
+use Throwable;
 
 class AppointmentResource extends Resource
 {
@@ -42,9 +39,9 @@ class AppointmentResource extends Resource
 
     protected static ?string $model = Appointment::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Raspored i hitna pomoć';
+    protected static string|\UnitEnum|null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 1;
 

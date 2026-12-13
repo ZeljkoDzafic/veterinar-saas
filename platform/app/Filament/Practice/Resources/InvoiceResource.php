@@ -2,37 +2,34 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Repeater;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use DomainException;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\InvoiceResource\Pages\ListInvoices;
-use App\Filament\Practice\Resources\InvoiceResource\Pages\CreateInvoice;
-use App\Filament\Practice\Resources\InvoiceResource\Pages\ViewInvoice;
-use App\Filament\Practice\Resources\InvoiceResource\Pages\EditInvoice;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
 use App\Domain\Inventory\InvoiceMedicationService;
-use App\Filament\Practice\Resources\InvoiceResource\Pages;
+use App\Filament\Practice\Resources\InvoiceResource\Pages\CreateInvoice;
+use App\Filament\Practice\Resources\InvoiceResource\Pages\EditInvoice;
+use App\Filament\Practice\Resources\InvoiceResource\Pages\ListInvoices;
+use App\Filament\Practice\Resources\InvoiceResource\Pages\ViewInvoice;
 use App\Filament\Support\TranslatedResource;
 use App\Jobs\FiscalizeInvoice;
 use App\Models\InventoryItem;
 use App\Models\Invoice;
-use Filament\Forms;
+use DomainException;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class InvoiceResource extends Resource
@@ -41,9 +38,9 @@ class InvoiceResource extends Resource
 
     protected static ?string $model = Invoice::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Naplata i inventar';
+    protected static string|\UnitEnum|null $navigationGroup = 'Naplata i inventar';
 
     protected static ?int $navigationSort = 1;
 

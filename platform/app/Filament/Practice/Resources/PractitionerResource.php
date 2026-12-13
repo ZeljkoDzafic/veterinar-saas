@@ -2,36 +2,33 @@
 
 namespace App\Filament\Practice\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\DatePicker;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
+use App\Domain\Scheduling\CalendarFeed;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\CreatePractitioner;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\EditPractitioner;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\ListPractitioners;
+use App\Filament\Practice\Resources\PractitionerResource\Pages\ViewPractitioner;
+use App\Filament\Support\TranslatedResource;
+use App\Models\Practitioner;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use App\Filament\Practice\Resources\PractitionerResource\Pages\ListPractitioners;
-use App\Filament\Practice\Resources\PractitionerResource\Pages\CreatePractitioner;
-use App\Filament\Practice\Resources\PractitionerResource\Pages\ViewPractitioner;
-use App\Filament\Practice\Resources\PractitionerResource\Pages\EditPractitioner;
-use App\Domain\Scheduling\CalendarFeed;
-use App\Filament\Practice\Resources\PractitionerResource\Pages;
-use App\Filament\Support\TranslatedResource;
-use App\Models\Practitioner;
-use Filament\Forms;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class PractitionerResource extends Resource
@@ -40,9 +37,9 @@ class PractitionerResource extends Resource
 
     protected static ?string $model = Practitioner::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-user-group';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Resursi i dostupnost';
+    protected static string|\UnitEnum|null $navigationGroup = 'Resursi i dostupnost';
 
     protected static ?int $navigationSort = 1;
 

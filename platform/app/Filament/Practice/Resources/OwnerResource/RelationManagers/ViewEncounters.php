@@ -2,19 +2,17 @@
 
 namespace App\Filament\Practice\Resources\OwnerResource\RelationManagers;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Actions\CreateAction;
-use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Forms;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ViewEncounters extends RelationManager
@@ -23,7 +21,7 @@ class ViewEncounters extends RelationManager
 
     protected static ?string $title = 'Pregledi';
 
-    protected static string | \BackedEnum | null $icon = 'heroicon-o-heart';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-heart';
 
     public function form(Schema $schema): Schema
     {

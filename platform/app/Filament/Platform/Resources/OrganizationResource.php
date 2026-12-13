@@ -2,40 +2,36 @@
 
 namespace App\Filament\Platform\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Utilities\Set;
-use Str;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\KeyValue;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\ViewAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\BulkAction;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewUsers;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewPractitioners;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewMemberships;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\ListOrganizations;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\CreateOrganization;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\ViewOrganization;
 use App\Filament\Platform\Resources\OrganizationResource\Pages\EditOrganization;
-use App\Filament\Platform\Resources\OrganizationResource\Pages;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
+use App\Filament\Platform\Resources\OrganizationResource\Pages\ListOrganizations;
+use App\Filament\Platform\Resources\OrganizationResource\Pages\ViewOrganization;
+use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewMemberships;
+use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewPractitioners;
+use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewUsers;
 use App\Models\Country;
 use App\Models\Organization;
-use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Str;
 
 class OrganizationResource extends Resource
 {
@@ -45,9 +41,9 @@ class OrganizationResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Organizacije';
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-office';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Organizacije i korisnici';
+    protected static string|\UnitEnum|null $navigationGroup = 'Organizacije i korisnici';
 
     protected static ?int $navigationSort = 1;
 
