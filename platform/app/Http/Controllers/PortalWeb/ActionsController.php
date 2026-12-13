@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\PortalWeb;
 
+use App\Domain\Consent\ConsentSharingService;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
+use App\Http\Controllers\Portal\ChannelsController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LostPetController;
@@ -12,11 +14,15 @@ use App\Http\Controllers\Portal\OwnerExtrasController;
 use App\Http\Controllers\Portal\PetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Models\Owner;
+use App\Support\Portal\Fmt;
 use App\Support\Portal\PortalApiBridge;
 use App\Support\Portal\PortalResult;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * State-changing and download actions of the owner web portal (spec 007). All writes go through the
@@ -39,7 +45,15 @@ class ActionsController extends Controller
 
         $result = $this->api->call($this->owner($request), BookingController::class, 'store', input: array_filter($v, fn ($x) => $x !== null && $x !== ''), verb: 'POST');
 
-        return $this->done($result, 'portal.appointments', __('portal_web.appointments.booked'));
+        $message = __('portal_web.appointments.booked');
+        $booked = $result->item();
+        if (is_array($booked['deposit'] ?? null)) {
+            $message .= ' '.__('deposits.booking.booked_deposit', ['amount' => $booked['deposit']['amount'], 'currency' => $booked['deposit']['currency'], 'when' => Fmt::dateTime($booked['deposit']['due_at'])]);
+        } elseif (($booked['package_session_used'] ?? false) === true) {
+            $message .= ' '.__('deposits.booking.booked_package');
+        }
+
+        return $this->done($result, 'portal.appointments', $message);
     }
 
     public function cancel(Request $request, string $id): RedirectResponse
@@ -79,6 +93,48 @@ class ActionsController extends Controller
         $result = $this->api->call($this->owner($request), ConsentController::class, 'revoke', [$id], verb: 'POST');
 
         return $this->done($result, 'portal.consents', __('portal_web.consents.revoked'));
+    }
+
+    /** W-16: share one animal's record with another practice (time-limited, revocable). */
+    public function shareRecord(Request $request): RedirectResponse
+    {
+        $v = $request->validate([
+            'animal_id' => ['required', 'integer'],
+            'recipient_practice' => ['required', 'string', 'max:120'],
+            'categories' => ['required', 'array', 'min:1'],
+            'categories.*' => ['string', Rule::in(ConsentSharingService::CATEGORIES)],
+            'purpose' => ['required', Rule::in(ConsentSharingService::PURPOSES)],
+            'days' => ['required', 'integer', 'min:1', 'max:'.ConsentSharingService::MAX_DAYS],
+        ]);
+        $animalId = (string) $v['animal_id'];
+        unset($v['animal_id']);
+
+        try {
+            $result = $this->api->call($this->owner($request), ConsentController::class, 'shareRecord', [$animalId], $v, 'POST');
+        } catch (HttpExceptionInterface|ModelNotFoundException) {
+            // a practice that is not in the directory is a 422, a foreign animal a 404: both are a form error, not an error page
+            return back()->withInput()->withErrors(['action' => __('portal_web.consents.share_unavailable')]);
+        }
+
+        return $this->done($result, 'portal.consents', __('portal_web.consents.shared'));
+    }
+
+    public function linkChannel(Request $request, string $channel): RedirectResponse
+    {
+        $result = $this->api->call($this->owner($request), ChannelsController::class, 'link', [$channel], verb: 'POST');
+        if (! $result->ok()) {
+            return back()->withErrors(['action' => $result->message ?? __('messaging.owner.unavailable')]);
+        }
+
+        // Flash only (one request): the one-time link is not kept anywhere else.
+        return redirect()->route('portal.channels')->with('channel_link', ['channel' => $channel, 'deep_link' => (string) ($result->item()['deep_link'] ?? ''), 'expires_at' => (string) ($result->item()['expires_at'] ?? '')]);
+    }
+
+    public function unlinkChannel(Request $request, string $channel): RedirectResponse
+    {
+        $result = $this->api->call($this->owner($request), ChannelsController::class, 'unlink', [$channel], verb: 'DELETE');
+
+        return $this->done($result, 'portal.channels', __('messaging.owner.unlinked'));
     }
 
     public function marketing(Request $request, string $purpose): RedirectResponse
@@ -135,6 +191,28 @@ class ActionsController extends Controller
         $result = $this->api->call($this->owner($request), LostPetController::class, 'store', input: array_filter($v, fn ($x) => $x !== null && $x !== ''), verb: 'POST');
 
         return $this->done($result, 'portal.lost', __('portal_web.lost.reported'));
+    }
+
+    /** TB-13: the photo upload is a real multipart request, so the controller is called directly (the bridge carries no files). */
+    public function lostPhoto(Request $request, string $id): RedirectResponse
+    {
+        $owner = $this->owner($request);
+        $request->validate(['photo' => ['required', 'file', 'max:'.(int) ceil((int) config('portal.lost_pets.photo_max_bytes', 4 * 1024 * 1024) / 1024)]]);
+        $request->setUserResolver(fn () => $owner);
+        $response = app(LostPetController::class)->photo($request, $id);
+
+        return $response->getStatusCode() === 200
+            ? redirect()->route('portal.lost')->with('status', __('portal_web.lost_photo.saved'))
+            : back()->withErrors(['action' => (string) ($response->getData(true)['message'] ?? __('portal_web.error'))]);
+    }
+
+    public function removeLostPhoto(Request $request, string $id): RedirectResponse
+    {
+        $owner = $this->owner($request);
+        $request->setUserResolver(fn () => $owner);
+        app(LostPetController::class)->removePhoto($request, $id);
+
+        return redirect()->route('portal.lost')->with('status', __('portal_web.lost_photo.removed'));
     }
 
     public function resolveLost(Request $request, string $id): RedirectResponse

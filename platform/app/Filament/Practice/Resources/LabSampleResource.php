@@ -2,19 +2,23 @@
 
 namespace App\Filament\Practice\Resources;
 
+use App\Domain\Documents\AnimalAttachmentService;
 use App\Filament\Practice\Resources\LabSampleResource\Pages\CreateLabSample;
 use App\Filament\Practice\Resources\LabSampleResource\Pages\EditLabSample;
 use App\Filament\Practice\Resources\LabSampleResource\Pages\ListLabSamples;
 use App\Filament\Support\TranslatedResource;
 use App\Models\LabSample;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -22,6 +26,9 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Http\UploadedFile;
+use InvalidArgumentException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /** Uzorci i nalazi: unosi i uredjuje veterinar; vlasnik vidi tek kad se uzorak oslobodi (released_to_owner). */
 class LabSampleResource extends Resource
@@ -53,6 +60,30 @@ class LabSampleResource extends Resource
     public static function statusOptions(): array
     {
         return collect(LabSample::STATUSES)->mapWithKeys(fn ($s) => [$s => __('owner_portal.filament.status_'.$s)])->all();
+    }
+
+    /** OP-11: upload the PDF report straight from the sample (content-checked, private until the sample is released). */
+    public static function attachPdfAction(): Action
+    {
+        return Action::make('attachPdf')
+            ->label(__('owner_portal.filament.attach_pdf'))->icon('heroicon-o-document-arrow-up')
+            ->schema([
+                FileUpload::make('file')->label(__('owner_portal.filament.pdf'))->storeFiles(false)->required()
+                    ->acceptedFileTypes(['application/pdf'])->maxSize(intdiv(AnimalAttachmentService::MAX_BYTES, 1024))
+                    ->helperText(__('owner_portal.filament.attach_pdf_help')),
+            ])
+            ->action(function (LabSample $record, array $data): void {
+                $file = $data['file'] ?? null;
+                try {
+                    if (! ($file instanceof TemporaryUploadedFile || $file instanceof UploadedFile)) {
+                        throw new InvalidArgumentException('empty');
+                    }
+                    app(AnimalAttachmentService::class)->attachLabResult($record, $file, auth()->id());
+                    Notification::make()->success()->title(__('owner_portal.filament.attach_pdf_done'))->send();
+                } catch (InvalidArgumentException $e) {
+                    Notification::make()->danger()->title(__('attachments.errors.'.$e->getMessage()))->send();
+                }
+            });
     }
 
     public static function form(Schema $schema): Schema
@@ -107,7 +138,7 @@ class LabSampleResource extends Resource
                 IconColumn::make('released_to_owner')->label($t('released'))->boolean(),
             ])
             ->filters([SelectFilter::make('status')->label($t('status'))->options(static::statusOptions())])
-            ->recordActions([EditAction::make()])
+            ->recordActions([EditAction::make(), static::attachPdfAction()])
             ->defaultSort('collected_at', 'desc');
     }
 

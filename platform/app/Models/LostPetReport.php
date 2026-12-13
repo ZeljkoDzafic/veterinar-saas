@@ -11,14 +11,17 @@ class LostPetReport extends BaseModel
 
     protected $table = 'lost_pet_reports';
 
+    protected $hidden = ['photo_path'];
+
     protected $fillable = [
         'organization_id', 'owner_id', 'animal_id', 'public_id', 'status', 'last_seen_area',
-        'last_seen_at', 'description', 'show_animal_name', 'resolved_at',
+        'last_seen_at', 'description', 'photo_path', 'photo_updated_at', 'show_animal_name', 'resolved_at',
     ];
 
     protected $casts = [
         'last_seen_at' => 'datetime',
         'resolved_at' => 'datetime',
+        'photo_updated_at' => 'datetime',
         'show_animal_name' => 'boolean',
     ];
 

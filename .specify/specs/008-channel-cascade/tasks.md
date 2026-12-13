@@ -35,7 +35,7 @@
 - [ ] T-04 DPA sa svakim provajderom; SMS operater: registracija alfanumeričkog pošiljaoca
 
 ## Ostaje: kod (nije urađeno u ovoj grani)
-- [ ] C-12 Vlasnik sam povezuje/odvezuje kanal iz portala (API `/portal/channels`, web "Moji kanali"; traži owner RLS politike i OpenAPI u obje kopije)
+- [x] C-12 (faza 8: `OwnerChannelSelfService`, `ChannelsController`, web `/moj-portal/kanali`, `tests/Feature/PortalWeb/OwnerWebChannelsShareTest.php`) Vlasnik sam povezuje/odvezuje kanal iz portala (API `/portal/channels`, web "Moji kanali"; traži owner RLS politike i OpenAPI u obje kopije)
 - [ ] C-13 Ponovni pokušaj `viber`/`whatsapp` adaptera sa backoff-om i praćenje isporuke (delivery receipts) kao u `termini-saas`
-- [ ] C-14 Isporuka drugih poruka (potvrda termina, lista čekanja) istom kaskadom; sada samo kod i podsjetnik
+- [x] C-14 (faza 8: svrhe `confirmation` i `waitlist`, `AppointmentConfirmationService`, `WaitlistService`, `tests/Feature/Messaging/ConfirmationAndWaitlistCascadeTest.php`) Isporuka drugih poruka (potvrda termina, lista čekanja) istom kaskadom
 - [ ] C-15 Ljudska provjera prevoda bs/hr/sr-Cyrl za `messaging.php`

@@ -362,5 +362,51 @@
   "practiceCodeRequiredLabel": "Practice code (required)",
   "choosePractice": "Choose a practice",
   "practicePickerCity": "Search by city...",
-  "codeNoChannelHint": "Code not arriving? Your practice may not have a channel for sending codes turned on yet (SMS, Viber, WhatsApp or Telegram). Ask the practice to link a channel and try again."
+  "codeNoChannelHint": "Code not arriving? Your practice may not have a channel for sending codes turned on yet (SMS, Viber, WhatsApp or Telegram). Ask the practice to link a channel and try again.",
+  "depositsPackages": "Deposits and packages",
+  "depositsPackagesHint": "Deposits for appointments and prepaid packages",
+  "depositsSection": "Deposits",
+  "packagesSection": "Packages",
+  "noDeposits": "No deposits",
+  "noPackages": "No packages",
+  "depositsUnavailable": "Deposits and packages are not available for your practice.",
+  "depositStatusPending": "Waiting for payment",
+  "depositStatusPaid": "Paid",
+  "depositStatusApplied": "Applied to an invoice",
+  "depositStatusRefundPending": "Refund pending",
+  "depositStatusRefunded": "Refunded",
+  "depositStatusForfeited": "Kept by the practice",
+  "depositStatusExpired": "Expired",
+  "depositStatusCancelled": "Cancelled",
+  "depositPayAtReception": "Pay at the practice reception.",
+  "depositPayUntil": "Pay by {when}",
+  "packageStatusPendingPayment": "Waiting for payment",
+  "packageStatusActive": "Active",
+  "packageStatusExhausted": "Used up",
+  "packageStatusExpired": "Expired",
+  "packageStatusRefunded": "Refunded",
+  "packageStatusCancelled": "Cancelled",
+  "packageSessions": "Used {used} of {total}, left {left}",
+  "@packageSessions": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "packageExpiresOn": "Valid until {when}",
+  "deleteAccountTitle": "Delete account or export data",
+  "deleteAccountHelp": "Enter the e-mail address your practice has on file. If an owner account exists for it, we send a one-time link to confirm. The answer is the same for every address.",
+  "deleteAccountEmail": "E-mail address",
+  "deleteAccountRequestDelete": "Request account deletion",
+  "deleteAccountRequestExport": "Request data export",
+  "deleteAccountSent": "If an owner account exists for this address, we sent a link to confirm the request.",
+  "deleteAccountInvalidEmail": "Enter a valid e-mail address.",
+  "deleteAccountNote": "Deletion waits for a grace period and for upcoming appointments; medical records stay with the practice as required by regulations."
 }

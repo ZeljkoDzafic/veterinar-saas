@@ -1,5 +1,7 @@
 # Izvršivi backlog
 
+> NAPOMENA (2026-12-13): kolone `Status` i tabela `Završeno` ispod nikad nisu održavane (sve `[ ]`, `0`), a velik dio ovih kartica je u stvarnosti izgrađen (vidi `004-competitive-parity/tasks.md`, `CHANGELOG.md` i testove). Kartica-po-kartica provjera nije urađena; ne čitati `[ ]` kao "nije napravljeno". Pouzdan izvor stanja je 004, FAZA 8, tabela razvrstavanja.
+
 Ovaj fajl je namijenjen i ljudima i AI agentima koji rade na Veterinar-SAAS-u. Svaki task ispod je kartica: samodovoljna jedinica rada koja navodi šta treba uraditi, gdje, po kojem pravilu i kako provjeriti da je gotovo. Agent koji radi na jednom tasku **ne mora čitati nijedan drugi fajl osim onih navedenih u polju Spec** te kartice. Opšta pravila rada (model routing, šta se ne dira, kako se radi task, jezik) su u [`../../../AGENTS.md`](../../../AGENTS.md) i moraju se poštovati bez izuzetka — ovaj fajl ne ponavlja ta pravila, samo ih primjenjuje po tasku.
 
 ## Kako čitati karticu

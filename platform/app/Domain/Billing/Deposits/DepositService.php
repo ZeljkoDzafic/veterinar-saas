@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing\Deposits;
 
+use App\Domain\Billing\CreditNoteRecorder;
 use App\Domain\Billing\DepositsPackagesFeature;
 use App\Domain\Billing\Payments\GatewayCheckout;
 use App\Domain\Billing\Payments\PaymentGateway;
@@ -45,6 +46,7 @@ final class DepositService
         private readonly PaymentGateway $gateway,
         private readonly AuditLogger $audit,
         private readonly DepositsPackagesFeature $feature,
+        private readonly CreditNoteRecorder $creditNotes,
     ) {}
 
     public function gatewayAvailable(): bool
@@ -345,6 +347,9 @@ final class DepositService
             $from = $locked->status;
             $locked->forceFill([...$attributes, 'status' => $to])->save();
             $this->record('deposit.'.$to, $locked, ['from' => $from] + $meta, $userId);
+            if ($to === AppointmentDeposit::REFUNDED) {
+                $this->creditNotes->forDeposit($locked); // state record only: a DRAFT credit note, never a payout or a fiscal document
+            }
 
             return $locked;
         };

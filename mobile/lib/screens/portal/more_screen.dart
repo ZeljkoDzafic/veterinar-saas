@@ -5,6 +5,7 @@ import '../../theme/vet_tokens.dart';
 import '../../widgets/banner_strip.dart';
 import 'owner_home_screen.dart';
 import 'booking_screen.dart';
+import 'deposits_screen.dart';
 import 'favorites_screen.dart';
 import 'lost_pets_screen.dart';
 
@@ -32,6 +33,7 @@ class MoreScreen extends StatelessWidget {
         tile(Icons.event_available_rounded, l10n.bookAppointment, l10n.moreBookingHint, const BookingScreen()),
         tile(Icons.favorite_border_rounded, l10n.favorites, l10n.moreFavoritesHint, const FavoritesScreen()),
         tile(Icons.campaign_outlined, l10n.lostPets, l10n.moreLostHint, const LostPetsScreen()),
+        tile(Icons.payments_outlined, l10n.depositsPackages, l10n.depositsPackagesHint, const DepositsScreen()),
       ]),
     );
   }

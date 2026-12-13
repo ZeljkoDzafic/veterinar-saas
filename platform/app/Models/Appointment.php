@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Events\OutboxEventRecorder;
+use App\Domain\Notifications\AppointmentConfirmationService;
 use App\Domain\Scheduling\AppointmentStatuses;
 use App\Domain\Scheduling\WaitlistService;
 use Illuminate\Database\Eloquent\Collection;
@@ -166,6 +167,9 @@ class Appointment extends BaseModel
             'confirmed_by' => $user->id,
             'confirmed_at' => now(),
         ]);
+
+        // C-14: confirmation over the channel cascade; a failure never undoes the confirmation.
+        app(AppointmentConfirmationService::class)->send($this);
     }
 
     public function checkIn(): void

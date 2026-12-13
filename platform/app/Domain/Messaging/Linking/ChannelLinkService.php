@@ -25,6 +25,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class ChannelLinkService
 {
+    /** Channels that need the owner to link a chat first. */
+    public const LINKABLE = ['telegram', 'viber', 'whatsapp'];
+
     public const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{32}$/';
 
     public function __construct(private readonly AuditLogger $audit) {}

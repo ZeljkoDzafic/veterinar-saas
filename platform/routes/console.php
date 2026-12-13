@@ -141,5 +141,8 @@ Schedule::command('appointments:send-reminders')->everyFifteenMinutes()->without
 // D-03: unanswered waitlist offers expire and pass on.
 Schedule::command('waitlist:process')->everyTenMinutes()->withoutOverlapping();
 
+// TB-13: fotografije izgubljenih ljubimaca ne nadžive prijavu.
+Schedule::command('lost-pets:purge-photos')->dailyAt('03:30')->withoutOverlapping();
+
 // E-02: depoziti i paketi (iza zastavice `deposits_packages`; isključeno = ništa se ne radi).
 Schedule::command('deposits:reconcile')->everyFifteenMinutes()->withoutOverlapping();

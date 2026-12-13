@@ -12,6 +12,7 @@ use App\Models\Practitioner;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\Service;
+use App\Support\Audit\AuditLogger;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Database\QueryException;
@@ -276,6 +277,30 @@ class SchedulingService
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * TB-11: prebacivanje termina na drugog veterinara. Ide istim transakcionim putem kao pomjeranje
+     * (provjera pružaoca, konflikta i rezervacija; konflikt ostavlja termin netaknut), pa se
+     * vrijeme i prostorija ne mijenjaju. Upis u audit nosi samo ID-eve, bez teksta.
+     */
+    public function reassignPractitioner(Appointment $appointment, int|string $practitionerId, ?int $byUserId = null): Appointment
+    {
+        $previous = $appointment->practitioner_id;
+        if ($previous !== null && intval($previous) === intval($practitionerId)) {
+            return $appointment;
+        }
+
+        $updated = $this->rescheduleAppointment($appointment, ['practitioner_id' => (int) $practitionerId]);
+
+        app(AuditLogger::class)->record(
+            'appointment.practitioner_reassigned',
+            $updated,
+            ['from_practitioner_id' => $previous, 'to_practitioner_id' => (int) $practitionerId],
+            userId: $byUserId,
+        );
+
+        return $updated;
     }
 
     protected function verifyResourcesAvailable(

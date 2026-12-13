@@ -86,6 +86,7 @@ class SystemContextUsageTest extends TestCase
             'GET api/public/emergency/{token}',
             'GET api/public/lost-pets',
             'GET api/public/lost-pets/{publicId}',
+            'GET api/public/lost-pets/{publicId}/photo',
             'GET api/public/pet-profiles/{token}',
             'GET api/public/practices',
             'GET api/public/practices/{slug}',

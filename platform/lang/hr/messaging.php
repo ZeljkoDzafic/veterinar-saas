@@ -38,4 +38,18 @@ return [
         'status_stopped' => 'Odjavljen (STOP)',
     ],
     'login_hint' => 'Kodovi stižu preko Telegrama, Vibera ili WhatsAppa ako ste ih povezali s ambulantom. Ako nemate povezan kanal, zatražite u ambulanti poveznicu ili QR kod za povezivanje.',
+    'owner' => [
+        'nav' => 'Moji kanali',
+        'title' => 'Moji kanali poruka',
+        'intro' => 'Povežite Telegram, Viber ili WhatsApp da kodove za prijavu i podsjetnike na termine dobijate tamo. Povezivanje je dobrovoljno i možete ga prekinuti u svakom trenutku.',
+        'linked' => 'Povezan',
+        'not_linked' => 'Nije povezan',
+        'pending' => 'Link je spreman do :when.',
+        'link' => 'Poveži',
+        'unlink' => 'Prekini vezu',
+        'open_link' => 'Otvorite ovaj link na telefonu na kojem imate aplikaciju. Važi kratko i može se upotrijebiti samo jednom.',
+        'unlinked' => 'Veza je prekinuta, poruke na ovaj kanal se više ne šalju.',
+        'unavailable' => 'Ovaj kanal trenutno nije dostupan.',
+        'none' => 'Nijedan kanal za povezivanje trenutno nije dostupan. Kodovi i podsjetnici stižu e-poštom ako ambulanta ima vašu adresu u kartonu.',
+    ],
 ];

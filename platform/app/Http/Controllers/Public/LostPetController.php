@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Clinical\AnimalChartService;
+use App\Domain\Pets\LostPetPhotoService;
 use App\Domain\Pets\PublicPetPresenter;
 use App\Http\Controllers\Controller;
 use App\Models\LostPetReport;
@@ -10,6 +11,7 @@ use App\Support\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Javna lista izgubljenih ljubimaca (spec 006). Radi u sistemskom kontekstu (middleware
@@ -50,6 +52,27 @@ class LostPetController extends Controller
         $report = $this->active()->with(['animal.species', 'animal.breed', 'organization'])->where('public_id', $publicId)->firstOrFail();
 
         return response()->json(['data' => $this->present($report)]);
+    }
+
+    /**
+     * TB-13: the (re-encoded, metadata free) photo of an ACTIVE report. Same 404 for unknown, closed, expired and photo-less
+     * reports and while the feature is off. Short cache, never indexed.
+     */
+    public function photo(string $publicId, LostPetPhotoService $photos): Response
+    {
+        abort_unless(LostPetPhotoService::enabled() && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $publicId) === 1, 404);
+
+        $report = $this->active()->where('public_id', $publicId)->first();
+        $bytes = $report instanceof LostPetReport ? $photos->read($report) : null;
+        abort_if($bytes === null, 404);
+
+        return response($bytes, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'public, max-age=300',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'Content-Disposition' => 'inline; filename="ljubimac.jpg"',
+        ]);
     }
 
     /**
@@ -99,6 +122,7 @@ class LostPetController extends Controller
             'description' => $r->description,
             'reported_at' => $r->created_at,
             'contact' => PublicPetPresenter::practice($r->organization),
+            'photo_url' => LostPetPhotoService::enabled() && $r->photo_path !== null ? url('/api/public/lost-pets/'.$r->public_id.'/photo') : null,
         ];
     }
 }

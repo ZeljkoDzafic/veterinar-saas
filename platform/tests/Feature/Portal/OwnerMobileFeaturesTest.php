@@ -144,7 +144,7 @@ class OwnerMobileFeaturesTest extends TestCase
         foreach (['Ana', 'a@example.test', '+38761000000', 'Ulica 1', '1234567890123', 'Reks', '977200000012345', 'latitude', 'longitude', 'owner'] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $raw, "javni odgovor ne smije sadržavati {$forbidden}");
         }
-        $this->assertSame(['id', 'status', 'pet', 'last_seen_area', 'last_seen_at', 'description', 'reported_at', 'contact'], array_keys($this->getJson('/api/public/lost-pets/'.$publicId)->json('data')));
+        $this->assertSame(['id', 'status', 'pet', 'last_seen_area', 'last_seen_at', 'description', 'reported_at', 'contact', 'photo_url'], array_keys($this->getJson('/api/public/lost-pets/'.$publicId)->json('data')));
 
         $this->getJson('/api/public/lost-pets/00000000-0000-4000-8000-000000000000')->assertNotFound();
         $this->getJson('/api/public/lost-pets/1')->assertNotFound();

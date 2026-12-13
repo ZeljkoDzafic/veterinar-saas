@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\OwnerRequestLinkMail;
 use App\Models\OwnerAccountRequest;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -37,6 +38,22 @@ class OwnerRequestController extends Controller
         $this->requests->submit($data['email'], $data['kind']);
 
         return view('public.owner-request.sent');
+    }
+
+    /**
+     * Mobile app (Play / Apple: an in-app way to start account deletion). The same flow and the same neutral answer as the
+     * web form: the answer never says whether an owner with this address exists; the one-time link goes by e-mail only.
+     */
+    public function submitFromApp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'string', 'email:rfc', 'max:190'],
+            'kind' => ['required', 'in:delete,export'],
+        ]);
+
+        $this->requests->submit($data['email'], $data['kind']);
+
+        return response()->json(['message' => __('privacy.sent_body', ['hours' => config('privacy.request_link_ttl_hours')])], 202)->header('Cache-Control', 'no-store');
     }
 
     public function show(string $token): View

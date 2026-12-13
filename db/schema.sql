@@ -2801,6 +2801,8 @@ CREATE TABLE public.lost_pet_reports (
     resolved_at timestamp(0) without time zone,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
+    photo_path character varying(255),
+    photo_updated_at timestamp(0) without time zone,
     CONSTRAINT lost_pet_reports_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'found'::character varying, 'closed'::character varying])::text[])))
 );
 

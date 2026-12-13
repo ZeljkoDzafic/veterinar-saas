@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Domain\Pets\LostPetPhotoException;
+use App\Domain\Pets\LostPetPhotoService;
 use App\Models\Animal;
 use App\Models\LostPetReport;
 use App\Support\Privacy\PiiRedactor;
@@ -17,7 +19,7 @@ use Illuminate\Support\Str;
  */
 class LostPetController extends PortalController
 {
-    public function __construct(private readonly PiiRedactor $redactor) {}
+    public function __construct(private readonly PiiRedactor $redactor, private readonly LostPetPhotoService $photos) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -73,9 +75,39 @@ class LostPetController extends PortalController
             return response()->json(['message' => __('mobile.lost.not_active')], 422);
         }
         $report->update(['status' => $v['status'], 'resolved_at' => now()]);
+        $this->photos->remove($report); // the photo is public only while the report is active
         $this->audit($owner, 'portal.lost_pet_resolved', ['report_id' => $report->id, 'status' => $report->status]);
 
         return response()->json(['data' => $this->summary($report->load('animal'))]);
+    }
+
+    /** TB-13: photo upload (multipart `photo`); stored re-encoded, EXIF dropped. 404 while the feature is off. */
+    public function photo(Request $request, string $id): JsonResponse
+    {
+        abort_unless(LostPetPhotoService::enabled(), 404);
+        $owner = $this->owner($request);
+        $request->validate(['photo' => ['required', 'file', 'max:'.(int) ceil((int) config('portal.lost_pets.photo_max_bytes', 4 * 1024 * 1024) / 1024)]]);
+
+        $report = LostPetReport::query()->where('owner_id', $owner->id)->whereKey($id)->firstOrFail();
+        try {
+            $this->photos->store($report, $request->file('photo'));
+        } catch (LostPetPhotoException $e) {
+            return response()->json(['message' => __('lost_pets.photo.'.$e->getMessage())], 422);
+        }
+        $this->audit($owner, 'portal.lost_pet_photo_set', ['report_id' => $report->id]);
+
+        return response()->json(['data' => $this->summary($report->refresh()->load('animal'))]);
+    }
+
+    public function removePhoto(Request $request, string $id): JsonResponse
+    {
+        abort_unless(LostPetPhotoService::enabled(), 404);
+        $owner = $this->owner($request);
+        $report = LostPetReport::query()->where('owner_id', $owner->id)->whereKey($id)->firstOrFail();
+        $this->photos->remove($report);
+        $this->audit($owner, 'portal.lost_pet_photo_removed', ['report_id' => $report->id]);
+
+        return response()->json(['data' => $this->summary($report->refresh()->load('animal'))]);
     }
 
     private function clean(?string $text): ?string
@@ -97,6 +129,7 @@ class LostPetController extends PortalController
             'last_seen_at' => $r->last_seen_at,
             'description' => $r->description,
             'show_animal_name' => $r->show_animal_name,
+            'has_photo' => LostPetPhotoService::enabled() && $r->photo_path !== null,
             'created_at' => $r->created_at,
             'resolved_at' => $r->resolved_at,
         ];

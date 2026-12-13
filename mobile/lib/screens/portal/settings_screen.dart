@@ -7,6 +7,7 @@ import '../../theme/vet_tokens.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/owner_scope.dart';
 import '../../widgets/owner_widgets.dart';
+import 'account_request_screen.dart';
 
 /// Postavke vlasnika: račun, status push obavještenja, saglasnosti za dijeljenje kartona, odjava.
 class OwnerSettingsScreen extends StatelessWidget {
@@ -27,6 +28,12 @@ class OwnerSettingsScreen extends StatelessWidget {
           Card(
             child: Column(children: <Widget>[
               if (name != null && name.isNotEmpty) ListTile(leading: const Icon(Icons.person_outline_rounded), title: Text(l10n.signedInAs(name))),
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded),
+                title: Text(l10n.deleteAccountTitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext _) => const AccountRequestScreen())),
+              ),
               ListTile(
                 leading: Icon(Icons.logout_rounded, color: theme.colorScheme.error),
                 title: Text(l10n.logout),

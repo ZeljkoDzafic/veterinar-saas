@@ -38,7 +38,7 @@ class PackagesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['deposits.enabled' => true]);
+        config(['deposits.enabled' => true, 'deposits.package.auto_redeem' => false]); // manual redemption is under test here; auto redemption: DepositsPackagesFinishTest
         $this->org = $this->makeOrg('Paketi ordinacija');
         $this->owner = $this->makeOwner($this->org, 'paket@example.test');
         $this->vaccine = Service::forceCreate(['organization_id' => $this->org->id, 'name' => 'Vakcinacija', 'type' => 'vaccination', 'booking_mode' => 'direct', 'duration_minutes' => 15]);

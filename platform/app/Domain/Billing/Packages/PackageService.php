@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing\Packages;
 
+use App\Domain\Billing\CreditNoteRecorder;
 use App\Domain\Billing\DepositsPackagesFeature;
 use App\Domain\Scheduling\AppointmentStatuses;
 use App\Models\Appointment;
@@ -36,7 +37,7 @@ use Illuminate\Support\Str;
  */
 final class PackageService
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly DepositsPackagesFeature $feature) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly DepositsPackagesFeature $feature, private readonly CreditNoteRecorder $creditNotes) {}
 
     /**
      * @throws PackageException
@@ -168,7 +169,7 @@ final class PackageService
         try {
             return DB::transaction(function () use ($purchase, $appointment, $userId): OwnerPackageRedemption {
                 $locked = OwnerPackage::query()->lockForUpdate()->findOrFail($purchase->id);
-                if ($locked->organization_id !== $appointment->organization_id || $locked->owner_id !== $appointment->owner_id) {
+                if (intval($locked->organization_id) !== intval($appointment->organization_id) || intval($locked->owner_id) !== intval($appointment->owner_id)) {
                     throw new PackageException('owner_mismatch');
                 }
                 if ($locked->status === OwnerPackage::EXHAUSTED || ($locked->status === OwnerPackage::ACTIVE && $locked->sessions_used >= $locked->sessions_total)) {
@@ -180,7 +181,7 @@ final class PackageService
                 if ($locked->expires_at !== null && $locked->expires_at->lessThanOrEqualTo(now())) {
                     throw new PackageException('expired');
                 }
-                if (! in_array($appointment->service_id, array_map('intval', $locked->service_ids), true)) {
+                if (! in_array(intval($appointment->service_id), array_map('intval', $locked->service_ids), true)) {
                     throw new PackageException('service_not_covered');
                 }
                 if (in_array($appointment->status, [...AppointmentStatuses::CANCELLED_KINDS, AppointmentStatuses::NO_SHOW], true)) {
@@ -202,6 +203,31 @@ final class PackageService
         } catch (UniqueConstraintViolationException) {
             throw new PackageException('already_redeemed');
         }
+    }
+
+    /**
+     * Pri zakazivanju: ako vlasnik ima aktivan paket koji pokriva uslugu, jedna seansa se iskorištava odmah (najraniji istek
+     * prvi). Otkazan termin je vraća (`reconcileAppointment`). Isključivo kroz `deposits.package.auto_redeem`; nikad ne baca.
+     */
+    public function autoRedeem(Appointment $appointment): ?OwnerPackageRedemption
+    {
+        if (! $this->feature->enabledFor($appointment->organization_id) || ! config('deposits.package.auto_redeem', true)
+            || ! in_array($appointment->status, [AppointmentStatuses::REQUESTED, AppointmentStatuses::HELD, AppointmentStatuses::CONFIRMED], true)) {
+            return null;
+        }
+        $owner = Owner::query()->find($appointment->owner_id);
+        if (! $owner instanceof Owner) {
+            return null;
+        }
+        foreach ($this->usableFor($owner, intval($appointment->service_id)) as $package) {
+            try {
+                return $this->redeem($package, $appointment);
+            } catch (PackageException) {
+                continue; // next package (e.g. exhausted by a concurrent booking)
+            }
+        }
+
+        return null;
     }
 
     /** Poništava seansu (otkazan termin ili ispravka). Paket se vraća u `active` ako nije istekao. */
@@ -295,6 +321,7 @@ final class PackageService
             }
             $locked->forceFill(['status' => OwnerPackage::REFUNDED, 'refunded_at' => now(), 'refund_amount' => $amount])->save();
             $this->record('package.refunded', $locked, ['refund_amount' => $amount, 'manual' => true], $userId);
+            $this->creditNotes->forPackage($locked); // state record only: a DRAFT credit note, never a payout or a fiscal document
 
             return $locked;
         });

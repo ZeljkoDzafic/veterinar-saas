@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/animal.dart';
 import '../models/appointment.dart';
+import '../models/deposit_package.dart';
 import '../models/farm.dart';
 import '../models/json_util.dart';
 import '../models/lab_sample.dart';
@@ -72,6 +73,13 @@ class PortalAuthApi {
     final String? token = asString(data['token']);
     if (token == null) throw const PortalApiException(502);
     return PortalLogin(token: token, owner: OwnerProfile.fromJson((data['owner'] as Map<String, dynamic>?) ?? const <String, dynamic>{}));
+  }
+
+  /// `POST /public/owner-requests` — zahtjev za brisanje ili izvoz naloga (PD-01); isti neutralan odgovor (202)
+  /// za svaku adresu, link stiže samo e-poštom. [kind] je `delete` ili `export`. Ne traži token.
+  Future<void> requestAccountAction(String email, {required String kind}) async {
+    final http.Response r = await _post('/public/owner-requests', <String, dynamic>{'email': email.trim(), 'kind': kind});
+    _ensure(r, const <int>[202]);
   }
 
   Future<http.Response> _post(String path, Map<String, dynamic> body) {
@@ -243,6 +251,14 @@ class PortalApi {
   /// `DELETE /portal/devices` — odjava uređaja (npr. pri odjavi iz aplikacije).
   Future<void> unregisterDevice(String pushToken) =>
       _send('DELETE', '/portal/devices', body: <String, dynamic>{'token': pushToken});
+
+  // --- Depoziti i paketi (E-02, iza zastavice na serveru) ---------------------------------------
+
+  /// `GET /portal/deposits` — 404 dok funkcija nije uključena za ambulantu (to nije greška, vidi [depositsAvailable]).
+  Future<List<AppointmentDeposit>> getDeposits() async => dataList(await _getJson('/portal/deposits')).map(AppointmentDeposit.fromJson).toList();
+
+  /// `GET /portal/packages` — isto kao [getDeposits].
+  Future<List<OwnerPackage>> getPackages() async => dataList(await _getJson('/portal/packages')).map(OwnerPackage.fromJson).toList();
 
   // --- Favoriti, izgubljeni ljubimci, QR profil, baneri ----------------------------------------
 

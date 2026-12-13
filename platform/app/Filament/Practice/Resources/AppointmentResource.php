@@ -7,6 +7,7 @@ use App\Filament\Practice\Resources\AppointmentResource\Pages\CreateAppointment;
 use App\Filament\Practice\Resources\AppointmentResource\Pages\EditAppointment;
 use App\Filament\Practice\Resources\AppointmentResource\Pages\ListAppointments;
 use App\Filament\Practice\Resources\AppointmentResource\Pages\ViewAppointment;
+use App\Filament\Practice\Support\ReassignPractitionerAction;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Animal;
 use App\Models\Appointment;
@@ -44,6 +45,23 @@ class AppointmentResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'Raspored i hitna pomoć';
 
     protected static ?int $navigationSort = 1;
+
+    /** TB-15: pending requests are visible at a glance in the navigation. */
+    public static function getNavigationBadge(): ?string
+    {
+        try {
+            $count = Appointment::query()->where('status', 'requested')->count();
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('staff_notifications.nav_badge');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -227,6 +245,7 @@ class AppointmentResource extends Resource
                     ->color('success')
                     ->visible(fn (Appointment $record) => $record->status === 'requested')
                     ->action(fn (Appointment $record) => $record->confirm(auth()->user())),
+                ReassignPractitionerAction::make(),
                 Action::make('check_in')
                     ->label('Check-in')
                     ->icon('heroicon-o-arrow-right-on-rectangle')

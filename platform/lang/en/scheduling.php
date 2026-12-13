@@ -17,6 +17,10 @@ return [
     'actions' => [
         'cancel_justified' => 'Cancel (justified)',
         'cancel_by_vet' => 'Cancel (veterinarian)',
+        'reassign_practitioner' => 'Reassign to another veterinarian',
+        'new_practitioner' => 'New veterinarian',
+        'reassigned' => 'The appointment was reassigned.',
+        'reassign_failed' => 'Reassignment failed',
         'reason' => 'Reason',
     ],
     'calendar' => [

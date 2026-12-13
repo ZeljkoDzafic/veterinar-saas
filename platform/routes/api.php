@@ -4,6 +4,7 @@ use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\BannersController;
 use App\Http\Controllers\Portal\BookingController as PortalBookingController;
+use App\Http\Controllers\Portal\ChannelsController;
 use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\DepositsPackagesController;
 use App\Http\Controllers\Portal\FavoritesController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Public\DirectoryController;
 use App\Http\Controllers\Public\DirectoryProfileApiController;
 use App\Http\Controllers\Public\EmergencyController;
 use App\Http\Controllers\Public\LostPetController;
+use App\Http\Controllers\Public\OwnerRequestController;
 use App\Http\Controllers\Public\PetProfileController;
 use App\Http\Controllers\Public\RedFlagsController;
 use App\Http\Controllers\Webhooks\ChannelWebhookController;
@@ -34,6 +36,10 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
     // VD-08: imenik ustanova u BiH (globalna tabela, RLS propušta samo active/claimed profile).
     Route::get('/directory', [DirectoryProfileApiController::class, 'index'])->middleware('throttle:60,1');
     Route::get('/directory/{slug}', [DirectoryProfileApiController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:60,1');
+
+    // Brisanje/izvoz naloga iz aplikacije: isti tok i isti neutralan odgovor kao web obrazac /vlasnik/zahtjev (PD-01).
+    // NIJE u sistemskoj ulozi: servis sam sužava pristup (OrganizationRunner), kao web obrazac.
+    Route::post('/owner-requests', [OwnerRequestController::class, 'submitFromApp'])->middleware('throttle:5,1');
 
     // Directory + emergency are cross-tenant by design: system role, allow-listed responses only.
     Route::middleware('public.system')->group(function () {
@@ -56,6 +62,7 @@ Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->
         Route::get('/lost-pets', [LostPetController::class, 'index'])->middleware('throttle:30,1');
         Route::post('/lost-pets/lookup', [LostPetController::class, 'lookupByChip'])->middleware('throttle:10,1,lostpet.chip');
         Route::get('/lost-pets/{publicId}', [LostPetController::class, 'show'])->middleware('throttle:30,1');
+        Route::get('/lost-pets/{publicId}/photo', [LostPetController::class, 'photo'])->middleware('throttle:60,1');
         Route::get('/pet-profiles/{token}', [PetProfileController::class, 'json'])
             ->where('token', '[0-9a-f]{48}')
             ->middleware('throttle:20,1');
@@ -144,6 +151,8 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::get('/lost-pets', [PortalLostPetController::class, 'index']);
     Route::post('/lost-pets', [PortalLostPetController::class, 'store'])->middleware('throttle:10,1');
     Route::post('/lost-pets/{id}/resolve', [PortalLostPetController::class, 'resolve']);
+    Route::post('/lost-pets/{id}/photo', [PortalLostPetController::class, 'photo'])->middleware('throttle:10,1');
+    Route::delete('/lost-pets/{id}/photo', [PortalLostPetController::class, 'removePhoto']);
     Route::get('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'show']);
     Route::put('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'update']);
     Route::post('/animals/{animalId}/public-profile/rotate', [PortalPetProfileController::class, 'rotate'])->middleware('throttle:10,1');
@@ -157,6 +166,11 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::post('/marketing-consents/{purpose}', [ConsentController::class, 'grantMarketing']);
     Route::post('/marketing-consents/{purpose}/revoke', [ConsentController::class, 'revokeMarketing']);
     Route::get('/data-sharing-requests', [ConsentController::class, 'dataSharingRequests']);
+
+    // C-12: the owner links / unlinks a chat channel (Telegram, Viber, WhatsApp); one-time deep link, consent follows.
+    Route::get('/channels', [ChannelsController::class, 'index']);
+    Route::post('/channels/{channel}/link', [ChannelsController::class, 'link'])->where('channel', '[a-z]+')->middleware('throttle:10,1');
+    Route::delete('/channels/{channel}', [ChannelsController::class, 'unlink'])->where('channel', '[a-z]+');
 });
 
 // Webhooks: signature verified inside each controller BEFORE any processing; unset secret = 503.
