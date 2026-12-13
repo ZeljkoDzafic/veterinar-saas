@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Platform\Resources;
+namespace App\Filament\Platform\Resources\DirectoryCorrectionRequests;
 
 use App\Domain\Directory\DirectoryRequests;
-use App\Filament\Platform\Resources\DirectoryCorrectionRequestResource\Pages\ListDirectoryCorrectionRequests;
+use App\Filament\Platform\Resources\DirectoryCorrectionRequests\Pages\ListDirectoryCorrectionRequests;
 use App\Models\DirectoryCorrectionRequest;
 use Filament\Actions\Action;
 use Filament\Resources\Resource;

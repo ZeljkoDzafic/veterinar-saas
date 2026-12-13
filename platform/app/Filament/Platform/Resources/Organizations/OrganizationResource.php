@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Filament\Platform\Resources;
+namespace App\Filament\Platform\Resources\Organizations;
 
 use App\Domain\Billing\Plans\PlanCatalog;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\CreateOrganization;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\EditOrganization;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\ListOrganizations;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\ViewOrganization;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewMemberships;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewPractitioners;
-use App\Filament\Platform\Resources\OrganizationResource\RelationManagers\ViewUsers;
+use App\Filament\Platform\Resources\Organizations\Pages\CreateOrganization;
+use App\Filament\Platform\Resources\Organizations\Pages\EditOrganization;
+use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
+use App\Filament\Platform\Resources\Organizations\Pages\ViewOrganization;
+use App\Filament\Platform\Resources\Organizations\RelationManagers\ViewMemberships;
+use App\Filament\Platform\Resources\Organizations\RelationManagers\ViewPractitioners;
+use App\Filament\Platform\Resources\Organizations\RelationManagers\ViewUsers;
 use App\Models\Country;
 use App\Models\Organization;
 use Filament\Actions\Action;

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Platform\Resources\OrganizationResource\Pages;
+namespace App\Filament\Platform\Resources\Organizations\Pages;
 
-use App\Filament\Platform\Resources\OrganizationResource;
+use App\Filament\Platform\Resources\Organizations\OrganizationResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\TenantIsolation;
 
-use App\Filament\Platform\Resources\OrganizationResource\Pages\CreateOrganization;
+use App\Filament\Platform\Resources\Organizations\Pages\CreateOrganization;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;

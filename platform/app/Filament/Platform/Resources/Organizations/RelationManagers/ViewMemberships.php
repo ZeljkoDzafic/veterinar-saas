@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
+namespace App\Filament\Platform\Resources\Organizations\RelationManagers;
 
 use App\Models\Membership;
 use Filament\Actions\Action;

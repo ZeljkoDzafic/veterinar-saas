@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Platform\Resources;
+namespace App\Filament\Platform\Resources\DirectoryClaimRequests;
 
 use App\Domain\Directory\DirectoryRequests;
-use App\Filament\Platform\Resources\DirectoryClaimRequestResource\Pages\ListDirectoryClaimRequests;
+use App\Filament\Platform\Resources\DirectoryClaimRequests\Pages\ListDirectoryClaimRequests;
 use App\Models\DirectoryClaimRequest;
 use DomainException;
 use Filament\Actions\Action;

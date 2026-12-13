@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Platform\Resources;
+namespace App\Filament\Platform\Resources\DirectoryProfiles;
 
-use App\Filament\Platform\Resources\DirectoryProfileResource\Pages\EditDirectoryProfile;
-use App\Filament\Platform\Resources\DirectoryProfileResource\Pages\ListDirectoryProfiles;
+use App\Filament\Platform\Resources\DirectoryProfiles\Pages\EditDirectoryProfile;
+use App\Filament\Platform\Resources\DirectoryProfiles\Pages\ListDirectoryProfiles;
 use App\Models\DirectoryProfile;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;

@@ -1,18 +1,18 @@
 <?php
 
-namespace App\Filament\Platform\Resources\OrganizationResource\Pages;
+namespace App\Filament\Platform\Resources\Organizations\Pages;
 
 use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\OrganizationGroupService;
-use App\Filament\Platform\Resources\OrganizationResource;
+use App\Filament\Platform\Resources\Organizations\OrganizationResource;
 use App\Models\Organization;
 use Filament\Notifications\Notification;
-use Filament\Resources\Pages\EditRecord;
+use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-class EditOrganization extends EditRecord
+class CreateOrganization extends CreateRecord
 {
     protected static string $resource = OrganizationResource::class;
 
@@ -21,20 +21,18 @@ class EditOrganization extends EditRecord
         return $this->getResource()::getUrl('view', ['record' => $this->record]);
     }
 
-    protected function handleRecordUpdate(Model $record, array $data): Model
+    protected function handleRecordCreation(array $data): Model
     {
-        $type = (string) ($data['organization_type'] ?? $record->organization_type);
+        $type = (string) ($data['organization_type'] ?? Organization::TYPE_STANDALONE);
         $parentId = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
         $planCode = filled($data['plan_code'] ?? null) ? (string) $data['plan_code'] : null;
         unset($data['organization_type'], $data['parent_id'], $data['plan_code']);
 
         try {
-            return DB::transaction(function () use ($record, $data, $type, $parentId, $planCode): Model {
-                $record->fill($data);
+            return DB::transaction(function () use ($data, $type, $parentId, $planCode): Model {
+                $organization = new Organization($data);
 
-                /** @var Organization $record */
-                $saved = app(OrganizationGroupService::class)->assign($record, $type, $parentId);
-                // D-01: dodjela plana ide kroz EntitlementService (validacija koda + audit starog i novog koda).
+                $saved = app(OrganizationGroupService::class)->assign($organization, $type, $parentId);
                 app(EntitlementService::class)->assignPlan($saved, $planCode, auth()->id());
 
                 return $saved;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Platform\Resources\OrganizationResource\RelationManagers;
+namespace App\Filament\Platform\Resources\Organizations\RelationManagers;
 
 use App\Domain\Groups\GroupRuleViolation;
 use App\Domain\Groups\GroupUserLimit;
