@@ -279,4 +279,53 @@ class OwnerBookingTest extends TestCase
         $this->postJson('/api/portal/appointments', $this->payload($this->indirect, $this->petA, '10:00'), $this->bearer($this->ownerA))->assertCreated();
         Mail::assertNothingSent();
     }
+
+    #[Test]
+    public function beforeConfirmingTheOwnerSeesTheDepositOrThePackageSessionAndNothingWhileTheFlagIsOff(): void
+    {
+        $this->asOwner(fn () => $this->direct->forceFill(['deposit_mode' => 'fixed', 'deposit_value' => 15, 'deposit_due_hours' => 12, 'deposit_refund_hours' => 24])->save());
+        $h = $this->bearer($this->ownerA);
+
+        $off = collect($this->getJson('/api/portal/booking/services', $h)->assertOk()->json('data'))->firstWhere('name', 'Pregled');
+        $this->assertArrayNotHasKey('deposit', $off, 'flag off: nothing about deposits');
+
+        config(['deposits.enabled' => true]);
+        $row = collect($this->getJson('/api/portal/booking/services', $h)->assertOk()->json('data'))->firstWhere('name', 'Pregled');
+        $this->assertSame(['amount' => '15.00', 'currency' => 'BAM', 'pay_within_hours' => 12, 'free_refund_hours_before' => 24, 'kept_on_no_show' => true], $row['deposit']);
+        $this->assertNull($row['package']);
+        $this->assertNull(collect($this->getJson('/api/portal/booking/services', $h)->json('data'))->firstWhere('name', 'Kontrola')['deposit']);
+
+        $booked = $this->postJson('/api/portal/appointments', $this->payload($this->direct, $this->petA, '09:00'), $h)->assertCreated()->json('data');
+        $this->assertSame('15.00', $booked['deposit']['amount']);
+        $this->assertSame('pending', $booked['deposit']['status']);
+        $this->assertFalse($booked['package_session_used']);
+
+        $web = $this->get('/moj-portal/termini/novi')->getStatusCode(); // the web wizard needs a web session; the API shape above is what it renders
+        $this->assertContains($web, [200, 302]);
+    }
+
+    #[Test]
+    public function anActivePackageCoveringTheServiceIsUsedAtBookingAndTheOwnerIsToldSo(): void
+    {
+        $this->asOwner(function () {
+            $this->direct->forceFill(['deposit_mode' => 'fixed', 'deposit_value' => 15])->save();
+            DB::table('owner_packages')->insert([
+                'organization_id' => $this->org->id, 'owner_id' => $this->ownerA->id, 'name' => 'Paket 3', 'service_ids' => json_encode([$this->direct->id]),
+                'sessions_total' => 3, 'sessions_used' => 0, 'price_paid' => 30, 'currency' => 'BAM', 'status' => 'active', 'refundable' => true,
+                'purchased_at' => now()->subDay(), 'activated_at' => now()->subDay(), 'expires_at' => now()->addDays(30), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+        config(['deposits.enabled' => true]);
+        $h = $this->bearer($this->ownerA);
+
+        $row = collect($this->getJson('/api/portal/booking/services', $h)->json('data'))->firstWhere('name', 'Pregled');
+        $this->assertSame(['name' => 'Paket 3', 'sessions_left' => 3], $row['package']);
+        $this->assertNull($row['deposit'], 'covered by the package: no deposit is announced');
+
+        $booked = $this->postJson('/api/portal/appointments', $this->payload($this->direct, $this->petA, '09:00'), $h)->assertCreated()->json('data');
+        $this->assertNull($booked['deposit']);
+        $this->assertTrue($booked['package_session_used']);
+        $this->assertSame(1, (int) $this->asOwner(fn () => DB::table('owner_packages')->where('owner_id', $this->ownerA->id)->value('sessions_used')));
+        $this->assertSame(0, $this->asOwner(fn () => DB::table('appointment_deposits')->count()));
+    }
 }

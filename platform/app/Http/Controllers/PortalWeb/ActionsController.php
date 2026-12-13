@@ -44,7 +44,15 @@ class ActionsController extends Controller
 
         $result = $this->api->call($this->owner($request), BookingController::class, 'store', input: array_filter($v, fn ($x) => $x !== null && $x !== ''), verb: 'POST');
 
-        return $this->done($result, 'portal.appointments', __('portal_web.appointments.booked'));
+        $message = __('portal_web.appointments.booked');
+        $booked = $result->item();
+        if (is_array($booked['deposit'] ?? null)) {
+            $message .= ' '.__('deposits.booking.booked_deposit', ['amount' => $booked['deposit']['amount'], 'currency' => $booked['deposit']['currency'], 'when' => \App\Support\Portal\Fmt::dateTime($booked['deposit']['due_at'])]);
+        } elseif (($booked['package_session_used'] ?? false) === true) {
+            $message .= ' '.__('deposits.booking.booked_package');
+        }
+
+        return $this->done($result, 'portal.appointments', $message);
     }
 
     public function cancel(Request $request, string $id): RedirectResponse

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Domain\Billing\DepositsPackagesFeature;
 use App\Domain\Scheduling\OwnerBookingException;
 use App\Domain\Scheduling\OwnerBookingService;
 use App\Models\Appointment;
+use App\Models\AppointmentDeposit;
+use App\Models\OwnerPackageRedemption;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -75,6 +78,11 @@ class BookingController extends PortalController
     /** @return array<string, mixed> */
     private function summary(Appointment $a): array
     {
+        $deposit = $a->organization_id !== null && app(DepositsPackagesFeature::class)->enabledFor($a->organization_id)
+            ? AppointmentDeposit::query()->where('appointment_id', $a->id)->first() : null;
+        $redeemed = $deposit === null && $a->organization_id !== null && app(DepositsPackagesFeature::class)->enabledFor($a->organization_id)
+            && OwnerPackageRedemption::query()->where('appointment_id', $a->id)->whereNull('reversed_at')->exists();
+
         return [
             'id' => $a->id,
             'status' => $a->status,
@@ -83,6 +91,9 @@ class BookingController extends PortalController
             'service' => $a->service?->name,
             'animal' => $a->animal?->name,
             'practitioner' => $a->practitioner?->getFullName(),
+            // E-02 (only with the feature on): the deposit still to pay at reception, or the package session that was used
+            'deposit' => $deposit === null ? null : ['amount' => $deposit->amount, 'currency' => $deposit->currency, 'status' => $deposit->status, 'due_at' => $deposit->due_at],
+            'package_session_used' => $redeemed,
         ];
     }
 }

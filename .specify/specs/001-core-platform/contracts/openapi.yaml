@@ -1107,6 +1107,11 @@ paths:
   /portal/booking/services:
     get:
       summary: Usluge koje se mogu zakazati online u ambulanti vlasnika
+      description: |
+        Uz uključenu funkciju depozita i paketa (`deposits_packages`) svaka usluga nosi `deposit` (iznos, valuta, rok uplate,
+        rok punog povrata, zadržava li se pri nepojavljivanju) ili `null`, i `package` (naziv i preostale seanse paketa koji
+        pokriva uslugu) ili `null`; ključevi se ne vraćaju dok je funkcija isključena. Odgovor `POST /portal/appointments`
+        tada nosi `deposit` i `package_session_used`.
       tags:
         - portal
       security:

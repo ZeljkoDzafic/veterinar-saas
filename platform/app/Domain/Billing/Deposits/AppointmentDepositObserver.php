@@ -19,6 +19,15 @@ final class AppointmentDepositObserver
 
     public function created(Appointment $appointment): void
     {
+        // A session of an active package that covers the service is prepaid: it is used and no deposit is asked for.
+        try {
+            if ($this->packages->autoRedeem($appointment) !== null) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         $this->deposits->requireForAppointment($appointment);
     }
 

@@ -28,6 +28,12 @@ return [
         'expire_cancels_appointment' => (bool) env('DEPOSIT_EXPIRE_CANCELS', true),
     ],
 
+    // Povrat: kad je novac vraćen, vodi se NACRT kreditne note kao zapis stanja (nikad se ne izdaje, ne fiskalizuje i ne
+    // isplaćuje sam; format broja, PDV i fiskalni tretman su odluka računovodstva, NEPOTVRĐENO).
+    'refund' => [
+        'credit_note_draft' => (bool) env('DEPOSIT_CREDIT_NOTE_DRAFT', true),
+    ],
+
     'package' => [
         // Pravila povrata (konfiguracija, ne propis): povrat samo neiskorištenih seansi, srazmjerno plaćenom iznosu,
         // unutar roka od kupovine. Paket može prepisati `refundable` i `refund_window_days`.
@@ -35,5 +41,8 @@ return [
         'refund_mode' => 'proportional_unused',
         // Nepojavljivanje troši seansu paketa (otkazan termin je vraća). Zadano da; ambulanta može vratiti seansu ručno.
         'no_show_consumes_session' => (bool) env('PACKAGE_NO_SHOW_CONSUMES', true),
+        // Pri zakazivanju se seansa aktivnog paketa koji pokriva uslugu iskorištava sama (otkazivanje je vraća), a termin
+        // pokriven paketom ne traži depozit. Isključi sa false ako ambulanta želi ručno iskorištavanje.
+        'auto_redeem' => (bool) env('PACKAGE_AUTO_REDEEM', true),
     ],
 ];

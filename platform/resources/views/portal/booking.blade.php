@@ -36,6 +36,12 @@
         </form>
 
         @if($error)<div class="pw-alert bad" role="alert">{{ $error }}</div>@endif
+        @php($picked = collect($services)->firstWhere('id', $chosen['service']))
+        @if($picked && ($picked['package'] ?? null))
+            <div class="pw-alert ok" data-testid="package-note">{{ __('deposits.booking.package_note', ['name' => $picked['package']['name'], 'left' => $picked['package']['sessions_left']]) }}</div>
+        @elseif($picked && ($picked['deposit'] ?? null))
+            <div class="pw-alert" data-testid="deposit-note">{{ __('deposits.booking.deposit_note', ['amount' => $picked['deposit']['amount'], 'currency' => $picked['deposit']['currency'], 'hours' => $picked['deposit']['pay_within_hours'], 'refund' => $picked['deposit']['free_refund_hours_before']]) }}@if($picked['deposit']['kept_on_no_show']) {{ __('deposits.booking.deposit_kept') }}@endif</div>
+        @endif
         @if($chosen['service'] && $chosen['animal'] && ! $error)
             <h2>{{ __('portal_web.appointments.free_slots') }}</h2>
             @if(count($slots) === 0)

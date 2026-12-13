@@ -2,6 +2,9 @@
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Billing\Deposits\DepositService;
+use App\Domain\Billing\DepositsPackagesFeature;
+use App\Domain\Billing\Packages\PackageService;
 use App\Domain\Events\OutboxEventRecorder;
 use App\Domain\Notifications\AppointmentConfirmationService;
 use App\Domain\Notifications\StaffRequestNotifier;
@@ -39,21 +42,55 @@ class OwnerBookingService
         private readonly AuditLogger $audit,
         private readonly StaffRequestNotifier $staffNotifier,
         private readonly AppointmentConfirmationService $confirmations,
+        private readonly DepositsPackagesFeature $deposits,
+        private readonly PackageService $packages,
+        private readonly DepositService $depositService,
     ) {}
 
     /** @return list<array<string, mixed>> usluge koje se smiju zakazati online (allow-lista polja) */
     public function services(Owner $owner): array
     {
-        return $this->inPractice($owner, fn () => $this->bookableServices()->get()
-            ->map(fn (Service $s) => [
-                'id' => $s->id,
-                'name' => $s->name,
-                'description' => $s->description,
-                'type' => $s->type,
-                'duration_minutes' => $s->duration_minutes,
-                'booking_mode' => $s->booking_mode,
-                'allowed_species' => $s->allowed_species,
-            ])->values()->all());
+        return $this->inPractice($owner, function () use ($owner) {
+            $enabled = $this->deposits->enabledFor($owner->organization_id);
+
+            return $this->bookableServices()->get()
+                ->map(fn (Service $s) => [
+                    'id' => $s->id,
+                    'name' => $s->name,
+                    'description' => $s->description,
+                    'type' => $s->type,
+                    'duration_minutes' => $s->duration_minutes,
+                    'booking_mode' => $s->booking_mode,
+                    'allowed_species' => $s->allowed_species,
+                ] + ($enabled ? $this->prepayment($owner, $s) : []))->values()->all();
+        });
+    }
+
+    /**
+     * E-02: what the owner is told BEFORE confirming (only while the feature is on for the practice): the deposit the
+     * service asks for (amount, currency, payment and refund windows, whether a no-show keeps it) or the package session
+     * that will be used. Read-only: the numbers come from the service rule and the owner's own packages.
+     *
+     * @return array{deposit: array<string, mixed>|null, package: array<string, mixed>|null}
+     */
+    private function prepayment(Owner $owner, Service $service): array
+    {
+        $usable = $this->packages->usableFor($owner, (int) $service->id);
+        $package = $usable !== [] && config('deposits.package.auto_redeem', true)
+            ? ['name' => $usable[0]->name, 'sessions_left' => $usable[0]->sessionsLeft()]
+            : null;
+        $requirement = $package === null ? $this->depositService->requirementFor($service) : null;
+
+        return [
+            'deposit' => $requirement === null ? null : [
+                'amount' => $requirement->amount,
+                'currency' => $requirement->currency,
+                'pay_within_hours' => $requirement->dueHours,
+                'free_refund_hours_before' => $requirement->refundHours,
+                'kept_on_no_show' => $requirement->forfeitOnNoShow,
+            ],
+            'package' => $package,
+        ];
     }
 
     /** @return list<array<string, mixed>> */
