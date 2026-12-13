@@ -1,7 +1,8 @@
 <?php
 
-return [
-    'messages' => [
-        'uploading_file' => 'Učitavanje fajlova...',
-    ],
-];
+return array (
+  'messages' => 
+  array (
+    'uploading_file' => 'Učitavanje fajlova...',
+  ),
+);

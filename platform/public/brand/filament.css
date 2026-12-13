@@ -1,4 +1,4 @@
-/* Moj Veterinar admin theme for Filament 3 (practice + platform panels). Requires brand.css.
+/* Moj Veterinar admin theme for Filament 4 (practice + platform panels). Requires brand.css.
    Same type pair, radii and palette as the public site; elevation differs by role, not one shadow everywhere. */
 :root { --mv-radius: 1.1rem; }
 html { font-family:var(--mv-font-body); }
@@ -31,9 +31,9 @@ body.fi-body, .fi-body { background:var(--mv-bg) !important; font-family:var(--m
 .dark .fi-sidebar { background:#0F2A20 !important; }
 .fi-sidebar-header { background:transparent !important; box-shadow:none !important; border-bottom:1px solid var(--mv-line); }
 .fi-sidebar-group-label { font-family:var(--mv-font-display); font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.7rem; }
-.fi-sidebar-item-button { border-radius:999px !important; }
-.fi-sidebar-item-active .fi-sidebar-item-button { background:var(--mv-forest-fill) !important; }
-.fi-sidebar-item-active .fi-sidebar-item-button span, .fi-sidebar-item-active .fi-sidebar-item-button svg { color:#fff !important; }
+.fi-sidebar-item-btn { border-radius:999px !important; }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background:var(--mv-forest-fill) !important; }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn span, .fi-sidebar-item.fi-active > .fi-sidebar-item-btn svg { color:#fff !important; }
 .fi-topbar nav { background:color-mix(in srgb, var(--mv-bg) 85%, transparent) !important; backdrop-filter:saturate(1.4) blur(14px); box-shadow:none !important; border-bottom:1px solid var(--mv-line); }
 
 /* Dark mode surfaces follow the forest palette instead of Filament's neutral black. */
@@ -46,9 +46,9 @@ body.fi-body, .fi-body { background:var(--mv-bg) !important; font-family:var(--m
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline:3px solid var(--mv-orange-soft) !important; outline-offset:2px; }
 
 /* Empty-state: line-art pet silhouette in place of the generic icon. */
-.fi-ta-empty-state-icon-ctn { width:8.5rem !important; height:5.5rem !important; border-radius:0 !important; background:url(empty-light.svg) center/contain no-repeat !important; }
-.dark .fi-ta-empty-state-icon-ctn { background-image:url(empty-dark.svg) !important; }
-.fi-ta-empty-state-icon-ctn > svg, .fi-ta-empty-state-icon { display:none !important; }
+.fi-ta-empty-state-icon-bg { width:8.5rem !important; height:5.5rem !important; border-radius:0 !important; background:url(empty-light.svg) center/contain no-repeat !important; }
+.dark .fi-ta-empty-state-icon-bg { background-image:url(empty-dark.svg) !important; }
+.fi-ta-empty-state-icon-bg > svg { display:none !important; }
 
 /* Loading: Livewire progress bar in the accent colour, skeleton for lazy widgets. */
 .fi-loading-section, .fi-wi-widget[wire\:loading] { position:relative; }

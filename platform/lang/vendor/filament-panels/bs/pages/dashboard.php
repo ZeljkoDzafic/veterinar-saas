@@ -1,17 +1,23 @@
 <?php
 
-return [
-    'actions' => [
-        'filter' => [
-            'label' => 'Filter',
-            'modal' => [
-                'heading' => 'Filter',
-                'actions' => [
-                    'apply' => [
-                        'label' => 'Primijeni',
-                    ],
-                ],
-            ],
-        ],
-    ],
-];
+return array (
+  'actions' => 
+  array (
+    'filter' => 
+    array (
+      'label' => 'Filter',
+      'modal' => 
+      array (
+        'heading' => 'Filter',
+        'actions' => 
+        array (
+          'apply' => 
+          array (
+            'label' => 'Primijeni',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'title' => 'Nadzorna ploča',
+);

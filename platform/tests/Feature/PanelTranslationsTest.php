@@ -18,7 +18,8 @@ class PanelTranslationsTest extends TestCase
         'filament/notifications' => 'filament-notifications',
         'filament/support' => 'filament',
         'filament/tables' => 'filament-tables',
-        'filament/spatie-laravel-translatable-plugin' => 'filament-spatie-laravel-translatable-plugin',
+        'filament/schemas' => 'filament-schemas',
+        'filament/widgets' => 'filament-widgets',
     ];
 
     /** @return array<string, array{string}> */

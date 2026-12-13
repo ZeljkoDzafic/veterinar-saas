@@ -1,10 +1,12 @@
 <?php
 
-return [
-    'actions' => [
-        'logout' => [
-            'label' => 'Odjava',
-        ],
-    ],
-    'welcome' => 'Zdravo',
-];
+return array (
+  'actions' => 
+  array (
+    'logout' => 
+    array (
+      'label' => 'Odjava',
+    ),
+  ),
+  'welcome' => 'Zdravo',
+);

@@ -1,11 +1,14 @@
 <?php
 
-return [
-    'title' => 'Pogled :label',
-    'breadcrumb' => 'Pogled',
-    'content' => [
-        'tab' => [
-            'label' => 'Pogled',
-        ],
-    ],
-];
+return array (
+  'title' => 'Pogled :label',
+  'breadcrumb' => 'Pogled',
+  'content' => 
+  array (
+    'tab' => 
+    array (
+      'label' => 'Pogled',
+    ),
+  ),
+  'navigation_label' => 'Pregled',
+);

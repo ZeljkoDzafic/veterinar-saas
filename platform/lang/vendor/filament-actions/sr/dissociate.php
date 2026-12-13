@@ -1,36 +1,48 @@
 <?php
 
-return [
-    'single' => [
-        'label' => 'Odvojite',
-        'modal' => [
-            'heading' => 'Odvojite :label',
-            'actions' => [
-                'dissociate' => [
-                    'label' => 'Odvojite',
-                ],
-            ],
-        ],
-        'notifications' => [
-            'dissociated' => [
-                'title' => 'Odvojeno',
-            ],
-        ],
-    ],
-    'multiple' => [
-        'label' => 'Odvojite izabrani',
-        'modal' => [
-            'heading' => 'Odvojite izabrani :label',
-            'actions' => [
-                'dissociate' => [
-                    'label' => 'Odvojite izabrani',
-                ],
-            ],
-        ],
-        'notifications' => [
-            'dissociated' => [
-                'title' => 'Odvojeno',
-            ],
-        ],
-    ],
-];
+return array (
+  'single' => 
+  array (
+    'label' => 'Odvojite',
+    'modal' => 
+    array (
+      'heading' => 'Odvojite :label',
+      'actions' => 
+      array (
+        'dissociate' => 
+        array (
+          'label' => 'Odvojite',
+        ),
+      ),
+    ),
+    'notifications' => 
+    array (
+      'dissociated' => 
+      array (
+        'title' => 'Odvojeno',
+      ),
+    ),
+  ),
+  'multiple' => 
+  array (
+    'label' => 'Odvojite izabrani',
+    'modal' => 
+    array (
+      'heading' => 'Odvojite izabrani :label',
+      'actions' => 
+      array (
+        'dissociate' => 
+        array (
+          'label' => 'Odvojite izabrani',
+        ),
+      ),
+    ),
+    'notifications' => 
+    array (
+      'dissociated' => 
+      array (
+        'title' => 'Odvojeno',
+      ),
+    ),
+  ),
+);

@@ -1,9 +1,11 @@
 <?php
 
-return [
-    'actions' => [
-        'close' => [
-            'label' => 'Zatvoriti',
-        ],
-    ],
-];
+return array (
+  'actions' => 
+  array (
+    'close' => 
+    array (
+      'label' => 'Zatvoriti',
+    ),
+  ),
+);

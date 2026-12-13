@@ -1,12 +1,15 @@
 <?php
 
-return [
-    'actions' => [
-        'open_documentation' => [
-            'label' => 'Dokumentacija',
-        ],
-        'open_github' => [
-            'label' => 'GitHub',
-        ],
-    ],
-];
+return array (
+  'actions' => 
+  array (
+    'open_documentation' => 
+    array (
+      'label' => 'Dokumentacija',
+    ),
+    'open_github' => 
+    array (
+      'label' => 'GitHub',
+    ),
+  ),
+);
