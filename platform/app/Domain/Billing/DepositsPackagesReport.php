@@ -32,12 +32,12 @@ final class DepositsPackagesReport
         $deposits = AppointmentDeposit::query()->whereBetween('created_at', [$from, $to])
             ->select('status', 'currency', DB::raw('count(*) as n'), DB::raw('sum(amount) as total'))->groupBy('status', 'currency')
             ->orderBy('currency')->orderBy('status')->get()
-            ->map(fn ($r): array => ['status' => (string) $r->status, 'currency' => trim((string) $r->currency), 'count' => (int) $r->n, 'amount' => number_format((float) $r->total, 2, '.', '')])->values()->all();
+            ->map(fn ($r): array => ['status' => $r->status, 'currency' => trim($r->currency), 'count' => (int) $r->n, 'amount' => number_format((float) $r->total, 2, '.', '')])->values()->all();
 
         $packages = OwnerPackage::query()->whereBetween('purchased_at', [$from, $to])
             ->select('status', 'currency', DB::raw('count(*) as n'), DB::raw('coalesce(sum(price_paid), 0) as total'))->groupBy('status', 'currency')
             ->orderBy('currency')->orderBy('status')->get()
-            ->map(fn ($r): array => ['status' => (string) $r->status, 'currency' => trim((string) $r->currency), 'count' => (int) $r->n, 'paid' => number_format((float) $r->total, 2, '.', '')])->values()->all();
+            ->map(fn ($r): array => ['status' => $r->status, 'currency' => trim($r->currency), 'count' => (int) $r->n, 'paid' => number_format((float) $r->total, 2, '.', '')])->values()->all();
 
         $active = OwnerPackage::query()->where('status', OwnerPackage::ACTIVE);
 
@@ -54,7 +54,7 @@ final class DepositsPackagesReport
                 'left' => (int) (clone $active)->selectRaw('coalesce(sum(sessions_total - sessions_used), 0) as left_total')->value('left_total'),
             ],
             'packages_expiring' => (clone $active)->whereNotNull('expires_at')->whereBetween('expires_at', [CarbonImmutable::now(), CarbonImmutable::now()->addDays($expiringDays)])->count(),
-            'credit_note_drafts' => (int) DB::table('invoices')->where('type', 'credit_note')->where('status', 'draft')->whereNull('deleted_at')->whereBetween('created_at', [$from, $to])->count(),
+            'credit_note_drafts' => DB::table('invoices')->where('type', 'credit_note')->where('status', 'draft')->whereNull('deleted_at')->whereBetween('created_at', [$from, $to])->count(),
         ];
     }
 

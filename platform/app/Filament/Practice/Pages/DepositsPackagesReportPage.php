@@ -5,7 +5,6 @@ namespace App\Filament\Practice\Pages;
 use App\Domain\Billing\DepositsPackagesReport;
 use App\Filament\Support\DepositsPackagesAccess;
 use App\Support\Audit\AuditLogger;
-use App\Support\Authorization\PanelAccess;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Pages\Page;

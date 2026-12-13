@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\PortalWeb;
 
+use App\Domain\Consent\ConsentSharingService;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
@@ -243,9 +244,9 @@ class PagesController extends Controller
             'requests' => $this->api->call($owner, ConsentController::class, 'dataSharingRequests')->rows(),
             // W-16: the sharing form
             'pets' => $this->api->call($owner, RecordsController::class, 'animals')->rows(),
-            'categories' => \App\Domain\Consent\ConsentSharingService::CATEGORIES,
-            'purposes' => \App\Domain\Consent\ConsentSharingService::PURPOSES,
-            'maxDays' => \App\Domain\Consent\ConsentSharingService::MAX_DAYS,
+            'categories' => ConsentSharingService::CATEGORIES,
+            'purposes' => ConsentSharingService::PURPOSES,
+            'maxDays' => ConsentSharingService::MAX_DAYS,
         ]);
     }
 

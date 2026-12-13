@@ -4,7 +4,6 @@ namespace Tests\Feature\Filament;
 
 use App\Filament\Practice\Resources\LostPetReportResource;
 use App\Filament\Practice\Resources\LostPetReportResource\Pages\ListLostPetReports;
-use App\Models\Animal;
 use App\Models\LostPetReport;
 use App\Models\Organization;
 use Filament\Actions\Testing\TestAction;

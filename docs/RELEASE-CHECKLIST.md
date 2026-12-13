@@ -7,7 +7,7 @@
 
 ## A. Spremno u kodu (main)
 
-- [x] Laravel 11 + Filament 3.3 + PostgreSQL + Redis + Horizon; paneli `/practice` (ambulante) i `/platform`. Stack naspram dokumentovanog 12/4: `docs/architecture/adr/ADR-0014-uskladjivanje-stacka.md` (PRIJEDLOG, odluka vlasnika otvorena).
+- [x] Laravel 12 + Filament 4 + PHP 8.4 + PostgreSQL 17 + Redis + Horizon; paneli `/practice` (ambulante) i `/platform`. Dokaz: `platform/composer.json` (`laravel/framework ^12.0`, `filament/filament ^4.0`, `php ^8.4`), `docs/architecture/adr/ADR-0014-uskladjivanje-stacka.md` (IZVRŠENO).
 - [x] Multi-tenant RLS, tri DB role, `deploy:check` (15 provjera), append-only particionisan `audit_logs` (ADR-0015).
 - [x] Vlasnički portal: API + web `/moj-portal` + PWA (ADR-0016, ADR-0018); javni imenik `/imenik`; hitni tok bez prijave (koordinate samo u POST tijelu).
 - [x] Kaskada kanala za OTP i podsjetnike, svi isključeni zadano (ADR-0019, `docs/CHANNELS.md`).
@@ -15,7 +15,7 @@
 - [x] Produkcijski `Dockerfile` (multi-stage: Node assets, composer `--no-dev`, FrankenPHP), `docker-compose.prod.yml` (migrate, app, worker, scheduler, ClamAV), healthcheck `/up`, produkcijski `php.ini`/OPcache, `.env.production.example`, `scripts/smoke.sh`.
 - [ ] [ja-kod] Kontejneri rade kao root (nema `USER`); razmotriti `setcap` + `www-data` nakon testa builda.
 - [ ] [ja-kod] Sentry paket nije instaliran (`SENTRY_DSN` se ne čita); dodati ako se želi.
-- [ ] [ja-kod] `platform/docker/Caddyfile` je zaostao (php-fpm sintaksa, nije u slici): obrisati ili prepisati za FrankenPHP; access-log filter koordinata nije aktivan (vidi DEPLOY §0.7).
+- [x] `platform/docker/Caddyfile` (zaostao, php-fpm sintaksa, nije bio u slici) je obrisan; slika koristi zadani FrankenPHP Caddyfile bez access loga. Ostaje [ti]: ne uključivati access log na Traefik-u/Cloudflare-u bez filtera koordinata (vidi DEPLOY §0.7).
 - [ ] [ja-kod] `LEGAL_REVIEWED` varijabla ne postoji u ovom repou; po uzoru na ostale proizvode dodati zastavicu ako se želi blokirati javne pravne stranice do advokata.
 - [ ] [ja-kod] In-app brisanje naloga u mobilnoj aplikaciji nije građeno (Play i Apple ga traže); web `/vlasnik/zahtjev` postoji.
 
@@ -40,7 +40,7 @@
 - [ ] [ti] **applicationId** mobilne aplikacije: predloženo `net.mojveterinar.mobile` (NEPOTVRĐENO); ne može se mijenjati poslije prvog uploada.
 - [ ] [ti] Domen API-ja za mobilnu: `https://mojveterinar.net/api` (NEPOTVRĐENO).
 - [ ] [ti] **Hitni brojevi po državi** (`config/emergency.php`) potvrditi prije javnog puštanja (nepotvrđeno).
-- [ ] [ti] ADR-0014: ostati na Laravel 11 / Filament 3.3 ili nadograditi (prijedlog, nije odlučeno); ADR-0016 izbor ambulante kad isti telefon postoji u više.
+- [x] ADR-0014 odlučen i izvršen (Laravel 12 / Filament 4, vidi stavku A). [ ] [ti] ADR-0016: izbor ambulante kad isti telefon postoji u više (`PORTAL_OTP_REQUIRE_PRACTICE`).
 - [ ] [ti] Cijene i planovi, probni period (nigdje u kodu potvrđeno; ne reklamirati cijene dok nema odluke).
 - [ ] [ti] Geocoding provajder za imenik/hitni tok (otvorena odluka; nikad koordinate pacijenta/vlasnika vanjskom servisu).
 - [ ] [ti] Retencija: `AUDIT_RETENTION_MONTHS`, `RETENTION_APPLY` (pravna odluka; zadano čuvati / samo izvještaj).

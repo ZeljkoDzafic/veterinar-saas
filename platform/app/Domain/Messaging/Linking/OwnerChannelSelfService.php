@@ -40,7 +40,7 @@ final class OwnerChannelSelfService
                     ->whereNull('used_at')->where('expires_at', '>', now())->orderByDesc('id')->first();
                 $out[] = [
                     'channel' => $key,
-                    'available' => $channel !== null && $channel->webhookReady() && $this->settings->enabledFor((int) $owner->organization_id, $key),
+                    'available' => $channel !== null && $channel->webhookReady() && $this->settings->enabledFor($owner->organization_id, $key),
                     'linked' => $link !== null && $link->status === 'active',
                     'consent' => ChannelConsent::get($owner, $key),
                     'pending_until' => $pending?->expires_at->toIso8601String(),
@@ -57,7 +57,7 @@ final class OwnerChannelSelfService
     public function startLink(Owner $owner, string $channel): ?array
     {
         $linkable = in_array($channel, ChannelLinkService::LINKABLE, true) ? $this->registry->linkable($channel) : null;
-        if ($linkable === null || ! $linkable->webhookReady() || ! $this->settings->enabledFor((int) $owner->organization_id, $channel) || ! $owner->is_active || $owner->anonymized_at !== null) {
+        if ($linkable === null || ! $linkable->webhookReady() || ! $this->settings->enabledFor($owner->organization_id, $channel) || ! $owner->is_active || $owner->anonymized_at !== null) {
             return null;
         }
 
@@ -101,6 +101,6 @@ final class OwnerChannelSelfService
      */
     private function inPractice(Owner $owner, callable $callback): mixed
     {
-        return $this->tenants->runAs((int) $owner->organization_id, $callback);
+        return $this->tenants->runAs($owner->organization_id, $callback);
     }
 }

@@ -75,8 +75,8 @@ class OwnerBookingService
      */
     private function prepayment(Owner $owner, Service $service): array
     {
-        $usable = $this->packages->usableFor($owner, (int) $service->id);
-        $package = $usable !== [] && config('deposits.package.auto_redeem', true)
+        $usable = $this->packages->usableFor($owner, intval($service->id));
+        $package = $usable !== [] && config('deposits.package.auto_redeem', true) === true
             ? ['name' => $usable[0]->name, 'sessions_left' => $usable[0]->sessionsLeft()]
             : null;
         $requirement = $package === null ? $this->depositService->requirementFor($service) : null;

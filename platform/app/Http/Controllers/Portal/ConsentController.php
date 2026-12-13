@@ -82,7 +82,7 @@ class ConsentController extends PortalController
                 ->where('slug', (string) $validated['recipient_practice'])->where('status', 'active')->value('id'));
         }
         $listed = $recipient > 0 && SystemContext::run(fn () => DB::table('directory_listings')
-            ->where('organization_id', $recipient)->where('status', 'published')->exists());
+            ->where('organization_id', $recipient)->where('status', 'published')->exists()) === true;
         abort_unless($listed, 422, 'Ambulanta nije dostupna za dijeljenje.');
 
         try {

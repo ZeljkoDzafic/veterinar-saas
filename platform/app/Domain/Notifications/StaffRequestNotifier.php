@@ -29,14 +29,14 @@ class StaffRequestNotifier
                 return 0;
             }
 
-            $recipients = $this->recipients((int) $appointment->organization_id);
+            $recipients = $this->recipients(intval($appointment->organization_id));
             if ($recipients === []) {
                 return 0;
             }
 
             $appointment->loadMissing('service');
             $mail = new StaffAppointmentRequestMail(
-                $appointment->service?->name ?? '-',
+                data_get($appointment, 'service.name', '-'),
                 $appointment->starts_at->format('d.m.Y. H:i'),
                 $source,
                 url('/practice/appointments?tableFilters[status][value]=requested'),

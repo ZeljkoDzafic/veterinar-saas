@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\PortalWeb;
 
+use App\Domain\Consent\ConsentSharingService;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
@@ -12,8 +13,8 @@ use App\Http\Controllers\Portal\LostPetController;
 use App\Http\Controllers\Portal\OwnerExtrasController;
 use App\Http\Controllers\Portal\PetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
-use App\Domain\Consent\ConsentSharingService;
 use App\Models\Owner;
+use App\Support\Portal\Fmt;
 use App\Support\Portal\PortalApiBridge;
 use App\Support\Portal\PortalResult;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -47,7 +48,7 @@ class ActionsController extends Controller
         $message = __('portal_web.appointments.booked');
         $booked = $result->item();
         if (is_array($booked['deposit'] ?? null)) {
-            $message .= ' '.__('deposits.booking.booked_deposit', ['amount' => $booked['deposit']['amount'], 'currency' => $booked['deposit']['currency'], 'when' => \App\Support\Portal\Fmt::dateTime($booked['deposit']['due_at'])]);
+            $message .= ' '.__('deposits.booking.booked_deposit', ['amount' => $booked['deposit']['amount'], 'currency' => $booked['deposit']['currency'], 'when' => Fmt::dateTime($booked['deposit']['due_at'])]);
         } elseif (($booked['package_session_used'] ?? false) === true) {
             $message .= ' '.__('deposits.booking.booked_package');
         }

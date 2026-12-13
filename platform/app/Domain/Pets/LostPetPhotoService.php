@@ -49,7 +49,7 @@ final class LostPetPhotoService
         if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
             throw new LostPetPhotoException('type');
         }
-        if ($info[0] * $info[1] > (int) config('portal.lost_pets.photo_max_pixels', 16_000_000)) {
+        if ((int) config('portal.lost_pets.photo_max_pixels', 16_000_000) < $info[0] * $info[1]) {
             throw new LostPetPhotoException('too_large');
         }
 

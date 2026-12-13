@@ -11,6 +11,7 @@ use App\Models\Appointment;
 use App\Models\Notification;
 use App\Models\Organization;
 use App\Models\Owner;
+use App\Models\Service;
 use App\Models\Waitlist;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\Test;
@@ -103,7 +104,7 @@ class ConfirmationAndWaitlistCascadeTest extends TestCase
     public function theWaitlistOfferFollowsTheSameCascadeAndNeverUsesPush(): void
     {
         ChannelConsent::set($this->owner, 'telegram', true, 'test');
-        $service = \App\Models\Service::query()->withoutGlobalScopes()->firstOrCreate(
+        $service = Service::query()->withoutGlobalScopes()->firstOrCreate(
             ['organization_id' => $this->org->id, 'name' => 'Pregled'],
             ['type' => 'consultation', 'booking_mode' => 'direct', 'duration_minutes' => 30],
         );
@@ -127,7 +128,7 @@ class ConfirmationAndWaitlistCascadeTest extends TestCase
     public function anOfferNobodyCanReceiveLeavesTheEntryWaiting(): void
     {
         $this->owner->forceFill(['email' => null])->save();
-        $service = \App\Models\Service::query()->withoutGlobalScopes()->firstOrCreate(
+        $service = Service::query()->withoutGlobalScopes()->firstOrCreate(
             ['organization_id' => $this->org->id, 'name' => 'Pregled'],
             ['type' => 'consultation', 'booking_mode' => 'direct', 'duration_minutes' => 30],
         );

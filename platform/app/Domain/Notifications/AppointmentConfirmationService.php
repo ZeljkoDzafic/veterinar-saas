@@ -26,7 +26,7 @@ class AppointmentConfirmationService
     public function send(Appointment $appointment): bool
     {
         try {
-            if ($appointment->status !== 'confirmed' || $appointment->starts_at === null || $appointment->starts_at->isPast() || $this->alreadySent($appointment)) {
+            if ($appointment->status !== 'confirmed' || $appointment->starts_at->isPast() || $this->alreadySent($appointment)) {
                 return false;
             }
             $appointment->loadMissing(['owner', 'animal', 'organization']);

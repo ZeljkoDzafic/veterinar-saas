@@ -6,6 +6,7 @@ use App\Models\Animal;
 use App\Models\Organization;
 use App\Models\Owner;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -104,7 +105,7 @@ class LostPetPhotoTest extends TestCase
     #[Test]
     public function aLargeImageIsDownscaledAndOnlyJpegOrPngBytesAreAccepted(): void
     {
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class); // six uploads in a row
+        $this->withoutMiddleware(ThrottleRequests::class); // six uploads in a row
         $h = $this->bearer($this->owner);
         $id = $this->report($h);
 

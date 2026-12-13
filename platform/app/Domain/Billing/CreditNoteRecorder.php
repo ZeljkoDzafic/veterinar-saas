@@ -26,7 +26,7 @@ final class CreditNoteRecorder
             return null;
         }
 
-        return $this->record('deposit_id', (int) $deposit->id, (int) $deposit->organization_id, (int) $deposit->owner_id, (string) $deposit->refund_amount, (string) $deposit->currency, 'deposit', 'deposit.credit_note_drafted', 'KN-DEP-'.$deposit->id, $deposit->appointment_id !== null ? (int) $deposit->appointment_id : null, [
+        return $this->record('deposit_id', $deposit->id, $deposit->organization_id, $deposit->owner_id, $deposit->refund_amount, $deposit->currency, 'deposit', 'deposit.credit_note_drafted', 'KN-DEP-'.$deposit->id, $deposit->appointment_id, [
             'applied_invoice_id' => $deposit->applied_invoice_id,
         ]);
     }
@@ -37,7 +37,7 @@ final class CreditNoteRecorder
             return null;
         }
 
-        return $this->record('owner_package_id', (int) $package->id, (int) $package->organization_id, (int) $package->owner_id, (string) $package->refund_amount, (string) $package->currency, 'package', 'package.credit_note_drafted', 'KN-PAK-'.$package->id, null, [
+        return $this->record('owner_package_id', $package->id, $package->organization_id, $package->owner_id, $package->refund_amount, $package->currency, 'package', 'package.credit_note_drafted', 'KN-PAK-'.$package->id, null, [
             'original_invoice_id' => $package->invoice_id,
         ]);
     }

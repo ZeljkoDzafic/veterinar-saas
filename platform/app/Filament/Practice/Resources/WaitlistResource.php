@@ -83,9 +83,13 @@ class WaitlistResource extends Resource
                 TextColumn::make('preferred_date_from')->label($t('from'))->date('d.m.Y.')->sortable(),
                 TextColumn::make('preferred_date_to')->label($t('to'))->date('d.m.Y.')->placeholder('-'),
                 TextColumn::make('urgency')->label($t('urgency'))->badge()->formatStateUsing(fn (?string $state) => $state === null ? '-' : (trans()->has('waitlist.urgencies.'.$state) ? $t('urgencies.'.$state) : $state))
-                    ->color(fn (?string $state): string => match ($state) { 'urgent' => 'danger', 'soon' => 'warning', default => 'gray' }),
+                    ->color(fn (?string $state): string => match ($state) {
+                        'urgent' => 'danger', 'soon' => 'warning', default => 'gray'
+                    }),
                 TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
-                    ->color(fn (string $state): string => match ($state) { 'notified' => 'warning', 'booked' => 'success', 'expired', 'cancelled' => 'gray', default => 'info' }),
+                    ->color(fn (string $state): string => match ($state) {
+                        'notified' => 'warning', 'booked' => 'success', 'expired', 'cancelled' => 'gray', default => 'info'
+                    }),
                 TextColumn::make('expires_at')->label($t('offer_until'))->dateTime('d.m.Y. H:i')->placeholder('-'),
                 TextColumn::make('created_at')->label($t('joined'))->dateTime('d.m.Y. H:i')->sortable(),
             ])

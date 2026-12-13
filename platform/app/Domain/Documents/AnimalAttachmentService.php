@@ -66,7 +66,7 @@ final class AnimalAttachmentService
         $stored = 'animals/'.$animal->organization_id.'/'.$animal->id.'/'.$name;
         Storage::disk(self::DISK)->put($stored, (string) file_get_contents($path));
 
-        $original = Str::limit(preg_replace('/[^\p{L}\p{N} ._()\-]+/u', '_', basename((string) $file->getClientOriginalName())) ?: $name, 200, '');
+        $original = Str::limit(preg_replace('/[^\p{L}\p{N} ._()\-]+/u', '_', basename($file->getClientOriginalName())) ?: $name, 200, '');
         $document = Document::create([
             'organization_id' => $animal->organization_id,
             'type' => $type,

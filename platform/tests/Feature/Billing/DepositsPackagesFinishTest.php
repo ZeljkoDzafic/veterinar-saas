@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Billing;
 
+use App\Domain\Billing\CreditNoteRecorder;
 use App\Domain\Billing\Deposits\DepositService;
 use App\Domain\Billing\DepositsPackagesReport;
 use App\Domain\Billing\Packages\PackageService;
@@ -127,7 +128,7 @@ class DepositsPackagesFinishTest extends TestCase
         $this->assertSame(1, DB::table('audit_logs')->where('event_type', 'deposit.credit_note_drafted')->count());
 
         // idempotent
-        app(\App\Domain\Billing\CreditNoteRecorder::class)->forDeposit($deposit->refresh());
+        app(CreditNoteRecorder::class)->forDeposit($deposit->refresh());
         $this->assertSame(1, Invoice::query()->where('type', 'credit_note')->count());
     }
 

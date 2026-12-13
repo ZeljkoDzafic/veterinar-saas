@@ -78,9 +78,9 @@ class BookingController extends PortalController
     /** @return array<string, mixed> */
     private function summary(Appointment $a): array
     {
-        $deposit = $a->organization_id !== null && app(DepositsPackagesFeature::class)->enabledFor($a->organization_id)
+        $deposit = app(DepositsPackagesFeature::class)->enabledFor($a->organization_id)
             ? AppointmentDeposit::query()->where('appointment_id', $a->id)->first() : null;
-        $redeemed = $deposit === null && $a->organization_id !== null && app(DepositsPackagesFeature::class)->enabledFor($a->organization_id)
+        $redeemed = $deposit === null && app(DepositsPackagesFeature::class)->enabledFor($a->organization_id)
             && OwnerPackageRedemption::query()->where('appointment_id', $a->id)->whereNull('reversed_at')->exists();
 
         return [

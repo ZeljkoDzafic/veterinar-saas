@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Notifications\StaffRequestNotifier;
 use App\Domain\Scheduling\BookingLimits;
 use App\Domain\Scheduling\WaitlistService;
 use App\Http\Controllers\Controller;
@@ -188,7 +189,7 @@ class BookingController extends Controller
             ]);
         });
 
-        app(\App\Domain\Notifications\StaffRequestNotifier::class)->appointmentRequested($appointment, 'public');
+        app(StaffRequestNotifier::class)->appointmentRequested($appointment, 'public');
         app(AuditLogger::class)->record('public_booking.requested', $appointment, ['source' => 'public'], organizationId: $org->id);
 
         return response()->json([

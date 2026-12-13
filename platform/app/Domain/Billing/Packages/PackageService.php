@@ -169,7 +169,7 @@ final class PackageService
         try {
             return DB::transaction(function () use ($purchase, $appointment, $userId): OwnerPackageRedemption {
                 $locked = OwnerPackage::query()->lockForUpdate()->findOrFail($purchase->id);
-                if ((int) $locked->organization_id !== (int) $appointment->organization_id || (int) $locked->owner_id !== (int) $appointment->owner_id) {
+                if (intval($locked->organization_id) !== intval($appointment->organization_id) || intval($locked->owner_id) !== intval($appointment->owner_id)) {
                     throw new PackageException('owner_mismatch');
                 }
                 if ($locked->status === OwnerPackage::EXHAUSTED || ($locked->status === OwnerPackage::ACTIVE && $locked->sessions_used >= $locked->sessions_total)) {
@@ -181,7 +181,7 @@ final class PackageService
                 if ($locked->expires_at !== null && $locked->expires_at->lessThanOrEqualTo(now())) {
                     throw new PackageException('expired');
                 }
-                if (! in_array((int) $appointment->service_id, array_map('intval', $locked->service_ids), true)) {
+                if (! in_array(intval($appointment->service_id), array_map('intval', $locked->service_ids), true)) {
                     throw new PackageException('service_not_covered');
                 }
                 if (in_array($appointment->status, [...AppointmentStatuses::CANCELLED_KINDS, AppointmentStatuses::NO_SHOW], true)) {
@@ -219,7 +219,7 @@ final class PackageService
         if (! $owner instanceof Owner) {
             return null;
         }
-        foreach ($this->usableFor($owner, (int) $appointment->service_id) as $package) {
+        foreach ($this->usableFor($owner, intval($appointment->service_id)) as $package) {
             try {
                 return $this->redeem($package, $appointment);
             } catch (PackageException) {

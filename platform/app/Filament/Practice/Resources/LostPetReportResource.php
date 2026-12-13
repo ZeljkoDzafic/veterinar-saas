@@ -3,6 +3,7 @@
 namespace App\Filament\Practice\Resources;
 
 use App\Domain\Clinical\AnimalChartService;
+use App\Domain\Pets\LostPetPhotoService;
 use App\Filament\Practice\Resources\LostPetReportResource\Pages\ListLostPetReports;
 use App\Filament\Support\TranslatedResource;
 use App\Models\LostPetReport;
@@ -119,7 +120,7 @@ class LostPetReportResource extends Resource
             return;
         }
         $report->update(['status' => $status, 'resolved_at' => now()]);
-        app(\App\Domain\Pets\LostPetPhotoService::class)->remove($report);
+        app(LostPetPhotoService::class)->remove($report);
         app(AuditLogger::class)->record('lost_pet.resolved_by_staff', $report, ['report_id' => $report->id, 'status' => $status], entityId: $report->id);
         Notification::make()->success()->title(__('lost_pets.closed'))->send();
     }
