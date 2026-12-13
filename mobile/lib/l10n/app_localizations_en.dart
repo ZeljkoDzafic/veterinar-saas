@@ -1233,4 +1233,114 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get codeNoChannelHint =>
       'Code not arriving? Your practice may not have a channel for sending codes turned on yet (SMS, Viber, WhatsApp or Telegram). Ask the practice to link a channel and try again.';
+
+  @override
+  String get depositsPackages => 'Deposits and packages';
+
+  @override
+  String get depositsPackagesHint =>
+      'Deposits for appointments and prepaid packages';
+
+  @override
+  String get depositsSection => 'Deposits';
+
+  @override
+  String get packagesSection => 'Packages';
+
+  @override
+  String get noDeposits => 'No deposits';
+
+  @override
+  String get noPackages => 'No packages';
+
+  @override
+  String get depositsUnavailable =>
+      'Deposits and packages are not available for your practice.';
+
+  @override
+  String get depositStatusPending => 'Waiting for payment';
+
+  @override
+  String get depositStatusPaid => 'Paid';
+
+  @override
+  String get depositStatusApplied => 'Applied to an invoice';
+
+  @override
+  String get depositStatusRefundPending => 'Refund pending';
+
+  @override
+  String get depositStatusRefunded => 'Refunded';
+
+  @override
+  String get depositStatusForfeited => 'Kept by the practice';
+
+  @override
+  String get depositStatusExpired => 'Expired';
+
+  @override
+  String get depositStatusCancelled => 'Cancelled';
+
+  @override
+  String get depositPayAtReception => 'Pay at the practice reception.';
+
+  @override
+  String depositPayUntil(Object when) {
+    return 'Pay by $when';
+  }
+
+  @override
+  String get packageStatusPendingPayment => 'Waiting for payment';
+
+  @override
+  String get packageStatusActive => 'Active';
+
+  @override
+  String get packageStatusExhausted => 'Used up';
+
+  @override
+  String get packageStatusExpired => 'Expired';
+
+  @override
+  String get packageStatusRefunded => 'Refunded';
+
+  @override
+  String get packageStatusCancelled => 'Cancelled';
+
+  @override
+  String packageSessions(int used, int total, int left) {
+    return 'Used $used of $total, left $left';
+  }
+
+  @override
+  String packageExpiresOn(Object when) {
+    return 'Valid until $when';
+  }
+
+  @override
+  String get deleteAccountTitle => 'Delete account or export data';
+
+  @override
+  String get deleteAccountHelp =>
+      'Enter the e-mail address your practice has on file. If an owner account exists for it, we send a one-time link to confirm. The answer is the same for every address.';
+
+  @override
+  String get deleteAccountEmail => 'E-mail address';
+
+  @override
+  String get deleteAccountRequestDelete => 'Request account deletion';
+
+  @override
+  String get deleteAccountRequestExport => 'Request data export';
+
+  @override
+  String get deleteAccountSent =>
+      'If an owner account exists for this address, we sent a link to confirm the request.';
+
+  @override
+  String get deleteAccountInvalidEmail => 'Enter a valid e-mail address.';
+
+  @override
+  String get deleteAccountNote =>
+      'Deletion waits for a grace period and for upcoming appointments; medical records stay with the practice as required by regulations.';
 }

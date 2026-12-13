@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:veterinarian_saas_mobile/api/portal_api.dart';
@@ -46,7 +47,7 @@ void main() {
     expect(find.text('Vraćeno'), findsOneWidget);
     expect(find.text('Paket 5 pregleda'), findsOneWidget);
     expect(find.textContaining('Iskorišteno 2 od 5, preostalo 3'), findsOneWidget);
-    expect(find.text('Uplatite na recepciji ambulante.', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Uplatite na recepciji ambulante.'), findsOneWidget);
   });
 
   testWidgets('a 404 (feature off for the practice) shows an explanation, not an error', (WidgetTester tester) async {

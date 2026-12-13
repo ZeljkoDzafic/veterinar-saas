@@ -387,6 +387,19 @@
   "packageStatusRefunded": "Refunded",
   "packageStatusCancelled": "Cancelled",
   "packageSessions": "Used {used} of {total}, left {left}",
+  "@packageSessions": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
   "packageExpiresOn": "Valid until {when}",
   "deleteAccountTitle": "Delete account or export data",
   "deleteAccountHelp": "Enter the e-mail address your practice has on file. If an owner account exists for it, we send a one-time link to confirm. The answer is the same for every address.",

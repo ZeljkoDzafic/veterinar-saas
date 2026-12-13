@@ -1234,4 +1234,114 @@ class AppLocalizationsBs extends AppLocalizations {
   @override
   String get codeNoChannelHint =>
       'Kod ne stiže? Možda Vaša ambulanta još nema uključen kanal za slanje koda (SMS, Viber, WhatsApp ili Telegram). Zamolite ambulantu da poveže kanal i pokušajte ponovo.';
+
+  @override
+  String get depositsPackages => 'Depoziti i paketi';
+
+  @override
+  String get depositsPackagesHint =>
+      'Depoziti za termine i unaprijed plaćeni paketi';
+
+  @override
+  String get depositsSection => 'Depoziti';
+
+  @override
+  String get packagesSection => 'Paketi';
+
+  @override
+  String get noDeposits => 'Nema depozita';
+
+  @override
+  String get noPackages => 'Nema paketa';
+
+  @override
+  String get depositsUnavailable =>
+      'Depoziti i paketi nisu dostupni u vašoj ambulanti.';
+
+  @override
+  String get depositStatusPending => 'Čeka uplatu';
+
+  @override
+  String get depositStatusPaid => 'Plaćeno';
+
+  @override
+  String get depositStatusApplied => 'Preneseno na račun';
+
+  @override
+  String get depositStatusRefundPending => 'Povrat čeka potvrdu';
+
+  @override
+  String get depositStatusRefunded => 'Vraćeno';
+
+  @override
+  String get depositStatusForfeited => 'Zadržala ambulanta';
+
+  @override
+  String get depositStatusExpired => 'Isteklo';
+
+  @override
+  String get depositStatusCancelled => 'Otkazano';
+
+  @override
+  String get depositPayAtReception => 'Uplatite na recepciji ambulante.';
+
+  @override
+  String depositPayUntil(Object when) {
+    return 'Uplatite do $when';
+  }
+
+  @override
+  String get packageStatusPendingPayment => 'Čeka uplatu';
+
+  @override
+  String get packageStatusActive => 'Aktivan';
+
+  @override
+  String get packageStatusExhausted => 'Iskorišten';
+
+  @override
+  String get packageStatusExpired => 'Istekao';
+
+  @override
+  String get packageStatusRefunded => 'Vraćen';
+
+  @override
+  String get packageStatusCancelled => 'Otkazan';
+
+  @override
+  String packageSessions(int used, int total, int left) {
+    return 'Iskorišteno $used od $total, preostalo $left';
+  }
+
+  @override
+  String packageExpiresOn(Object when) {
+    return 'Važi do $when';
+  }
+
+  @override
+  String get deleteAccountTitle => 'Brisanje naloga ili izvoz podataka';
+
+  @override
+  String get deleteAccountHelp =>
+      'Unesite e-adresu koju vaša ambulanta ima u evidenciji. Ako za nju postoji nalog vlasnika, poslat ćemo jednokratni link za potvrdu. Odgovor je isti za svaku adresu.';
+
+  @override
+  String get deleteAccountEmail => 'E-adresa';
+
+  @override
+  String get deleteAccountRequestDelete => 'Zatraži brisanje naloga';
+
+  @override
+  String get deleteAccountRequestExport => 'Zatraži izvoz podataka';
+
+  @override
+  String get deleteAccountSent =>
+      'Ako za ovu adresu postoji nalog vlasnika, poslali smo link za potvrdu zahtjeva.';
+
+  @override
+  String get deleteAccountInvalidEmail => 'Unesite ispravnu e-adresu.';
+
+  @override
+  String get deleteAccountNote =>
+      'Brisanje čeka rok za predomišljanje i nadolazeće termine; medicinski karton ostaje kod ambulante kako propisi nalažu.';
 }

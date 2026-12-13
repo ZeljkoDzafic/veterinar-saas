@@ -7,6 +7,8 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_bs.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_hr.dart';
+import 'app_localizations_sr.dart';
 
 // ignore_for_file: type=lint
 
@@ -95,7 +97,10 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('bs'),
-    Locale('en')
+    Locale('en'),
+    Locale('hr'),
+    Locale('sr'),
+    Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl')
   ];
 
   /// No description provided for @appTitle.
@@ -2281,6 +2286,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code not arriving? Your practice may not have a channel for sending codes turned on yet (SMS, Viber, WhatsApp or Telegram). Ask the practice to link a channel and try again.'**
   String get codeNoChannelHint;
+
+  /// No description provided for @depositsPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits and packages'**
+  String get depositsPackages;
+
+  /// No description provided for @depositsPackagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits for appointments and prepaid packages'**
+  String get depositsPackagesHint;
+
+  /// No description provided for @depositsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits'**
+  String get depositsSection;
+
+  /// No description provided for @packagesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages'**
+  String get packagesSection;
+
+  /// No description provided for @noDeposits.
+  ///
+  /// In en, this message translates to:
+  /// **'No deposits'**
+  String get noDeposits;
+
+  /// No description provided for @noPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'No packages'**
+  String get noPackages;
+
+  /// No description provided for @depositsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits and packages are not available for your practice.'**
+  String get depositsUnavailable;
+
+  /// No description provided for @depositStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get depositStatusPending;
+
+  /// No description provided for @depositStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get depositStatusPaid;
+
+  /// No description provided for @depositStatusApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to an invoice'**
+  String get depositStatusApplied;
+
+  /// No description provided for @depositStatusRefundPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund pending'**
+  String get depositStatusRefundPending;
+
+  /// No description provided for @depositStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get depositStatusRefunded;
+
+  /// No description provided for @depositStatusForfeited.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by the practice'**
+  String get depositStatusForfeited;
+
+  /// No description provided for @depositStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get depositStatusExpired;
+
+  /// No description provided for @depositStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get depositStatusCancelled;
+
+  /// No description provided for @depositPayAtReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the practice reception.'**
+  String get depositPayAtReception;
+
+  /// No description provided for @depositPayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by {when}'**
+  String depositPayUntil(Object when);
+
+  /// No description provided for @packageStatusPendingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get packageStatusPendingPayment;
+
+  /// No description provided for @packageStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get packageStatusActive;
+
+  /// No description provided for @packageStatusExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get packageStatusExhausted;
+
+  /// No description provided for @packageStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get packageStatusExpired;
+
+  /// No description provided for @packageStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get packageStatusRefunded;
+
+  /// No description provided for @packageStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get packageStatusCancelled;
+
+  /// No description provided for @packageSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {used} of {total}, left {left}'**
+  String packageSessions(int used, int total, int left);
+
+  /// No description provided for @packageExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {when}'**
+  String packageExpiresOn(Object when);
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account or export data'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the e-mail address your practice has on file. If an owner account exists for it, we send a one-time link to confirm. The answer is the same for every address.'**
+  String get deleteAccountHelp;
+
+  /// No description provided for @deleteAccountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address'**
+  String get deleteAccountEmail;
+
+  /// No description provided for @deleteAccountRequestDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Request account deletion'**
+  String get deleteAccountRequestDelete;
+
+  /// No description provided for @deleteAccountRequestExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Request data export'**
+  String get deleteAccountRequestExport;
+
+  /// No description provided for @deleteAccountSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an owner account exists for this address, we sent a link to confirm the request.'**
+  String get deleteAccountSent;
+
+  /// No description provided for @deleteAccountInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail address.'**
+  String get deleteAccountInvalidEmail;
+
+  /// No description provided for @deleteAccountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion waits for a grace period and for upcoming appointments; medical records stay with the practice as required by regulations.'**
+  String get deleteAccountNote;
 }
 
 class _AppLocalizationsDelegate
@@ -2294,19 +2497,35 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['bs', 'en'].contains(locale.languageCode);
+      <String>['bs', 'en', 'hr', 'sr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'sr':
+      {
+        switch (locale.scriptCode) {
+          case 'Cyrl':
+            return AppLocalizationsSrCyrl();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'bs':
       return AppLocalizationsBs();
     case 'en':
       return AppLocalizationsEn();
+    case 'hr':
+      return AppLocalizationsHr();
+    case 'sr':
+      return AppLocalizationsSr();
   }
 
   throw FlutterError(

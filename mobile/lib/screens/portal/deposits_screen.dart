@@ -35,13 +35,13 @@ class DepositsScreen extends StatelessWidget {
         _ => status,
       };
 
-  static Future<_DepositsData?> _load(PortalApi api) async {
+  static Future<_DepositsData> _load(PortalApi api) async {
     try {
       final List<AppointmentDeposit> deposits = await api.getDeposits();
       final List<OwnerPackage> packages = await api.getPackages();
       return _DepositsData(deposits, packages);
     } on PortalApiException catch (e) {
-      if (e.isNotFound) return null; // funkcija nije uključena za ambulantu
+      if (e.isNotFound) return const _DepositsData.unavailable(); // funkcija nije uključena za ambulantu
       rethrow;
     }
   }
@@ -51,10 +51,10 @@ class DepositsScreen extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.depositsPackages)),
-      body: AsyncSection<_DepositsData?>(
+      body: AsyncSection<_DepositsData>(
         load: _load,
-        builder: (BuildContext context, _DepositsData? data) {
-          if (data == null) return SilhouetteEmpty(title: l10n.depositsPackages, message: l10n.depositsUnavailable);
+        builder: (BuildContext context, _DepositsData data) {
+          if (!data.available) return SilhouetteEmpty(title: l10n.depositsPackages, message: l10n.depositsUnavailable);
           return ListView(
             padding: const EdgeInsets.all(VetTokens.spaceMd),
             children: <Widget>[
@@ -111,8 +111,15 @@ class DepositsScreen extends StatelessWidget {
 }
 
 class _DepositsData {
-  const _DepositsData(this.deposits, this.packages);
+  const _DepositsData(this.deposits, this.packages) : available = true;
+
+  /// Server odgovara 404 dok funkcija nije uključena za ambulantu.
+  const _DepositsData.unavailable()
+      : deposits = const <AppointmentDeposit>[],
+        packages = const <OwnerPackage>[],
+        available = false;
 
   final List<AppointmentDeposit> deposits;
   final List<OwnerPackage> packages;
+  final bool available;
 }
