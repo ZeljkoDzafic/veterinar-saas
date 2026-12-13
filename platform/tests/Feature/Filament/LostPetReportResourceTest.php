@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\LostPetReportResource;
-use App\Filament\Practice\Resources\LostPetReportResource\Pages\ListLostPetReports;
+use App\Filament\Practice\Resources\LostPetReports\LostPetReportResource;
+use App\Filament\Practice\Resources\LostPetReports\Pages\ListLostPetReports;
 use App\Models\LostPetReport;
 use App\Models\Organization;
 use Filament\Actions\Testing\TestAction;

@@ -3,7 +3,7 @@
 namespace App\Filament\Practice\Widgets;
 
 use App\Domain\Livestock\StaffLivestockOverview;
-use App\Filament\Practice\Resources\LabSampleResource;
+use App\Filament\Practice\Resources\LabSamples\LabSampleResource;
 use App\Support\Authorization\PanelAccess;
 use Filament\Widgets\Widget;
 

@@ -4,7 +4,7 @@ namespace App\Filament\Practice\Support;
 
 use App\Domain\Pets\MicrochipLookup;
 use App\Domain\Pets\Registry\AnimalRegistryService;
-use App\Filament\Practice\Resources\AnimalResource;
+use App\Filament\Practice\Resources\Animals\AnimalResource;
 use App\Models\Organization;
 use App\Support\Tenancy\TenantContext;
 use Filament\Notifications\Notification;

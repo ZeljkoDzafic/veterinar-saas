@@ -37,7 +37,7 @@ class DirectoryImporter
             }
             $seen[$slug] = true;
 
-            $species = array_filter(explode('|', (string) $r['species']));
+            $species = array_filter(explode('|', (string) $r['species']), static fn (mixed $v): bool => (bool) $v);
             $attrs = [
                 'name' => $name,
                 'kind' => in_array($r['kind'], DirectoryProfile::KINDS, true) ? $r['kind'] : 'clinic',

@@ -11,6 +11,7 @@ use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LivestockController;
 use App\Http\Controllers\Portal\LostPetController as PortalLostPetController;
 use App\Http\Controllers\Portal\OwnerExtrasController;
+use App\Http\Controllers\Portal\OwnerPetProfileController;
 use App\Http\Controllers\Portal\PetProfileController as PortalPetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Portal\SamplesController;
@@ -153,6 +154,12 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
     Route::post('/lost-pets/{id}/resolve', [PortalLostPetController::class, 'resolve']);
     Route::post('/lost-pets/{id}/photo', [PortalLostPetController::class, 'photo'])->middleware('throttle:10,1');
     Route::delete('/lost-pets/{id}/photo', [PortalLostPetController::class, 'removePhoto']);
+    // TB-14 (ADR-0023): the owner's own part of the pet profile (nickname, notes, contact preferences, photo).
+    Route::get('/animals/{animalId}/profile', [OwnerPetProfileController::class, 'show']);
+    Route::put('/animals/{animalId}/profile', [OwnerPetProfileController::class, 'update']);
+    Route::get('/animals/{animalId}/profile/photo', [OwnerPetProfileController::class, 'photo']);
+    Route::post('/animals/{animalId}/profile/photo', [OwnerPetProfileController::class, 'storePhoto'])->middleware('throttle:10,1');
+    Route::delete('/animals/{animalId}/profile/photo', [OwnerPetProfileController::class, 'removePhoto']);
     Route::get('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'show']);
     Route::put('/animals/{animalId}/public-profile', [PortalPetProfileController::class, 'update']);
     Route::post('/animals/{animalId}/public-profile/rotate', [PortalPetProfileController::class, 'rotate'])->middleware('throttle:10,1');

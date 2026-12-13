@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\PortalWeb;
 
 use App\Domain\Consent\ConsentSharingService;
+use App\Domain\Pets\OwnerPetProfileService;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\AppointmentController;
 use App\Http\Controllers\Portal\BookingController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Portal\ConsentController;
 use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LostPetController;
 use App\Http\Controllers\Portal\OwnerExtrasController;
+use App\Http\Controllers\Portal\OwnerPetProfileController;
 use App\Http\Controllers\Portal\PetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Models\Owner;
@@ -221,6 +223,55 @@ class ActionsController extends Controller
         $result = $this->api->call($this->owner($request), LostPetController::class, 'resolve', [$id], $v, 'POST');
 
         return $this->done($result, 'portal.lost', __('portal_web.lost.resolved'));
+    }
+
+    /** TB-14: the owner's own part of the pet profile (nickname, notes, contact preferences); the practice's fields are not on the form. */
+    public function ownerProfile(Request $request, string $id): RedirectResponse
+    {
+        $v = $request->validate([
+            'display_name' => ['nullable', 'string', 'max:80'],
+            'owner_notes' => ['nullable', 'string', 'max:1000'],
+            'channel' => ['required', Rule::in(OwnerPetProfileService::CHANNELS)],
+            'reminders' => ['nullable', 'boolean'],
+        ]);
+        $result = $this->api->call($this->owner($request), OwnerPetProfileController::class, 'update', [$id], [
+            'display_name' => $v['display_name'] ?? null,
+            'owner_notes' => $v['owner_notes'] ?? null,
+            'contact_preferences' => ['channel' => $v['channel'], 'reminders' => $request->boolean('reminders')],
+        ], 'PUT');
+
+        return $this->done($result, 'portal.pet', __('owner_pet.saved'), ['id' => $id]);
+    }
+
+    /** The upload is a real multipart request, so the controller is called directly (the bridge carries no files). */
+    public function ownerPhoto(Request $request, string $id): RedirectResponse
+    {
+        $owner = $this->owner($request);
+        $request->validate(['photo' => ['nullable', 'file', 'max:'.(int) ceil((int) config('portal.pet_photo.max_bytes', 4 * 1024 * 1024) / 1024)]]);
+        $request->setUserResolver(fn () => $owner);
+        $controller = app(OwnerPetProfileController::class);
+
+        if ($request->hasFile('photo')) {
+            $response = $controller->storePhoto($request, $id);
+            $message = __('owner_pet.photo_saved');
+        } elseif ($request->boolean('remove')) {
+            $response = $controller->removePhoto($request, $id);
+            $message = __('owner_pet.photo_removed');
+        } else {
+            return back()->withErrors(['action' => __('owner_pet.photo.invalid')]);
+        }
+
+        return $response->getStatusCode() === 200
+            ? redirect()->route('portal.pet', ['id' => $id])->with('status', $message)
+            : back()->withErrors(['action' => (string) ($response->getData(true)['message'] ?? __('portal_web.error'))]);
+    }
+
+    public function ownerPhotoShow(Request $request, string $id): Response
+    {
+        $owner = $this->owner($request);
+        $request->setUserResolver(fn () => $owner);
+
+        return app(OwnerPetProfileController::class)->photo($request, $id);
     }
 
     public function profile(Request $request, string $id): RedirectResponse

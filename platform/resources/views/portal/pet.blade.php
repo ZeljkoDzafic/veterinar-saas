@@ -49,6 +49,38 @@
         </ul>
     @endif
 
+    <h2>{{ __('owner_pet.title') }}</h2>
+    <div class="pw-card">
+        <p class="pw-muted">{{ __('owner_pet.help') }}</p>
+        @if(! empty($ownerProfile['has_photo']))
+            <p><img src="{{ route('portal.pet.photo.show', $pet['id']) }}" alt="" width="160" style="max-width:100%;border-radius:12px"></p>
+        @endif
+        <form method="post" action="{{ route('portal.pet.owner', $pet['id']) }}">
+            @csrf
+            <label>{{ __('owner_pet.display_name') }}<input type="text" name="display_name" maxlength="80" value="{{ old('display_name', $ownerProfile['display_name'] ?? '') }}"></label>
+            <label>{{ __('owner_pet.owner_notes') }}<textarea name="owner_notes" rows="3" maxlength="1000">{{ old('owner_notes', $ownerProfile['owner_notes'] ?? '') }}</textarea></label>
+            <label>{{ __('owner_pet.contact') }}
+                <select name="channel">
+                    @foreach(\App\Domain\Pets\OwnerPetProfileService::CHANNELS as $ch)
+                        <option value="{{ $ch }}" @selected(($ownerProfile['contact_preferences']['channel'] ?? 'any') === $ch)>{{ __('owner_pet.channels.'.$ch) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="pw-check"><input type="checkbox" name="reminders" value="1" @checked($ownerProfile['contact_preferences']['reminders'] ?? true)> {{ __('owner_pet.reminders') }}</label>
+            <div class="pw-actions"><button class="mv-btn mv-btn-primary mv-btn-sm">{{ __('owner_pet.save') }}</button></div>
+        </form>
+        <form method="post" action="{{ route('portal.pet.photo', $pet['id']) }}" enctype="multipart/form-data">
+            @csrf
+            <label>{{ __('owner_pet.photo_label') }}<input type="file" name="photo" required accept="image/jpeg,image/png"></label>
+            <div class="pw-actions">
+                <button class="mv-btn mv-btn-ghost mv-btn-sm">{{ __('owner_pet.save') }}</button>
+            </div>
+        </form>
+        @if(! empty($ownerProfile['has_photo']))
+            <form method="post" action="{{ route('portal.pet.photo', $pet['id']) }}">@csrf<input type="hidden" name="remove" value="1"><div class="pw-actions"><button class="mv-btn mv-btn-danger mv-btn-sm">{{ __('owner_pet.photo_remove') }}</button></div></form>
+        @endif
+    </div>
+
     <h2>{{ __('portal_web.pet.qr_title') }}</h2>
     <div class="pw-card">
         <p class="pw-muted">{{ __('portal_web.pet.qr_help') }}</p>

@@ -65,7 +65,7 @@ class Service extends BaseModel
 
     public function getCurrentPrice(string $currency = 'BAM'): ?ServicePricing
     {
-        return $this->pricing()
+        $pricing = $this->pricing()
             ->where('currency', $currency)
             ->where('effective_from', '<=', now())
             ->where(function ($q) {
@@ -78,6 +78,8 @@ class Service extends BaseModel
                     ->latest('effective_from');
             })
             ->first();
+
+        return $pricing instanceof ServicePricing ? $pricing : null;
     }
 
     public function calculatePrice(array $modifiers = [], string $currency = 'BAM'): float

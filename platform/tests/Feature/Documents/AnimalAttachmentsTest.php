@@ -3,9 +3,9 @@
 namespace Tests\Feature\Documents;
 
 use App\Domain\Documents\AnimalAttachmentService;
-use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
-use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAttachments;
-use App\Filament\Practice\Resources\LabSampleResource\Pages\ListLabSamples;
+use App\Filament\Practice\Resources\Animals\Pages\ViewAnimal;
+use App\Filament\Practice\Resources\Animals\RelationManagers\ViewAttachments;
+use App\Filament\Practice\Resources\LabSamples\Pages\ListLabSamples;
 use App\Models\Document;
 use App\Models\LabSample;
 use App\Models\Organization;

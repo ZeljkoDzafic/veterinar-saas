@@ -5,8 +5,12 @@ parameters:
     level: 5
     paths:
         - app
+    # Filament 4 layout (Resources/Xs/XResource.php next to Pages, RelationManagers, Widgets): the resource classes are
+    # analysed, the page / relation manager / widget classes of a resource still are not (Livewire typing, see baseline notes).
     excludePaths:
-        - app/Filament/**/Resources/**/*.php
+        - app/Filament/*/Resources/*/Pages/*
+        - app/Filament/*/Resources/*/RelationManagers/*
+        - app/Filament/*/Resources/*/Widgets/*
     treatPhpDocTypesAsCertain: true
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:

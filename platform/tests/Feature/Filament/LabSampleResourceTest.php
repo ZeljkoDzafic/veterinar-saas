@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\FarmResource\Pages\EditFarm;
-use App\Filament\Practice\Resources\FarmResource\RelationManagers\HealthEventsRelationManager;
-use App\Filament\Practice\Resources\FarmResource\RelationManagers\HerdAnimalsRelationManager;
-use App\Filament\Practice\Resources\FarmResource\RelationManagers\ReproductiveEventsRelationManager;
-use App\Filament\Practice\Resources\LabSampleResource\Pages\CreateLabSample;
-use App\Filament\Practice\Resources\LabSampleResource\Pages\ListLabSamples;
+use App\Filament\Practice\Resources\Farms\Pages\EditFarm;
+use App\Filament\Practice\Resources\Farms\RelationManagers\HealthEventsRelationManager;
+use App\Filament\Practice\Resources\Farms\RelationManagers\HerdAnimalsRelationManager;
+use App\Filament\Practice\Resources\Farms\RelationManagers\ReproductiveEventsRelationManager;
+use App\Filament\Practice\Resources\LabSamples\Pages\CreateLabSample;
+use App\Filament\Practice\Resources\LabSamples\Pages\ListLabSamples;
 use App\Models\Farm;
 use App\Models\HerdAnimal;
 use App\Models\LabSample;

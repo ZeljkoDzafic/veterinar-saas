@@ -874,6 +874,46 @@ ALTER SEQUENCE public.animal_locales_id_seq OWNED BY public.animal_locales.id;
 
 
 --
+-- Name: animal_owner_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.animal_owner_profiles (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    owner_id bigint NOT NULL,
+    animal_id bigint NOT NULL,
+    display_name character varying(80),
+    owner_notes text,
+    contact_preferences jsonb,
+    photo_path character varying(255),
+    photo_updated_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+ALTER TABLE ONLY public.animal_owner_profiles FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: animal_owner_profiles_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.animal_owner_profiles_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: animal_owner_profiles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.animal_owner_profiles_id_seq OWNED BY public.animal_owner_profiles.id;
+
+
+--
 -- Name: animal_public_profiles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5278,6 +5318,13 @@ ALTER TABLE ONLY public.animal_locales ALTER COLUMN id SET DEFAULT nextval('publ
 
 
 --
+-- Name: animal_owner_profiles id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_owner_profiles ALTER COLUMN id SET DEFAULT nextval('public.animal_owner_profiles_id_seq'::regclass);
+
+
+--
 -- Name: animal_public_profiles id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -6012,6 +6059,22 @@ ALTER TABLE ONLY public.animal_locales
 
 ALTER TABLE ONLY public.animal_locales
     ADD CONSTRAINT animal_locales_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_animal_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_owner_profiles
+    ADD CONSTRAINT animal_owner_profiles_animal_id_unique UNIQUE (animal_id);
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_owner_profiles
+    ADD CONSTRAINT animal_owner_profiles_pkey PRIMARY KEY (id);
 
 
 --
@@ -7245,6 +7308,13 @@ CREATE INDEX animal_allergies_organization_id_animal_id_index ON public.animal_a
 --
 
 CREATE INDEX animal_identities_animal_id_identity_type_index ON public.animal_identities USING btree (animal_id, identity_type);
+
+
+--
+-- Name: animal_owner_profiles_organization_id_owner_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX animal_owner_profiles_organization_id_owner_id_index ON public.animal_owner_profiles USING btree (organization_id, owner_id);
 
 
 --
@@ -8975,6 +9045,30 @@ ALTER TABLE ONLY public.animal_identities
 
 ALTER TABLE ONLY public.animal_locales
     ADD CONSTRAINT animal_locales_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_animal_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_owner_profiles
+    ADD CONSTRAINT animal_owner_profiles_animal_id_foreign FOREIGN KEY (animal_id) REFERENCES public.animals(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_owner_profiles
+    ADD CONSTRAINT animal_owner_profiles_organization_id_foreign FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_owner_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.animal_owner_profiles
+    ADD CONSTRAINT animal_owner_profiles_owner_id_foreign FOREIGN KEY (owner_id) REFERENCES public.owners(id) ON DELETE CASCADE;
 
 
 --
@@ -11340,6 +11434,40 @@ CREATE POLICY animal_locales_parent_isolation ON public.animal_locales USING ((E
   WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM public.animals p
   WHERE ((p.id = animal_locales.animal_id) AND (p.organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)))));
+
+
+--
+-- Name: animal_owner_profiles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.animal_owner_profiles ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_org_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_owner_profiles_org_isolation ON public.animal_owner_profiles USING ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint)) WITH CHECK ((organization_id = (NULLIF(current_setting('app.current_organization_id'::text, true), ''::text))::bigint));
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_owner_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_owner_profiles_owner_insert ON public.animal_owner_profiles FOR INSERT WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id()) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_owner_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_owner_profiles_owner_select ON public.animal_owner_profiles FOR SELECT USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids)));
+
+
+--
+-- Name: animal_owner_profiles animal_owner_profiles_owner_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY animal_owner_profiles_owner_update ON public.animal_owner_profiles FOR UPDATE USING ((animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))) WITH CHECK (((owner_id = public.app_current_owner_id()) AND (organization_id = public.app_current_owner_org_id()) AND (animal_id IN ( SELECT public.app_current_owner_animal_ids() AS app_current_owner_animal_ids))));
 
 
 --

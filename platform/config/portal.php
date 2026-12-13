@@ -27,6 +27,13 @@ return [
         'auto_confirm_direct' => (bool) env('PORTAL_BOOKING_AUTO_CONFIRM_DIRECT', true),
     ],
 
+    // TB-14: owner's own photo of a pet (private disk, served only to the owner; re-encoded, EXIF dropped).
+    'pet_photo' => [
+        'max_bytes' => (int) env('PORTAL_PET_PHOTO_MAX_BYTES', 4 * 1024 * 1024),
+        'max_pixels' => (int) env('PORTAL_PET_PHOTO_MAX_PIXELS', 16_000_000),
+        'max_side' => (int) env('PORTAL_PET_PHOTO_MAX_SIDE', 1280),
+    ],
+
     'lost_pets' => [
         // Javna lista prikazuje samo aktivne prijave mlađe od toliko dana.
         'public_days' => (int) env('PORTAL_LOST_PET_PUBLIC_DAYS', 60),

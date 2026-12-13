@@ -5,7 +5,7 @@ namespace Tests\Feature\Filament;
 use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\NoteDraftService;
-use App\Filament\Platform\Resources\OrganizationResource\Pages\EditOrganization;
+use App\Filament\Platform\Resources\Organizations\Pages\EditOrganization;
 use App\Filament\Practice\Pages\PlanAndUsage;
 use App\Models\Organization;
 use App\Support\Tenancy\TenantContext;

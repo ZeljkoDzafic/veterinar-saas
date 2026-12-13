@@ -1,4 +1,4 @@
-# PHPStan baseline: 133 known findings (was 275, regenerated after the Filament 4 / strict-rules cleanup).
+# PHPStan baseline: 125 known findings (was 275, then 133; the array_filter and relation return type findings were fixed in feat/last-code).
 # Every remaining finding is a Larastan/type-inference limitation, not a runtime defect, and each group is deliberate:
 #   nullsafe.neverNull (32)         Larastan types BelongsTo relations as non-null although the FK is nullable or the row soft-deleted;
 #                                   `?->` is the actual null guard, removing it would turn a missing relation into a fatal error.
@@ -7,7 +7,7 @@
 #   argument.unresolvableType (24)  `->map(fn ...)` over Eloquent collections returning array shapes with mixed values (API resources);
 #                                   needs generics Larastan cannot infer from the migrations; fixing means DTOs/Resource classes.
 #   argument.type (9)               relations typed as Eloquent\Model (polymorphic or untyped) passed to presenters/services expecting a concrete model.
-#   return.type (5), arrayFilter.strict (5), notIdentical/identical.always* (6), instanceof.alwaysTrue (3), booleanNot/And.always* (3),
+#   return.type (3), notIdentical/identical.always* (6), instanceof.alwaysTrue (3), booleanNot/And.always* (3),
 #   property.dynamicName (2), match.alwaysTrue (1), method.childParameterType (2), larastan.relationExistence (1):
 #                                   defensive checks against nullable DB columns the static types do not know about, intentional dynamic
 #                                   key access (BaseModel, Country), contravariant Laravel contract in SystemScopedUserProvider.
@@ -43,12 +43,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Domain/Consent/SharedRecordReader.php
-
-		-
-			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
-			identifier: arrayFilter.strict
-			count: 1
-			path: app/Domain/Directory/DirectoryImporter.php
 
 		-
 			message: '#^Casting to bool something that''s already bool\.$#'
@@ -231,22 +225,10 @@ parameters:
 			path: app/Domain/Scheduling/WaitlistService.php
 
 		-
-			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
-			identifier: arrayFilter.strict
-			count: 1
-			path: app/Filament/Practice/Resources/DocumentResource.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Filament/Practice/Resources/EncounterResource.php
-
-		-
-			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
-			identifier: arrayFilter.strict
-			count: 1
-			path: app/Filament/Practice/Support/AiNoteDraftSection.php
+			path: app/Filament/Practice/Resources/Encounters/EncounterResource.php
 
 		-
 			message: '#^Method App\\Filament\\Practice\\Widgets\\VaccinationScheduleWidget\:\:getRows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{name\: mixed, owner\: mixed, type\: string, url\: string\|null, next\: string\|null, overdue\: bool, cells\: list\<array\{label\: string, state\: string\|null, title\: string\}\>\}\>\.$#'
@@ -411,12 +393,6 @@ parameters:
 			path: app/Http/Controllers/Portal/SamplesController.php
 
 		-
-			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
-			identifier: arrayFilter.strict
-			count: 1
-			path: app/Http/Controllers/PortalWeb/PagesController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -499,12 +475,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Public/DirectoryController.php
-
-		-
-			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
-			identifier: arrayFilter.strict
-			count: 2
-			path: app/Http/Controllers/Public/DirectoryPageController.php
 
 		-
 			message: '#^Parameter \#1 \$animal of static method App\\Domain\\Pets\\PublicPetPresenter\:\:pet\(\) expects App\\Models\\Animal, Illuminate\\Database\\Eloquent\\Model given\.$#'
@@ -621,12 +591,6 @@ parameters:
 			path: app/Models/Invoice.php
 
 		-
-			message: '#^Method App\\Models\\Organization\:\:getActiveMembership\(\) should return App\\Models\\Membership\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Organization.php
-
-		-
 			message: '#^Relation ''organizations'' is not found in App\\Models\\User model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -637,12 +601,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Models/Payment.php
-
-		-
-			message: '#^Method App\\Models\\Service\:\:getCurrentPrice\(\) should return App\\Models\\ServicePricing\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Service.php
 
 		-
 			message: '#^Casting to string something that''s already string\.$#'

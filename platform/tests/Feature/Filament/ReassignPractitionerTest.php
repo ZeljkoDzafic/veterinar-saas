@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Practice\Resources\AppointmentResource\Pages\ListAppointments;
+use App\Filament\Practice\Resources\Appointments\Pages\ListAppointments;
 use App\Models\Appointment;
 use App\Models\Organization;
 use App\Models\Practitioner;

@@ -1321,6 +1321,69 @@ paths:
         '404':
           description: Funkcija isključena ili prijava nije vlasnikova
 
+  /portal/animals/{animalId}/profile:
+    get:
+      summary: Vlasnikov dio profila ljubimca (nadimak, napomene, kontakt preference, ima li fotografiju)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ljubimac nije vlasnikov
+    put:
+      summary: Izmjena vlasnikovog dijela profila (display_name, owner_notes, contact_preferences); polja ambulante (name, microchip, vrsta, rasa, datum rođenja, napomene) daju 422
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ljubimac nije vlasnikov
+        '422':
+          description: Neispravno ili zabranjeno polje
+
+  /portal/animals/{animalId}/profile/photo:
+    get:
+      summary: Fotografija ljubimca (samo vlasnik, JPEG, bez keširanja)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Nema fotografije ili ljubimac nije vlasnikov
+    post:
+      summary: Postavi fotografiju (multipart `photo`, JPEG ili PNG; ponovo se kodira, EXIF se odbacuje)
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ljubimac nije vlasnikov
+        '422':
+          description: Neispravna ili prevelika fotografija
+    delete:
+      summary: Ukloni fotografiju
+      tags:
+        - portal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Ljubimac nije vlasnikov
+
   /portal/animals/{animalId}/public-profile:
     get:
       summary: Postavke javnog QR profila ljubimca (isključen dok ga vlasnik ne uključi)

@@ -134,7 +134,7 @@ Audit svih `[~]` i `[ ]` stavki (001-002 i 003 su planski backlog bez ažurirani
 | Filament 4 struktura direktorija | (b) | ODGOĐENO, nova provjera u `docs/architecture/FILAMENT4-STRUCTURE.md` (otvorene grane) |
 | PHPStan baseline 133 | (a) djelimično | novi kod čist, baseline NIJE povećan; preostalih 133 su obrazloženi tipski nalazi Larastan-a (zaglavlje `phpstan-baseline.neon`) |
 | zastarjeli `platform/docker/Caddyfile` | (e) | obrisan; dokumenti ispravljeni |
-| TB-14 uređivanje profila ljubimca od vlasnika, javni pregled veterinara po ID-u | (b) | NIJE urađeno: vlasnik nema RLS pravo upisa u `animals` (treba nova politika ili servis kao kod zakazivanja), a javni ID veterinara protivrječi odluci iz `FavoritesController` (direktorij ne izlaže ID-eve veterinara) |
+| TB-14 uređivanje profila ljubimca od vlasnika, javni pregled veterinara po ID-u | (b) | DJELIMIČNO: vlasnik uređuje svoj dio profila (nadimak, napomene, kontakt preference, fotografija) kroz zasebnu tabelu sa vlasničkom RLS politikom, bez prava upisa u `animals` (ADR-0023). NIJE urađeno: javni ID veterinara protivrječi odluci iz `FavoritesController` (direktorij ne izlaže ID-eve veterinara), to je ODLUKA |
 | W-17 web push, OP-09 FCM/APNs | (d)/(c) | FCM sender postoji (`FcmPushSender`), traži Firebase projekat, ključ i DPA; web push traži izbor (VAPID ili FCM web), ključeve i odluku o pristanku |
 | C-13 ponovni pokušaj i potvrde isporuke | (d) | zavisi od oblika potvrda stvarnih provajdera (nema naloga za probu) |
 | W-15, C-15 ljudska provjera prevoda | (d) | ljudski posao |

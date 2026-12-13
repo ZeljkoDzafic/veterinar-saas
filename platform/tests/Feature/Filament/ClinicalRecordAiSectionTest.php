@@ -3,7 +3,7 @@
 namespace Tests\Feature\Filament;
 
 use App\Domain\Clinical\Ai\AiGateway;
-use App\Filament\Practice\Resources\ClinicalRecordResource\Pages\CreateClinicalRecord;
+use App\Filament\Practice\Resources\ClinicalRecords\Pages\CreateClinicalRecord;
 use App\Models\Organization;
 use App\Support\Tenancy\TenantContext;
 use Filament\Actions\Testing\TestAction;

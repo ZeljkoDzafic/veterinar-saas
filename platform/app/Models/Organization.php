@@ -169,10 +169,12 @@ class Organization extends Model
 
     public function getActiveMembership(): ?Membership
     {
-        return $this->memberships()
+        $membership = $this->memberships()
             ->where('status', 'active')
             ->latest()
             ->first();
+
+        return $membership instanceof Membership ? $membership : null;
     }
 
     public function isTrialActive(): bool

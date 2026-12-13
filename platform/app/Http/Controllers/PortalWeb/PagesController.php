@@ -13,6 +13,7 @@ use App\Http\Controllers\Portal\FavoritesController;
 use App\Http\Controllers\Portal\LivestockController;
 use App\Http\Controllers\Portal\LostPetController;
 use App\Http\Controllers\Portal\OwnerExtrasController;
+use App\Http\Controllers\Portal\OwnerPetProfileController;
 use App\Http\Controllers\Portal\PetProfileController;
 use App\Http\Controllers\Portal\RecordsController;
 use App\Http\Controllers\Portal\SamplesController;
@@ -79,6 +80,7 @@ class PagesController extends Controller
             'medications' => $own($this->api->call($owner, RecordsController::class, 'medications')->rows()),
             'encounters' => $records['encounters'] ?? [],
             'profile' => $this->api->call($owner, PetProfileController::class, 'show', [$id])->item(),
+            'ownerProfile' => $this->api->call($owner, OwnerPetProfileController::class, 'show', [$id])->item(),
         ]);
     }
 
@@ -188,7 +190,7 @@ class PagesController extends Controller
                 'date_from' => $date,
                 'date_to' => $date,
                 'practitioner_id' => $request->filled('practitioner') ? $request->integer('practitioner') : null,
-            ]));
+            ], static fn (mixed $v): bool => (bool) $v));
             $slots = $result->rows();
             $error = $result->ok() ? null : $result->firstError();
         }

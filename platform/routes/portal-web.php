@@ -42,6 +42,9 @@ Route::prefix('moj-portal')->name('portal.')->middleware('portal.headers')->grou
         Route::get('/vise', [PagesController::class, 'more'])->name('more');
         Route::get('/ljubimci', [PagesController::class, 'pets'])->name('pets');
         Route::get('/ljubimci/{id}', [PagesController::class, 'pet'])->whereNumber('id')->name('pet');
+        Route::post('/ljubimci/{id}/profil', [ActionsController::class, 'ownerProfile'])->whereNumber('id')->middleware('throttle:20,1,pw.pet.owner')->name('pet.owner');
+        Route::post('/ljubimci/{id}/fotografija', [ActionsController::class, 'ownerPhoto'])->whereNumber('id')->middleware('throttle:10,1,pw.pet.photo')->name('pet.photo');
+        Route::get('/ljubimci/{id}/fotografija', [ActionsController::class, 'ownerPhotoShow'])->whereNumber('id')->name('pet.photo.show');
         Route::post('/ljubimci/{id}/qr', [ActionsController::class, 'profile'])->whereNumber('id')->middleware('throttle:10,1,pw.pet.profile')->name('pet.profile');
         Route::get('/nalazi/{id}', [PagesController::class, 'record'])->whereNumber('id')->name('record');
         Route::get('/zdravlje', [PagesController::class, 'health'])->name('health');

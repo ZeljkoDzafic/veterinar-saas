@@ -2,7 +2,7 @@
 
 namespace App\Filament\Practice\Widgets;
 
-use App\Filament\Practice\Resources\AnimalResource;
+use App\Filament\Practice\Resources\Animals\AnimalResource;
 use App\Models\Vaccination;
 use App\Support\Brand\Brand;
 use Filament\Widgets\Widget;
