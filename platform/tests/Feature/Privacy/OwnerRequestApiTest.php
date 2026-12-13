@@ -5,6 +5,7 @@ namespace Tests\Feature\Privacy;
 use App\Domain\Privacy\OwnerAccountRequestService;
 use App\Mail\OwnerRequestLinkMail;
 use App\Models\OwnerAccountRequest;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,7 +45,7 @@ class OwnerRequestApiTest extends TestCase
     #[Test]
     public function aBadAddressOrKindIsRefusedAndNothingIsCreated(): void
     {
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->postJson('/api/public/owner-requests', ['email' => 'not-an-email', 'kind' => 'delete'])->assertStatus(422);
         $this->postJson('/api/public/owner-requests', ['email' => 'ana@example.test', 'kind' => 'wipe-everything'])->assertStatus(422);
         $this->postJson('/api/public/owner-requests', [])->assertStatus(422);

@@ -43,7 +43,7 @@ final class AnimalAttachmentService
      */
     public function attach(Animal $animal, UploadedFile $file, string $type, string $visibility = 'private', int|string|null $userId = null): Document
     {
-        return $this->persist((int) $animal->organization_id, $animal->owner_id, $animal->id, 'animals/'.$animal->organization_id.'/'.$animal->id, $file, $type, $visibility, $userId, self::MIME_EXTENSIONS);
+        return $this->persist($animal->organization_id, $animal->owner_id, $animal->id, 'animals/'.$animal->organization_id.'/'.$animal->id, $file, $type, $visibility, $userId, self::MIME_EXTENSIONS);
     }
 
     /**
@@ -56,7 +56,7 @@ final class AnimalAttachmentService
     public function attachLabResult(LabSample $sample, UploadedFile $file, int|string|null $userId = null): Document
     {
         $document = $this->persist(
-            (int) $sample->organization_id, $sample->owner_id, $sample->animal_id, 'samples/'.$sample->organization_id.'/'.$sample->id, $file, 'lab_result',
+            $sample->organization_id, $sample->owner_id, $sample->animal_id, 'samples/'.$sample->organization_id.'/'.$sample->id, $file, 'lab_result',
             $sample->released_to_owner ? 'owner' : 'private', $userId, ['application/pdf' => 'pdf'],
         );
         $sample->forceFill(['result_document_id' => $document->id])->save();

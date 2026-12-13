@@ -46,7 +46,7 @@ class ViewAttachments extends RelationManager
             Select::make('visibility')->label(__('attachments.visibility'))->options(collect(AnimalAttachmentService::VISIBILITIES)->mapWithKeys(fn (string $v) => [$v => __('attachments.visibilities.'.$v)])->all())->default('private')->required()->native(false)
                 ->helperText(__('attachments.visibility_help')),
             FileUpload::make('file')->label(__('attachments.file'))->storeFiles(false)->required()
-                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])->maxSize((int) (AnimalAttachmentService::MAX_BYTES / 1024))
+                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])->maxSize(intdiv(AnimalAttachmentService::MAX_BYTES, 1024))
                 ->helperText(__('attachments.file_help')),
         ]);
     }

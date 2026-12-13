@@ -33,8 +33,8 @@ final class StaffLivestockOverview
                         $u = CarbonImmutable::instance($until);
                         $out[] = [
                             'id' => $w->id,
-                            'product' => (string) ($w->product_name ?? ''),
-                            'subject' => (string) ($w->herd?->name ?? $w->farm?->name ?? $w->animal?->name ?? ''),
+                            'product' => $w->product_name,
+                            'subject' => strval(data_get($w, 'herd.name') ?? data_get($w, 'farm.name') ?? data_get($w, 'animal.name') ?? ''),
                             'until' => $u,
                             'kind' => $kind,
                             'days_left' => max(1, (int) ceil($now->floatDiffInDays($u))),
