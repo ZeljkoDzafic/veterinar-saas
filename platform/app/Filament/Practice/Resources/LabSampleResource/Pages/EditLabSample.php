@@ -12,6 +12,6 @@ class EditLabSample extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [DeleteAction::make()];
+        return [LabSampleResource::attachPdfAction(), DeleteAction::make()];
     }
 }

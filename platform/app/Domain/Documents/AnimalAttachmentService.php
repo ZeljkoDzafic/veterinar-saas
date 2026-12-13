@@ -6,6 +6,7 @@ namespace App\Domain\Documents;
 
 use App\Models\Animal;
 use App\Models\Document;
+use App\Models\LabSample;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -42,6 +43,34 @@ final class AnimalAttachmentService
      */
     public function attach(Animal $animal, UploadedFile $file, string $type, string $visibility = 'private', int|string|null $userId = null): Document
     {
+        return $this->persist((int) $animal->organization_id, $animal->owner_id, $animal->id, 'animals/'.$animal->organization_id.'/'.$animal->id, $file, $type, $visibility, $userId, self::MIME_EXTENSIONS);
+    }
+
+    /**
+     * OP-11: the PDF report of a lab sample, uploaded straight from the sample. PDF only. The document stays private to staff
+     * until the sample is released to the owner (the owner policy needs visibility `owner`; LabSample keeps it in step), and
+     * the sample points to it through `result_document_id`.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function attachLabResult(LabSample $sample, UploadedFile $file, int|string|null $userId = null): Document
+    {
+        $document = $this->persist(
+            (int) $sample->organization_id, $sample->owner_id, $sample->animal_id, 'samples/'.$sample->organization_id.'/'.$sample->id, $file, 'lab_result',
+            $sample->released_to_owner ? 'owner' : 'private', $userId, ['application/pdf' => 'pdf'],
+        );
+        $sample->forceFill(['result_document_id' => $document->id])->save();
+
+        return $document;
+    }
+
+    /**
+     * @param  array<string, string>  $allowed  detected MIME => extension
+     *
+     * @throws InvalidArgumentException
+     */
+    private function persist(int $organizationId, ?int $ownerId, ?int $animalId, string $directory, UploadedFile $file, string $type, string $visibility, int|string|null $userId, array $allowed): Document
+    {
         if (! in_array($type, self::TYPES, true)) {
             throw new InvalidArgumentException('kind');
         }
@@ -57,21 +86,21 @@ final class AnimalAttachmentService
             throw new InvalidArgumentException('size');
         }
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path);
-        $extension = self::MIME_EXTENSIONS[$mime] ?? null;
+        $extension = $allowed[$mime] ?? null;
         if ($extension === null) {
             throw new InvalidArgumentException('type');
         }
 
         $name = (string) Str::uuid().'.'.$extension;
-        $stored = 'animals/'.$animal->organization_id.'/'.$animal->id.'/'.$name;
+        $stored = $directory.'/'.$name;
         Storage::disk(self::DISK)->put($stored, (string) file_get_contents($path));
 
         $original = Str::limit(preg_replace('/[^\p{L}\p{N} ._()\-]+/u', '_', basename($file->getClientOriginalName())) ?: $name, 200, '');
         $document = Document::create([
-            'organization_id' => $animal->organization_id,
+            'organization_id' => $organizationId,
             'type' => $type,
-            'owner_id' => $animal->owner_id,
-            'animal_id' => $animal->id,
+            'owner_id' => $ownerId,
+            'animal_id' => $animalId,
             'filename' => $name,
             'original_filename' => $original,
             'mime_type' => $mime,
@@ -84,7 +113,7 @@ final class AnimalAttachmentService
             'uploaded_by' => $userId,
             'processed_at' => now(),
         ]);
-        $this->audit->record('document.attached_to_animal', $document, ['animal_id' => $animal->id, 'type' => $type, 'visibility' => $visibility, 'size' => $size], userId: $userId);
+        $this->audit->record('document.attached', $document, ['animal_id' => $animalId, 'type' => $type, 'visibility' => $visibility, 'size' => $size], userId: $userId);
 
         return $document;
     }

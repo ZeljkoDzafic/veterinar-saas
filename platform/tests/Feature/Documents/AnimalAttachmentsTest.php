@@ -5,7 +5,9 @@ namespace Tests\Feature\Documents;
 use App\Domain\Documents\AnimalAttachmentService;
 use App\Filament\Practice\Resources\AnimalResource\Pages\ViewAnimal;
 use App\Filament\Practice\Resources\AnimalResource\RelationManagers\ViewAttachments;
+use App\Filament\Practice\Resources\LabSampleResource\Pages\ListLabSamples;
 use App\Models\Document;
+use App\Models\LabSample;
 use App\Models\Organization;
 use Filament\Actions\CreateAction;
 use Filament\Actions\Testing\TestAction;
@@ -54,7 +56,7 @@ class AnimalAttachmentsTest extends TestCase
         $this->assertStringNotContainsString('/', $doc->original_filename);
         $this->assertSame(hash('sha256', (string) Storage::disk('documents')->get($doc->storage_path)), $doc->checksum);
         $this->assertStringStartsWith('animals/'.$this->org->id.'/'.$animal->id.'/', $doc->storage_path);
-        $this->assertSame(1, DB::table('audit_logs')->where('event_type', 'document.attached_to_animal')->count());
+        $this->assertSame(1, DB::table('audit_logs')->where('event_type', 'document.attached')->count());
     }
 
     #[Test]
@@ -120,6 +122,34 @@ class AnimalAttachmentsTest extends TestCase
 
         $component->callAction(TestAction::make('download')->table($mine))->assertFileDownloaded('moj.pdf');
         $this->assertSame(1, DB::table('audit_logs')->where('event_type', 'document.downloaded_by_staff')->count());
+    }
+
+    #[Test]
+    public function aLabSamplePdfIsUploadedFromTheSampleStaysPrivateUntilReleaseThenTheOwnerCanSeeIt(): void
+    {
+        $owner = $this->makeOwner($this->org, 'lab@example.test');
+        $animal = $this->makeAnimal($this->org, $owner, 'Reks');
+        $sample = LabSample::forceCreate(['organization_id' => $this->org->id, 'owner_id' => $owner->id, 'animal_id' => $animal->id, 'sample_code' => 'S-1', 'sample_type' => 'krv', 'collected_at' => now(), 'status' => 'completed']);
+
+        Livewire::test(ListLabSamples::class)
+            ->callAction(TestAction::make('attachPdf')->table($sample), ['file' => $this->pdf('nalaz.pdf')])
+            ->assertNotified(__('owner_portal.filament.attach_pdf_done'));
+
+        $sample->refresh();
+        $doc = Document::query()->findOrFail($sample->result_document_id);
+        $this->assertSame('lab_result', $doc->type);
+        $this->assertSame('private', $doc->visibility, 'not released: staff only');
+        $this->assertSame($animal->id, $doc->animal_id);
+        $this->assertSame($owner->id, $doc->owner_id);
+
+        $sample->forceFill(['released_to_owner' => true])->save();
+        $this->assertSame('owner', $doc->refresh()->visibility, 'released: the owner policy can now show it');
+
+        // a non-PDF is refused by the form already and changes nothing (the service re-checks the content too: see the type test above)
+        Livewire::test(ListLabSamples::class)
+            ->callAction(TestAction::make('attachPdf')->table($sample), ['file' => UploadedFile::fake()->image('slika.png')])
+            ->assertHasActionErrors(['file']);
+        $this->assertSame($doc->id, $sample->refresh()->result_document_id);
     }
 
     private function asForeign(Organization $org): Document

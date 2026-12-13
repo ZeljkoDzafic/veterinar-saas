@@ -54,6 +54,13 @@ class LabSample extends BaseModel
         });
 
         // Nalaz spreman + oslobodjen: obavijesti vlasnika tacno jednom.
+        // Released sample: its PDF report becomes visible to the owner (visibility `owner`); unreleased stays private to staff.
+        static::saved(function (self $sample) {
+            if ($sample->released_to_owner && $sample->result_document_id !== null) {
+                Document::query()->whereKey($sample->result_document_id)->where('visibility', '!=', 'owner')->update(['visibility' => 'owner']);
+            }
+        });
+
         static::saved(fn (self $sample) => app(LabSampleNotifier::class)->notifyIfReady($sample));
     }
 
