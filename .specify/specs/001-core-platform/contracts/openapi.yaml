@@ -500,6 +500,33 @@ paths:
         '404':
           description: Ne postoji ili nije aktivna
 
+  /public/owner-requests:
+    post:
+      summary: Zahtjev za brisanje ili izvoz naloga vlasnika iz aplikacije (PD-01)
+      description: |
+        Isti tok i isti neutralan odgovor kao web obrazac `/vlasnik/zahtjev`: odgovor je 202 za SVAKU adresu (ne otkriva
+        postoji li nalog), a jednokratan potpisan link stiže samo e-poštom i posljedicu ima tek potvrda na toj stranici.
+        Brisanje čeka grace period i nadolazeće termine (nikad ne otkazuje tiho). Pravni tekst i rokovi su NEPOTVRĐENI.
+      tags:
+        - practices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, kind]
+              properties:
+                email: {type: string, format: email, maxLength: 190}
+                kind: {type: string, enum: [delete, export]}
+      responses:
+        '202':
+          description: Primljeno (isti odgovor za svaku adresu)
+        '422':
+          description: Neispravna adresa ili vrsta
+        '429':
+          description: Previše zahtjeva
+
   /public/lost-pets/{publicId}/photo:
     get:
       summary: Fotografija aktivne prijave izgubljenog ljubimca (TB-13)
