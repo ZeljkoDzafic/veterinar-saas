@@ -167,6 +167,7 @@ class AnimalResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('Ime')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
@@ -183,6 +184,7 @@ class AnimalResource extends Resource
                     ->label('Pasmina')
                     ->toggleable(),
                 TextColumn::make('sex')
+                    ->label('Spol')
                     ->badge()
                     ->color(fn (mixed $state): string => match ($state) {
                         'male' => 'primary',
