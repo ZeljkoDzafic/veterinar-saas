@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Animal extends BaseModel
@@ -63,6 +64,11 @@ class Animal extends BaseModel
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
+    }
+
+    public function ownerProfile(): HasOne
+    {
+        return $this->hasOne(AnimalOwnerProfile::class);
     }
 
     public function weights(): HasMany

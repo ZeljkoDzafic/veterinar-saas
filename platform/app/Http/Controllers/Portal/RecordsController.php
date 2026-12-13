@@ -30,18 +30,18 @@ class RecordsController extends PortalController
         $this->owner($request);
 
         /** @var Collection<int, Animal> $animals */
-        $animals = Animal::query()->where('status', 'active')->with(['species', 'breed'])
+        $animals = Animal::query()->where('status', 'active')->with(['species', 'breed', 'ownerProfile'])
             ->orderBy('name')->limit(self::LIMIT)->get();
 
-        return response()->json(['data' => $animals->map(fn (Animal $a) => $this->animalSummary($a))->values()]);
+        return response()->json(['data' => $animals->map(fn (Animal $a) => $this->animalSummary($a) + $this->ownerPart($a))->values()]);
     }
 
     public function animal(Request $request, string $animalId): JsonResponse
     {
         $this->owner($request);
-        $animal = Animal::query()->with(['species', 'breed', 'allergies' => fn ($q) => $q->whereNull('resolved_at'), 'weights'])->findOrFail($animalId);
+        $animal = Animal::query()->with(['species', 'breed', 'ownerProfile', 'allergies' => fn ($q) => $q->whereNull('resolved_at'), 'weights'])->findOrFail($animalId);
 
-        return response()->json(['data' => $this->animalSummary($animal) + [
+        return response()->json(['data' => $this->animalSummary($animal) + $this->ownerPart($animal) + [
             'allergies' => $animal->allergies->map(fn ($a) => ['allergen' => $a->allergen, 'reaction' => $a->reaction, 'severity' => $a->severity])->values(),
             'weights' => $animal->weights->sortBy('measured_at')->map(fn ($w) => ['measured_at' => $w->measured_at?->toDateString(), 'weight_kg' => $w->weight_kg])->values(),
         ]]);
@@ -202,6 +202,12 @@ class RecordsController extends PortalController
             'medications' => $part($this->medications($request)),
             'lab_results' => $part($this->labResults($request)),
         ]])->header('Cache-Control', 'no-store');
+    }
+
+    /** TB-14: the owner's own nickname and photo flag (the practice's `name` is never replaced). @return array<string, mixed> */
+    private function ownerPart(Animal $a): array
+    {
+        return ['display_name' => $a->ownerProfile?->display_name, 'has_photo' => $a->ownerProfile?->photo_path !== null];
     }
 
     /** @return array<string, mixed> */
