@@ -54,6 +54,7 @@
     50 => 'App\\Providers\\AuditServiceProvider',
     51 => 'App\\Providers\\Filament\\PracticePanelProvider',
     52 => 'App\\Providers\\Filament\\PlatformPanelProvider',
+    53 => 'App\\Support\\MailRotation\\MailRotationServiceProvider',
   ),
   'eager' => 
   array (
@@ -96,6 +97,7 @@
     36 => 'App\\Providers\\AuditServiceProvider',
     37 => 'App\\Providers\\Filament\\PracticePanelProvider',
     38 => 'App\\Providers\\Filament\\PlatformPanelProvider',
+    39 => 'App\\Support\\MailRotation\\MailRotationServiceProvider',
   ),
   'deferred' => 
   array (
