@@ -38,6 +38,7 @@ class Organization extends Model
         'description',
         'address',
         'city',
+        'city_id',
         'country_code',
         'postal_code',
         'latitude',

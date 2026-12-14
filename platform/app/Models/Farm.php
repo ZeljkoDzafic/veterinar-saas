@@ -18,6 +18,7 @@ class Farm extends BaseModel
         'name',
         'address',
         'city',
+        'city_id',
         'is_active',
     ];
 

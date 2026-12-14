@@ -12,6 +12,7 @@ use App\Filament\Platform\Resources\Organizations\RelationManagers\ViewPractitio
 use App\Filament\Platform\Resources\Organizations\RelationManagers\ViewUsers;
 use App\Models\Country;
 use App\Models\Organization;
+use App\Support\Geo\Filament\GeoFields;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -92,7 +93,7 @@ class OrganizationResource extends Resource
             Section::make('Kontakt i lokacija')
                 ->schema([
                     TextInput::make('address'),
-                    TextInput::make('city'),
+                    ...GeoFields::city(),
                     Select::make('country_code')
                         ->label('Država')
                         ->options(Country::query()->pluck('name_bs', 'code'))

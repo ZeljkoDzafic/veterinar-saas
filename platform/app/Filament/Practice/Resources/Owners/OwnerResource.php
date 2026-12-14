@@ -12,6 +12,7 @@ use App\Filament\Practice\Resources\Owners\RelationManagers\ViewInvoices;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Country;
 use App\Models\Owner;
+use App\Support\Geo\Filament\GeoFields;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -73,7 +74,7 @@ class OwnerResource extends Resource
             Section::make('Adresa')
                 ->schema([
                     TextInput::make('address'),
-                    TextInput::make('city'),
+                    ...GeoFields::city(),
                     Select::make('country_code')
                         ->label('Država')
                         ->options(Country::query()->pluck('name_bs', 'code'))

@@ -1862,6 +1862,7 @@ CREATE TABLE public.directory_profiles (
     claimed_at timestamp(0) without time zone,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
+    city_id bigint,
     CONSTRAINT directory_profiles_kind_check CHECK (((kind)::text = ANY ((ARRAY['ambulance'::character varying, 'station'::character varying, 'pharmacy'::character varying, 'clinic'::character varying])::text[]))),
     CONSTRAINT directory_profiles_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'claimed'::character varying, 'hidden'::character varying, 'removed'::character varying])::text[])))
 );
@@ -2230,7 +2231,8 @@ CREATE TABLE public.farms (
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
-    deleted_at timestamp(0) without time zone
+    deleted_at timestamp(0) without time zone,
+    city_id bigint
 );
 
 ALTER TABLE ONLY public.farms FORCE ROW LEVEL SECURITY;
@@ -2299,6 +2301,110 @@ CREATE SEQUENCE public.fiscalization_log_id_seq
 --
 
 ALTER SEQUENCE public.fiscalization_log_id_seq OWNED BY public.fiscalization_log.id;
+
+
+--
+-- Name: geo_cities; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.geo_cities (
+    id bigint NOT NULL,
+    geonames_id bigint NOT NULL,
+    country_code character(2) NOT NULL,
+    region_id bigint,
+    area_code character varying(20),
+    name character varying(255) NOT NULL,
+    name_cyr character varying(255),
+    name_en character varying(255),
+    kind character varying(20) NOT NULL,
+    postal_code character varying(12),
+    lat double precision,
+    lon double precision,
+    population integer,
+    aliases text,
+    search text NOT NULL,
+    is_active boolean DEFAULT true NOT NULL
+);
+
+
+--
+-- Name: geo_cities_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.geo_cities_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: geo_cities_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.geo_cities_id_seq OWNED BY public.geo_cities.id;
+
+
+--
+-- Name: geo_countries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.geo_countries (
+    code character(2) NOT NULL,
+    iso3 character(3),
+    name_sr character varying(255),
+    name_sr_cyrl character varying(255),
+    name_bs character varying(255),
+    name_hr character varying(255),
+    name_en character varying(255),
+    phone_code character varying(8),
+    currency_code character(3),
+    currency_name character varying(40),
+    geonames_id bigint,
+    separate_mode_only boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: geo_regions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.geo_regions (
+    id bigint NOT NULL,
+    code character varying(40) NOT NULL,
+    country_code character(2) NOT NULL,
+    parent_id bigint,
+    type character varying(20) NOT NULL,
+    name character varying(255) NOT NULL,
+    name_cyr character varying(255),
+    name_en character varying(255),
+    area_code character varying(20),
+    geonames_id bigint,
+    wikidata_id character varying(20),
+    lat double precision,
+    lon double precision,
+    population integer
+);
+
+
+--
+-- Name: geo_regions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.geo_regions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: geo_regions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.geo_regions_id_seq OWNED BY public.geo_regions.id;
 
 
 --
@@ -3368,6 +3474,7 @@ CREATE TABLE public.organizations (
     organization_type character varying(20) DEFAULT 'standalone'::character varying NOT NULL,
     plan_code character varying(40),
     plan_assigned_at timestamp(0) without time zone,
+    city_id bigint,
     CONSTRAINT organizations_group_shape_check CHECK (((((organization_type)::text = 'headquarters'::text) AND (parent_id IS NULL)) OR (((organization_type)::text = ANY ((ARRAY['pharmacy'::character varying, 'clinic'::character varying])::text[])) AND (parent_id IS NOT NULL)) OR ((organization_type)::text = 'standalone'::text))),
     CONSTRAINT organizations_not_own_parent_check CHECK (((parent_id IS NULL) OR (parent_id <> id))),
     CONSTRAINT organizations_organization_type_check CHECK (((organization_type)::text = ANY ((ARRAY['standalone'::character varying, 'headquarters'::character varying, 'pharmacy'::character varying, 'clinic'::character varying])::text[]))),
@@ -3829,6 +3936,7 @@ CREATE TABLE public.owners (
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
     anonymized_at timestamp(0) without time zone,
+    city_id bigint,
     portal_password_hash character varying(255)
 );
 
@@ -5565,6 +5673,20 @@ ALTER TABLE ONLY public.fiscalization_log ALTER COLUMN id SET DEFAULT nextval('p
 
 
 --
+-- Name: geo_cities id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_cities ALTER COLUMN id SET DEFAULT nextval('public.geo_cities_id_seq'::regclass);
+
+
+--
+-- Name: geo_regions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_regions ALTER COLUMN id SET DEFAULT nextval('public.geo_regions_id_seq'::regclass);
+
+
+--
 -- Name: herd_animals id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -6471,6 +6593,46 @@ ALTER TABLE ONLY public.farms
 
 ALTER TABLE ONLY public.fiscalization_log
     ADD CONSTRAINT fiscalization_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: geo_cities geo_cities_geonames_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_cities
+    ADD CONSTRAINT geo_cities_geonames_id_unique UNIQUE (geonames_id);
+
+
+--
+-- Name: geo_cities geo_cities_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_cities
+    ADD CONSTRAINT geo_cities_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: geo_countries geo_countries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_countries
+    ADD CONSTRAINT geo_countries_pkey PRIMARY KEY (code);
+
+
+--
+-- Name: geo_regions geo_regions_code_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_regions
+    ADD CONSTRAINT geo_regions_code_unique UNIQUE (code);
+
+
+--
+-- Name: geo_regions geo_regions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.geo_regions
+    ADD CONSTRAINT geo_regions_pkey PRIMARY KEY (id);
 
 
 --
@@ -7914,6 +8076,55 @@ CREATE INDEX fiscalization_log_jurisdiction_status_index ON public.fiscalization
 --
 
 CREATE INDEX fiscalization_log_organization_id_requested_at_index ON public.fiscalization_log USING btree (organization_id, requested_at);
+
+
+--
+-- Name: geo_cities_country_code_area_code_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_cities_country_code_area_code_index ON public.geo_cities USING btree (country_code, area_code);
+
+
+--
+-- Name: geo_cities_country_code_population_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_cities_country_code_population_index ON public.geo_cities USING btree (country_code, population);
+
+
+--
+-- Name: geo_cities_name_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_cities_name_index ON public.geo_cities USING btree (name);
+
+
+--
+-- Name: geo_cities_region_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_cities_region_id_index ON public.geo_cities USING btree (region_id);
+
+
+--
+-- Name: geo_regions_country_code_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_regions_country_code_index ON public.geo_regions USING btree (country_code);
+
+
+--
+-- Name: geo_regions_country_code_type_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_regions_country_code_type_index ON public.geo_regions USING btree (country_code, type);
+
+
+--
+-- Name: geo_regions_parent_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX geo_regions_parent_id_index ON public.geo_regions USING btree (parent_id);
 
 
 --
@@ -9651,6 +9862,14 @@ ALTER TABLE ONLY public.directory_listings
 
 
 --
+-- Name: directory_profiles directory_profiles_city_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.directory_profiles
+    ADD CONSTRAINT directory_profiles_city_id_foreign FOREIGN KEY (city_id) REFERENCES public.geo_cities(id) ON DELETE SET NULL;
+
+
+--
 -- Name: directory_profiles directory_profiles_claimed_organization_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9896,6 +10115,14 @@ ALTER TABLE ONLY public.farm_herds
 
 ALTER TABLE ONLY public.farm_herds
     ADD CONSTRAINT farm_herds_species_id_foreign FOREIGN KEY (species_id) REFERENCES public.species(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: farms farms_city_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.farms
+    ADD CONSTRAINT farms_city_id_foreign FOREIGN KEY (city_id) REFERENCES public.geo_cities(id) ON DELETE SET NULL;
 
 
 --
@@ -10523,6 +10750,14 @@ ALTER TABLE ONLY public.organization_locales
 
 
 --
+-- Name: organizations organizations_city_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizations
+    ADD CONSTRAINT organizations_city_id_foreign FOREIGN KEY (city_id) REFERENCES public.geo_cities(id) ON DELETE SET NULL;
+
+
+--
 -- Name: organizations organizations_country_code_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10728,6 +10963,14 @@ ALTER TABLE ONLY public.owner_packages
 
 ALTER TABLE ONLY public.owner_packages
     ADD CONSTRAINT owner_packages_service_package_id_foreign FOREIGN KEY (service_package_id) REFERENCES public.service_packages(id) ON DELETE SET NULL;
+
+
+--
+-- Name: owners owners_city_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owners
+    ADD CONSTRAINT owners_city_id_foreign FOREIGN KEY (city_id) REFERENCES public.geo_cities(id) ON DELETE SET NULL;
 
 
 --

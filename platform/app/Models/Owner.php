@@ -28,6 +28,7 @@ class Owner extends BaseModel implements AuthenticatableContract
         'phone',
         'address',
         'city',
+        'city_id',
         'country_code',
         'postal_code',
         'tax_id',
