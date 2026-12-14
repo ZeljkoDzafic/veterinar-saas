@@ -103,7 +103,7 @@ a.pw-item:hover { border-color: var(--mv-forest); }
 
 /* Forms */
 .pw label { display: block; font-weight: 600; margin: 0 0 .3rem; }
-.pw input[type="text"], .pw input[type="tel"], .pw input[type="date"], .pw input[type="datetime-local"], .pw input[type="search"], .pw select, .pw textarea { width: 100%; min-height: 3rem; padding: .65rem .9rem; border-radius: var(--mv-r-sm); border: 2px solid var(--mv-line); background: var(--mv-surface); color: var(--mv-ink); font: inherit; }
+.pw input[type="text"], .pw input[type="email"], .pw input[type="password"], .pw input[type="number"], .pw input[type="url"], .pw input[type="tel"], .pw input[type="date"], .pw input[type="datetime-local"], .pw input[type="search"], .pw select, .pw textarea { width: 100%; min-height: 3rem; padding: .65rem .9rem; border-radius: var(--mv-r-sm); border: 2px solid var(--mv-line); background: var(--mv-surface); color: var(--mv-ink); font: inherit; }
 .pw input:focus, .pw select:focus, .pw textarea:focus { border-color: var(--mv-forest); outline: 0; box-shadow: 0 0 0 3px var(--mv-orange-soft); }
 .pw .pw-code { font-size: 1.75rem; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; }
 .pw-field { margin: 0 0 1rem; }
