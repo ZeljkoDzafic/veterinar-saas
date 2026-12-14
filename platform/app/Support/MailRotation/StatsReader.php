@@ -61,15 +61,21 @@ class StatsReader
                 $byPriority[(string) $r->priority] = $p;
             }
         }
+        $list = [];
+        $max = 1;
+        foreach ($series as $d) {
+            $list[] = $d;
+            $max = max($max, $d['sent'] + $d['failed']);
+        }
         $names = array_keys($providers);
         sort($names);
 
         return [
-            'days' => array_values($series),
+            'days' => $list,
             'providers' => $names,
             'by_priority' => $byPriority,
             'totals' => $totals,
-            'max_day' => max(1, ...array_map(fn (array $d) => $d['sent'] + $d['failed'], array_values($series))),
+            'max_day' => $max,
         ];
     }
 
