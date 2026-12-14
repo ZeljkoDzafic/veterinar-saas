@@ -3936,8 +3936,8 @@ CREATE TABLE public.owners (
     updated_at timestamp(0) without time zone,
     deleted_at timestamp(0) without time zone,
     anonymized_at timestamp(0) without time zone,
-    city_id bigint,
-    portal_password_hash character varying(255)
+    portal_password_hash character varying(255),
+    city_id bigint
 );
 
 ALTER TABLE ONLY public.owners FORCE ROW LEVEL SECURITY;
