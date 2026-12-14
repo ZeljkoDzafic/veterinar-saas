@@ -70,6 +70,13 @@
             <p class="fine">{{ __('how_it_works.demo_note') }}</p>
         </section>
 
+        <section class="hiw-product-video" aria-labelledby="video-h">
+            <h2 id="video-h">{{ __('how_it_works.video_heading') }}</h2>
+            <div class="hiw-video">
+                <x-video-embed :provider="$video['provider']" :id="$video['id']" :title="__('how_it_works.video_title')" :poster="$video['poster']" :poster-width="$video['poster_width']" :poster-height="$video['poster_height']" :transcript="$video['transcript']" :credit="$video['id'] ? __('how_it_works.video_music', ['track' => $video['music']]) : null" :lang="$locale" />
+            </div>
+        </section>
+
         @foreach($audiences as $key => $a)
             @php $anchor = $key === 'practice' ? 'ordinacije' : 'vlasnici'; @endphp
             <section class="hiw-audience" id="{{ $anchor }}" aria-labelledby="{{ $anchor }}-h">
@@ -93,9 +100,6 @@
                     @endforeach
                 </ol>
 
-                <div class="hiw-video">
-                    <x-video-embed :id="$a['video_id']" :title="$a['video_title']" :poster="$a['poster']" :poster-width="$a['poster_width']" :poster-height="$a['poster_height']" :transcript="$a['transcript']" :lang="$locale" />
-                </div>
             </section>
         @endforeach
 

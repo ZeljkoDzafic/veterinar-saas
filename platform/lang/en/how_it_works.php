@@ -16,7 +16,6 @@ return [
     'practice' => [
         'title' => 'For a veterinary clinic',
         'lead' => 'Staff work in the panel at /practice: patients, vaccinations, appointments and clinical records in one place.',
-        'video_title' => 'Video guide for clinics',
         'steps' => [
             ['title' => 'Sign in as staff', 'text' => 'Sign-in is at /practice. In production a second step is required besides the password: a code sent by email, with an optional authenticator app (TOTP).', 'alt' => 'Staff sign-in screen of the clinic panel'],
             ['title' => 'Add the owner and the patient', 'text' => 'For a patient you enter the owner, name, species and breed, sex, date of birth, microchip and passport number, and, if needed, weight and medical alerts.', 'alt' => 'Form for adding a new patient with owner, name, species and microchip fields'],
@@ -28,7 +27,6 @@ return [
     'owner' => [
         'title' => 'For pet owners and farmers',
         'lead' => 'The portal works in the browser and can be added to your phone\'s home screen. In the same portal, farmers see the farms, withdrawal periods and samples entered by their clinic.',
-        'video_title' => 'Video guide for owners',
         'steps' => [
             ['title' => 'Find a clinic', 'text' => 'The directory lists veterinary facilities by city, type of facility and animal species, with filters for emergency service and weekend hours.', 'alt' => 'Directory of veterinary facilities with filters and three sample entries'],
             ['title' => 'Sign in to the portal', 'text' => 'Enter the phone number you gave the clinic and you get a code, or sign in with email and password after registering.', 'alt' => 'Owner portal sign-in screen with email, password and phone number fields'],
@@ -43,6 +41,11 @@ return [
     'video_privacy' => 'The video loads only when you click. Until then nothing is sent to YouTube.',
     'video_transcript' => 'Video transcript',
     'video_noscript' => 'Open the video on YouTube',
+    'video_heading' => 'Watch it in a minute',
+    'video_title' => 'Video: how Moj Veterinar works',
+    'video_privacy_wistia' => 'The video loads only when you click. Until then nothing is sent to Wistia.',
+    'video_noscript_wistia' => 'Open the video on Wistia',
+    'video_music' => 'Music: ":track" (shortened) Kevin MacLeod (incompetech.com), CC BY 4.0',
 
     'cta_title' => 'Ready to start?',
     'cta_lead' => 'Staff sign in to the panel, owners to the portal. A clinic that is not in the directory can be added with a request.',

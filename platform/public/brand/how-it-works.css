@@ -37,3 +37,6 @@
 .hiw-lang { display:flex; gap:1rem; margin-top:2.5rem; font-size:.9rem; }
 .hiw-lang a { color:var(--mv-muted); }
 .hiw-lang strong { color:var(--mv-ink); }
+.hiw-product-video { padding-block:0 3rem; }
+.hiw-product-video h2 { font-size:clamp(1.6rem,4vw,2.3rem); font-weight:800; margin-bottom:1rem; }
+.hiw-product-video .hiw-video { margin-top:0; }
