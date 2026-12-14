@@ -5,7 +5,7 @@
 #   scripts/port-geo.sh /path/to/other-repo/platform --no-tests  # skip tests/Feature/Geo + tests/Support/GeoFixture.php
 #
 # Copies: app/Support/Geo (module + migration + views), config/geo.php, database/data/geo/geo.json,
-# tests, docs/GEO.md (next to the app root's parent docs/ if present). Registers GeoServiceProvider in
+# tests, docs/GEO.md (generic description; per-repo notes belong in docs/GEO-INTEGRATION.md, which is never touched). Registers GeoServiceProvider in
 # bootstrap/providers.php. Idempotent: safe to run again to update the module or the dataset.
 # It never touches app tables; wiring city_id columns into your own tables is a per-app migration (see docs/GEO.md).
 set -euo pipefail
