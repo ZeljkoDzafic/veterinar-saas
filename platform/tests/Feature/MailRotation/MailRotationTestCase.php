@@ -34,7 +34,7 @@ abstract class MailRotationTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Carbon::setTestNow('2026-03-10 12:30:00');
+        $this->travelToUtc('2026-03-10 12:30:00');
         Cache::store('array')->flush();
         config([
             'cache.default' => 'array', 'mail_rotation.cache_store' => 'array', 'app.env' => 'production',
@@ -54,6 +54,15 @@ abstract class MailRotationTestCase extends TestCase
     {
         Carbon::setTestNow();
         parent::tearDown();
+    }
+
+    /**
+     * Freeze the clock at a UTC wall-clock time. A bare string given to Carbon::setTestNow() is read in
+     * app.timezone (Europe/Sarajevo), which would shift every quota boundary asserted against UTC.
+     */
+    protected function travelToUtc(string $utc): void
+    {
+        Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
     }
 
     /** @param array<string, array<string, mixed>> $overrides name => config overrides */

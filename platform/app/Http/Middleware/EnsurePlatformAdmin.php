@@ -18,6 +18,14 @@ class EnsurePlatformAdmin
 
     public function handle(Request $request, Closure $next): Response
     {
+        // user_roles is RLS-protected by user id. Authenticate has put the user in the session, but nothing
+        // else on the platform panel tells the database who is asking (canAccessPanel runs in the system
+        // context and leaves no user behind), so without this the role lookup is empty and every
+        // platform administrator gets a 403.
+        if (auth()->check()) {
+            $this->tenantContext->applyToDatabase();
+        }
+
         if (! auth()->check() || ! auth()->user()->hasRole('platform_admin')) {
             abort(403, 'Platform administrator access required');
         }
