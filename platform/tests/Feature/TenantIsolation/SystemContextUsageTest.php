@@ -46,6 +46,8 @@ class SystemContextUsageTest extends TestCase
         'app/Http/Controllers/Webhooks/ChannelWebhookController.php' => 'chat channel link/STOP after the provider signature was verified: the webhook knows only a one-time token or a chat id, so the owner link is found across practices (ids and consent flag written, no content)',
         'app/Domain/Messaging/OtpDeliveryChain.php' => 'login code delivery from the queue: the code was issued for owner ids found by the login lookup; reads the linked chat / phone / e-mail of exactly those rows, writes the audit row without a phone number',
         'app/Jobs/Middleware/InSystemContext.php' => 'public emergency triage job (unrouted case has no organization)',
+        'app/Filament/Platform/Widgets/PricingOverviewWidget.php' => 'platform admin pricing overview: COUNT of organizations per plan_code (no tenant rows leave)',
+        'app/Models/User.php' => 'panel access check (canAccessPanel) runs before sign-in completes: reads only this user\'s own role/membership rows',
         'routes/console.php' => 'emergency cleanup and outbox dispatch (cross-tenant queues by design)',
     ];
 
