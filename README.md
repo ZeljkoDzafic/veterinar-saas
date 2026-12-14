@@ -201,6 +201,7 @@ FISCALIZATION_FBI_CA_CERT=...
 - `.specify/memory/constitution.md` - 8 ustavnih principa
 - `docs/architecture/adr/` - Architecture Decision Records
 - `docs/security/SECURITY-PRIVACY.md` - Sigurnost i privatnost
+- `docs/MAIL-ROTATION.md` - Rotacija besplatnih SMTP provajdera (`MAIL_MAILER=rotating`): kvote, circuit breaker, stranica "Pošta", prenos u druge repoe. Namijenjeno transakcionim porukama, ne masovnoj pošti.
 - `docs/agents/RECIPES.md` - Obrasci za razvoj
 
 ## Licenca

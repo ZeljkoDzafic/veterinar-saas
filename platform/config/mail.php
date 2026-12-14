@@ -30,6 +30,10 @@ return [
             'transport' => 'log',
             'channel' => env('MAIL_LOG_CHANNEL', 'mail'),
         ],
+        // Quota-aware rotation across free-tier providers; see config/mail_rotation.php, docs/MAIL-ROTATION.md.
+        'rotating' => [
+            'transport' => 'rotating',
+        ],
         'array' => [
             'transport' => 'array',
         ],

@@ -2869,6 +2869,42 @@ ALTER SEQUENCE public.lost_pet_reports_id_seq OWNED BY public.lost_pet_reports.i
 
 
 --
+-- Name: mail_rotation_stats; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.mail_rotation_stats (
+    id bigint NOT NULL,
+    provider character varying(40) NOT NULL,
+    bucket_hour timestamp(0) with time zone NOT NULL,
+    priority character varying(16) NOT NULL,
+    outcome character varying(40) NOT NULL,
+    count integer DEFAULT 0 NOT NULL,
+    duration_ms_total bigint DEFAULT '0'::bigint NOT NULL,
+    created_at timestamp(0) with time zone,
+    updated_at timestamp(0) with time zone
+);
+
+
+--
+-- Name: mail_rotation_stats_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.mail_rotation_stats_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: mail_rotation_stats_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.mail_rotation_stats_id_seq OWNED BY public.mail_rotation_stats.id;
+
+
+--
 -- Name: marketing_consents; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5606,6 +5642,13 @@ ALTER TABLE ONLY public.lost_pet_reports ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
+-- Name: mail_rotation_stats id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mail_rotation_stats ALTER COLUMN id SET DEFAULT nextval('public.mail_rotation_stats_id_seq'::regclass);
+
+
+--
 -- Name: marketing_consents id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -6564,6 +6607,22 @@ ALTER TABLE ONLY public.lost_pet_reports
 
 ALTER TABLE ONLY public.lost_pet_reports
     ADD CONSTRAINT lost_pet_reports_public_id_unique UNIQUE (public_id);
+
+
+--
+-- Name: mail_rotation_stats mail_rotation_stats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mail_rotation_stats
+    ADD CONSTRAINT mail_rotation_stats_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: mail_rotation_stats mail_rotation_stats_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.mail_rotation_stats
+    ADD CONSTRAINT mail_rotation_stats_unique UNIQUE (provider, bucket_hour, priority, outcome);
 
 
 --
@@ -8177,6 +8236,13 @@ CREATE INDEX lost_pet_reports_organization_id_owner_id_status_index ON public.lo
 --
 
 CREATE INDEX lost_pet_reports_status_created_at_index ON public.lost_pet_reports USING btree (status, created_at);
+
+
+--
+-- Name: mail_rotation_stats_bucket_hour_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX mail_rotation_stats_bucket_hour_index ON public.mail_rotation_stats USING btree (bucket_hour);
 
 
 --

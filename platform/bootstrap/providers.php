@@ -6,6 +6,7 @@ use App\Providers\AuthorizationServiceProvider;
 use App\Providers\Filament\PlatformPanelProvider;
 use App\Providers\Filament\PracticePanelProvider;
 use App\Providers\TenancyServiceProvider;
+use App\Support\MailRotation\MailRotationServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -14,4 +15,5 @@ return [
     AuditServiceProvider::class,
     PracticePanelProvider::class,
     PlatformPanelProvider::class,
+    MailRotationServiceProvider::class,
 ];
