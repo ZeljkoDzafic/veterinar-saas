@@ -33,7 +33,7 @@ class VideoEmbedCsp
             return $response;
         }
 
-        $hosts = array_values(array_intersect_key(self::HOSTS, array_filter($used)));
+        $hosts = array_values(array_intersect_key(self::HOSTS, array_filter($used, static fn ($flag): bool => (bool) $flag)));
         if ($hosts === []) {
             return $response;
         }

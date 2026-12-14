@@ -47,7 +47,8 @@ class DirectoryProfile extends Model
         // A city picked from the geo list makes the profile consistent: canonical name, slug, entity and canton.
         // Free text profiles (no city_id) are untouched apart from a missing slug.
         static::saving(function (self $profile): void {
-            if ($profile->city_id && $profile->isDirty('city_id') && ($city = GeoCity::query()->with('region.parent.parent')->find($profile->city_id))) {
+            $city = $profile->city_id !== null && $profile->isDirty('city_id') ? GeoCity::query()->with('region.parent.parent')->find($profile->city_id) : null;
+            if ($city instanceof GeoCity) {
                 $profile->city = $city->name;
                 $profile->country_code = $city->effectiveCountry();
                 $profile->city_slug = Str::slug($city->name);
@@ -56,7 +57,7 @@ class DirectoryProfile extends Model
                     $profile->canton = $city->region?->ancestorOfType('canton')?->name;
                 }
             }
-            if (! $profile->city_slug && $profile->city) {
+            if (! $profile->city_slug && $profile->city !== '') {
                 $profile->city_slug = Str::slug($profile->city);
             }
         });

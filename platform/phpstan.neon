@@ -11,6 +11,8 @@ parameters:
         - app/Filament/*/Resources/*/Pages/*
         - app/Filament/*/Resources/*/RelationManagers/*
         - app/Filament/*/Resources/*/Widgets/*
+        # Shared geo module ported unchanged by scripts/port-geo.sh (same code in every product): not held to this level.
+        - app/Support/Geo
     treatPhpDocTypesAsCertain: true
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
