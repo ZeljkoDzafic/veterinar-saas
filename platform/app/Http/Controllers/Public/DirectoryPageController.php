@@ -250,7 +250,7 @@ class DirectoryPageController extends Controller
 
     public function sitemap(): Response
     {
-        $urls = [['loc' => route('home')], ['loc' => route('how-it-works')], ['loc' => route('directory.index')], ['loc' => route('directory.pets')], ['loc' => route('directory.farmers')]];
+        $urls = [['loc' => route('home')], ['loc' => route('how-it-works')], ['loc' => route('pricing')], ['loc' => route('directory.index')], ['loc' => route('directory.pets')], ['loc' => route('directory.farmers')]];
         foreach (DirectoryProfile::public()->select('city_slug')->distinct()->orderBy('city_slug')->pluck('city_slug') as $slug) {
             $urls[] = ['loc' => route('directory.city', $slug)];
         }

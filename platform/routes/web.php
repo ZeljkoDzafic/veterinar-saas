@@ -8,6 +8,7 @@ use App\Http\Controllers\Public\HowItWorksController;
 use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
 use App\Http\Controllers\Public\PetProfileController;
+use App\Http\Controllers\Public\PricingController;
 use Illuminate\Support\Facades\Route;
 
 // Branded landing page; staff sign in at /practice.
@@ -15,6 +16,9 @@ Route::view('/', 'welcome')->name('home');
 
 // Javna stranica "Kako radi": koraci sa ekranima za ordinaciju i za vlasnika, video uputstvo, FAQ.
 Route::get('/kako-radi', HowItWorksController::class)->name('how-it-works');
+
+// Javni cjenovnik: cijene iz config/pricing.php (null = "Cijena na upit"), limiti iz config/plans.php.
+Route::get('/cijene', PricingController::class)->name('pricing');
 
 // Active organization selection: limited to the caller's own memberships (A-01).
 Route::post('/organizations/switch', OrganizationSwitchController::class)

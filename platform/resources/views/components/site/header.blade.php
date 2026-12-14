@@ -4,6 +4,7 @@
         <a href="{{ route('home') }}#kucni-ljubimci">{{ __('app.nav_pets') }}</a>
         <a href="{{ route('home') }}#gazdinstva">{{ __('app.nav_farms') }}</a>
         <a href="{{ route('how-it-works') }}" @if(request()->routeIs('how-it-works')) aria-current="page" @endif>{{ __('app.nav_how') }}</a>
+        <a href="{{ route('pricing') }}" @if(request()->routeIs('pricing')) aria-current="page" @endif>{{ __('app.nav_pricing') }}</a>
         <a href="{{ route('directory.index') }}">{{ __('app.nav_directory') }}</a>
         <a href="{{ route('home') }}#hitno">{{ __('app.emergency') }}</a>
     </nav>
