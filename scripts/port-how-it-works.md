@@ -29,9 +29,16 @@ docs/HOW-IT-WORKS.md  scripts/how-it-works-optimize.mjs
 2. `bootstrap/app.php`: dodajte `VideoEmbedCsp::class` u `$middleware->web(append: [...])`. Ako repo već šalje CSP, middleware ga samo proširi sa `frame-src` kad stranica koristi video; provjerite da nema konflikta sa postojećim `frame-src`/`default-src`.
 3. Navigacija i podnožje početne: link na `route('how-it-works')`, ključ `app.nav_how` u svih pet `app.php`.
 4. Sitemap: dodajte `route('how-it-works')` (u `veterinar-saas` je to `DirectoryPageController::sitemap()`; drugdje u generator sitemapa tog repoa).
-5. `.env.example`: `HOW_IT_WORKS_VIDEO_PRACTICE=`, `HOW_IT_WORKS_VIDEO_OWNER=` (i opcione varijante iz `docs/HOW-IT-WORKS.md`). Preimenujte publike (`practice`/`owner`) u konfiguraciji i pogledu ako proizvod ima druge.
+5. `.env.example`: `HOW_IT_WORKS_TRANSCRIPT=`. Video: u `config/how_it_works.php` upišite Wistia ID-eve proizvoda, kopirajte posteri u `public/brand/video/` (vidi `docs/HOW-IT-WORKS.md`, odjeljak Video). Preimenujte publike (`practice`/`owner`) u konfiguraciji i pogledu ako proizvod ima druge.
 
 ## 4. Provjerite
 - `php artisan test --filter=HowItWorks` (prilagodite očekivani broj slika u testu `pageRendersInEveryLocale`).
 - `vendor/bin/pint`, `vendor/bin/phpstan analyse` (bez povećanja baselinea).
-- Ručno: `/kako-radi?lang=sr|bs|hr|en|sr-Cyrl` na 360 px i 1280 px, svijetla i tamna tema; u DevTools Network prije klika nema zahtjeva ka vanjskim domenama; sa ID-em videa klik pravi iframe na `youtube-nocookie.com`, a odgovor ima `frame-src` samo na toj stranici.
+- Ručno: `/kako-radi?lang=sr|bs|hr|en|sr-Cyrl` na 360 px i 1280 px, svijetla i tamna tema; u DevTools Network prije klika nema zahtjeva ka vanjskim domenama; klik pravi iframe na `fast.wistia.net`, a odgovor ima `frame-src https://fast.wistia.net` samo na toj stranici.
+
+## 5. Iskustva iz prenosa (2026-12-14)
+- **CSP već postoji u repou**: `mojpsihoterapeut` (`WebSecurityHeaders`, `default-src 'self'` bez `frame-src`) registrujte `VideoEmbedCsp` PRIJE sigurnosnog middlewarea u `web` grupi, jer unutrašnji middleware prvi vidi odgovor i spoljašnji ne prepisuje postojeći CSP. Repoi koji CSP šalju kao dodatni header (`dental-saas`, `termini-saas`: `SecurityHeaders` sa `replace=false`) dobiju dva CSP headera; pregledač primjenjuje presjek. `autoskola-saas`: globalni `SecurityHeaders` ZAMJENJUJE header i čita atribut zahtjeva `csp_frame_src`, pa `VideoEmbedCsp` tamo postavlja taj atribut.
+- **Testovi CSP-a**: provjerite `$response->headers->all('content-security-policy')` (može biti više headera), ne samo `get()`.
+- **Šta Wistia stvarno traži** (headless Chrome, net-log): iframe dokument i skripte sa `fast.wistia.net`, manifest sa `fast.wistia.com`, HLS segmenti sa `embed-cloudfront.wistia.com`, telemetrija `distillery.wistia.com` i `pipedream.wistia.com`; sve iz iframea, pa roditeljskoj stranici treba samo `frame-src https://fast.wistia.net`.
+- **Posteri**: `sips -s format jpeg -s formatOptions 72 -Z 960 videos/<proizvod>/<proizvod>-<jezik>-poster.jpg --out platform/public/brand/video/...` (oko 55 KB).
+- **Imena proizvoda** u lang fajlovima: gdje repo koristi `config('app.name')` (dental, termini, autoskola) koristite `:brand` umjesto upisanog imena.

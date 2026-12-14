@@ -9,7 +9,7 @@ Javna stranica sa koracima za dvije publike (ordinacija, vlasnik/farmer), videom
 | Ruta `how-it-works` | `routes/web.php`, `app/Http/Controllers/Public/HowItWorksController.php` |
 | Pogled | `resources/views/public/how-it-works.blade.php` |
 | Tekstovi (sr, bs, hr, en, sr-Cyrl) | `lang/<locale>/how_it_works.php`, link u meniju: `app.nav_how` |
-| Konfiguracija | `config/how_it_works.php` |
+| Konfiguracija | `config/how_it_works.php` (video, screenshotovi) |
 | Zaglavlje i podnožje | `resources/views/components/site/{header,footer}.blade.php` |
 | Video komponenta | `app/View/Components/VideoEmbed.php`, `resources/views/components/video-embed.blade.php`, `public/brand/video-embed.{js,css}` |
 | CSP | `app/Http/Middleware/VideoEmbedCsp.php` (registrovan u `bootstrap/app.php`) |
@@ -31,16 +31,17 @@ Slike se učitavaju lijeno (`loading="lazy"`, prva je `eager`), sa `srcset` 640/
 
 ## Video
 
-Video se hostuje na YouTubeu; u repo ne idu video fajlovi (vidi `marketing/README.md`), nego skripta/titlovi/manifest u `marketing/videos/`.
+Jedan video po proizvodu i jeziku, hostovan na Wistia (javni `hashed_id`, nisu tajne). Fajlovi videa ne idu u repo (izvor: `videos/` van repoa); u repou su samo ID-evi i posteri.
 
-1. Postavite ID (11 znakova, ne cijeli URL) u `.env`: `HOW_IT_WORKS_VIDEO_PRACTICE=...` i `HOW_IT_WORKS_VIDEO_OWNER=...`. Poseban video za jezik: `HOW_IT_WORKS_VIDEO_PRACTICE_EN`, `..._SR`, `..._BS`, `..._HR`, `..._SR_CYRL` (isto za `OWNER`); on ima prednost nad zadanim.
-2. Opcionalno link na transkript/titlove: `HOW_IT_WORKS_TRANSCRIPT_PRACTICE`, `HOW_IT_WORKS_TRANSCRIPT_OWNER`. Titlovi se na YouTubeu postavljaju uz video; plejer ih uključuje (`cc_load_policy=1`).
-3. `php artisan config:clear` (ili ponovni deploy ako je konfiguracija keširana). Prazan ili neispravan ID prikazuje "Video uskoro", bez iframea, skripte i CSP zaglavlja.
-4. Upišite video u `marketing/videos/manifest.md`.
+1. `config/how_it_works.php`, ključ `video`: `provider` (`wistia`), `ids` po jeziku videa (`sr`, `en`, `sl`, `mk`), `locale_map` (lokal sajta u jezik videa: `bs`, `hr` i `sr-Cyrl` koriste `sr`; `en`, `sl`, `mk` svoj) i `fallback` (`en`) za lokal koji nije u mapi. Prazan `ids` ili neispravan ID prikazuje "Video uskoro", bez iframea, skripte i CSP zaglavlja.
+2. Poster: `public/brand/video/<proizvod>-<jezik>-poster.jpg` (960x540, kopija postera iz `videos/<proizvod>/`, smanjena sa `sips -Z 960`). Lokalna slika, pa se prije klika ne šalje nijedan zahtjev ka Wistia.
+3. Atribucija muzike (CC BY 4.0) je ispod playera (`how_it_works.video_music`, naslov numere u `video.music`). Tačan tekst i uslovi: `videos/MUSIC-LICENSES.md`.
+4. Opcionalno `HOW_IT_WORKS_TRANSCRIPT` (https URL ili putanja). Titlovi su ugrađeni u sliku videa; Wistia titlovi postoje samo ako su uploadovani.
+5. `php artisan config:clear` (ili ponovni deploy ako je konfiguracija keširana).
 
-Ponašanje: do klika se ne šalje nijedan zahtjev ka Googleu (nema iframea; poster je lokalna slika). Klik pravi iframe na `youtube-nocookie.com`. Stranica sa validnim ID-em dobija `Content-Security-Policy: frame-src https://www.youtube-nocookie.com`; stranice bez videa ga ne dobijaju. Postojeća CSP politika se samo proširi, nikad ne zamijeni (portal ima vlastitu i ne smije koristiti komponentu bez dopune njegove politike).
+Ponašanje: do klika nema iframea ni zahtjeva ka Wistia (poster je lokalan). Klik pravi iframe `https://fast.wistia.net/embed/iframe/<id>?autoPlay=true`. CSP: stranica sa videom dobija `Content-Security-Policy: frame-src https://fast.wistia.net`, i ništa više. Provjereno u headless Chromeu (net-log, 2026-12-14): učitavanje embed URL-a traži `fast.wistia.net` (iframe dokument i skripte), `fast.wistia.com` (m3u8 manifest), `embed-cloudfront.wistia.com` (HLS segmenti), `distillery.wistia.com` i `pipedream.wistia.com` (telemetrija), `app.wistia.com` i `browser.sentry-cdn.com` (iz iframea). Svi ti zahtjevi dolaze iz dokumenta unutar iframea, na koji se CSP stranice-roditelja ne primjenjuje, pa script-src/connect-src/media-src/img-src na našoj stranici nisu potrebni. Ako se ikad pređe na `wistia-player` web komponentu (skripte direktno na našoj stranici), tada bi trebalo dodati script-src, connect-src, media-src i img-src za te hostove. YouTube je i dalje podržan u komponenti (`provider="youtube"`, `frame-src https://www.youtube-nocookie.com`); middleware ispisuje samo hostove providera koji su stvarno prikazani. Postojeća CSP politika se samo proširi, nikad ne zamijeni.
 
-Komponenta se može koristiti i na drugim stranicama: `<x-video-embed :id="$id" :title="$title" :poster="$url" :transcript="$url" :lang="app()->getLocale()" />`.
+Komponenta: `<x-video-embed provider="wistia" :id="$id" :title="$title" :poster="$url" :credit="$text" :lang="app()->getLocale()" />`. Wistia ID ima 10 malih slova/cifara, YouTube 11 znakova.
 
 ## SEO
 

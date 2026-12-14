@@ -2,37 +2,35 @@
 
 /*
 | Public "How it works" page (/kako-radi). Copy lives in lang/<locale>/how_it_works.php.
-| See docs/HOW-IT-WORKS.md for how to replace a screenshot or add a video.
+| See docs/HOW-IT-WORKS.md for how to replace a screenshot or change the video.
 |
-| Videos: an empty ID means "Video coming soon" and no iframe, script or CSP change. An ID is the
-| 11-character YouTube ID (not the URL). `default` applies to every locale; a locale key
-| (sr, bs, hr, en, sr-Cyrl) overrides it. Nothing is requested from YouTube before the click.
+| Video: one product video per language, hosted on Wistia (public hashed IDs, not secrets). `ids` is
+| keyed by video language (sr, en, sl, mk); an empty map means "Video coming soon" (no iframe, no
+| script, no CSP header). `locale_map` picks the video language for a site locale (bs, hr and sr-Cyrl
+| use the sr video); a locale not in the map uses `fallback`. The poster is a local file
+| public/brand/video/<product>-<language>-poster.jpg, so nothing is requested from Wistia before the
+| click. `music` is the track title in the CC BY 4.0 credit shown under the player (lang key video_music).
 */
 
 return [
-    'videos' => [
-        'practice' => [
-            'default' => env('HOW_IT_WORKS_VIDEO_PRACTICE'),
-            'sr' => env('HOW_IT_WORKS_VIDEO_PRACTICE_SR'),
-            'bs' => env('HOW_IT_WORKS_VIDEO_PRACTICE_BS'),
-            'hr' => env('HOW_IT_WORKS_VIDEO_PRACTICE_HR'),
-            'en' => env('HOW_IT_WORKS_VIDEO_PRACTICE_EN'),
-            'sr-Cyrl' => env('HOW_IT_WORKS_VIDEO_PRACTICE_SR_CYRL'),
+    'video' => [
+        'provider' => 'wistia',
+        'product' => 'moj-veterinar',
+        'ids' => [
+            'sr' => 'us4f7lxz9l',
+            'en' => '1entpba5tv',
+            'sl' => 'wyfihsh6bj',
+            'mk' => 'q0pp5dnu60',
         ],
-        'owner' => [
-            'default' => env('HOW_IT_WORKS_VIDEO_OWNER'),
-            'sr' => env('HOW_IT_WORKS_VIDEO_OWNER_SR'),
-            'bs' => env('HOW_IT_WORKS_VIDEO_OWNER_BS'),
-            'hr' => env('HOW_IT_WORKS_VIDEO_OWNER_HR'),
-            'en' => env('HOW_IT_WORKS_VIDEO_OWNER_EN'),
-            'sr-Cyrl' => env('HOW_IT_WORKS_VIDEO_OWNER_SR_CYRL'),
+        'locale_map' => [
+            'sr' => 'sr', 'sr-Cyrl' => 'sr', 'bs' => 'sr', 'hr' => 'sr',
+            'en' => 'en', 'sl' => 'sl', 'mk' => 'mk',
         ],
-    ],
-
-    // Optional link to a transcript or subtitles (any https URL or site path). Shown next to the video.
-    'transcripts' => [
-        'practice' => env('HOW_IT_WORKS_TRANSCRIPT_PRACTICE'),
-        'owner' => env('HOW_IT_WORKS_TRANSCRIPT_OWNER'),
+        'fallback' => 'en',
+        'poster' => ['width' => 960, 'height' => 540],
+        'music' => 'Wallpaper',
+        // Optional link to a transcript or subtitles (any https URL or site path), shown next to the video.
+        'transcript' => env('HOW_IT_WORKS_TRANSCRIPT'),
     ],
 
     // Screenshots: files in public/brand/how-it-works/<name>-1280.webp and -640.webp
@@ -50,11 +48,5 @@ return [
             ['name' => 'owner-pet', 'width' => 1280, 'height' => 800],
             ['name' => 'owner-booking', 'width' => 1280, 'height' => 800],
         ],
-    ],
-
-    // Image shown behind the play button (a step screenshot from the lists above).
-    'posters' => [
-        'practice' => 'practice-dashboard',
-        'owner' => 'owner-pet',
     ],
 ];
