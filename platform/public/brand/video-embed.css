@@ -1,0 +1,13 @@
+/* <x-video-embed>. Requires brand.css tokens. */
+.mv-video { margin:0; }
+.mv-video-frame { position:relative; aspect-ratio:16/9; border-radius:var(--mv-r-md); overflow:hidden; background:var(--mv-sand); box-shadow:var(--mv-shadow-md); }
+.mv-video-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.mv-video-play { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:var(--mv-sand); cursor:pointer; display:grid; place-items:center; }
+.mv-video-play img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; }
+.mv-video-icon { position:relative; width:4.25rem; height:4.25rem; border-radius:50%; background:var(--mv-orange); color:var(--mv-on-orange); display:grid; place-items:center; box-shadow:var(--mv-shadow-md); }
+.mv-video-play:hover .mv-video-icon { transform:scale(1.06); }
+.mv-video-play:focus-visible { outline:3px solid var(--mv-forest); outline-offset:-3px; }
+.mv-video figcaption { display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin-top:.6rem; font-size:.85rem; color:var(--mv-muted); }
+.mv-video-empty { display:grid; place-content:center; justify-items:center; gap:.4rem; padding:1.5rem; text-align:center; color:var(--mv-muted); border:2px dashed var(--mv-line); box-shadow:none; }
+.mv-video-empty strong { font:800 1.2rem var(--mv-font-display); color:var(--mv-forest); }
+@media (prefers-reduced-motion: no-preference) { .mv-video-icon { transition:transform .2s ease; } }
