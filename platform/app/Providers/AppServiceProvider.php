@@ -4,9 +4,14 @@ namespace App\Providers;
 
 use App\Auth\SystemScopedUserProvider;
 use App\Domain\Billing\Deposits\AppointmentDepositObserver;
+use App\Domain\Billing\Fiscalization\Ofs\InvoiceFiscalObserver;
 use App\Domain\Billing\Payments\NullPaymentGateway;
 use App\Domain\Billing\Payments\PaymentGateway;
 use App\Domain\Billing\Plans\EnforcePlanLimits;
+use App\Domain\Billing\SubscriptionPayments\Gateway\Drivers\ManualGateway;
+use App\Domain\Billing\SubscriptionPayments\Gateway\Drivers\MonriGateway;
+use App\Domain\Billing\SubscriptionPayments\Gateway\Drivers\StripeGateway;
+use App\Domain\Billing\SubscriptionPayments\Gateway\PaymentGatewayManager;
 use App\Domain\Clinical\Ai\AiGateway;
 use App\Domain\Clinical\Ai\AnthropicAiGateway;
 use App\Domain\Clinical\Ai\NullAiGateway;
@@ -20,6 +25,7 @@ use App\Models\Animal;
 use App\Models\ApiKey;
 use App\Models\Appointment;
 use App\Models\Document;
+use App\Models\Invoice;
 use App\Models\Owner;
 use App\Models\PersonalAccessToken;
 use App\Support\Sms\InfobipSmsGateway;
@@ -36,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(PaymentGatewayManager::class, fn (): PaymentGatewayManager => new PaymentGatewayManager([new ManualGateway, new MonriGateway, new StripeGateway]));
         $this->app->bindIf(PushSender::class, NullPushSender::class);
         // ADR-0017: AI nacrt bilješke. Bez flaga ili bez ključa je NullAiGateway (nikad mrežni poziv).
         $this->app->bind(AiGateway::class, function (): AiGateway {
@@ -84,6 +91,9 @@ class AppServiceProvider extends ServiceProvider
 
         // E-02: depozit i paket vezani za termin (no-op dok `deposits_packages` nije uključen za ambulantu).
         Appointment::observe(AppointmentDepositObserver::class);
+
+        // Fiscalisation (OFS, Republika Srpska) hooks into every invoice -> paid transition; inert unless an organization has active fiscal settings.
+        Invoice::observe(InvoiceFiscalObserver::class);
 
         // D-01: tvrda granica plana pri kreiranju (iza zastavice `plan_entitlements`; isključena = bez ikakve provjere).
         Owner::creating(fn (Owner $m) => app(EnforcePlanLimits::class)->creating($m));

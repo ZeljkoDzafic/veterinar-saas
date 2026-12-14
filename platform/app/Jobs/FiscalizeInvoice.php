@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
  * enabled (the default, every adapter is NEPOTVRĐEN until a certified sandbox exists) the job
  * does nothing except fail loudly once; it never retries into a disabled jurisdiction, never
  * invents a fiscal number and never touches the invoice. Runs under the RLS context of the
- * invoice's organization. Logs the invoice id only (no buyer, no line items).
+ * invoice's organization. Logs the invoice id only (no buyer, no line items). Only `rs` (Republika Srpska, OFS outbox) can ever be enabled.
  */
 class FiscalizeInvoice implements ShouldQueue
 {
@@ -44,8 +44,9 @@ class FiscalizeInvoice implements ShouldQueue
             return;
         }
 
-        $jurisdiction = $invoice->fiscalization_jurisdiction ?? config('fiscalization.default');
-        if (! self::isEnabled((string) $jurisdiction)) {
+        // Jurisdikcija je iz ORGANIZACIJE fakture; FiscalizationService baca izuzetak (fail-closed) dok nije ukljucena i integrisana.
+        $jurisdiction = (string) ($invoice->fiscalization_jurisdiction ?? $invoice->organization?->fiscalization_jurisdiction);
+        if (! self::isEnabled($jurisdiction)) {
             $this->fail(new \RuntimeException("Fiscalization is disabled for jurisdiction: {$jurisdiction}"));
 
             return;
@@ -54,9 +55,12 @@ class FiscalizeInvoice implements ShouldQueue
         $fiscalization->fiscalize($invoice);
     }
 
+    /** Samo integrisana (`rs` = Republika Srpska, OFS) i izricito ukljucena jurisdikcija; sve ostalo je isključeno. */
     public static function isEnabled(?string $jurisdiction = null): bool
     {
-        return (bool) config('fiscalization.jurisdictions.'.($jurisdiction ?? config('fiscalization.default')).'.enabled', false);
+        $key = (string) ($jurisdiction ?? config('fiscalization.default'));
+
+        return (bool) config("fiscalization.jurisdictions.{$key}.integrated", false) && (bool) config("fiscalization.jurisdictions.{$key}.enabled", false);
     }
 
     public function failed(\Throwable $e): void

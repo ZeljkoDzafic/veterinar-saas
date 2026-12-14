@@ -28,6 +28,7 @@ use App\Http\Controllers\Public\RedFlagsController;
 use App\Http\Controllers\Webhooks\ChannelWebhookController;
 use App\Http\Controllers\Webhooks\MessagingWebhookController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
+use App\Http\Controllers\Webhooks\SubscriptionPaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('public')->middleware(['no.query.coordinates', 'throttle:60,1'])->group(function () {
@@ -184,6 +185,8 @@ Route::prefix('portal')->middleware(['auth:portal', 'portal.owner', 'throttle:12
 Route::prefix('webhooks')->middleware('throttle:300,1')->group(function () {
     Route::post('/payments/stripe', [PaymentWebhookController::class, 'stripe']);
     Route::post('/payments/paypal', [PaymentWebhookController::class, 'paypal']);
+    // Naplata pretplate platforme (monri, stripe): potpis nad sirovim tijelom, idempotentno (docs/PAYMENTS.md).
+    Route::post('/subscription-payments/{driver}', SubscriptionPaymentWebhookController::class);
     Route::match(['get', 'post'], '/messaging/whatsapp', [MessagingWebhookController::class, 'whatsapp']);
     Route::post('/messaging/viber', [MessagingWebhookController::class, 'viber']);
     Route::post('/messaging/sms', [MessagingWebhookController::class, 'sms']);

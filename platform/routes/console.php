@@ -1,10 +1,8 @@
 <?php
 
 use App\Domain\Events\OutboxDispatcher;
-use App\Jobs\FiscalizeInvoice;
 use App\Models\Animal;
 use App\Models\EmergencyCase;
-use App\Models\FiscalizationLog;
 use App\Services\InventoryService;
 use App\Services\VaccinationService;
 use App\Support\Tenancy\SystemContext;
@@ -79,28 +77,14 @@ Artisan::command('emergency:cleanup {--days=30 : Days to keep}', function () {
     $this->info("Cleaned up {$deleted} old emergency cases");
 })->describe('Clean up old emergency cases');
 
-Artisan::command('fiscalization:retry-failed', function (TenantRunner $runner) {
-    $queued = 0;
-    $skipped = 0;
-    $runner->eachOrganization(function (int $orgId) use (&$queued, &$skipped) {
-        $logs = FiscalizationLog::where('status', 'failed')
-            ->where('requested_at', '>', now()->subDays(7))
-            ->get();
+Artisan::command('fiscalization:retry-failed', function () {
+    // Retries now live in the OFS outbox (`fiscal:process` / `fiscal:reconcile`, scheduled below); the old log-based retry of `fiscalization_log` is gone.
+    // This command stays as a no-op alias so existing cron/Coolify entries do not break; it never dispatches anything.
+    $this->info('Fiscalization retries are handled by the OFS outbox (fiscal:process, fiscal:reconcile); nothing to do here.');
+})->describe('Deprecated alias: failed fiscalizations are retried by the OFS outbox (fiscal:process)');
 
-        foreach ($logs->unique('invoice_id') as $log) {
-            // Fail-closed: a disabled jurisdiction is never retried, and nothing is invented.
-            if (! FiscalizeInvoice::isEnabled()) {
-                $skipped++;
-
-                continue;
-            }
-            FiscalizeInvoice::dispatch($log->invoice_id, $orgId);
-            $queued++;
-        }
-    });
-
-    $this->info("Queued {$queued} fiscalization retries, skipped {$skipped} (jurisdiction disabled)");
-})->describe('Retry failed fiscalizations (fail-closed: only for enabled jurisdictions)');
+Schedule::command('fiscal:process')->everyMinute()->withoutOverlapping(10);
+Schedule::command('fiscal:reconcile')->everyFiveMinutes()->withoutOverlapping(10);
 
 Artisan::command('outbox:dispatch {--limit=100 : Maksimalan broj događaja po pokretanju}', function (OutboxDispatcher $dispatcher) {
     // The outbox is a cross-tenant queue by design (events carry their own organization_id).
@@ -146,3 +130,6 @@ Schedule::command('lost-pets:purge-photos')->dailyAt('03:30')->withoutOverlappin
 
 // E-02: depoziti i paketi (iza zastavice `deposits_packages`; isključeno = ništa se ne radi).
 Schedule::command('deposits:reconcile')->everyFifteenMinutes()->withoutOverlapping();
+
+// Naplata pretplate (PAYMENTS_DRIVER=manual): podsjetnik za rucne naloge kojima rok placanja istice.
+Schedule::command('subscription-payments:remind')->dailyAt('09:00')->withoutOverlapping(30);

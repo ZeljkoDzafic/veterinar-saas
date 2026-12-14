@@ -132,7 +132,7 @@ class TenantRowFactory
 
         $allowed = [];
         foreach (DB::select("SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE contype = 'c' AND conrelid = ?::regclass", ['public.'.$table]) as $row) {
-            if (preg_match('/\(\(?"?(\w+)"?\)?::text = ANY \(\(?ARRAY\[(.+?)\]/', $row->def, $m)
+            if (preg_match('/\(\(?"?(\w+)"?\)?(?:::text)? = ANY \(\(?ARRAY\[(.+?)\]/', $row->def, $m)
                 && preg_match_all("/'([^']*)'/", $m[2], $values)) {
                 $allowed[$m[1]] = $values[1];
             }
