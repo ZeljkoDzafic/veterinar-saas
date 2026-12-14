@@ -1,0 +1,39 @@
+/* /kako-radi. Requires brand.css and site.css (header, footer, buttons, .sec-head, .eyebrow). */
+.hiw { padding-bottom:3rem; }
+.hiw-intro { padding-block:1.5rem 3rem; max-width:46rem; }
+.hiw-intro h1 { font-size:clamp(2.1rem,5.6vw,3.6rem); line-height:1.05; font-weight:900; color:var(--mv-forest); }
+.hiw-intro .lead { margin:1.25rem 0 1.75rem; font-size:1.15rem; color:var(--mv-muted); }
+.hiw-jump { display:flex; flex-wrap:wrap; gap:.75rem; }
+.top nav a[aria-current="page"] { color:var(--mv-forest); border-color:var(--mv-orange-soft); }
+
+.hiw-audience { padding-block:3rem; border-top:1px solid var(--mv-line); }
+.hiw-steps { list-style:none; margin:0; padding:0; display:grid; gap:3rem; counter-reset:hiw; }
+.hiw-step { display:grid; gap:1.25rem; align-items:center; }
+@media (min-width:60rem) {
+    .hiw-step { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:3rem; }
+    .hiw-step:nth-child(even) .hiw-copy { order:2; }
+}
+.hiw-num { display:inline-block; font:800 .8rem/1 var(--mv-font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--mv-on-orange); background:var(--mv-orange); padding:.35rem .7rem; border-radius:999px; margin-bottom:.8rem; }
+.hiw-copy h3 { font-size:1.5rem; font-weight:800; margin-bottom:.5rem; }
+.hiw-copy p { color:var(--mv-muted); }
+.hiw-shot { display:block; width:100%; height:auto; border-radius:var(--mv-r-md); border:1px solid var(--mv-line); box-shadow:var(--mv-shadow-md); background:var(--mv-sand); }
+.hiw-video { max-width:44rem; margin-top:3rem; }
+
+.hiw-cta { background:var(--mv-sand); border-radius:var(--mv-r-xl); padding:2.5rem 1.5rem; margin-block:2rem 3rem; }
+.hiw-cta h2 { font-size:clamp(1.6rem,4vw,2.3rem); font-weight:800; }
+.hiw-cta > p { margin-top:.6rem; color:var(--mv-muted); max-width:38rem; }
+.hiw-cta h3 { font-size:1.1rem; font-weight:800; }
+.cta-grid { display:grid; gap:1.5rem; margin-top:1.5rem; }
+@media (min-width:48rem) { .cta-grid { grid-template-columns:1fr 1fr; gap:3rem; } .hiw-cta { padding:3rem; } }
+
+.hiw-faq { max-width:46rem; }
+.hiw-faq h2 { font-size:clamp(1.6rem,4vw,2.3rem); font-weight:800; margin-bottom:1rem; }
+.hiw-faq details { border-top:1px solid var(--mv-line); padding:.2rem 0; }
+.hiw-faq details:last-of-type { border-bottom:1px solid var(--mv-line); }
+.hiw-faq summary { cursor:pointer; padding:.9rem 0; font:700 1.05rem var(--mv-font-display); color:var(--mv-ink); }
+.hiw-faq summary:focus-visible { outline:3px solid var(--mv-orange-soft); outline-offset:2px; }
+.hiw-faq details p { color:var(--mv-muted); padding-bottom:1rem; }
+
+.hiw-lang { display:flex; gap:1rem; margin-top:2.5rem; font-size:.9rem; }
+.hiw-lang a { color:var(--mv-muted); }
+.hiw-lang strong { color:var(--mv-ink); }

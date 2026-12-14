@@ -13,6 +13,7 @@ use App\Http\Middleware\ResolvePublicTenant;
 use App\Http\Middleware\RunsInSystemContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetUiLocale;
+use App\Http\Middleware\VideoEmbedCsp;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
-        $middleware->web(append: [SetUiLocale::class, SecurityHeaders::class]);
+        $middleware->web(append: [SetUiLocale::class, SecurityHeaders::class, VideoEmbedCsp::class]);
         $middleware->api(append: [SetUiLocale::class, SecurityHeaders::class]);
         $middleware->redirectGuestsTo(fn () => url('/practice/login'));
         $middleware->alias([

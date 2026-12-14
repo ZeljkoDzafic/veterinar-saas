@@ -29,19 +29,7 @@
 <body>
 <a class="skip" href="#sadrzaj">{{ __('app.skip_to_content') }}</a>
 <div class="wrap">
-    <header class="top">
-        <a class="mv-wordmark" href="/" aria-label="{{ __('app.name') }}">@include('brand.mark', ['size' => 38])<span class="mv-wordmark-text"><span class="mv-wordmark-moj">Moj</span><span class="mv-wordmark-vet">Veterinar</span></span></a>
-        <nav aria-label="{{ __('app.nav_menu') }}">
-            <a href="#kucni-ljubimci">{{ __('app.nav_pets') }}</a>
-            <a href="#gazdinstva">{{ __('app.nav_farms') }}</a>
-            <a href="{{ route('directory.index') }}">{{ __('app.nav_directory') }}</a>
-            <a href="#hitno">{{ __('app.emergency') }}</a>
-        </nav>
-        <span class="top-actions">
-            <a class="mv-btn mv-btn-primary" href="{{ route('portal.login') }}">{{ __('app.owner_login') }}</a>
-            <a class="mv-btn mv-btn-ghost" href="/practice">{{ __('app.staff_login') }}</a>
-        </span>
-    </header>
+    <x-site.header />
 
     <main id="sadrzaj">
         <section class="hero">
@@ -163,16 +151,6 @@
     </div>
 </section>
 
-<footer>
-    <div class="wrap">
-        <div>
-            <span class="mv-wordmark"><span class="mv-wordmark-text"><span class="mv-wordmark-moj">Moj</span><span class="mv-wordmark-vet">Veterinar</span></span></span>
-            <p style="margin-top:.6rem">{{ __('app.footer_note') }}</p>
-        </div>
-        <nav aria-label="{{ __('app.footer_privacy') }}">
-            <a href="{{ route('owner-request.form') }}">{{ __('app.footer_privacy') }}</a><a href="{{ route('public.api-docs') }}">{{ __('app.footer_api') }}</a><a href="/practice">{{ __('app.staff_login') }}</a>
-        </nav>
-    </div>
-</footer>
+<x-site.footer />
 </body>
 </html>

@@ -26,6 +26,7 @@ return [
     'skip_to_content' => 'Skip to content',
     'hero_eyebrow' => 'For clinics and owners',
     'nav_directory' => 'Directory',
+    'nav_how' => 'How it works',
     'owner_login' => 'Owner sign in',
     'cta_find_vet' => 'Find a vet',
     'cta_open_portal' => 'Open my portal',
