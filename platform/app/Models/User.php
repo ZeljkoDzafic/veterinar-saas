@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Authorization\HasPermissions;
+use App\Support\Tenancy\SystemContext;
 use App\Support\Tenancy\TenantContext;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -57,15 +58,17 @@ class User extends Authenticatable implements FilamentUser, HasName
             return false;
         }
 
-        // user_organizations/user_roles are RLS-protected by user id: tell the DB who is asking.
+        // Filament provjerava pristup panelu PRIJE prijave (korisnik jos nije u sesiji), pa baza ne
+        // zna ko pita i RLS nad user_organizations/user_roles vraca prazno. Ova provjera cita samo
+        // redove ovog korisnika, zato ide kroz sistemski kontekst (isto kao pretraga pri prijavi).
         $tenants = app(TenantContext::class);
-        $tenants->applyToDatabase();
+        $userId = (int) $this->getKey();
 
-        return match ($panel->getId()) {
+        return SystemContext::run(fn (): bool => match ($panel->getId()) {
             'platform' => $this->hasRole('platform_admin'),
-            'practice' => $tenants->membershipOrganizationIds((int) $this->getKey()) !== [],
+            'practice' => $tenants->membershipOrganizationIds($userId) !== [],
             default => false,
-        };
+        });
     }
 
     /** Filament reads a `name` attribute by default; users here have first_name/last_name. */
