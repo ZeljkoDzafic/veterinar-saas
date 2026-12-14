@@ -27,6 +27,7 @@ return [
     'hero_eyebrow' => 'Za ordinacije i vlasnike',
     'nav_directory' => 'Imenik',
     'nav_how' => 'Kako radi',
+    'nav_pricing' => 'Cijene',
     'owner_login' => 'Prijava za vlasnike',
     'cta_find_vet' => 'Pronađi veterinara',
     'cta_open_portal' => 'Otvori moj portal',
