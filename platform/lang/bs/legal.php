@@ -96,27 +96,27 @@ return [
                 'Određuju veterinarski propisi :pending',
             ],
             [
-                'Saglasnosti vlasnika (npr. deljenje kartona između ambulanti)',
+                'Saglasnosti vlasnika (npr. dijeljenje kartona između ambulanti)',
                 'Dokaz saglasnosti i njenog roka',
                 'Saglasnost vlasnika',
                 'Do isteka ili opoziva; zapis o saglasnosti se čuva kao dokaz :pending',
             ],
             [
-                'Marketinške saglasnosti (rođendanska čestitka, podsetnik za kontrolu) sa verzijom teksta i vrijemenom',
+                'Marketinške saglasnosti (rođendanska čestitka, podsjetnik za kontrolu) sa verzijom teksta i vrijemenom',
                 'Marketing ambulante, samo uz saglasnost',
                 'Saglasnost',
                 'Do opoziva; zapis o opozivu se čuva kao dokaz :pending',
             ],
             [
                 'Povezani kanali poruka (Telegram, Viber, WhatsApp ID, broj telefona), tokeni uređaja za push',
-                'Kodovi za prijavu i podsetnici za termine',
+                'Kodovi za prijavu i podsjetnici za termine',
                 'Saglasnost po kanalu / izvršenje ugovora',
                 'Do odvezivanja kanala ili brisanja naloga; token za povezivanje važi :link_minutes min',
             ],
             [
                 'Jednokratni kodovi za prijavu',
                 'Prijava vlasnika',
-                'Izvršenje ugovora, legitimni interes (bezbednost) :pending',
+                'Izvršenje ugovora, legitimni interes (sigurnostnost) :pending',
                 'Kratko; kod je heširan, istekao i ograničen brojem pokušaja',
             ],
             [
@@ -128,7 +128,7 @@ return [
             [
                 'Račun osoblja ambulante: ime, e-pošta, uloge, drugi faktor (e-pošta kod, opciono TOTP)',
                 'Pristup panelu ambulante',
-                'Izvršenje ugovora sa ambulantom, legitimni interes (bezbednost)',
+                'Izvršenje ugovora sa ambulantom, legitimni interes (sigurnostnost)',
                 'Trajanje ugovora; nakon toga :pending',
             ],
             [
@@ -294,7 +294,7 @@ return [
                 [
                     'h' => '3. Ambulante (poslovni korisnici)',
                     'p' => [
-                        'Ambulanta je rukovalac (kontrolor) podacima svojih klijenata i pacijenata i odgovorna je za zakonitost obrade, tačnost kartona, obavijestavanje vlasnika i stručnu odgovornost. Platforma je u tom odnosu obrađivač; pogledajte Obrada podataka. :pending',
+                        'Ambulanta je rukovalac (kontrolor) podacima svojih klijenata i pacijenata i odgovorna je za zakonitost obrade, tačnost kartona, obavještavanje vlasnika i stručnu odgovornost. Platforma je u tom odnosu obrađivač; pogledajte Obrada podataka. :pending',
                     ],
                 ],
                 [
@@ -346,15 +346,15 @@ return [
                     ],
                 ],
                 [
-                    'h' => '12. Izmene uslova',
+                    'h' => '12. Izmjene uslova',
                     'p' => [
-                        'Uslove možemo mijenjati; važeća verzija je :version. O bitnim izmenama obavijestavamo korisnike. :pending',
+                        'Uslove možemo mijenjati; važeća verzija je :version. O bitnim izmjenama obavještavamo korisnike. :pending',
                     ],
                 ],
                 [
-                    'h' => '13. Merodavno pravo i nadležnost',
+                    'h' => '13. Mjerodavno pravo i nadležnost',
                     'p' => [
-                        'Merodavno pravo, nadležni sud i potrošački propisi određuju se uz advokata. :pending',
+                        'Mjerodavno pravo, nadležni sud i potrošački propisi određuju se uz advokata. :pending',
                     ],
                 ],
                 [
@@ -365,13 +365,13 @@ return [
         ],
         'privacy' => [
             'title' => 'Politika privatnosti',
-            'lead' => 'Kako Moj Veterinar obrađuje lične podatke vlasnika životinja, osoblja ambulanti i posetilaca. Radna verzija; klauzule označene :pending potvrđuje advokat.',
+            'lead' => 'Kako Moj Veterinar obrađuje lične podatke vlasnika životinja, osoblja ambulanti i posjetilaca. Radna verzija; klauzule označene :pending potvrđuje advokat.',
             'sections' => [
                 [
                     'h' => '1. Ko je rukovalac, a ko obrađivač',
                     'p' => [
                         'Za podatke o vlasnicima i životinjama u kartonu ambulante, rukovalac (kontrolor) je ambulanta, a :company je obrađivač koji ih obrađuje po uputstvima ambulante.',
-                        'Za naloge osoblja, bezbednosne zapise, naplatu pretplate, javni imenik (nepreuzeti profili) i portal vlasnika (nalog), :company je rukovalac. Granica uloga za portal i imenik čeka advokata. :pending',
+                        'Za naloge osoblja, sigurnostnosne zapise, naplatu pretplate, javni imenik (nepreuzeti profili) i portal vlasnika (nalog), :company je rukovalac. Granica uloga za portal i imenik čeka advokata. :pending',
                         'Kontakt za zaštitu podataka: :email.',
                     ],
                 ],
@@ -385,8 +385,8 @@ return [
                 [
                     'h' => '3. Svrhe i pravni osnovi',
                     'p' => [
-                        'Svrhe su pružanje usluge ambulante, prijava i bezbednost, podsetnici za termine, naplata, javni imenik i, uz saglasnost, marketing. Pravni osnov po svrsi je naveden u tabeli. :pending',
-                        'Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamenjuje raniji zakon :pending',
+                        'Svrhe su pružanje usluge ambulante, prijava i sigurnostnost, podsjetnici za termine, naplata, javni imenik i, uz saglasnost, marketing. Pravni osnov po svrsi je naveden u tabeli. :pending',
+                        'Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamjenjuje raniji zakon :pending',
                     ],
                 ],
                 [
@@ -431,9 +431,9 @@ return [
                     ],
                 ],
                 [
-                    'h' => '10. Maloletna lica',
+                    'h' => '10. Maloljetna lica',
                     'p' => [
-                        'Vlasnici su po pravilu punoletna lica. Uslovi za maloletne korisnike i saglasnost roditelja se utvrđuju uz advokata. :pending',
+                        'Vlasnici su po pravilu punoletna lica. Uslovi za maloljetne korisnike i saglasnost roditelja se utvrđuju uz advokata. :pending',
                     ],
                 ],
                 [
@@ -458,7 +458,7 @@ return [
                 [
                     'h' => '14. Sigurnost',
                     'p' => [
-                        'Primenjene mere uključuju izolaciju podataka po ambulanti na nivou baze (RLS), drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati i nečuvanje koordinata lokacije. Nijedna mera ne garantuje potpunu sigurnost.',
+                        'Primenjene mjere uključuju izolaciju podataka po ambulanti na nivou baze (RLS), drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati i nečuvanje koordinata lokacije. Nijedna mjera ne garantuje potpunu sigurnost.',
                     ],
                 ],
                 [
@@ -468,9 +468,9 @@ return [
                     ],
                 ],
                 [
-                    'h' => '16. Izmene i verzija',
+                    'h' => '16. Izmjene i verzija',
                     'p' => [
-                        'Važeća verzija dokumenta je :version. O bitnim izmenama obavijestavamo korisnike. :pending',
+                        'Važeća verzija dokumenta je :version. O bitnim izmjenama obavještavamo korisnike. :pending',
                     ],
                 ],
             ],
@@ -534,15 +534,15 @@ return [
                     'p' => ['Osoblje sa pristupom je obavezno na povjerljivost. :pending'],
                 ],
                 [
-                    'h' => '5. Mere sigurnosti',
+                    'h' => '5. Mjere sigurnosti',
                     'p' => [
-                        'Izolacija podataka po ambulanti na nivou baze (RLS), uloge i dozvole, drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, antivirusna provjera otpremljenih dokumenata, ograničenje broja pokušaja prijave. Potpun opis mera čeka advokata i tehnički pregled. :pending',
+                        'Izolacija podataka po ambulanti na nivou baze (RLS), uloge i dozvole, drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, antivirusna provjera otpremljenih dokumenata, ograničenje broja pokušaja prijave. Potpun opis mjera čeka advokata i tehnički pregled. :pending',
                     ],
                 ],
                 [
                     'h' => '6. Podobrađivači',
                     'p' => [
-                        'Lista ispod se generiše iz servisa koji su u ovoj instalaciji uključeni. O promjeni liste ambulante se obavijestavaju i imaju pravo prigovora. :pending',
+                        'Lista ispod se generiše iz servisa koji su u ovoj instalaciji uključeni. O promjeni liste ambulante se obavještavaju i imaju pravo prigovora. :pending',
                     ],
                     'block' => 'processors',
                 ],
@@ -555,13 +555,13 @@ return [
                 [
                     'h' => '8. Pomoć rukovaocu',
                     'p' => [
-                        'Obrađivač pomaže ambulanti oko zahtjeva lica na koja se podaci odnose, procene uticaja i povreda podataka. Vlasnik može sam izvesti ili obrisati podatke naloga (/vlasnik/zahtev).',
+                        'Obrađivač pomaže ambulanti oko zahtjeva lica na koja se podaci odnose, procjene uticaja i povreda podataka. Vlasnik može sam izvesti ili obrisati podatke naloga (/vlasnik/zahtev).',
                     ],
                 ],
                 [
                     'h' => '9. Povreda podataka',
                     'p' => [
-                        'Obrađivač obavijestava ambulantu o povredi podataka bez nepotrebnog odlaganja i u roku koji omogućava prijavu nadzornom organu u zakonskom roku (pretpostavka 72 h :verify). :pending',
+                        'Obrađivač obavještava ambulantu o povredi podataka bez nepotrebnog odlaganja i u roku koji omogućava prijavu nadzornom organu u zakonskom roku (pretpostavka 72 h :verify). :pending',
                     ],
                 ],
                 [
@@ -577,7 +577,7 @@ return [
                     ],
                 ],
                 [
-                    'h' => '12. Odgovornost i merodavno pravo',
+                    'h' => '12. Odgovornost i mjerodavno pravo',
                     'p' => ['Čeka advokata. :pending'],
                 ],
             ],
