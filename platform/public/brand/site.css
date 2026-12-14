@@ -97,3 +97,6 @@ footer .mv-wordmark { color:#F3E9D7; }
 footer .mv-wordmark-moj { color:#F29A57; }
 @media (prefers-reduced-motion: no-preference) { .stage .mv-id { transition:transform .4s cubic-bezier(.2,.8,.2,1); } .stage .mv-id:hover { transform:rotate(0); } }
 @media print { .top nav, .actions { display:none; } }
+
+footer .legal-links { flex-basis: 100%; }
+footer .legal-links a { font-size: .85rem; }

@@ -181,7 +181,8 @@ class LoginController extends Controller
         $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:12', 'max:128', 'confirmed'],
-        ]);
+            'accept_legal' => ['accepted'],
+        ], ['accept_legal.accepted' => __('legal.register_required')]);
         if (mb_strtolower($data['email']) !== mb_strtolower((string) $owner->email)) {
             return back()->withErrors(['email' => __('portal_web.account.mismatch')]);
         }
@@ -194,6 +195,13 @@ class LoginController extends Controller
                 ->update(['portal_password_hash' => $hash]);
             abort_unless($updated === 1, 403);
             $this->audit->record('portal.web_password_set', $owner, ['owner_id' => $owner->id], organizationId: $owner->organization_id, entityType: 'owners', entityId: $owner->id);
+            // Dokaz pristanka (docs/LEGAL.md): verzija paketa dokumenata i vrijeme, u append-only audit zapisu.
+            $this->audit->record('portal.legal_accepted', $owner, [
+                'owner_id' => $owner->id,
+                'legal_version' => (string) config('legal.version'),
+                'documents' => ['terms', 'privacy'],
+                'accepted_at' => now()->toIso8601String(),
+            ], organizationId: $owner->organization_id, entityType: 'owners', entityId: $owner->id);
         }));
         $request->session()->forget('portal.code_at');
 

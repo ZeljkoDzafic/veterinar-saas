@@ -45,6 +45,7 @@
     {{ $slot }}
     <footer class="pw-footer">
         <span>{{ __('portal_web.footer.note') }}</span>
+        <span class="pw-legal" aria-label="{{ __('legal.footer_label') }}"><x-legal.links :keys="['terms', 'privacy', 'cookies', 'request']" /></span>
         <span class="pw-langs">
             @foreach(['sr' => 'SR', 'sr-Cyrl' => 'СР', 'bs' => 'BS', 'hr' => 'HR', 'en' => 'EN'] as $code => $label)
                 <a href="{{ route('portal.locale', $code) }}" hreflang="{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" @endif>{{ $label }}</a>

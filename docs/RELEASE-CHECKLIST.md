@@ -16,7 +16,7 @@
 - [ ] [ja-kod] Kontejneri rade kao root (nema `USER`); razmotriti `setcap` + `www-data` nakon testa builda.
 - [ ] [ja-kod] Sentry paket nije instaliran (`SENTRY_DSN` se ne čita); dodati ako se želi.
 - [x] `platform/docker/Caddyfile` (zaostao, php-fpm sintaksa, nije bio u slici) je obrisan; slika koristi zadani FrankenPHP Caddyfile bez access loga. Ostaje [ti]: ne uključivati access log na Traefik-u/Cloudflare-u bez filtera koordinata (vidi DEPLOY §0.7).
-- [ ] [ja-kod] `LEGAL_REVIEWED` varijabla ne postoji u ovom repou; po uzoru na ostale proizvode dodati zastavicu ako se želi blokirati javne pravne stranice do advokata.
+- [x] `LEGAL_REVIEWED` zastavica (zadano false), javne pravne stranice `/uslovi-koristenja`, `/politika-privatnosti`, `/politika-kolacica`, `/obrada-podataka`, `/pravne-informacije`, `/zahtjev-podataka`, linkovi u podnožju i pri registraciji vlasnika: vidi `docs/LEGAL.md` (tekstovi su NACRT).
 - [ ] [ja-kod] In-app brisanje naloga u mobilnoj aplikaciji nije građeno (Play i Apple ga traže); web `/vlasnik/zahtjev` postoji.
 
 ## B. Prije prvog deploya
@@ -62,6 +62,7 @@
 
 ## E. Treće strane i pravno
 
+- [ ] [ti] Popuniti `LEGAL_COMPANY_*` i `LEGAL_PRIVACY_EMAIL` u produkciji; `LEGAL_REVIEWED=true` TEK poslije pisanog odobrenja advokata (dok je false: baner, noindex i upozorenje u admin panelu, vidi `docs/LEGAL.md` §3).
 - [ ] [3.strana] Advokat: uslovi korištenja, politika privatnosti, kolačići, impressum (nacrti čekaju reviziju); DPA sa ambulantama (obrađivač), pristanci vlasnika (saglasnosti za dijeljenje, marketing), tekst pristanka za povezivanje kanala poruka.
 - [ ] [3.strana] DPA sa svakim provajderom: hosting (Hetzner), Cloudflare, SMTP, S3, Telegram/Viber/WhatsApp/SMS, Firebase (ako push).
 - [ ] [3.strana] DPIA (podaci o vlasnicima, zdravstveni podaci životinja, hitni tok, lokacije); retencija chat id-a i audit zapisa.

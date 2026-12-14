@@ -90,6 +90,10 @@ class Brand
                 'teal' => Color::Teal,
                 'orange' => Color::Orange,
             ])
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('@include("brand.head")'));
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('@include("brand.head")'))
+            // Produkcija bez odobrenih pravnih tekstova: vidljivo upozorenje (docs/LEGAL.md).
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => (app()->environment('production') && ! config('legal.reviewed'))
+                ? Blade::render('<div role="alert" data-legal-admin-warning style="margin:0 0 1rem;padding:.75rem 1rem;border:2px solid #E8742B;border-radius:.5rem;background:#FFF4E5;color:#3A2A12;font-weight:600">{{ __("legal.admin_warning") }}</div>')
+                : '');
     }
 }

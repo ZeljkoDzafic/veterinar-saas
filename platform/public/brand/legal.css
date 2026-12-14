@@ -1,0 +1,19 @@
+/* Javne pravne stranice (/uslovi-koristenja, /politika-privatnosti, ...). Requires brand.css + site.css. */
+.legal { max-width: 52rem; padding-block: 2rem 4rem; }
+.legal h1 { font-size: clamp(1.8rem, 4.4vw, 2.6rem); line-height: 1.12; margin: 0 0 .75rem; }
+.legal h2 { font-size: 1.3rem; margin: 2rem 0 .5rem; }
+.legal p, .legal li { line-height: 1.65; }
+.legal .lead { color: var(--mv-muted); font-size: 1.1rem; }
+.legal-banner { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: 0 0 1.25rem; padding: .9rem 1.1rem; border: 2px solid var(--mv-orange); border-radius: var(--mv-r-sm, .5rem); background: var(--mv-sand); color: var(--mv-ink); }
+.legal-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin: 0 0 1.5rem; font-size: .95rem; }
+.legal-nav a[aria-current="page"] { font-weight: 700; text-decoration: none; color: var(--mv-ink); }
+.legal-table { overflow-x: auto; margin: 1rem 0; }
+.legal table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--mv-line); }
+.legal th { background: var(--mv-sand); }
+.legal-meta { margin-top: 2.5rem; font-size: .85rem; color: var(--mv-muted); }
+.legal form label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
+.legal form input[type=text], .legal form input[type=email], .legal form select, .legal form textarea { width: 100%; max-width: 32rem; padding: .6rem .8rem; border: 1.5px solid var(--mv-line); border-radius: .5rem; font: inherit; background: var(--mv-bg); color: var(--mv-ink); }
+.legal .error { color: #B3261E; }
+.legal-accept { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0; font-weight: 400; }
+.legal-accept input { margin-top: .3rem; }
