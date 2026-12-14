@@ -130,7 +130,7 @@ class MailRotationTest extends MailRotationTestCase
             $this->assertSame(30 * 60, $e->retryAfterSeconds, 'resets at the top of the hour (12:30 -> 13:00)');
         }
 
-        Carbon::setTestNow('2026-03-10 13:00:01'); // new hour, same day
+        $this->travelToUtc('2026-03-10 13:00:01'); // new hour, same day
         $this->mail(); // 3rd of the day
         $this->assertSame(3, $this->quota()->used($this->provider('a'), 'day'));
         $this->assertSame(1, $this->quota()->used($this->provider('a'), 'hour'));
@@ -143,16 +143,16 @@ class MailRotationTest extends MailRotationTestCase
     {
         $this->useProviders(['a' => ['limits' => ['day' => 1, 'month' => 2]]]);
         $this->mail();
-        Carbon::setTestNow('2026-03-11 00:00:05');
+        $this->travelToUtc('2026-03-11 00:00:05');
         $this->mail(); // new day, month now 2/2
-        Carbon::setTestNow('2026-03-12 09:00:00');
+        $this->travelToUtc('2026-03-12 09:00:00');
         try {
             $this->mail();
             $this->fail('month limit must block');
         } catch (AllProvidersUnavailableException $e) {
-            $this->assertSame(Carbon::now()->diffInSeconds(Carbon::parse('2026-04-01 00:00:00'), true), (float) $e->retryAfterSeconds);
+            $this->assertSame(Carbon::now()->diffInSeconds(Carbon::parse('2026-04-01 00:00:00', 'UTC'), true), (float) $e->retryAfterSeconds);
         }
-        Carbon::setTestNow('2026-04-01 00:00:01');
+        $this->travelToUtc('2026-04-01 00:00:01');
         $this->mail();
         $this->assertCount(3, $this->sent);
     }
@@ -162,9 +162,9 @@ class MailRotationTest extends MailRotationTestCase
     {
         config(['mail_rotation.timezone' => 'Europe/Sarajevo']);
         $this->useProviders(['a' => ['limits' => ['day' => 1]]]);
-        Carbon::setTestNow('2026-03-10 22:30:00'); // 23:30 in Sarajevo (UTC+1)
+        $this->travelToUtc('2026-03-10 22:30:00'); // 23:30 in Sarajevo (UTC+1)
         $this->mail();
-        Carbon::setTestNow('2026-03-10 23:10:00'); // 00:10 next day in Sarajevo, same UTC day
+        $this->travelToUtc('2026-03-10 23:10:00'); // 00:10 next day in Sarajevo, same UTC day
         $this->mail();
         $this->assertCount(2, $this->sent);
     }
