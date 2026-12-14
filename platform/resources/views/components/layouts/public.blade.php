@@ -19,6 +19,7 @@
     <main class="card">
         {{ $slot }}
     </main>
+    <p class="legal-foot" aria-label="{{ __('legal.footer_label') }}"><x-legal.links :keys="['terms', 'privacy', 'cookies', 'imprint']" /></p>
 </div>
 </body>
 </html>

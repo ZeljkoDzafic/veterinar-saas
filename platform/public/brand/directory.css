@@ -41,3 +41,5 @@ body.dir { margin:0; background:var(--mv-bg); color:var(--mv-ink); font:400 1.06
 nav[role=navigation] svg { width:1.25rem; } .dir nav[aria-label="Pagination Navigation"] { margin:1rem 0; }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 .dir .pagination { display:flex; flex-wrap:wrap; gap:.4rem; list-style:none; padding:0; margin:1rem 0; } .dir .pagination li > a,.dir .pagination li > span { display:block; min-width:2.5rem; text-align:center; padding:.45rem .7rem; border-radius:.75rem; background:var(--mv-sand); text-decoration:none; } .dir .pagination .active > span { background:var(--mv-forest); color:var(--mv-bg); } .dir .pagination .disabled > span { opacity:.5; }
+.dir-legal a { margin-right: .9rem; }
+.legal-foot { margin-top: 1.5rem; font-size: .85rem; } .legal-foot a { margin-right: .9rem; }

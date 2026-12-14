@@ -31,6 +31,7 @@
 </main>
 <footer class="dir-foot dir-wrap">
     <p>{{ __('directory.footer.data') }}</p>
+    <p class="dir-legal" aria-label="{{ __('legal.footer_label') }}"><x-legal.links :keys="['terms', 'privacy', 'cookies', 'imprint', 'request']" /></p>
     <p class="dir-langs">
         @foreach(['sr' => 'SR', 'sr-Cyrl' => 'СР', 'bs' => 'BS', 'hr' => 'HR', 'en' => 'EN'] as $code => $label)
             <a href="{{ request()->fullUrlWithQuery(['lang' => $code]) }}" hreflang="{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" @endif>{{ $label }}</a>

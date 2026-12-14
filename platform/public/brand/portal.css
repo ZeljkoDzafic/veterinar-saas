@@ -142,3 +142,6 @@ a.pw-item:hover { border-color: var(--mv-forest); }
     .mv-id-body { grid-template-columns: 1fr; justify-items: start; }
 }
 @media print { .pw-tabs, .pw-top, .pw-footer, .pw-actions { display: none !important; } }
+
+.pw-legal a { margin-right: .75rem; }
+.pw-check { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0; }

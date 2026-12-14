@@ -5,9 +5,11 @@ use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\DirectoryPageController;
 use App\Http\Controllers\Public\HowItWorksController;
+use App\Http\Controllers\Public\LegalPageController;
 use App\Http\Controllers\Public\MarketingUnsubscribeController;
 use App\Http\Controllers\Public\OwnerRequestController;
 use App\Http\Controllers\Public\PetProfileController;
+use App\Support\Legal\LegalPages;
 use Illuminate\Support\Facades\Route;
 
 // Branded landing page; staff sign in at /practice.
@@ -15,6 +17,12 @@ Route::view('/', 'welcome')->name('home');
 
 // Javna stranica "Kako radi": koraci sa ekranima za ordinaciju i za vlasnika, video uputstvo, FAQ.
 Route::get('/kako-radi', HowItWorksController::class)->name('how-it-works');
+
+// Javne pravne stranice (ujednačene rute u svih šest proizvoda; docs/LEGAL.md).
+foreach (LegalPages::PATHS as $legalKey => $legalPath) {
+    Route::get('/'.$legalPath, [LegalPageController::class, 'show'])->defaults('page', $legalKey)->name('legal.'.$legalKey);
+}
+Route::post('/'.LegalPages::PATHS['request'], [LegalPageController::class, 'submitRequest'])->middleware('throttle:5,10')->name('legal.request.submit');
 
 // Active organization selection: limited to the caller's own memberships (A-01).
 Route::post('/organizations/switch', OrganizationSwitchController::class)

@@ -7,5 +7,8 @@
         <nav aria-label="{{ __('app.footer_privacy') }}">
             <a href="{{ route('how-it-works') }}">{{ __('app.nav_how') }}</a><a href="{{ route('owner-request.form') }}">{{ __('app.footer_privacy') }}</a><a href="{{ route('public.api-docs') }}">{{ __('app.footer_api') }}</a><a href="/practice">{{ __('app.staff_login') }}</a>
         </nav>
+        <nav class="legal-links" aria-label="{{ __('legal.footer_label') }}">
+            <x-legal.links />
+        </nav>
     </div>
 </footer>
