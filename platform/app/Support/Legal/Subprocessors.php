@@ -72,7 +72,7 @@ final class Subprocessors
         if ($mailer === 'rotating') {
             $keys = [];
             foreach ((array) config('mail_rotation.providers', []) as $name => $p) {
-                $usable = ($p['enabled'] ?? false) && filled($p['host'] ?? null) && filled($p['username'] ?? null)
+                $usable = (bool) ($p['enabled'] ?? false) && filled($p['host'] ?? null) && filled($p['username'] ?? null)
                     && filled($p['password'] ?? null) && filled($p['from_address'] ?? null);
                 // 'testing' je sandbox: ne prima stvarne podatke i ne navodi se.
                 if ($usable && isset(self::MAIL[$name])) {
