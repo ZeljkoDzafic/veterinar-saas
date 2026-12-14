@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\View\Components\VideoEmbed;
 use Illuminate\Contracts\View\View;
 
-/** Public "How it works" page: steps with screenshots for clinics and for owners, video, FAQ. */
+/** Public "How it works" page: steps with screenshots for clinics and for owners, product video, FAQ. */
 class HowItWorksController extends Controller
 {
     private const AUDIENCES = ['practice', 'owner'];
@@ -33,35 +33,41 @@ class HowItWorksController extends Controller
                 ]];
             }
 
-            $poster = collect($images)->firstWhere('name', config("how_it_works.posters.{$audience}"));
-            $transcript = config("how_it_works.transcripts.{$audience}");
-
             $audiences[$audience] = [
                 'title' => trans("how_it_works.{$audience}.title"),
                 'lead' => trans("how_it_works.{$audience}.lead"),
-                'video_title' => trans("how_it_works.{$audience}.video_title"),
-                'video_id' => $this->videoId($audience, $locale),
-                'poster' => $poster === null ? null : asset("brand/how-it-works/{$poster['name']}-640.webp"),
-                'poster_width' => $poster === null ? null : 640,
-                'poster_height' => $poster === null ? null : (int) round(640 * $poster['height'] / $poster['width']),
-                'transcript' => is_string($transcript) && $transcript !== '' ? $transcript : null,
                 'steps' => $steps,
             ];
         }
 
-        return view('public.how-it-works', ['audiences' => $audiences, 'locale' => $locale]);
+        return view('public.how-it-works', ['audiences' => $audiences, 'locale' => $locale, 'video' => $this->video($locale)]);
     }
 
-    /** Locale-specific ID first, then the default one; invalid or empty means "video soon". */
-    private function videoId(string $audience, string $locale): ?string
+    /**
+     * The product video for the current locale, or null ("Video coming soon"). The site locale is mapped
+     * to a video language (bs, hr and sr-Cyrl use sr); an unknown locale uses the fallback language.
+     *
+     * @return array{provider: string, id: ?string, lang: string, poster: ?string, poster_width: int, poster_height: int, transcript: ?string, music: string}
+     */
+    private function video(string $locale): array
     {
-        foreach ([$locale, 'default'] as $key) {
-            $id = config("how_it_works.videos.{$audience}.{$key}");
-            if (is_string($id) && VideoEmbed::isValidId($id)) {
-                return $id;
-            }
-        }
+        /** @var array<string, mixed> $config */
+        $config = config('how_it_works.video');
+        $provider = is_string($config['provider'] ?? null) ? $config['provider'] : VideoEmbed::WISTIA;
+        $lang = $config['locale_map'][$locale] ?? $config['fallback'] ?? 'en';
+        $id = $config['ids'][$lang] ?? null;
+        $id = is_string($id) && VideoEmbed::isValidId($id, $provider) ? $id : null;
+        $transcript = $config['transcript'] ?? null;
 
-        return null;
+        return [
+            'provider' => $provider,
+            'id' => $id,
+            'lang' => $lang,
+            'poster' => $id === null ? null : asset("brand/video/{$config['product']}-{$lang}-poster.jpg"),
+            'poster_width' => (int) ($config['poster']['width'] ?? 960),
+            'poster_height' => (int) ($config['poster']['height'] ?? 540),
+            'transcript' => is_string($transcript) && $transcript !== '' ? $transcript : null,
+            'music' => (string) ($config['music'] ?? ''),
+        ];
     }
 }

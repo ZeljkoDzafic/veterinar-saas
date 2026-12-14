@@ -6,6 +6,7 @@ use App\Providers\AuthorizationServiceProvider;
 use App\Providers\Filament\PlatformPanelProvider;
 use App\Providers\Filament\PracticePanelProvider;
 use App\Providers\TenancyServiceProvider;
+use App\Support\Geo\GeoServiceProvider;
 use App\Support\MailRotation\MailRotationServiceProvider;
 
 return [
@@ -16,4 +17,5 @@ return [
     PracticePanelProvider::class,
     PlatformPanelProvider::class,
     MailRotationServiceProvider::class,
+    GeoServiceProvider::class,
 ];

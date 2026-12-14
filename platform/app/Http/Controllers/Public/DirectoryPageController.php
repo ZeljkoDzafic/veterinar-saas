@@ -7,6 +7,7 @@ use App\Domain\Directory\DirectoryRequests;
 use App\Http\Controllers\Controller;
 use App\Models\DirectoryClaimRequest;
 use App\Models\DirectoryProfile;
+use App\Support\Legal\LegalPages;
 use App\Support\Tenancy\SystemContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -250,7 +251,13 @@ class DirectoryPageController extends Controller
 
     public function sitemap(): Response
     {
-        $urls = [['loc' => route('home')], ['loc' => route('how-it-works')], ['loc' => route('directory.index')], ['loc' => route('directory.pets')], ['loc' => route('directory.farmers')]];
+        $urls = [['loc' => route('home')], ['loc' => route('how-it-works')], ['loc' => route('pricing')], ['loc' => route('directory.index')], ['loc' => route('directory.pets')], ['loc' => route('directory.farmers')]];
+        // Pravne stranice su u sitemap-u tek kad su pravno pregledane (inače su noindex).
+        if ((bool) config('legal.reviewed')) {
+            foreach (LegalPages::keys() as $legalKey) {
+                $urls[] = ['loc' => LegalPages::url($legalKey)];
+            }
+        }
         foreach (DirectoryProfile::public()->select('city_slug')->distinct()->orderBy('city_slug')->pluck('city_slug') as $slug) {
             $urls[] = ['loc' => route('directory.city', $slug)];
         }

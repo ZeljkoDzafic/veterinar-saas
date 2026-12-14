@@ -118,7 +118,7 @@ class OwnerWebPortalTest extends TestCase
     {
         Queue::fake();
         $credentials = ['email' => 'A@example.test', 'password' => 'long-test-password'];
-        $registration = $credentials + ['password_confirmation' => $credentials['password']];
+        $registration = $credentials + ['password_confirmation' => $credentials['password'], 'accept_legal' => '1'];
         $this->post('/moj-portal/registracija', $registration)->assertRedirect('/moj-portal/prijava');
         $this->post('/moj-portal/registracija/kod', ['email' => $credentials['email']])->assertRedirect('/moj-portal/prijava/kod');
         $code = null;
@@ -128,10 +128,13 @@ class OwnerWebPortalTest extends TestCase
             return $job->ownerIds === [$this->ownerA->id];
         });
         $this->post('/moj-portal/prijava/kod', ['code' => $code])->assertRedirect('/moj-portal/registracija');
-        $this->get('/moj-portal/registracija')->assertOk()->assertSee('password_confirmation');
+        $this->get('/moj-portal/registracija')->assertOk()->assertSee('password_confirmation')->assertSee('name="accept_legal"', false)->assertSee('/politika-privatnosti', false);
         $this->post('/moj-portal/registracija', ['email' => 'b@example.test'] + $registration)->assertSessionHasErrors('email');
+        $this->post('/moj-portal/registracija', array_diff_key($registration, ['accept_legal' => 1]))->assertSessionHasErrors('accept_legal');
+        $this->assertSame(0, $this->audit('portal.legal_accepted'));
         $this->post('/moj-portal/registracija', $registration)->assertRedirect('/moj-portal');
         $this->assertSame(1, $this->audit('portal.web_password_set'));
+        $this->assertSame(1, $this->audit('portal.legal_accepted'));
         $this->post('/moj-portal/odjava')->assertRedirect();
 
         $this->asOwner(fn () => DB::table('owners')->where('organization_id', $this->orgB->id)

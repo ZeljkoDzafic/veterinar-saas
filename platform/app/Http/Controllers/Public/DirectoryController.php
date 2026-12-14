@@ -38,6 +38,7 @@ class DirectoryController extends Controller
             'species' => ['nullable', 'string', 'max:50'],
             'service' => ['nullable', 'string', 'max:50'],
             'city' => ['nullable', 'string', 'max:100'],
+            'city_id' => ['nullable', 'integer', 'min:1'],
             'country' => ['nullable', 'string', 'size:2'],
             'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
             'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
@@ -58,6 +59,11 @@ class DirectoryController extends Controller
 
         if ($request->filled('service')) {
             $query->whereHas('services', fn ($q) => $q->where('code', $request->service));
+        }
+
+        if ($request->filled('city_id')) {
+            // Exact filter by an entry of the shared geo list (GET /geo/cities); free text `city` below stays.
+            $query->where('city_id', (int) $validated['city_id']);
         }
 
         if ($request->filled('city')) {

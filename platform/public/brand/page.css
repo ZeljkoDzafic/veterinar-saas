@@ -23,3 +23,4 @@ button.link { background:none; border:0; color:var(--mv-forest); text-decoration
 .muted { color:var(--mv-muted); word-break:break-all; font-size:.85rem; }
 .mv-id-photo-lg { width:4.5rem; color:var(--mv-forest); margin-bottom:.25rem; }
 button[type=submit]:not(.link) { display:inline-flex; align-items:center; justify-content:center; min-height:2.75rem; margin-top:1.25rem; padding:.7rem 1.4rem; border:0; border-radius:999px; background:var(--mv-orange); color:var(--mv-on-orange); font:600 1rem var(--mv-font-body); cursor:pointer; }
+.legal-foot { margin-top: 1.5rem; font-size: .85rem; } .legal-foot a { margin-right: .9rem; }

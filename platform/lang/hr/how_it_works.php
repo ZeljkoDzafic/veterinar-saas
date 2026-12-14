@@ -16,7 +16,6 @@ return [
     'practice' => [
         'title' => 'Za veterinarsku ordinaciju',
         'lead' => 'Osoblje radi u panelu na adresi /practice: pacijenti, cijepljenja, termini i klinički zapisi na jednom mjestu.',
-        'video_title' => 'Video-upute za ordinacije',
         'steps' => [
             ['title' => 'Prijavite se kao osoblje', 'text' => 'Prijava je na adresi /practice. U produkciji se pored lozinke traži i drugi korak: kod poslan e-poštom, uz mogućnost korištenja aplikacije za provjeru (TOTP).', 'alt' => 'Ekran za prijavu osoblja u panel ordinacije'],
             ['title' => 'Upišite vlasnika i pacijenta', 'text' => 'Za pacijenta unosite vlasnika, ime, vrstu i pasminu, pol, datum rođenja, mikročip i broj pasoša, a po potrebi i težinu i medicinska upozorenja.', 'alt' => 'Obrazac za unos novog pacijenta s poljima za vlasnika, ime, vrstu i mikročip'],
@@ -28,7 +27,6 @@ return [
     'owner' => [
         'title' => 'Za vlasnike ljubimaca i poljoprivrednike',
         'lead' => 'Portal radi u pregledniku i može se dodati na početni ekran telefona. Poljoprivrednici u istom portalu vide gospodarstva, karence i uzorke koje je upisala njihova ordinacija.',
-        'video_title' => 'Video-upute za vlasnike',
         'steps' => [
             ['title' => 'Pronađite ordinaciju', 'text' => 'Imenik prikazuje veterinarske ustanove po gradu, vrsti ustanove i vrsti životinja, uz filtere za hitnu službu i rad vikendom.', 'alt' => 'Imenik veterinarskih ustanova s filterima i tri primjera ustanova'],
             ['title' => 'Prijavite se u portal', 'text' => 'Unesite broj telefona koji ste dali ordinaciji pa dobivate kod, ili se prijavite e-poštom i lozinkom nakon registracije.', 'alt' => 'Ekran za prijavu u portal za vlasnike s poljima za e-mail, lozinku i broj telefona'],
@@ -43,6 +41,11 @@ return [
     'video_privacy' => 'Video se učitava tek kad kliknete. Do tada se ništa ne šalje servisu YouTube.',
     'video_transcript' => 'Prijepis videa',
     'video_noscript' => 'Otvori video na servisu YouTube',
+    'video_heading' => 'Pogledajte u minuti',
+    'video_title' => 'Video: kako radi Moj Veterinar',
+    'video_privacy_wistia' => 'Video se učitava tek kad kliknete. Do tada se ništa ne šalje servisu Wistia.',
+    'video_noscript_wistia' => 'Otvori video na servisu Wistia',
+    'video_music' => 'Glazba: ":track" (skraćeno) Kevin MacLeod (incompetech.com), CC BY 4.0',
 
     'cta_title' => 'Spremni za početak?',
     'cta_lead' => 'Osoblje se prijavljuje u panel, vlasnici u portal. Ordinaciju koja nije u imeniku možete dodati zahtjevom.',

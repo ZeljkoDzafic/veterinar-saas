@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\Geo\Models\GeoCity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * Javni profil veterinarske ustanove u BiH. Globalna tabela (bez organization_id): "nepreuzet"
@@ -21,7 +23,7 @@ class DirectoryProfile extends Model
     protected $table = 'directory_profiles';
 
     protected $fillable = [
-        'slug', 'name', 'kind', 'country_code', 'entity', 'canton', 'city', 'city_slug', 'address', 'phone',
+        'slug', 'name', 'kind', 'country_code', 'entity', 'canton', 'city', 'city_id', 'city_slug', 'address', 'phone',
         'email', 'website', 'working_hours', 'serves_pets', 'serves_livestock', 'has_emergency',
         'open_weekends', 'field_visits', 'status', 'claimed_organization_id', 'claimed_at',
     ];
@@ -38,6 +40,27 @@ class DirectoryProfile extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class, 'claimed_organization_id');
+    }
+
+    protected static function booted(): void
+    {
+        // A city picked from the geo list makes the profile consistent: canonical name, slug, entity and canton.
+        // Free text profiles (no city_id) are untouched apart from a missing slug.
+        static::saving(function (self $profile): void {
+            $city = $profile->city_id !== null && $profile->isDirty('city_id') ? GeoCity::query()->with('region.parent.parent')->find($profile->city_id) : null;
+            if ($city instanceof GeoCity) {
+                $profile->city = $city->name;
+                $profile->country_code = $city->effectiveCountry();
+                $profile->city_slug = Str::slug($city->name);
+                if ($city->country_code === 'BA') {
+                    $profile->entity = ['srp' => 'RS', 'fbih' => 'FBiH', 'brcko' => 'BD'][$city->area_code] ?? $profile->entity;
+                    $profile->canton = $city->region?->ancestorOfType('canton')?->name;
+                }
+            }
+            if (! $profile->city_slug && $profile->city !== '') {
+                $profile->city_slug = Str::slug($profile->city);
+            }
+        });
     }
 
     public function claimRequests(): HasMany

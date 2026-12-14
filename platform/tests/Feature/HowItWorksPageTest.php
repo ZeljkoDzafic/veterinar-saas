@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VideoEmbedCsp;
 use App\View\Components\VideoEmbed;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 final class HowItWorksPageTest extends TestCase
@@ -20,9 +23,10 @@ final class HowItWorksPageTest extends TestCase
         return array_combine(self::LOCALES, array_map(fn ($l) => [$l], self::LOCALES));
     }
 
-    private function enableVideo(?string $practice = 'dQw4w9WgXcQ', ?string $owner = null): void
+    /** @param array<string, string> $ids */
+    private function setVideoIds(array $ids): void
     {
-        config(['how_it_works.videos.practice.default' => $practice, 'how_it_works.videos.owner.default' => $owner]);
+        config(['how_it_works.video.ids' => $ids]);
     }
 
     #[Test]
@@ -69,7 +73,7 @@ final class HowItWorksPageTest extends TestCase
     #[Test]
     public function withoutVideoNoFrameSrcNoScriptNoExternalRequests(): void
     {
-        $this->enableVideo(null, null);
+        $this->setVideoIds([]);
         $r = $this->get('/kako-radi')->assertOk();
         $html = (string) $r->getContent();
 
@@ -77,52 +81,114 @@ final class HowItWorksPageTest extends TestCase
         $this->assertStringContainsString('mv-video-soon', $html);
         $this->assertStringNotContainsString('<iframe', $html);
         $this->assertStringNotContainsString('video-embed.js', $html);
-        $this->assertStringNotContainsString('youtube', strtolower($html));
+        $this->assertStringNotContainsStringIgnoringCase('wistia', $html);
         $this->assertNoExternalResources($html);
     }
 
     #[Test]
-    public function withVideoCspAllowsOnlyYoutubeNocookieFramesAndNothingLoadsBeforeClick(): void
+    public function withVideoCspAllowsOnlyTheWistiaFrameHostAndNothingLoadsBeforeClick(): void
     {
-        $this->enableVideo('dQw4w9WgXcQ');
-        $r = $this->get('/kako-radi')->assertOk();
+        $r = $this->get('/kako-radi?lang=sr')->assertOk();
         $html = (string) $r->getContent();
 
-        $r->assertHeader('Content-Security-Policy', 'frame-src https://www.youtube-nocookie.com');
-        $this->assertStringContainsString('data-video-id="dQw4w9WgXcQ"', $html);
+        $r->assertHeader('Content-Security-Policy', 'frame-src https://fast.wistia.net');
+        $this->assertStringContainsString('data-video-id="us4f7lxz9l"', $html);
+        $this->assertStringContainsString('data-provider="wistia"', $html);
         $this->assertStringContainsString('video-embed.js', $html);
-        $this->assertStringContainsString('mv-video-soon', $html, 'the owner video is still unset');
         $this->assertStringNotContainsString('<iframe', $html);
-        $this->assertStringNotContainsString('youtube-nocookie.com/embed', $html);
+        $this->assertStringNotContainsString('wistia-player', $html);
+        $this->assertStringNotContainsString('fast.wistia.com', $html);
+        $this->assertStringNotContainsString('embed/iframe', (string) preg_replace('#<noscript>.*?</noscript>#s', '', $html), 'no embed URL outside <noscript>');
         $this->assertNoExternalResources($html);
+        $this->assertStringContainsString('brand/video/moj-veterinar-sr-poster.jpg', $html);
+
+        $js = (string) file_get_contents(public_path('brand/video-embed.js'));
+        $this->assertStringContainsString('https://fast.wistia.net/embed/iframe/', $js);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function localeVideo(): array
+    {
+        return [
+            'sr' => ['sr', 'us4f7lxz9l'],
+            'sr-Cyrl uses sr' => ['sr-Cyrl', 'us4f7lxz9l'],
+            'bs uses sr' => ['bs', 'us4f7lxz9l'],
+            'hr uses sr' => ['hr', 'us4f7lxz9l'],
+            'en' => ['en', '1entpba5tv'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('localeVideo')]
+    public function localeSelectsTheVideoWithFallbackToSr(string $locale, string $id): void
+    {
+        $this->get('/kako-radi?lang='.$locale)->assertOk()->assertSee('data-video-id="'.$id.'"', false);
+    }
+
+    #[Test]
+    public function unmappedLocaleFallsBackToEnglishAndSlMkAreSupportedByConfig(): void
+    {
+        config(['how_it_works.video.locale_map' => ['sr' => 'sr', 'sl' => 'sl', 'mk' => 'mk', 'hr' => 'mk']]);
+
+        $this->get('/kako-radi?lang=en')->assertSee('data-video-id="1entpba5tv"', false);
+        $this->get('/kako-radi?lang=hr')->assertSee('data-video-id="q0pp5dnu60"', false);
+        $this->assertSame(['sr', 'en', 'sl', 'mk'], array_keys(config('how_it_works.video.ids')));
+        foreach (config('how_it_works.video.ids') as $lang => $id) {
+            $this->assertTrue(VideoEmbed::isValidId($id, 'wistia'), $lang);
+            $this->assertFileExists(public_path("brand/video/moj-veterinar-{$lang}-poster.jpg"));
+        }
+    }
+
+    #[Test]
+    public function musicCreditWithLicenceLinkIsShownUnderThePlayer(): void
+    {
+        $html = html_entity_decode((string) $this->get('/kako-radi?lang=en')->getContent());
+
+        $this->assertStringContainsString('Music: "Wallpaper" (shortened) Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/"', $html);
     }
 
     #[Test]
     public function invalidVideoIdIsTreatedAsNoVideo(): void
     {
-        $this->enableVideo('"><script>alert(1)</script>');
+        $this->setVideoIds(['sr' => '"><script>alert(1)</script>', 'en' => 'short']);
         $r = $this->get('/kako-radi')->assertOk();
 
         $this->assertFalse($r->headers->has('Content-Security-Policy'));
         $this->assertStringNotContainsString('<script>alert', (string) $r->getContent());
         $this->assertFalse(VideoEmbed::isValidId('short'));
         $this->assertTrue(VideoEmbed::isValidId('abc_DEF-123'));
+        $this->assertTrue(VideoEmbed::isValidId('us4f7lxz9l', 'wistia'));
+        $this->assertFalse(VideoEmbed::isValidId('abc_DEF-123', 'wistia'));
+        $this->assertFalse(VideoEmbed::isValidId('US4F7LXZ9L', 'wistia'));
     }
 
     #[Test]
-    public function localeSpecificVideoOverridesDefault(): void
+    public function middlewareListsOnlyUsedProvidersAndExtendsExistingPolicy(): void
     {
-        $this->enableVideo('dQw4w9WgXcQ');
-        config(['how_it_works.videos.practice.en' => 'aaaaaaaaaaa']);
+        $run = function (array $used, ?string $existing): ?string {
+            $request = Request::create('/x');
+            $request->attributes->set(VideoEmbedCsp::ATTRIBUTE, $used);
 
-        $this->assertStringContainsString('data-video-id="aaaaaaaaaaa"', (string) $this->get('/kako-radi?lang=en')->getContent());
-        $this->assertStringContainsString('data-video-id="dQw4w9WgXcQ"', (string) $this->get('/kako-radi?lang=sr')->getContent());
+            return (new VideoEmbedCsp)->handle($request, function () use ($existing) {
+                $response = new Response('ok');
+                if ($existing !== null) {
+                    $response->headers->set('Content-Security-Policy', $existing);
+                }
+
+                return $response;
+            })->headers->get('Content-Security-Policy');
+        };
+
+        $this->assertSame('frame-src https://www.youtube-nocookie.com https://fast.wistia.net', $run(['youtube' => true, 'wistia' => true], null));
+        $this->assertSame('frame-src https://fast.wistia.net', $run(['wistia' => true], null));
+        $this->assertSame("default-src 'self'; frame-src https://fast.wistia.net", $run(['wistia' => true], "default-src 'self';"));
+        $this->assertSame("frame-src 'none'", $run(['wistia' => true], "frame-src 'none'"));
+        $this->assertNull($run([], null));
     }
 
     #[Test]
     public function otherPagesNeverGetTheVideoCsp(): void
     {
-        $this->enableVideo('dQw4w9WgXcQ');
         $this->get('/')->assertOk()->assertHeaderMissing('Content-Security-Policy');
     }
 
