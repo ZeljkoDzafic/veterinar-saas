@@ -3,9 +3,10 @@
 /*
  * Javni cjenovnik (/cijene). JEDINI izvor cijena za javnu stranicu, komponentu <x-pricing.plans> i platform widget.
  *
- * STANJE: cijene NISU odluka vlasnika proizvoda, pa je svaki `price` namjerno null: stranica prikazuje plan i
- * "Cijena na upit" (nikad izmišljen iznos). Kad vlasnik odluči, upisuje iznose SAMO ovdje (po valuti), npr.
- * 'price' => ['BAM' => 49, 'EUR' => 25]. Ništa drugo se ne mijenja.
+ * STANJE (2026-12-14): iznosi su PREPORUKA iz CIJENE-TRZISTE-2026-12.md koju je vlasnik potvrdio instrukcijom
+ * "stavi cijenu"; nisu konačna poslovna odluka i mogu se mijenjati. Iznos null ostaje "Cijena na upit". Cijene se
+ * mijenjaju SAMO ovdje (po valuti), npr. 'price' => ['BAM' => 49, 'EUR' => 25]. EUR je zaokruženi ekvivalent
+ * (1 EUR = 1,95583 KM).
  *
  * Limiti i funkcije se NE ponavljaju ovdje: čitaju se iz config/plans.php preko `plan_code`. Naziv plana je naziv
  * iz lang/<locale>/plans.php (`plans.names`), bez dodatnih sufiksa.
@@ -40,8 +41,8 @@ return [
     // Limiti iz config/plans.php koje kod zaista provodi, redoslijedom prikaza.
     'show_limits' => ['users', 'clinics', 'pharmacies', 'animals', 'owners', 'storage_mb', 'api_keys'],
     'plans' => [
-        'basic' => ['plan_code' => 'basic', 'price' => ['BAM' => null, 'EUR' => null], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
-        'standard' => ['plan_code' => 'standard', 'price' => ['BAM' => null, 'EUR' => null], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
-        'group' => ['plan_code' => 'group', 'price' => ['BAM' => null, 'EUR' => null], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
+        'basic' => ['plan_code' => 'basic', 'price' => ['BAM' => 39, 'EUR' => 20], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
+        'standard' => ['plan_code' => 'standard', 'price' => ['BAM' => 79, 'EUR' => 40], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
+        'group' => ['plan_code' => 'group', 'price' => ['BAM' => 179, 'EUR' => 92], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
     ],
 ];

@@ -41,7 +41,7 @@
 - [ ] [ti] Domen API-ja za mobilnu: `https://mojveterinar.net/api` (NEPOTVRĐENO).
 - [ ] [ti] **Hitni brojevi po državi** (`config/emergency.php`) potvrditi prije javnog puštanja (nepotvrđeno).
 - [x] ADR-0014 odlučen i izvršen (Laravel 12 / Filament 4, vidi stavku A). [ ] [ti] ADR-0016: izbor ambulante kad isti telefon postoji u više (`PORTAL_OTP_REQUIRE_PRACTICE`).
-- [ ] [ti] Cijene i planovi, probni period: javna stranica `/cijene` postoji i čita `config/pricing.php`; sve cijene su `null` ("Cijena na upit") dok vlasnik ne odluči, a `config/plans.php` planovi su PRIMJERI. Prije objave: odluka o cijenama i planovima, `SALES_CONTACT_EMAIL`, provjera PDV/fiskalne napomene [PROVJERA]. Vidi `docs/PRICING.md`.
+- [ ] [ti] Cijene i planovi, probni period: javna stranica `/cijene` postoji i čita `config/pricing.php`; cijene su postavljene kao PREPORUKA od 2026-12-14 (basic 39 KM (20 EUR), standard 79 KM (40 EUR), group 179 KM (92 EUR) mjesečno; izvor `CIJENE-TRZISTE-2026-12.md`), a `config/plans.php` planovi su PRIMJERI. Prije objave: odluka o cijenama i planovima, `SALES_CONTACT_EMAIL`, provjera PDV/fiskalne napomene [PROVJERA]. Vidi `docs/PRICING.md`.
 - [ ] [ti] Geocoding provajder za imenik/hitni tok (otvorena odluka; nikad koordinate pacijenta/vlasnika vanjskom servisu).
 - [ ] [ti] Retencija: `AUDIT_RETENTION_MONTHS`, `RETENTION_APPLY` (pravna odluka; zadano čuvati / samo izvještaj).
 - [ ] [ti] **Fotografija izgubljenog ljubimca** (`PORTAL_LOST_PET_PHOTOS_ENABLED`, zadano isključeno): ko moderira javne prijave, rok isteka, postupak za zloupotrebu i pravni pregled objave (O-7, O-8) prije uključenja.

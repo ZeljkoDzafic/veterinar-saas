@@ -17,6 +17,14 @@ final class PricingPageTest extends TestCase
 
     private const LOCALES = ['sr', 'bs', 'hr', 'en', 'sr-Cyrl'];
 
+    /** Prices are set in config/pricing.php (CIJENE-TRZISTE-2026-12.md); tests of the "not set" paths clear them first. */
+    private function clearPrices(): void
+    {
+        foreach (['basic', 'standard', 'group'] as $plan) {
+            config(["pricing.plans.{$plan}.price" => ['BAM' => null, 'EUR' => null]]);
+        }
+    }
+
     /** @return array<string, array{string}> */
     public static function locales(): array
     {
@@ -42,6 +50,7 @@ final class PricingPageTest extends TestCase
     #[Test]
     public function nullPriceShowsOnRequestAndNoNumberOrOffer(): void
     {
+        $this->clearPrices();
         $html = (string) $this->get('/cijene')->assertOk()->getContent();
 
         $this->assertStringContainsString('Cijena na upit', $html);
@@ -57,6 +66,7 @@ final class PricingPageTest extends TestCase
     #[Test]
     public function configuredPriceIsShownFromConfigWithOfferAndOthersStayOnRequest(): void
     {
+        $this->clearPrices();
         config(['pricing.plans.standard.price' => ['BAM' => 49, 'EUR' => 25], 'pricing.recommended' => 'standard']);
 
         $html = (string) $this->get('/cijene')->assertOk()->getContent();
@@ -73,6 +83,7 @@ final class PricingPageTest extends TestCase
     #[Test]
     public function proposedPriceIsHiddenUnlessPublishFlagIsOn(): void
     {
+        $this->clearPrices();
         config(['pricing.plans.basic.price' => ['BAM' => 29, 'EUR' => 15], 'pricing.plans.basic.proposed' => true]);
 
         $hidden = (string) $this->get('/cijene')->getContent();
@@ -80,6 +91,21 @@ final class PricingPageTest extends TestCase
 
         config(['pricing.publish_proposed' => true]);
         $this->assertStringContainsString('pr-amount">29<', (string) $this->get('/cijene')->getContent());
+    }
+
+    #[Test]
+    public function recommendedPricesFromMarketResearchAreLiveWithOneOfferPerPlan(): void
+    {
+        $html = (string) $this->get('/cijene')->assertOk()->getContent();
+
+        foreach (['basic' => 39, 'standard' => 79, 'group' => 179] as $plan => $km) {
+            $this->assertMatchesRegularExpression('/data-plan="'.$plan.'".*?pr-amount">'.$km.'</s', $html);
+            $this->assertSame($km, config("pricing.plans.{$plan}.price.BAM"));
+        }
+        $this->assertSame([20, 40, 92], [config('pricing.plans.basic.price.EUR'), config('pricing.plans.standard.price.EUR'), config('pricing.plans.group.price.EUR')]);
+        $this->assertSame(3, substr_count($html, '"@type":"Offer"'));
+        $this->assertStringNotContainsString('data-on-request', $html);
+        $this->assertStringNotContainsString('data-testid="pricing-pending"', $html);
     }
 
     #[Test]
@@ -135,6 +161,7 @@ final class PricingPageTest extends TestCase
         $a->forceFill(['plan_code' => 'standard'])->save();
         $b = $this->makeOrg('Plan B');
         $b->forceFill(['plan_code' => 'standard'])->save();
+        $this->clearPrices();
         config(['pricing.plans.standard.price' => ['BAM' => 49, 'EUR' => null]]);
 
         $rows = collect((new PricingOverviewWidget)->getData()['rows'])->keyBy('plan_code');
