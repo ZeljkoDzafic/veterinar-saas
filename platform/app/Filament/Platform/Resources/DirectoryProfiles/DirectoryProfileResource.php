@@ -5,6 +5,7 @@ namespace App\Filament\Platform\Resources\DirectoryProfiles;
 use App\Filament\Platform\Resources\DirectoryProfiles\Pages\EditDirectoryProfile;
 use App\Filament\Platform\Resources\DirectoryProfiles\Pages\ListDirectoryProfiles;
 use App\Models\DirectoryProfile;
+use App\Support\Geo\Filament\GeoFields;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -33,8 +34,8 @@ class DirectoryProfileResource extends Resource
             TextInput::make('name')->label('Naziv')->required()->maxLength(200),
             Select::make('kind')->label('Vrsta')->options(array_combine(DirectoryProfile::KINDS, DirectoryProfile::KINDS))->required(),
             Select::make('status')->options(array_combine(DirectoryProfile::STATUSES, DirectoryProfile::STATUSES))->required(),
-            TextInput::make('city')->label('Grad')->required(),
-            TextInput::make('city_slug')->required(),
+            ...GeoFields::city('city', 'city_id', 'country_code'),
+            TextInput::make('city_slug')->label('Slug grada')->helperText('Automatski iz naziva grada ako ostane prazno.'),
             TextInput::make('canton')->label('Kanton'),
             TextInput::make('address')->label('Adresa'),
             TextInput::make('phone')->label('Telefon')->tel(),

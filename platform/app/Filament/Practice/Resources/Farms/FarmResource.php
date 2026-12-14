@@ -12,6 +12,7 @@ use App\Filament\Practice\Resources\Farms\RelationManagers\HerdsRelationManager;
 use App\Filament\Practice\Resources\Farms\RelationManagers\ReproductiveEventsRelationManager;
 use App\Filament\Support\TranslatedResource;
 use App\Models\Farm;
+use App\Support\Geo\Filament\GeoFields;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -60,9 +61,7 @@ class FarmResource extends Resource
                         ->getOptionLabelFromRecordUsing(fn (object $record) => $record->getFullName()),
                     TextInput::make('address')
                         ->label('Adresa'),
-                    TextInput::make('city')
-                        ->label('Grad')
-                        ->maxLength(255),
+                    ...GeoFields::city('city', 'city_id', null),
                     Toggle::make('is_active')
                         ->label('Aktivno gazdinstvo')
                         ->default(true),
