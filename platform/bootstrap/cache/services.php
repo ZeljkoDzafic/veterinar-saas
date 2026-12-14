@@ -55,6 +55,7 @@
     51 => 'App\\Providers\\Filament\\PracticePanelProvider',
     52 => 'App\\Providers\\Filament\\PlatformPanelProvider',
     53 => 'App\\Support\\MailRotation\\MailRotationServiceProvider',
+    54 => 'App\\Support\\Geo\\GeoServiceProvider',
   ),
   'eager' => 
   array (
@@ -98,6 +99,7 @@
     37 => 'App\\Providers\\Filament\\PracticePanelProvider',
     38 => 'App\\Providers\\Filament\\PlatformPanelProvider',
     39 => 'App\\Support\\MailRotation\\MailRotationServiceProvider',
+    40 => 'App\\Support\\Geo\\GeoServiceProvider',
   ),
   'deferred' => 
   array (

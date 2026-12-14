@@ -59,6 +59,14 @@ Svaki bosanskohercegovački grad nosi entitet (`area_code`: `srp`, `fbih`, `brck
 opština -> kanton (samo FBiH) -> entitet. `BosniaEntity::fiscalJurisdiction()` vraća `ba-srp` / `ba-fbih`. Za Brčko distrikt vraća
 `null` (fail closed) dok se ne postavi `GEO_BRCKO_FISCAL_JURISDICTION`. [PROVJERA] Brčko ima vlastitu poresku upravu; koji režim važi treba potvrditi.
 
+## Integracija u ovom repou (Moj Veterinar)
+
+* Migracija `0130_01_01_000001_add_city_id_to_address_tables`: opcioni `city_id` na `organizations`, `owners`, `farms`, `directory_profiles` (tekstualna kolona `city` ostaje).
+* Filament forme: organizacija (platforma), vlasnik, farma, profil imenika koriste `GeoFields::city()` (lista + slobodan unos).
+* Imenik: kad se profilu izabere grad iz liste (`city_id`), model `DirectoryProfile` postavlja kanonski naziv, `city_slug`, `country_code`, entitet (`RS`/`FBiH`/`BD`) i kanton; javni API imenika prima i `city_id` (`GET /api/.../directory?city_id=`), uz postojeći tekstualni `city` filter.
+* `db/schema.sql` je regenerisan (`scripts/dump-schema.sh`); geo tabele su u `NO_TENANT_DATA` u `ChildTableAndPolicyInventoryTest`.
+* Backfill: `php artisan geo:backfill owners --country-column=country_code` (pokrenuti ulogom koja zaobilazi RLS), isto za `organizations`, `farms`, `directory_profiles`.
+
 ## Poznata ograničenja
 
 * Poštanski brojevi postoje samo za RS, HR, SI i MK (jedini izvori sa dozvolom); za BA, ME i Kosovo polje je prazno.
