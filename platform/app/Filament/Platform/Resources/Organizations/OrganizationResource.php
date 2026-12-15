@@ -123,7 +123,7 @@ class OrganizationResource extends Resource
                             'serbia' => 'Srbija',
                             'mk' => 'Severna Makedonija',
                         ])
-                        ->default('fbi'),
+                        ->placeholder('—'),
                 ])->columns(2),
 
             Section::make('Pretplata')

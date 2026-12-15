@@ -25,6 +25,7 @@ class SystemContextUsageTest extends TestCase
         'app/Domain/Groups/GroupUserLimit.php' => 'group user limit: locks the headquarters row and returns only COUNTS/boolean membership of users across the group units; no tenant rows leave',
         'app/Domain/Pets/MicrochipLookup.php' => 'microchip duplicate warning inside one group: only name/type/city of a sister unit that has an animal with the chip (EXISTS, no animal/owner/record data leaves)',
         'app/Domain/Groups/GroupOverviewService.php' => 'headquarters overview: after the group.overview gate and a current-tenant check, aggregate counts per unit only (allow-listed columns, no clinical or owner rows)',
+        'app/Domain/Billing/SubscriptionPayments/SubscriptionPayments.php' => 'platform subscription payments: signed webhook / platform-admin confirmation / reminder update ONE payment row and the clinic plan columns after authority was proven; no tenant rows leave',
         'app/Support/Tenancy/TenantContext.php' => 'loads the Organization row for runAs() of a trusted caller',
         'app/Support/Tenancy/TenantRunner.php' => 'lists active organization ids for scheduled commands',
         'app/Support/Deploy/DeployChecker.php' => 'proves the app role can step into the system role',

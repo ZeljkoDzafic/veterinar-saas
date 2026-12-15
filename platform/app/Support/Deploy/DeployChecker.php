@@ -195,16 +195,15 @@ class DeployChecker
     {
         $bad = [];
         foreach ((array) config('fiscalization.jurisdictions', []) as $key => $cfg) {
-            $enabled = (bool) ($cfg['enabled'] ?? false);
-            $incomplete = empty($cfg['cert']) || empty($cfg['key']) || (bool) ($cfg['test_mode'] ?? true);
-            if ($enabled && $incomplete) {
+            // Only `rs` (Republika Srpska, OFS) has an integration; any other jurisdiction enabled means a config that would claim fiscalisation it cannot do.
+            if ((bool) ($cfg['enabled'] ?? false) && ! (bool) ($cfg['integrated'] ?? false)) {
                 $bad[] = $key;
             }
         }
 
         return [
             config('fiscalization.fail_closed') === true && $bad === [],
-            $bad === [] ? 'Fiscalization fail-closed; no jurisdiction enabled without certificate and live mode' : 'Enabled without cert/live mode: '.implode(', ', $bad),
+            $bad === [] ? 'Fiscalization fail-closed; only the OFS integration (rs) can be enabled, per organization in fiscal_settings' : 'Enabled without an integration: '.implode(', ', $bad),
         ];
     }
 

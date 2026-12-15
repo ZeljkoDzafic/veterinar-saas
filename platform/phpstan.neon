@@ -13,6 +13,10 @@ parameters:
         - app/Filament/*/Resources/*/Widgets/*
         # Shared geo module ported unchanged by scripts/port-geo.sh (same code in every product): not held to this level.
         - app/Support/Geo
+        # Shared OFS fiscalization and subscription-payment modules ported unchanged from the dental pilot (same code in every
+        # product, strict-typed for another schema): typing belongs in the shared source, not in a per-repo copy.
+        - app/Domain/Billing/Fiscalization
+        - app/Domain/Billing/SubscriptionPayments
     treatPhpDocTypesAsCertain: true
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:

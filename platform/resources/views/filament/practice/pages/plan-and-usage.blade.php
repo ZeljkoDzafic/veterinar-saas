@@ -15,6 +15,21 @@
         @if ($s['group_owner'])<p>{{ __('plans.group_owner') }}</p>@endif
     </section>
 
+
+    <section data-testid="plan-pay">
+        @if (session('subscription_payment_returned') === 'success')
+            <p><strong>{{ __('subscription_payments.returned_success') }}</strong></p>
+        @elseif (session('subscription_payment_returned') === 'cancelled')
+            <p>{{ __('subscription_payments.returned_cancelled') }}</p>
+        @endif
+        @if (session('subscription_payment_unavailable'))
+            <p data-testid="plan-pay-unavailable">{{ __('subscription_payments.pay_unavailable') }}</p>
+        @endif
+        @foreach ($this->payablePlans() as $planCode => $label)
+            <a class="fi-btn" data-testid="plan-pay-{{ $planCode }}" href="{{ route('billing.payments.start', ['plan' => $planCode]) }}">{{ __('subscription_payments.pay') }}: {{ $label }}</a>
+        @endforeach
+    </section>
+
     <section data-testid="plan-usage">
         <h3 class="font-semibold">{{ __('plans.usage') }}</h3>
         <table class="w-full text-sm">
