@@ -74,9 +74,7 @@ class SubscriptionPaymentResource extends Resource
                     }),
                 TextColumn::make('amount')
                     ->label(__('subscription_payments.admin.amount'))
-                    ->getStateUsing(fn (SubscriptionPayment $record): string => $record->amount_minor === null
-                        ? '—'
-                        : number_format($record->amount_minor / 100, 2, ',', '.').' '.trim((string) $record->currency)),
+                    ->getStateUsing(fn (SubscriptionPayment $record): string => number_format($record->amount_minor / 100, 2, ',', '.').' '.trim($record->currency)),
                 TextColumn::make('reference_number')->label(__('subscription_payments.admin.reference'))->searchable()->copyable(),
                 TextColumn::make('due_on')->label(__('subscription_payments.admin.due'))->date('d.m.Y.')->placeholder('—'),
                 TextColumn::make('paid_at')->label(__('subscription_payments.admin.paid_at'))->dateTime()->placeholder('—'),

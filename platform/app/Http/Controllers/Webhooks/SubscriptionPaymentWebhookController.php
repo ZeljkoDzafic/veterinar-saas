@@ -21,7 +21,7 @@ class SubscriptionPaymentWebhookController extends Controller
         $headers = [];
 
         foreach ($request->headers->all() as $name => $values) {
-            $headers[strtolower((string) $name)] = (string) ($values[0] ?? '');
+            $headers[strtolower(strval($name))] = strval($values[0] ?? '');
         }
 
         try {

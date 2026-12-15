@@ -32,8 +32,8 @@ class ReconcileFiscalOutboxCommand extends Command
         $resendOption = $this->option('resend');
         $onlyOption = $this->option('organization');
         // Identifikatori su bigint: opcije mogu stici kao int (test/programski poziv) ili string (CLI).
-        $resend = is_scalar($resendOption) ? (string) $resendOption : null;
-        $only = is_scalar($onlyOption) ? (string) $onlyOption : null;
+        $resend = is_scalar($resendOption) ? strval($resendOption) : null;
+        $only = is_scalar($onlyOption) ? strval($onlyOption) : null;
 
         if (is_string($resend) && $resend !== '') {
             return $this->resend($resend, is_string($only) ? $only : '', $runner);
@@ -43,14 +43,13 @@ class ReconcileFiscalOutboxCommand extends Command
             ? [$only]
             : app(TenantRunner::class)->organizationIds();
 
-        $force = (bool) $this->option('force');
+        $force = $this->option('force') === true;
         $processed = 0;
         $manual = 0;
 
         foreach ($ids as $organizationId) {
             $processed += $processor->processDue($organizationId, FiscalOutbox::NEEDS_RECONCILE, $force);
 
-            /** @var int $stuck */
             $stuck = $runner->run($organizationId, fn (): int => FiscalOutbox::withoutTenantScope()
                 ->where('organization_id', $organizationId)
                 ->where('status', FiscalOutbox::NEEDS_RECONCILE)

@@ -26,7 +26,7 @@ class ProcessFiscalOutboxCommand extends Command
         }
 
         $onlyOption = $this->option('organization');
-        $only = is_scalar($onlyOption) ? (string) $onlyOption : null;
+        $only = is_scalar($onlyOption) ? strval($onlyOption) : null;
         // Spisak organizacija dolazi iz `organizations` (bez RLS); outbox se cita po organizaciji.
         $ids = is_string($only) && $only !== ''
             ? [$only]

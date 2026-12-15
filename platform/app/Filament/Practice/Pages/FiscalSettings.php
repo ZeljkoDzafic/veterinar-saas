@@ -90,8 +90,8 @@ class FiscalSettings extends Page
                         'device_serial' => $s?->device_serial,
                         'cashier' => $s?->cashier,
                         'default_tax_label' => $s?->default_tax_label,
-                        'receipt_layout' => $s?->receipt_layout ?? 'Slip',
-                        'training_mode' => $s?->training_mode ?? false,
+                        'receipt_layout' => $s === null ? 'Slip' : $s->receipt_layout,
+                        'training_mode' => $s !== null && $s->training_mode,
                     ];
                 })
                 ->schema([
@@ -227,7 +227,7 @@ class FiscalSettings extends Page
         $org = app(TenantContext::class)->getTenantId();
         abort_unless($org !== null, 403);
 
-        return (string) $org;
+        return strval($org);
     }
 
     private function owner(): User

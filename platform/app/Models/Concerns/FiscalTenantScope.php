@@ -16,6 +16,6 @@ trait FiscalTenantScope
      */
     public static function withoutTenantScope(): Builder
     {
-        return static::withoutGlobalScope(TenantScope::class);
+        return static::query()->withoutGlobalScope(TenantScope::class);
     }
 }
