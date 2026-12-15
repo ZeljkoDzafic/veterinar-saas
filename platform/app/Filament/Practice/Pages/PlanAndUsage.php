@@ -3,6 +3,9 @@
 namespace App\Filament\Practice\Pages;
 
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Billing\SubscriptionPayments\Gateway\PaymentGatewayException;
+use App\Domain\Billing\SubscriptionPayments\Gateway\PaymentGatewayManager;
+use App\Domain\Billing\SubscriptionPayments\SubscriptionPayments;
 use App\Domain\Clinical\Ai\AiUsageMeter;
 use App\Domain\Clinical\Ai\NoteDraftService;
 use App\Models\Organization;
@@ -44,6 +47,32 @@ class PlanAndUsage extends Page
 
         return $user instanceof User && $organizationId !== null
             && $user->hasRoleInOrganization('org_admin', (int) $organizationId);
+    }
+
+    /**
+     * Planovi koje ambulanta moze platiti aktivnim driverom (PAYMENTS_DRIVER): samo oni sa izvorom cijene; bez aktivnog drivera lista je prazna (fail-closed).
+     *
+     * @return array<string, string>
+     */
+    public function payablePlans(): array
+    {
+        if (app(PaymentGatewayManager::class)->active() === null) {
+            return [];
+        }
+
+        $plans = [];
+
+        foreach (array_keys((array) config('pricing.plans')) as $code) {
+            try {
+                [$minor, $currency] = app(SubscriptionPayments::class)->amountFor((string) $code);
+            } catch (PaymentGatewayException) {
+                continue;
+            }
+
+            $plans[(string) $code] = __('plans.names.'.$code).' ('.number_format($minor / 100, 2, ',', '.').' '.$currency.')';
+        }
+
+        return $plans;
     }
 
     /** @return array<string, mixed> */

@@ -2,7 +2,12 @@
 
 namespace Tests\Unit;
 
+use App\Domain\Billing\Fiscalization\FiscalJurisdiction;
+use App\Domain\Billing\Fiscalization\FiscalJurisdictionResolver;
+use App\Domain\Billing\Fiscalization\UnsupportedFiscalJurisdictionException;
+use App\Jobs\FiscalizeInvoice;
 use App\Models\Invoice;
+use App\Models\Organization;
 use App\Services\FiscalizationService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,14 +26,17 @@ class FiscalizationFailClosedTest extends TestCase
     public function everyJurisdictionIsDisabledByDefault(string $jurisdiction): void
     {
         $this->assertFalse(config("fiscalization.jurisdictions.{$jurisdiction}.enabled"));
+        $this->assertFalse(FiscalizeInvoice::isEnabled($jurisdiction));
     }
 
     #[Test]
     #[DataProvider('jurisdictions')]
     public function fiscalizeRefusesBeforeAnyLogOrNetworkCall(string $jurisdiction): void
     {
+        $organization = new Organization;
+        $organization->fiscalization_jurisdiction = $jurisdiction;
         $invoice = new Invoice;
-        $invoice->fiscalization_jurisdiction = $jurisdiction;
+        $invoice->setRelation('organization', $organization);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('disabled');
@@ -37,30 +45,45 @@ class FiscalizationFailClosedTest extends TestCase
     }
 
     #[Test]
-    public function payloadLineItemsAreNeutralAndAllowlisted(): void
+    public function onlyTheOfsIntegrationCanEverBeEnabledEvenIfTheSwitchIsFlipped(): void
     {
-        $service = new class extends FiscalizationService
-        {
-            public function items(array $items): array
-            {
-                return $this->neutralLineItems($items);
-            }
-        };
+        config(['fiscalization.jurisdictions.fbi.enabled' => true, 'fiscalization.jurisdictions.serbia.enabled' => true, 'fiscalization.jurisdictions.mk.enabled' => true]);
 
-        $rows = $service->items([[
-            'service_code' => 'VAC01',
-            'service_name' => 'Vakcina protiv bjesnila - Rex',
-            'animal_name' => 'Rex',
-            'diagnosis' => 'x',
-            'quantity' => 1,
-            'unit_price' => 20,
-            'vat_rate' => 17,
-            'total' => 20,
-        ]]);
+        foreach (['fbi', 'serbia', 'mk'] as $key) {
+            $this->assertFalse(FiscalizeInvoice::isEnabled($key), "{$key} nema integraciju");
+        }
 
-        $this->assertSame('Usluga', $rows[0]['service_name']);
-        $this->assertArrayNotHasKey('animal_name', $rows[0]);
-        $this->assertArrayNotHasKey('diagnosis', $rows[0]);
-        $this->assertSame(20, $rows[0]['total']);
+        config(['fiscalization.jurisdictions.rs.enabled' => true]);
+        $this->assertTrue(FiscalizeInvoice::isEnabled('rs'));
+    }
+
+    #[Test]
+    public function rsMeansRepublikaSrpskaAndSerbiaIsASeparateKey(): void
+    {
+        $this->assertSame(FiscalJurisdiction::BosniaSrpska, FiscalJurisdiction::fromStoredKey('rs'));
+        $this->assertSame(FiscalJurisdiction::Serbia, FiscalJurisdiction::fromStoredKey('serbia'));
+        $this->assertSame('Republika Srpska', config('fiscalization.jurisdictions.rs.name'));
+        $this->assertSame('Srbija', config('fiscalization.jurisdictions.serbia.name'));
+    }
+
+    #[Test]
+    public function aNonSelectedOrUnknownJurisdictionIsNeverAssumed(): void
+    {
+        $organization = new Organization;
+        $organization->fiscalization_jurisdiction = null;
+        $organization->country_code = 'BA';
+
+        $this->expectException(UnsupportedFiscalJurisdictionException::class);
+        (new FiscalJurisdictionResolver)->resolve($organization);
+    }
+
+    #[Test]
+    public function theLegacyServiceNoLongerBuildsAnOwnerBearingPayload(): void
+    {
+        $source = (string) file_get_contents(base_path('app/Services/FiscalizationService.php'));
+
+        foreach (['buyer_name', 'buyer_address', 'request_payload', 'getMessage'] as $leak) {
+            $this->assertStringNotContainsString($leak, $source, "Stari servis je slao/cuvao: {$leak}");
+        }
     }
 }

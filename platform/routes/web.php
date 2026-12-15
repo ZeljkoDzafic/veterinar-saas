@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\MfaController;
+use App\Http\Controllers\Billing\SubscriptionPaymentController;
 use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\DirectoryPageController;
@@ -26,6 +27,13 @@ foreach (LegalPages::PATHS as $legalKey => $legalPath) {
     Route::get('/'.$legalPath, [LegalPageController::class, 'show'])->defaults('page', $legalKey)->name('legal.'.$legalKey);
 }
 Route::post('/'.LegalPages::PATHS['request'], [LegalPageController::class, 'submitRequest'])->middleware('throttle:5,10')->name('legal.request.submit');
+
+// Naplata pretplate platforme (PAYMENTS_DRIVER, docs/PAYMENTS.md): nalog za uplatu otvara samo prijavljeni org_admin; povratak sa procesora nije dokaz uplate.
+Route::middleware(['web', 'auth', 'tenant'])->prefix('billing/pretplata')->name('billing.payments.')->group(function () {
+    Route::get('/placanje/{plan}', [SubscriptionPaymentController::class, 'start'])->name('start');
+    Route::get('/nalog/{payment}', [SubscriptionPaymentController::class, 'show'])->whereNumber('payment')->name('show');
+    Route::get('/rezultat/{outcome}', [SubscriptionPaymentController::class, 'result'])->whereIn('outcome', ['success', 'cancelled'])->name('result');
+});
 
 // Active organization selection: limited to the caller's own memberships (A-01).
 Route::post('/organizations/switch', OrganizationSwitchController::class)

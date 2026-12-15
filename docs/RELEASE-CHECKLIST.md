@@ -45,6 +45,8 @@
 - [ ] [ti] Geocoding provajder za imenik/hitni tok (otvorena odluka; nikad koordinate pacijenta/vlasnika vanjskom servisu).
 - [ ] [ti] Retencija: `AUDIT_RETENTION_MONTHS`, `RETENTION_APPLY` (pravna odluka; zadano čuvati / samo izvještaj).
 - [ ] [ti] **Fotografija izgubljenog ljubimca** (`PORTAL_LOST_PET_PHOTOS_ENABLED`, zadano isključeno): ko moderira javne prijave, rok isteka, postupak za zloupotrebu i pravni pregled objave (O-7, O-8) prije uključenja.
+- [ ] [ti] Naplata pretplate (`PAYMENTS_DRIVER`, zadano `manual`, [PAYMENTS.md](PAYMENTS.md)): upisati `PAYMENTS_MANUAL_BANK_ACCOUNT` i podatke primaoca (`LEGAL_COMPANY_*`), potvrditi iznose (`config/pricing.php` ili `PAYMENTS_SUBSCRIPTION_AMOUNT_*_MINOR`) i format poziva na broj sa bankom; bez toga se nalog ne izdaje i dugme "Plati plan" se ne prikazuje.
+- [ ] [3.strana] Monri/Stripe za pretplatu: VLASTITI nalozi platforme (`PAYMENTS_MONRI_*`, `PAYMENTS_STRIPE_*`), ugovor i sandbox test potpisa i polja događaja prije uključivanja; fiskalni račun za pretplatu (slušalac `payment.confirmed`) čeka odluku poreskog savjetnika.
 - [ ] [ti] **Depoziti i paketi** (`DEPOSITS_PACKAGES_ENABLED`): iznosi, cijene, PDV/fiskalni tretman, format broja kreditne note (nacrt `KN-...` je samo zapis stanja), pravila povrata po državi; `PACKAGE_AUTO_REDEEM` i `DEPOSIT_CREDIT_NOTE_DRAFT` su mehanike koje ambulanta može isključiti.
 - [ ] [ti] Tender KJP "Veterinarska stanica": učešće da/ne (interni dokument, ne ide u marketing).
 - [ ] [ti] Registracija djelatnosti/firma pošiljalac, SMTP provajder (npr. Brevo/Mailgun; nije izabran), uptime provajder.
@@ -67,7 +69,9 @@
 - [ ] [3.strana] DPA sa svakim provajderom: hosting (Hetzner), Cloudflare, SMTP, S3, Telegram/Viber/WhatsApp/SMS, Firebase (ako push).
 - [ ] [3.strana] DPIA (podaci o vlasnicima, zdravstveni podaci životinja, hitni tok, lokacije); retencija chat id-a i audit zapisa.
 - [ ] [3.strana] Veterinarska struka: pregled sadržaja (vakcinacione šeme, karence, zakonski obrasci, statutory izvještaji `config/statutory_reports.php`, hitni brojevi), po jurisdikciji (BiH entiteti, Srbija, Sjeverna Makedonija, Hrvatska: nije potvrđeno koje države se pokrivaju).
-- [ ] [3.strana] Fiskalizacija (FBI, RS, Srbija, MK): sandbox, certifikati, regulatorni zahtjevi NEPOTVRĐENI; sve ostaje isključeno u prvom izdanju.
+- [ ] [3.strana] Fiskalizacija RS (OFS): zadano ISKLJUČENA (`FISCALIZATION_RS_ENABLED=false`), implementirana kao pilot i **nije provjerena na uređaju ni u sandboxu PURS** ([FISCALIZATION-RS-OFS.md](FISCALIZATION-RS-OFS.md)); preduslovi: odgovor PURS-a, ugovor/test uređaj OFS-a. Federacija BiH, Srbija i MK nemaju integraciju (ne mogu se uključiti).
+- [ ] [ti] Ambulantama u BiH upisati entitet (`organizations.fiscalization_jurisdiction`: `rs` ili `fbi`) ili grad iz geo liste; bez toga je jurisdikcija neodrediva i fiskalizacija pada (fail-closed). Zadana vrijednost `fbi` je uklonjena (migracija 0150).
+- [ ] [ti] Avansi (depozit, paket) NISU u OFS toku (`FiscalAdvanceGuard`) [PROVJERA]: ne uključivati mod `required` za ambulante koje ih koriste dok PURS ne odgovori.
 - [ ] [3.strana] Provajder poruka: ugovor (Viber Business, Meta/WhatsApp verifikacija i šabloni, SMS operater i alfanumerički pošiljalac).
 - [ ] [3.strana] Pentest prije pravih podataka (preporuka, nije obavezno u kodu).
 - [ ] [ti] Ne reklamirati AI, fiskalizaciju, online naplatu, push dok nisu uključeni i provjereni.

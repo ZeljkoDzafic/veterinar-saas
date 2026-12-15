@@ -140,7 +140,7 @@ class InvoiceResource extends Resource
                             'serbia' => 'Srbija',
                             'mk' => 'Severna Makedonija',
                         ])
-                        ->default(config('fiscalization.default')),
+                        ->placeholder('—'),
                     TextInput::make('fiscalization_qr')
                         ->label('QR kod')
                         ->placeholder('Generira se automatski'),
@@ -310,7 +310,7 @@ class InvoiceResource extends Resource
                     ->visible(fn (Invoice $record) => $record->status === 'issued' && ! $record->fiscal_number)
                     ->action(function (Invoice $record) {
                         // Fail-closed (B-01): nothing is queued while the jurisdiction is not enabled.
-                        if (! FiscalizeInvoice::isEnabled($record->fiscalization_jurisdiction)) {
+                        if (! FiscalizeInvoice::isEnabled($record->fiscalization_jurisdiction ?? $record->organization?->fiscalization_jurisdiction)) {
                             Notification::make()
                                 ->title('Fiskalizacija nije uključena')
                                 ->body('Fiskalizacija je isključena dok se ne potvrdi sertifikovano okruženje za vašu jurisdikciju. Račun nije poslan.')

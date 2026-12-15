@@ -52,12 +52,17 @@ class DeployCheckTest extends TestCase
     }
 
     #[Test]
-    public function enabledFiscalizationWithoutCertificateFails(): void
+    public function enabledFiscalizationWithoutAnIntegrationFails(): void
     {
         $this->assertTrue((new DeployChecker)->fiscalization()[0]);
 
-        config(['fiscalization.jurisdictions.fbi.enabled' => true, 'fiscalization.jurisdictions.fbi.cert' => null]);
+        // Federacija BiH, Srbija i MK nemaju integraciju: ukljucenje je pogresna konfiguracija.
+        config(['fiscalization.jurisdictions.fbi.enabled' => true]);
         $this->assertFalse((new DeployChecker)->fiscalization()[0]);
+
+        // Republika Srpska (OFS) smije biti ukljucena (platformski prekidac); postavke su po organizaciji.
+        config(['fiscalization.jurisdictions.fbi.enabled' => false, 'fiscalization.jurisdictions.rs.enabled' => true]);
+        $this->assertTrue((new DeployChecker)->fiscalization()[0]);
     }
 
     #[Test]
