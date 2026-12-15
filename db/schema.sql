@@ -2568,8 +2568,7 @@ CREATE TABLE public.geo_countries (
     phone_code character varying(8),
     currency_code character(3),
     currency_name character varying(40),
-    geonames_id bigint,
-    separate_mode_only boolean DEFAULT false NOT NULL
+    geonames_id bigint
 );
 
 

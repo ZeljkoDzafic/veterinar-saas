@@ -60,6 +60,5 @@ Next steps in the target app:
   1. php artisan migrate        # creates geo_countries / geo_regions / geo_cities (reference tables, no tenant data, no RLS)
   2. php artisan geo:seed       # idempotent
   3. classify the three geo_* tables as non-tenant/reference in the app's table inventory test (if any)
-  4. in .env (optional): GEO_KOSOVO_MODE=serbia|separate  (default serbia: owner decision, see docs/GEO.md)
-  5. show the attribution text from geo-data/ATTRIBUTION.md somewhere in the product
+  4. show the attribution text from geo-data/ATTRIBUTION.md somewhere in the product
 MSG
