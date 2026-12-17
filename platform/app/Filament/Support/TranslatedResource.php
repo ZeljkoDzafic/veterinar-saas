@@ -24,7 +24,7 @@ trait TranslatedResource
         return self::resourceLabel('many') ?? parent::getPluralModelLabel();
     }
 
-    private static function resourceLabel(string $form): ?string
+    protected static function resourceLabel(string $form): ?string
     {
         $key = 'resources.'.Str::snake(Str::beforeLast(class_basename(static::class), 'Resource')).'.'.$form;
 

@@ -11,6 +11,7 @@ use App\Filament\Support\HidesWarehouseNavigation;
 use App\Models\InventoryItem;
 use App\Models\Organization;
 use App\Models\StockTransfer;
+use App\Models\User;
 use App\Models\Warehouse;
 use App\Support\Authorization\PanelAccess;
 use App\Support\Tenancy\TenantContext;
@@ -118,7 +119,7 @@ class StockShipments extends Page implements HasTable
                 ])
                 ->action(function (array $data): void {
                     $this->run(fn () => app(InterOrganizationTransferService::class)->ship(
-                        Auth::user(), $data['receiver_id'], $data['source_warehouse_id'], $data['items'], $data['note'] ?? null,
+                        $this->actor(), $data['receiver_id'], $data['source_warehouse_id'], $data['items'], $data['note'] ?? null,
                     ), 'inventory.interorg.shipped');
                 }),
         ];
@@ -127,7 +128,7 @@ class StockShipments extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => StockTransfer::query()->orderByDesc('shipped_at'))
+            ->query(fn (): Builder => StockTransfer::query()->latest('shipped_at'))
             ->columns([
                 TextColumn::make('shipped_at')->label(__('inventory.interorg.shipped_at'))->dateTime('d.m.Y H:i'),
                 TextColumn::make('direction')->label(__('inventory.interorg.direction'))
@@ -152,20 +153,30 @@ class StockShipments extends Page implements HasTable
                         Textarea::make('note')->label(__('inventory.interorg.receipt_note'))->maxLength(500),
                     ])
                     ->action(fn (StockTransfer $r, array $data) => $this->run(fn () => app(InterOrganizationTransferService::class)->receive(
-                        Auth::user(), $r->id, $data['warehouse_id'], array_map('floatval', $data['received']), $data['note'] ?? null,
+                        $this->actor(), $r->id, $data['warehouse_id'], array_map('floatval', $data['received']), $data['note'] ?? null,
                     ), 'inventory.interorg.received')),
                 PageAction::make('reject')->label(__('inventory.interorg.reject'))->icon('heroicon-o-x-circle')->color('danger')
                     ->visible(fn (StockTransfer $r) => $this->isIncoming($r) && $r->status === StockTransfer::SHIPPED)
                     ->schema([Textarea::make('reason')->label(__('inventory.interorg.reject_reason'))->required()->maxLength(500)])
-                    ->action(fn (StockTransfer $r, array $data) => $this->run(fn () => app(InterOrganizationTransferService::class)->reject(Auth::user(), $r->id, $data['reason']), 'inventory.interorg.rejected')),
+                    ->action(fn (StockTransfer $r, array $data) => $this->run(fn () => app(InterOrganizationTransferService::class)->reject($this->actor(), $r->id, $data['reason']), 'inventory.interorg.rejected')),
                 PageAction::make('cancel')->label(__('inventory.interorg.cancel'))->icon('heroicon-o-arrow-uturn-left')->requiresConfirmation()
                     ->visible(fn (StockTransfer $r) => ! $this->isIncoming($r) && $r->status === StockTransfer::SHIPPED)
-                    ->action(fn (StockTransfer $r) => $this->run(fn () => app(InterOrganizationTransferService::class)->cancel(Auth::user(), $r->id), 'inventory.interorg.cancelled')),
+                    ->action(fn (StockTransfer $r) => $this->run(fn () => app(InterOrganizationTransferService::class)->cancel($this->actor(), $r->id), 'inventory.interorg.cancelled')),
                 PageAction::make('take_back')->label(__('inventory.interorg.take_back'))->icon('heroicon-o-arrow-uturn-left')->requiresConfirmation()
                     ->visible(fn (StockTransfer $r) => ! $this->isIncoming($r) && $r->status === StockTransfer::REJECTED)
-                    ->action(fn (StockTransfer $r) => $this->run(fn () => app(InterOrganizationTransferService::class)->takeBack(Auth::user(), $r->id), 'inventory.interorg.returned')),
+                    ->action(fn (StockTransfer $r) => $this->run(fn () => app(InterOrganizationTransferService::class)->takeBack($this->actor(), $r->id), 'inventory.interorg.returned')),
             ])
             ->emptyStateHeading(__('inventory.interorg.empty'));
+    }
+
+    private function actor(): User
+    {
+        $user = Auth::user();
+        if (! $user instanceof User) {
+            abort(403);
+        }
+
+        return $user;
     }
 
     private function isIncoming(StockTransfer $r): bool
