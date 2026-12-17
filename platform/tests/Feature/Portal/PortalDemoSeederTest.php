@@ -4,8 +4,12 @@ namespace Tests\Feature\Portal;
 
 use App\Models\Farm;
 use App\Models\Organization;
+use App\Models\User;
 use App\Support\Tenancy\SystemContext;
 use Database\Seeders\PortalDemoSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\UsesRlsRole;
 use Tests\TestCase;
@@ -72,6 +76,23 @@ class PortalDemoSeederTest extends TestCase
 
         $this->post('/moj-portal/prijava/email', ['email' => 'marko.m@example.com', 'password' => 'pogresna-lozinka-1'])
             ->assertSessionHasErrors('email');
+    }
+
+    #[Test]
+    public function legacyDevAccountsAreLockedAndRealOrganizationsAreRefused(): void
+    {
+        $this->actAsOwnerRole();
+        $this->seed(RoleSeeder::class);
+        $this->seed(UserSeeder::class);
+        $this->assertTrue(Hash::check('password123', User::where('email', 'owner@demo.ba')->value('password')));
+
+        $this->seed(PortalDemoSeeder::class);
+        $this->assertFalse(Hash::check('password123', User::where('email', 'owner@demo.ba')->value('password')));
+        $this->assertFalse(Hash::check('password123', User::where('email', 'admin@veterinar-saas.example')->value('password')));
+
+        SystemContext::run(fn () => Organization::withoutGlobalScopes()->create(['name' => 'Prava ambulanta', 'slug' => 'prava-ambulanta', 'country_code' => 'BA', 'status' => 'active']));
+        $this->expectExceptionMessage('nisu demo');
+        $this->seed(PortalDemoSeeder::class);
     }
 
     #[Test]

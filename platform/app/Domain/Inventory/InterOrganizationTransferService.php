@@ -325,7 +325,7 @@ class InterOrganizationTransferService
 
     private function peerName(int $organizationId): string
     {
-        return (string) (collect($this->groups->peers($this->currentOrganization()))->firstWhere('id', $organizationId)['name'] ?? '#'.$organizationId);
+        return collect($this->groups->peers($this->currentOrganization()))->firstWhere('id', $organizationId)['name'] ?? '#'.$organizationId;
     }
 
     /** Artikal primaoca: po šifri (ako postoji), inače po nazivu i jedinici; nepostojeći se kreira iz snimka. */
@@ -403,7 +403,7 @@ class InterOrganizationTransferService
         } elseif ($batch->status === 'depleted') {
             $batch->status = 'active';
         }
-        if ((float) $batch->quantity_received < (float) $batch->quantity_remaining) {
+        if ((float) $batch->quantity_received < $batch->quantity_remaining) {
             $batch->quantity_received = $batch->quantity_remaining; // serija vraćena/kreirana iz snimka
         }
         $batch->save();

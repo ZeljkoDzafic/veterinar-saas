@@ -37,6 +37,12 @@ class PortalDemoSeeder extends Seeder
 {
     private const SLUG = 'demo-veterinaria-sarajevo';
 
+    /** Demo organizacije koje stari razvojni seederi (OrganizationSeeder) prave; sve ostalo je prava ambulanta. */
+    private const DEMO_SLUGS = ['demo-veterinaria-sarajevo', 'demo-veterinaria-belgrade'];
+
+    /** Stari razvojni nalozi (UserSeeder, lozinka `password123`): na javnom demou se zakljucavaju nasumicnom lozinkom. */
+    private const LEGACY_ACCOUNTS = ['admin@veterinar-saas.example', 'manager@demo.ba', 'owner@demo.ba'];
+
     /** @var array<string, string> email/telefon => lozinka (samo za ispis u konzoli) */
     public array $credentials = [];
 
@@ -52,13 +58,14 @@ class PortalDemoSeeder extends Seeder
         }
 
         SystemContext::run(function () use ($password): void {
-            $foreign = Organization::withoutGlobalScopes()->where('slug', '!=', self::SLUG)->exists();
+            $foreign = Organization::withoutGlobalScopes()->whereNotIn('slug', self::DEMO_SLUGS)->exists();
             if ($foreign) {
                 throw new RuntimeException('Baza sadrzi organizacije koje nisu demo: odbijam seed.');
             }
 
             $this->call([CountrySeeder::class, RoleSeeder::class, SpeciesSeeder::class, VaccineSeeder::class]);
 
+            $this->lockLegacyAccounts();
             $org = $this->organization();
             $vet = $this->staff($org, 'vet@demo.ba', 'Amir', 'Hodžić', 'vet', $password);
             $this->staff($org, 'reception@demo.ba', 'Lejla', 'Kovačević', 'reception', $password);
@@ -71,6 +78,14 @@ class PortalDemoSeeder extends Seeder
         $this->command->info('Demo podaci uneseni (svi izmisljeni). Naloge i lozinku ispisujem samo ovdje:');
         foreach ($this->credentials as $login => $secret) {
             $this->command->line($login.'  '.$secret);
+        }
+    }
+
+    private function lockLegacyAccounts(): void
+    {
+        foreach (self::LEGACY_ACCOUNTS as $email) {
+            // Nasumicna lozinka koja se nigdje ne ispisuje: nalog je zakljucan, a vlasnik ga moze resetovati.
+            User::query()->where('email', $email)->update(['password' => Hash::make(Str::password(32))]);
         }
     }
 
